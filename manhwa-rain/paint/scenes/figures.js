@@ -129,7 +129,7 @@
     FIG.rim(c, coat, { dir: LDIR, color: '#aac8e6', a: .8, w: 4, power: 2.4 });
     // arms: sleeves with hands in pockets
     [-1, 1].forEach(sx => {
-      const ar = sm([U(sx * .122, .83), U(sx * .150, .81), U(sx * .162, .68), U(sx * .168, .56), U(sx * .158, .46), U(sx * .14, .415), U(sx * .108, .42), U(sx * .097, .5), U(sx * .097, .62), U(sx * .102, .76)], true, 6);
+      const ar = sm([U(sx * .122, .83), U(sx * .140, .80), U(sx * .147, .68), U(sx * .150, .56), U(sx * .143, .46), U(sx * .128, .42), U(sx * .104, .425), U(sx * .099, .5), U(sx * .099, .62), U(sx * .104, .76)], true, 6);
       const g = c.createLinearGradient(X + sx * h * .09, 0, X + sx * h * .17, 0); g.addColorStop(0, '#05080c'); g.addColorStop(.55, '#0f1621'); g.addColorStop(1, '#070a10');
       FIG.mass(c, ar, g, () => { FIG.folds(c, [[X + sx * h * .13, Y - h * .76, X + sx * h * .14, Y - h * .5, 0, 4], [X + sx * h * .115, Y - h * .72, X + sx * h * .12, Y - h * .46, 0, 3.5], [X + sx * h * .15, Y - h * .6, X + sx * h * .15, Y - h * .44, 0, 4]], { dark: '#000', da: .55, light: '#7f9bb8', la: .14 });
         c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(X + sx * h * .13, Y - h * .43, h * .03, h * .012, 0, 0, 7); c.fill(); });
@@ -139,7 +139,7 @@
     });
     // collar (raised) + neck shadow + scarf-less throat
     const neck = sm([U(-.028, .9), U(-.03, .84), U(.03, .84), U(.028, .9)], true, 4); path(c, neck); c.fillStyle = '#0b0e14'; c.fill();
-    const colL = sm([U(-.03, .87), U(-.06, .895), U(-.095, .86), U(-.115, .822), U(-.06, .8), U(-.02, .78)], true, 5), colR = sm([U(.03, .87), U(.06, .895), U(.095, .86), U(.115, .822), U(.06, .8), U(.02, .78)], true, 5);
+    const colL = sm([U(-.03, .87), U(-.052, .89), U(-.078, .86), U(-.092, .826), U(-.05, .805), U(-.02, .78)], true, 5), colR = sm([U(.03, .87), U(.052, .89), U(.078, .86), U(.092, .826), U(.05, .805), U(.02, .78)], true, 5);
     [colL, colR].forEach((cp, i) => { const g = c.createLinearGradient(0, Y - h * .9, 0, Y - h * .78); g.addColorStop(0, '#1c2735'); g.addColorStop(1, '#06090d'); FIG.mass(c, cp, g); FIG.rim(c, cp, { dir: [0, -1], color: '#cfe2f6', a: .85, w: 3.4, power: 1.5 }); });
     // head: in shadow. dark skin planes, hair with rim light, a sliver of rim on the cheek
     const head = sm([U(-.05, .945), U(-.052, .965), U(-.04, .995), U(-.015, 1.008), U(.02, 1.008), U(.044, .99), U(.054, .96), U(.05, .925), U(.036, .89), U(.0, .878), U(-.034, .89), U(-.048, .92)], true, 5);
@@ -167,7 +167,7 @@
   P.register('roof_pair', { w: 540, h: 540, alpha: true, seed: 8300 }, async (k) => {
     const S = 2, c = L.layer(540 * S, 540 * S); c.scale(S, S); c.fw = 540; c.fh = 540;
     FIG.back(c, { kind: 'merey', x: 205, y: 534, h: 440, lx: -1, rimC: '#ffefa8', rimA: .75 });
-    FIG.back(c, { kind: 'sanzhar', x: 335, y: 534, h: 505, lx: 1, rimC: '#9fe0d6', rimA: .8 });
+    FIG.back(c, { kind: 'sanzhar', x: 335, y: 534, h: 505, lx: 1, rimC: '#9fc8d6', rimA: .45 });
     // neon/city light spill onto both: cool teal from right, faint warm from left
     c.save(); c.globalCompositeOperation = 'source-atop'; const g = c.createLinearGradient(0, 0, 540, 0); g.addColorStop(0, 'rgba(255,214,120,.07)'); g.addColorStop(1, 'rgba(95,211,192,.14)'); c.fillStyle = g; c.fillRect(0, 0, 540, 540); c.restore();
     const out = L.layer(540, 540); L.blit(out, c, { w: 540, h: 540 }); L.rough(out, { amp: .6, seed: 4, freq: .05 }); L.cleanAlpha(out);
