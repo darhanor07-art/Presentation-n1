@@ -114,12 +114,12 @@
     });
     // ground contact reflection streaks of the lamp under the shoes (wet street)
     // torso / coat
-    const coat = sm([U(-.03, .868), U(-.07, .85), U(-.123, .822), U(-.128, .79), U(-.112, .62), U(-.118, .46), U(-.14, .28), U(-.152, .255), U(-.05, .245), U(0, .25), U(.05, .245), U(.152, .255), U(.14, .28), U(.118, .46), U(.112, .62), U(.128, .79), U(.123, .822), U(.07, .85), U(.03, .868)], true, 6);
+    const coat = sm([U(-.03, .868), U(-.07, .85), U(-.123, .822), U(-.128, .79), U(-.112, .62), U(-.118, .46), U(-.128, .28), U(-.136, .255), U(-.05, .245), U(0, .25), U(.05, .245), U(.136, .255), U(.128, .28), U(.118, .46), U(.112, .62), U(.128, .79), U(.123, .822), U(.07, .85), U(.03, .868)], true, 6);
     const hg = c.createLinearGradient(X - h * .15, 0, X + h * .15, 0); hg.addColorStop(0, BASE[0]); hg.addColorStop(.45, BASE[1]); hg.addColorStop(.62, '#0a0f17'); hg.addColorStop(1, BASE[0]);
     FIG.mass(c, coat, hg, () => {
       const vg = c.createLinearGradient(0, Y - h * .86, 0, Y - h * .25); vg.addColorStop(0, 'rgba(120,150,185,.22)'); vg.addColorStop(.25, 'rgba(120,150,185,.05)'); vg.addColorStop(1, 'rgba(0,0,0,.4)'); c.fillStyle = vg; c.fillRect(X - 200, Y - h * .9, 400, h * .7);
       // folds of the long coat (vertical) + placket and buttons
-      const f = []; for (let i = -4; i <= 4; i++) if (i) f.push([X + i * h * .022, Y - h * (.58 - Math.abs(i) * .02), X + i * h * .036, Y - h * .255, i * 2, 4 + (i & 1) * 2]);
+      const f = []; for (let i = -4; i <= 4; i++) if (i && (i & 1)) f.push([X + i * h * .022, Y - h * (.58 - Math.abs(i) * .02), X + i * h * .036, Y - h * .255, i * 2, 4 + (i & 1) * 2]);
       FIG.folds(c, f, { dark: '#000', da: .55, light: '#7f9bb8', la: .13, lx: 5 });
       c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(X + 4, Y - h * .78); c.lineTo(X + 6, Y - h * .255); c.stroke(); c.strokeStyle = 'rgba(120,150,185,.15)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X + 9, Y - h * .78); c.lineTo(X + 11, Y - h * .255); c.stroke();
       for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(2,3,5,.9)'; c.beginPath(); c.arc(X + 7 + i * 1.2, Y - h * (.7 - i * .1), 5, 0, 7); c.fill(); c.fillStyle = 'rgba(150,175,205,.3)'; c.beginPath(); c.arc(X + 6, Y - h * (.7 - i * .1) - 1.5, 1.8, 0, 7); c.fill(); }
@@ -129,7 +129,7 @@
     FIG.rim(c, coat, { dir: LDIR, color: '#aac8e6', a: .8, w: 4, power: 2.4 });
     // arms: sleeves with hands in pockets
     [-1, 1].forEach(sx => {
-      const ar = sm([U(sx * .122, .83), U(sx * .140, .80), U(sx * .147, .68), U(sx * .150, .56), U(sx * .143, .46), U(sx * .128, .42), U(sx * .104, .425), U(sx * .099, .5), U(sx * .099, .62), U(sx * .104, .76)], true, 6);
+      const ar = sm([U(sx * .122, .83), U(sx * .140, .80), U(sx * .147, .68), U(sx * .140, .56), U(sx * .134, .46), U(sx * .128, .42), U(sx * .104, .425), U(sx * .099, .5), U(sx * .099, .62), U(sx * .104, .76)], true, 6);
       const g = c.createLinearGradient(X + sx * h * .09, 0, X + sx * h * .17, 0); g.addColorStop(0, '#05080c'); g.addColorStop(.55, '#0f1621'); g.addColorStop(1, '#070a10');
       FIG.mass(c, ar, g, () => { FIG.folds(c, [[X + sx * h * .13, Y - h * .76, X + sx * h * .14, Y - h * .5, 0, 4], [X + sx * h * .115, Y - h * .72, X + sx * h * .12, Y - h * .46, 0, 3.5], [X + sx * h * .15, Y - h * .6, X + sx * h * .15, Y - h * .44, 0, 4]], { dark: '#000', da: .55, light: '#7f9bb8', la: .14 });
         c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(X + sx * h * .13, Y - h * .43, h * .03, h * .012, 0, 0, 7); c.fill(); });
