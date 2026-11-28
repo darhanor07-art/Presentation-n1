@@ -14,10 +14,10 @@
     s.skin = { lit: '#d6a78f', mid: '#b3846e', shade: '#6a4743', rose: '#c6786c', cool: '#76729a' };
     E.skin(c, s, seed);
     // nose bridge: lit ridge between the eyes, soft shadow plates on both sides
-    c.save(); c.globalCompositeOperation = 'screen'; let g = c.createLinearGradient(700, 0, 900, 0); g.addColorStop(0, 'rgba(230,190,160,0)'); g.addColorStop(.5, 'rgba(236,196,168,.32)'); g.addColorStop(1, 'rgba(230,190,160,0)'); c.fillStyle = g; c.fillRect(700, 0, 200, 560); c.restore();
-    c.save(); g = c.createLinearGradient(560, 0, 700, 0); g.addColorStop(0, 'rgba(60,36,36,.0)'); g.addColorStop(1, 'rgba(60,36,36,.3)'); c.fillStyle = g; c.fillRect(560, 0, 140, 560); g = c.createLinearGradient(900, 0, 1040, 0); g.addColorStop(0, 'rgba(60,36,36,.3)'); g.addColorStop(1, 'rgba(60,36,36,0)'); c.fillStyle = g; c.fillRect(900, 0, 140, 560); c.restore();
-    const gL = E.make({ cx: 392, cy: 318, a: 225, tilt: .06, mirror: -1, open: i === 3 ? .9 : 1, Hu: .43, Hl: .32, R: .40 });
-    const gR = E.make({ cx: 1208, cy: 318, a: 225, tilt: .06, mirror: 1, open: i === 3 ? .9 : 1, Hu: .43, Hl: .32, R: .40 });
+    c.save(); let g = c.createLinearGradient(520, 0, 1080, 0); g.addColorStop(0, 'rgba(60,36,36,0)'); g.addColorStop(.18, 'rgba(60,36,36,.22)'); g.addColorStop(.38, 'rgba(60,36,36,.08)'); g.addColorStop(.5, 'rgba(60,36,36,0)'); g.addColorStop(.62, 'rgba(60,36,36,.08)'); g.addColorStop(.82, 'rgba(60,36,36,.22)'); g.addColorStop(1, 'rgba(60,36,36,0)'); c.fillStyle = g; c.fillRect(520, 0, 560, 560);
+    c.globalCompositeOperation = 'screen'; g = c.createLinearGradient(680, 0, 920, 0); g.addColorStop(0, 'rgba(230,190,160,0)'); g.addColorStop(.5, 'rgba(236,196,168,.2)'); g.addColorStop(1, 'rgba(230,190,160,0)'); c.fillStyle = g; c.fillRect(680, 0, 240, 560); c.restore();
+    const gL = E.make({ cx: 360, cy: 322, a: 240, tilt: .06, mirror: -1, open: i === 3 ? .9 : 1, Hu: .43, Hl: .32, R: .40 });
+    const gR = E.make({ cx: 1240, cy: 322, a: 240, tilt: .06, mirror: 1, open: i === 3 ? .9 : 1, Hu: .43, Hl: .32, R: .40 });
     [[gL, seed + 1], [gR, seed + 2]].forEach(([g, sd]) => E.socket(c, g, s, sd));
     E.pores(c, s, seed);
     [[gL, seed + 1], [gR, seed + 2]].forEach(([g, sd]) => { E.ball(c, g, s, 6300); E.lids(c, g, s, sd); });

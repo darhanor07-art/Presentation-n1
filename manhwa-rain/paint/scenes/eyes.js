@@ -286,13 +286,13 @@
   E.tear = function (c, g, s, seed, len) {
     const a = g.a; const t0 = g.mirror === 1 ? .22 : .22; const st = g.P(g.tu(t0), g.lowerV(t0) + .01);
     const end = [st[0] + g.mirror * -a * .03, st[1] + len]; const pts = bez(st, [st[0] - g.mirror * a * .02, st[1] + len * .3], [end[0] + g.mirror * a * .03, st[1] + len * .65], end, 22);
-    const w = (u) => a * (.075 * (1 - u * .35)) * Math.pow(sin(PI * Math.min(1, u * 8 + .1) / 2 + .0), .4);
+    const w = (u) => a * (.12 * (1 - u * .3)) * Math.pow(sin(PI * Math.min(1, u * 8 + .1) / 2 + .0), .4);
     // water track on skin: darker lower edge, lifted lit core, bright specular
     c.save(); c.fillStyle = 'rgba(20,12,16,.34)'; taper(c, pts.map(p => [p[0] + a * .012, p[1] + a * .01]), (u) => w(u) * 1.06); c.restore();
     c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = L.rgba(s.dropTint, .22); taper(c, pts, (u) => w(u) * .95);
     c.fillStyle = 'rgba(255,255,255,.4)'; taper(c, pts.map(p => [p[0] - a * .012, p[1]]), (u) => w(u) * .18 * (1 - u * .5)); c.restore();
     // the drop at the end
-    E.drop(c, end[0], end[1] + a * .03, a * .052, a * .075, 0, { tint: s.dropTint, glint: s.dropGlint, spec: 1.2 });
+    E.drop(c, end[0], end[1] + a * .04, a * .08, a * .115, 0, { tint: s.dropTint, glint: s.dropGlint, spec: 1.2 });
     // brimming meniscus on the lower lid
   };
   E.finish = function (c, s, seed, vig) {

@@ -72,12 +72,17 @@
     ink.save();
     const sh = sm([[cx - 52, 650], [cx - 140, 672], [cx - 226, 716], [cx - 262, 744], [cx + 262, 744], [cx + 226, 716], [cx + 140, 672], [cx + 52, 650]], false);
     let g = ink.createLinearGradient(0, 650, 0, 744); g.addColorStop(0, K + '.5)'); g.addColorStop(1, K + '.78)'); ink.fillStyle = g; path(ink, sh); ink.fill();
-    // neck
-    const neck = sm([[cx - 42, 560], [cx - 44, 630], [cx - 56, 664], [cx + 56, 664], [cx + 44, 630], [cx + 42, 560]], false);
-    g = ink.createLinearGradient(cx - 44, 0, cx + 44, 0); g.addColorStop(0, K + '.1)'); g.addColorStop(.6, K + '.2)'); g.addColorStop(1, K + '.34)'); ink.fillStyle = g; path(ink, neck); ink.fill();
-    soft(9, () => blob(cx, 598, 54, 28, .42)); // chin cast shadow on the neck
-    // roll-neck collar: thick knit band
-    ink.fillStyle = K + '.62)'; ink.beginPath(); ink.ellipse(cx, 652, 76, 26, 0, 0, 6.2832); ink.fill(); ink.globalCompositeOperation = 'destination-out'; ink.fillStyle = 'rgba(0,0,0,.34)'; ink.beginPath(); ink.ellipse(cx - 12, 644, 52, 12, -.05, 0, 6.2832); ink.fill(); ink.globalCompositeOperation = 'source-over';
+    // collar band first (thick folded roll-neck wrapping the neck, connected to the shoulders)
+    ink.fillStyle = K + '.64)'; ink.beginPath(); ink.moveTo(cx - 62, 600); ink.bezierCurveTo(cx - 110, 612, cx - 120, 650, cx - 128, 690); ink.lineTo(cx + 128, 690); ink.bezierCurveTo(cx + 120, 650, cx + 110, 612, cx + 62, 600); ink.closePath(); ink.fill();
+    // neck: two soft vertical edges from below the jaw into the collar, shaded under the jaw
+    const neck = [[cx - 46, 540], [cx - 48, 600], [cx - 54, 640], [cx + 54, 640], [cx + 50, 600], [cx + 46, 540]];
+    g = ink.createLinearGradient(cx - 50, 0, cx + 50, 0); g.addColorStop(0, K + '.2)'); g.addColorStop(.35, K + '.12)'); g.addColorStop(1, K + '.38)'); ink.fillStyle = g; path(ink, neck); ink.fill();
+    soft(7, () => { blob(cx + 4, 592, 56, 34, .5); blob(cx + 40, 620, 14, 40, .2); });
+    // collar front: rolled rim over the neck base + fold shading
+    ink.lineCap = 'round'; ink.strokeStyle = K + '.7)'; ink.lineWidth = 26; ink.beginPath(); ink.ellipse(cx, 626, 66, 24, 0, .12, Math.PI - .12); ink.stroke();
+    ink.globalCompositeOperation = 'destination-out'; ink.strokeStyle = 'rgba(0,0,0,.3)'; ink.lineWidth = 7; ink.beginPath(); ink.ellipse(cx - 6, 622, 62, 22, 0, .5, Math.PI - .9); ink.stroke();
+    ink.lineWidth = 3; ink.strokeStyle = 'rgba(0,0,0,.25)'; [[-96, 640, -110, 684], [-50, 650, -56, 690], [30, 650, 36, 690], [86, 640, 100, 684]].forEach(([x0, y0, x1, y1]) => { ink.beginPath(); ink.moveTo(cx + x0, y0); ink.quadraticCurveTo(cx + (x0 + x1) / 2 + 8, (y0 + y1) / 2, cx + x1, y1); ink.stroke(); });
+    ink.globalCompositeOperation = 'source-over'; ink.strokeStyle = K + '.5)'; ink.lineWidth = 2.2; [[-80, 636, -92, 676], [-24, 648, -28, 686], [60, 646, 70, 684]].forEach(([x0, y0, x1, y1]) => { ink.beginPath(); ink.moveTo(cx + x0, y0); ink.quadraticCurveTo(cx + (x0 + x1) / 2 - 7, (y0 + y1) / 2, cx + x1, y1); ink.stroke(); });
     ink.restore();
     // --- hair mass, then carve the face ---
     ink.save(); { const hg = ink.createLinearGradient(0, 230, 0, 590); hg.addColorStop(0, K + '.8)'); hg.addColorStop(1, K + '.9)'); ink.fillStyle = hg; }
@@ -91,11 +96,12 @@
     ink.fillStyle = K + '.09)'; ink.fillRect(cx - 100, 320, 200, 300);
     g = ink.createLinearGradient(cx - 82, 0, cx + 82, 0); g.addColorStop(0, K + '.02)'); g.addColorStop(.55, K + '.04)'); g.addColorStop(1, K + '.3)'); ink.fillStyle = g; ink.fillRect(cx - 100, 320, 200, 300);
     soft(10, () => { blob(cx - 40, 424, 34, 18, .22); blob(cx + 40, 424, 34, 18, .24); blob(cx + 62, 500, 22, 52, .22); blob(cx - 70, 470, 16, 60, .14); blob(cx, 590, 70, 16, .3); blob(cx + 6, 368, 80, 24, .3, .05); blob(cx + 30, 540, 30, 14, .12); });
+    soft(12, () => { blob(cx + 62, 482, 24, 34, .26, .15); blob(cx - 66, 482, 16, 30, .12); blob(cx + 76, 372, 20, 28, .34); blob(cx - 72, 376, 14, 24, .2); blob(cx - 40, 424, 36, 20, .12); blob(cx + 40, 424, 36, 20, .14); });
     soft(5, () => { blob(cx + 14, 480, 8, 26, .2, .1); blob(cx, 522, 24, 6, .32); }); // nose side plane, shadow under nose
     ink.restore();
     // --- eyes (open, looking at the viewer) ---
     [-1, 1].forEach(sd => {
-      const ex = cx + sd * 40, ey = 424;
+      const ex = cx + sd * 40, ey = 424; ink.save(); ink.translate(ex, ey); ink.scale(1.2, 1.22); ink.translate(-ex, -ey);
       // eye socket crease and upper lid
       ink.save(); ink.lineCap = 'round';
       soft(1.2, () => { ink.strokeStyle = K + '.28)'; ink.lineWidth = 3; ink.beginPath(); ink.moveTo(ex - 24, ey - 8); ink.quadraticCurveTo(ex, ey - 22, ex + 24, ey - 9); ink.stroke(); });
@@ -106,7 +112,7 @@
       const ix = ex + sd * -1.5, iy = ey - 1; const ig = ink.createRadialGradient(ix, iy + 2, 1, ix, iy, 9.5); ig.addColorStop(0, K + '.5)'); ig.addColorStop(.7, K + '.74)'); ig.addColorStop(1, K + '.92)'); ink.fillStyle = ig; ink.beginPath(); ink.arc(ix, iy, 9.5, 0, 6.2832); ink.fill();
       ink.strokeStyle = K + '.3)'; ink.lineWidth = .8; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; ink.beginPath(); ink.moveTo(ix + Math.cos(a) * 3.5, iy + Math.sin(a) * 3.5); ink.lineTo(ix + Math.cos(a) * 8, iy + Math.sin(a) * 8); ink.stroke(); }
       ink.fillStyle = K + '.97)'; ink.beginPath(); ink.arc(ix, iy, 4, 0, 6.2832); ink.fill();
-      ink.globalCompositeOperation = 'destination-out'; ink.fillStyle = 'rgba(0,0,0,1)'; ink.beginPath(); ink.arc(ix - 3.2, iy - 3.2, 2.1, 0, 6.2832); ink.fill(); ink.fillStyle = 'rgba(0,0,0,.5)'; ink.beginPath(); ink.arc(ix + 3, iy + 3.2, 1.1, 0, 6.2832); ink.fill();
+      ink.globalCompositeOperation = 'destination-out'; ink.fillStyle = 'rgba(0,0,0,1)'; ink.beginPath(); ink.arc(ix - 3.2, iy - 3.4, 3, 0, 6.2832); ink.fill(); ink.fillStyle = 'rgba(0,0,0,.6)'; ink.beginPath(); ink.arc(ix + 3, iy + 3.4, 1.5, 0, 6.2832); ink.fill();
       // upper lid shadow over the top of the eyeball
       ink.globalCompositeOperation = 'source-over'; soft(1.5, () => { ink.fillStyle = K + '.4)'; ink.beginPath(); ink.ellipse(ex, ey - 7, 22, 5, 0, 0, 6.2832); ink.fill(); });
       ink.restore();
@@ -115,14 +121,15 @@
       ink.lineWidth = 1.3; for (let j = 0; j < 9; j++) { const t = j / 8, x = ex - 20 + t * 40, y = ey - 12 * Math.sin(Math.PI * Math.min(1, t * .95 + .03)) + 2; ink.beginPath(); ink.moveTo(x, y + 2); ink.quadraticCurveTo(x + sd * -1 + (t - .5) * 5, y - 6, x + (t - .5) * 9 + sd * -1, y - 9 - (t > .7 ? 2 : 0)); ink.stroke(); }
       ink.strokeStyle = K + '.4)'; ink.lineWidth = 1.2; ink.beginPath(); ink.moveTo(ex - 17, ey + 3); ink.quadraticCurveTo(ex, ey + 11, ex + 17, ey + 3); ink.stroke();
       // brow: tapered hair strokes
-      ink.strokeStyle = K + '.65)'; for (let j = 0; j < 22; j++) { const t = j / 21, bx = ex - 26 + t * 54, by = 400 - Math.sin(t * 3.1) * 8 - (sd > 0 ? t * 3 : (1 - t) * 3) + 6; ink.lineWidth = 1.6 - t * .5; ink.beginPath(); ink.moveTo(bx - 2, by + 3); ink.lineTo(bx + 5, by - 1 + (r() - .5) * 2); ink.stroke(); }
+      soft(.8, () => { ink.strokeStyle = K + '.5)'; for (let j = 0; j < 26; j++) { const t = j / 25, bx = ex - 26 + t * 54, by = 400 - Math.sin(t * 3.1) * 8 - (sd > 0 ? t * 3 : (1 - t) * 3) + 6; ink.lineWidth = 2.8 - t * .9; ink.beginPath(); ink.moveTo(bx - 2, by + 3); ink.lineTo(bx + 5, by - 1 + (r() - .5) * 2); ink.stroke(); } });
+      ink.restore();
       ink.restore();
     });
     // --- nose (tone only), lips ---
     ink.save(); ink.lineCap = 'round';
     soft(1.5, () => { ink.fillStyle = K + '.5)'; ink.beginPath(); ink.ellipse(cx - 9, 520, 5, 3, .3, 0, 6.2832); ink.fill(); ink.beginPath(); ink.ellipse(cx + 12, 521, 5, 3, -.3, 0, 6.2832); ink.fill(); });
     soft(1.2, () => { ink.strokeStyle = K + '.34)'; ink.lineWidth = 2; ink.beginPath(); ink.moveTo(cx - 17, 516); ink.quadraticCurveTo(cx - 11, 526, cx - 2, 523); ink.moveTo(cx + 22, 515); ink.quadraticCurveTo(cx + 17, 526, cx + 6, 523); ink.stroke(); });
-    soft(1, () => { ink.fillStyle = K + '.58)'; ink.beginPath(); ink.moveTo(cx - 27, 551); ink.quadraticCurveTo(cx - 12, 541, cx, 545); ink.quadraticCurveTo(cx + 12, 541, cx + 27, 551); ink.quadraticCurveTo(cx, 556, cx - 27, 551); ink.fill(); ink.fillStyle = K + '.3)'; ink.beginPath(); ink.moveTo(cx - 24, 553); ink.quadraticCurveTo(cx, 574, cx + 24, 553); ink.quadraticCurveTo(cx, 558, cx - 24, 553); ink.fill(); ink.strokeStyle = K + '.8)'; ink.lineWidth = 1.8; ink.beginPath(); ink.moveTo(cx - 28, 551); ink.quadraticCurveTo(cx, 556, cx + 28, 551); ink.stroke(); });
+    soft(1, () => { ink.fillStyle = K + '.58)'; ink.beginPath(); ink.moveTo(cx - 27, 551); ink.quadraticCurveTo(cx - 12, 541, cx, 545); ink.quadraticCurveTo(cx + 12, 541, cx + 27, 551); ink.quadraticCurveTo(cx, 556, cx - 27, 551); ink.fill(); ink.fillStyle = K + '.3)'; ink.beginPath(); ink.moveTo(cx - 26, 553); ink.quadraticCurveTo(cx, 580, cx + 26, 553); ink.quadraticCurveTo(cx, 558, cx - 26, 553); ink.fill(); ink.fillStyle = K + '.7)'; ink.beginPath(); ink.arc(cx - 28, 551, 2.6, 0, 6.3); ink.arc(cx + 28, 551, 2.6, 0, 6.3); ink.fill(); ink.strokeStyle = K + '.8)'; ink.lineWidth = 1.8; ink.beginPath(); ink.moveTo(cx - 28, 551); ink.quadraticCurveTo(cx, 556, cx + 28, 551); ink.stroke(); });
     soft(5, () => blob(cx, 580, 28, 7, .22));
     ink.restore();
     // --- brush: charcoal strand flow in the hair, highlight band (erase), graphite hatching on face/neck/jumper ---
@@ -138,11 +145,8 @@
     ink.restore();
     L.paint(ink, (b, rnd) => {
       b.set('HB', '#000', .6);
-      for (let i = 0; i < 70; i++) { const tt = i / 70, y = 400 + tt * 190, x0 = cx + 36 + tt * 14 + rnd() * 14; b.line(x0, y, x0 + 18 + rnd() * 16, y + 11 + rnd() * 5); }
-      for (let i = 0; i < 32; i++) { const x0 = cx - 38 + rnd() * 76, y0 = 580 + rnd() * 70; b.line(x0, y0, x0 + 8 + rnd() * 12, y0 + 14 + rnd() * 8); }
       b.set('2B', '#000', .8); for (let i = 0; i < 90; i++) { const x0 = cx - 230 + rnd() * 460, y0 = 684 + rnd() * 54; b.line(x0, y0, x0 + 8 + rnd() * 12, y0 + 22 + rnd() * 10); }
-      b.set('HB', '#000', .5); for (let i = 0; i < 36; i++) { const x0 = cx - 70 + rnd() * 140, y0 = 636 + rnd() * 26; b.line(x0, y0, x0 + 6, y0 + 14 + rnd() * 6); }
-    }, { seed: 563, mode: 'mask', color: INK, alpha: .45, gain: 2.0 });
+    }, { seed: 563, mode: 'mask', color: INK, alpha: .3, gain: 1.6, atop: true });
     // printed-photo grain: speckle dropout over the whole portrait
     const gr = L.noiseAlpha(PW, PH, { sx: .02, sy: .02, oct: 2, seed: 91, lo: .5, hi: .66, color: '#000', res: 2 }); ink.save(); ink.setTransform(1, 0, 0, 1, 0, 0); ink.globalCompositeOperation = 'destination-out'; ink.globalAlpha = .1; ink.drawImage(gr.canvas, 0, 0, ink.canvas.width, ink.canvas.height); ink.restore();
   }
