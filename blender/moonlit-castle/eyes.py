@@ -120,7 +120,7 @@ def make_skin_mat():
     bump = nd(nt, "ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.35; bump.inputs["Distance"].default_value = 0.012
     lk(nt, out_sock(mt(nt, "ADD", pores, mt(nt, "MULTIPLY", fine, 0.5))), bump.inputs["Height"])
     b = principled(nt, Base_Color=col, Roughness=0.42)
-    b.inputs["Subsurface Weight"].default_value = 0.3 if PAIR else 0.35
+    b.inputs["Subsurface Weight"].default_value = 0.0 if PAIR else 0.35
     b.inputs["Subsurface Radius"].default_value = (1.0, 0.3, 0.15) if PAIR else (1.0, 0.34, 0.22)
     b.inputs["Subsurface Scale"].default_value = 0.025 if PAIR else 0.04
     b.inputs["Specular IOR Level"].default_value = 0.55
