@@ -412,15 +412,15 @@
     });
   }
   const spring = a => { const x = Math.max(0, a - .04); return .55 + .45 * (1 - Math.exp(-9 * x) * Math.cos(16 * x)); };
-  function animText(it, a, t, k) {
+  function animText(it, a, t, k, p) {
     const sp = it.sp, md = it.mode, d = it.d;
     if (md === 'words') {
       const stg = d.stg || .14;
       for (let i = 0; i < sp.length; i++) { const e = eo((a - .1 - i * stg) / .55), st = sp[i].style; st.opacity = e.toFixed(3); st.transform = 'translateY(' + ((1 - e) * 12 * k).toFixed(1) + 'px)'; st.filter = e < .999 ? 'blur(' + ((1 - e) * 6 * k).toFixed(1) + 'px)' : 'none'; }
     } else if (md === 'letters') {
-      const stg = d.stg || .045;
+      const n = sp.length, stg = Math.min(d.stg || .045, 1 / n), fin = d.fin || .78, uu = (p - d.a) / Math.max(.05, fin - d.a);
       for (let i = 0; i < sp.length; i++) {
-        const t0 = .15 + i * stg, x = a - t0, st = sp[i].style;
+        const x = Math.max((uu - i / n * .8) * 1.6, a - .15 - i * stg), st = sp[i].style;
         if (x < 0) { st.opacity = '0'; st.textShadow = 'none'; continue; }
         const pop = eo(x / .14), g = Math.max(0, 1 - x / .5);
         st.opacity = Math.min(1, x / .04).toFixed(3); st.transform = 'scale(' + (1 + (1 - pop) * .55).toFixed(3) + ')';
@@ -460,7 +460,7 @@
       if (d.cls && /voice/.test(d.cls)) { const dk = Math.exp(-a * 2.2) * 2.4 * k + .5 * k; sx = Math.sin(a * 63) * dk; sy = Math.cos(a * 51) * dk * .6; }
       it.el.style.visibility = 'visible'; it.el.style.opacity = op.toFixed(3);
       it.el.style.transform = 'translate(-50%,-50%) translate(' + (dx + sx).toFixed(1) + 'px,' + (dy + sy).toFixed(1) + 'px) rotate(' + (d.rot || 0) + 'deg) scale(' + ((1 + (1 - op) * .04) * sc2).toFixed(3) + ')';
-      animText(it, a, t, k);
+      animText(it, a, t, k, p);
     });
   }
 

@@ -7,8 +7,8 @@ Assets come from assets/manifest.json, written by `node build/paint.js` (p5.brus
 drawn by the runtime placeholders (src/placeholders.js), so this script can be re-run after every painting step.
 
 Masters in assets/ are stored at q~88 and full contract size; here they are DOWNSCALED + re-encoded for the page:
-  plate / layer / street -> 900 px wide;  boot_* -> 720 wide;  poster_* -> 600 wide;  eye_* -> 1000 wide;  pair_* -> 1280 wide;
-  char (small sprites) as is.  If the page would exceed 15 MB, quality is lowered step by step (min q 60) until it fits."""
+  plate / layer / street -> 1080 px wide (native if smaller);
+  seq / eye / char at native size. Base quality: opaque plates 84, alpha layers 86, seq/eye/char 86.  If the page would exceed 15 MB, quality is lowered step by step (min q 60) until it fits."""
 import os, re, io, json, base64, glob, sys
 from PIL import Image
 
@@ -17,7 +17,7 @@ REPO = os.path.dirname(ROOT); FONTS = os.path.join(REPO, 'manhwa', 'fonts')
 JS = ['engine.js', 'rain.js', 'placeholders.js', 'scenes.js', 'main.js']
 LIMIT_BYTES = 15 * 1024 * 1024
 KINDS = ('plate', 'layer', 'eye', 'char', 'seq')
-BASEQ = {'plate': 72, 'layer': 74, 'seq': 72, 'eye': 78, 'char': 78}
+BASEQ = {'plate': 84, 'layer': 86, 'seq': 86, 'eye': 86, 'char': 86}
 MINQ = 60
 
 def kind_of(e, name):
@@ -30,12 +30,8 @@ def kind_of(e, name):
     return 'layer'
 
 def target_width(name, kind, w):
-    if name.startswith('boot_'): return 720
-    if re.match(r'poster_\d', name): return 600
-    if name.startswith('pair_'): return 1280
-    if name.startswith('eye_'): return 1000
-    if kind == 'char': return w
-    return 900
+    if kind in ('seq', 'eye', 'char'): return w      # native size
+    return 1080
 
 def read_manifest():
     mp = os.path.join(ROOT, 'assets', 'manifest.json')

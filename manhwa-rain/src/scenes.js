@@ -66,7 +66,7 @@
     },
     windows: [{      // EYE 1/3 — Merey, closed -> half -> open (seen through the wet glass)
       id: 'merey', push: .05, on: p => p > .22 && p < .8, ar: 1200 / 700,
-      rect: ride({ x0: .5, y0: .96, p0: .22, rise: .3, w: .8, ar: 1200 / 700, rot: -1.2 }),
+      rect: p => ({ cx: .5, cy: Math.max(.42, .78 - (p - .22) * 3.6 * .3), w: .8, ar: 1200 / 700, rot: -1.2 }),
       img: p => p < .4 ? 'eye_merey_closed' : p < .5 ? 'eye_merey_half' : 'eye_merey_open'
     }],
     items: [
@@ -124,12 +124,12 @@
       const w = W(), h = H(), u = U(), bp = bootPos(p);
       const map = L(c, 'puddle_bg', p, .25, { z: 1.12 + .08 * eo(p) }), sy = map.y(.8), pz = { y0: map.y(.64) / h, y1: map.y(.94) / h, x0: map.x(.06) / w, x1: map.x(.94) / w };
       MS.rain(c, t, s, { id: 'p4', layers: [0, 1], ang: 8, lenk: 1.1, scroll: .3 });
-      const im0 = { x: .5, y: (sy / h), k: (p - contact(0)) / .17, size: .75 }, im1 = { x: .55, y: (sy / h), k: (p - contact(1)) / .17, size: .75 };
+      const im0 = { x: .46, y: (sy / h), k: (p - contact(0)) / .17, size: .75 }, im1 = { x: .5, y: (sy / h), k: (p - contact(1)) / .17, size: .75 };
       MS.ripples(c, t, s, Object.assign({ id: 'p4', n: 9, asp: .26, rmax: 60, impact: im0.k > 0 && im0.k < 1.4 ? im0 : null }, pz));
       MS.ripples(c, t, s, Object.assign({ id: 'p4b', n: 0, asp: .26, impact: im1.k > 0 && im1.k < 1.4 ? im1 : null }, pz));
-      const bx = st => w * (.5 + .05 * st);
-      MS.sprite(c, 'boot_0' + bp.a, { x: bx(bp.sa), y: sy, w: w * 1.15, ax: .5, ay: .78, a: 1 });
-      if (bp.f > .02 && bp.b !== bp.a) MS.sprite(c, 'boot_0' + bp.b, { x: bx(bp.sb), y: sy, w: w * 1.15, ax: .5, ay: .78, a: sm(bp.f) });
+      const bx = st => w * (.46 + .04 * st);
+      MS.sprite(c, 'boot_0' + bp.a, { x: bx(bp.sa), y: sy, w: w * .64, ax: .5, ay: .78, a: 1 });
+      if (bp.f > .02 && bp.b !== bp.a) MS.sprite(c, 'boot_0' + bp.b, { x: bx(bp.sb), y: sy, w: w * .64, ax: .5, ay: .78, a: sm(bp.f) });
       MS.rain(c, t, s, { id: 'p4', layers: [2], ang: 8, lenk: 1.1, scroll: .3, splash: { y: sy / h, band: .1, n: 40 } });
     },
     windows: [Object.assign({
@@ -232,7 +232,7 @@
       { type: 'cap', text: 'Жасыл жанды. Мен жолға шықтым.', a: .04, b: .98, x: .5, y: .085, w: .8, par: 0 },
       { type: 'sfx', text: 'БИИИП!', a: .34, b: .58, x: .5, y: .3, w: .8, par: 0, cls: 'big' },
       { type: 'cap', text: 'Жүргізуші мені көрмеді.', a: .44, b: .98, x: .5, y: .9, w: .7, par: 0 },
-      { type: 'shock', text: 'Мерей!', a: .56, b: .98, x: .3, y: .52, w: .46, h: .26, par: .1 },
+      { type: 'shock', text: 'Мерей!', a: .56, b: .98, x: .24, y: .2, w: .46, h: .26, par: .1 },
       { type: 'cap', text: 'Біреу білегімнен тартып қалды.', a: .68, b: .98, x: .5, y: .085, w: .8, par: 0 }
     ]
   });
