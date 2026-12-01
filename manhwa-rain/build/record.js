@@ -2,7 +2,7 @@
 //   node build/record.js --stills      (stills/<scene>_<pp>.jpg + transitions + contact.jpg)
 //   node build/record.js --video       (preview.mp4, 720x1280, 30 fps)
 // Env: PW_PATH (playwright module path, e.g. /opt/node-tools/node_modules/playwright), MS_HTML (built html relative to manhwa-rain/, default index.html),
-//      MS_SPEED (VH/s for video, default 0.8), MS_ONLY (comma separated scene ids for --stills), MS_MAXVH (stop the video after this many VH)
+//      MS_SPEED (VH/s for video AND for the entry timing, default 0.8), MS_ONLY (comma separated scene ids for --stills), MS_MAXVH (stop the video after this many VH)
 const { chromium } = require(process.env.PW_PATH || 'playwright'); const { spawn } = require('child_process');
 const path = require('path'), fs = require('fs'), os = require('os');
 const ROOT = path.join(__dirname, '..'), URL = 'file://' + path.join(ROOT, process.env.MS_HTML || 'index.html');
@@ -10,11 +10,12 @@ const STILLS = path.join(ROOT, 'stills'); const has = k => process.argv.includes
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const SP = +(process.env.MS_SPEED || 0.8); const pad = n => String(Math.round(n)).padStart(2, '0');
 
-async function open(b, w, h) {
+async function open(b, w, h, speed) {
   const page = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   await page.goto(URL + '?capture=1');
   await page.waitForFunction(() => document.querySelector('#loader.done') || document.body.dataset.err, null, { timeout: 120000 });
+  await page.evaluate(v => window.__ms.setCaptureSpeed(v), speed);      // entries derive their time from the capture scroll speed (VH/s)
   return { page, errs };
 }
 async function check(page, errs, what) {
@@ -23,7 +24,7 @@ async function check(page, errs, what) {
 }
 async function stills() {
   fs.mkdirSync(STILLS, { recursive: true });
-  const b = await chromium.launch({ args: ARGS }), { page, errs } = await open(b, 720, 1280);
+  const b = await chromium.launch({ args: ARGS }), { page, errs } = await open(b, 720, 1280, 0.02);
   const segs = await page.evaluate(() => window.__ms.segments); let T = 0; const files = [];
   const step = (s, dt) => { T += dt; return page.evaluate(([s, t]) => window.__ms.render(s, t), [s, T]); };   // render() may return a Promise: evaluate awaits it
   const shot = async (s, name, wait) => {
@@ -49,11 +50,11 @@ async function stills() {
 async function video() {
   const fps = 30, out = path.join(ROOT, 'preview.mp4');
   const ff = spawn('/usr/bin/ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-preset', 'medium', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-  const b = await chromium.launch({ args: ARGS }), { page, errs } = await open(b, 720, 1280), total = await page.evaluate(() => window.__ms.total), last = process.env.MS_MAXVH ? +process.env.MS_MAXVH : total;
+  const b = await chromium.launch({ args: ARGS }), { page, errs } = await open(b, 720, 1280, SP), total = await page.evaluate(() => window.__ms.total), last = process.env.MS_MAXVH ? +process.env.MS_MAXVH : total;
   const write = buf => new Promise(r => { if (!ff.stdin.write(buf)) ff.stdin.once('drain', r); else r(); });
   let T = 0, n = 0, s = 0; const t0 = Date.now();
   const frame = async sv => { T += 1 / fps; await page.evaluate(([s, t]) => window.__ms.render(s, t), [sv, T]); await write(await page.screenshot({ type: 'jpeg', quality: 88 })); n++; };
-  for (let i = 0; i < fps * .8; i++) await frame(0);
+  for (let i = 0; i < fps * 2.6; i++) await frame(0);       // cold open: the drop falls, the title writes itself, the hint appears
   while (s < last) { s = Math.min(last, s + SP / fps); await frame(s); }
   if (last >= total) for (let i = 0; i < fps * 2.5; i++) await frame(total);
   ff.stdin.end(); await new Promise(r => ff.on('close', r)); await check(page, errs, 'video');

@@ -25,7 +25,8 @@ def kind_of(e, name):
     if k in KINDS: return k
     if re.match(r'(boot|poster)_\d', name): return 'seq'
     if name.startswith(('eye_', 'pair_')): return 'eye'
-    if name in ('merey_top', 'sanzhar_fig', 'roof_pair'): return 'char'
+    if name in ('mother_hand', 'hand_grab', 'watch_0317', 'merey_turn'): return 'eye'      # inserts / panels: native size
+    if name in ('merey_top', 'sanzhar_fig', 'roof_pair', 'merey_table', 'merey_cross'): return 'char'
     if re.search(r'(_sky|_bg$|^window_city$|^street_ground$|^puddle_bg$|^poster_stop$)', name): return 'plate'
     return 'layer'
 
@@ -57,8 +58,9 @@ def read_manifest():
     return out
 
 def load_assets():
-    res = []
+    res = []; exp = set(expected_keys())
     for name, kind, p, alpha in read_manifest():
+        if exp and name not in exp: print('skip (not used by scenes.js):', name); continue
         img = Image.open(p); img.load(); orig = img.size
         has_a = 'A' in img.getbands() or img.mode == 'P'
         if has_a:

@@ -118,6 +118,13 @@
     "alpha": false,
     "kind": "plate"
   },
+  "hand_grab": {
+    "file": "hand_grab.webp",
+    "w": 960,
+    "h": 640,
+    "alpha": false,
+    "kind": "plate"
+  },
   "hook_city": {
     "file": "hook_city.webp",
     "w": 1080,
@@ -139,12 +146,47 @@
     "alpha": false,
     "kind": "plate"
   },
+  "kitchen_bg": {
+    "file": "kitchen_bg.webp",
+    "w": 1080,
+    "h": 1512,
+    "alpha": false,
+    "kind": "plate"
+  },
+  "merey_cross": {
+    "file": "merey_cross.webp",
+    "w": 600,
+    "h": 1200,
+    "alpha": true,
+    "kind": "char"
+  },
+  "merey_table": {
+    "file": "merey_table.webp",
+    "w": 600,
+    "h": 900,
+    "alpha": true,
+    "kind": "char"
+  },
   "merey_top": {
     "file": "merey_top.webp",
     "w": 360,
     "h": 360,
     "alpha": true,
     "kind": "char"
+  },
+  "merey_turn": {
+    "file": "merey_turn.webp",
+    "w": 1080,
+    "h": 1350,
+    "alpha": false,
+    "kind": "plate"
+  },
+  "mother_hand": {
+    "file": "mother_hand.webp",
+    "w": 900,
+    "h": 600,
+    "alpha": false,
+    "kind": "plate"
   },
   "ots_bg": {
     "file": "ots_bg.webp",
@@ -285,6 +327,13 @@
     "h": 2160,
     "alpha": true,
     "kind": "layer"
+  },
+  "watch_0317": {
+    "file": "watch_0317.webp",
+    "w": 900,
+    "h": 640,
+    "alpha": false,
+    "kind": "plate"
   },
   "window_city": {
     "file": "window_city.webp",
