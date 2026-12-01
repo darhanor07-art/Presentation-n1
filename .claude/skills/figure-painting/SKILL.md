@@ -159,3 +159,11 @@ Measure like Proko: units, plumb lines, angles, negative shapes, **big to small*
 
 Common failures seen in our earlier assets (and the rule that fixes them): helmet hair → A9; head floating without a neck → A3/A4;
 box-shaped coat hem → A5 hems; stiff symmetric standing figure → A2; outlines everywhere → A7/A8 (shadow shapes); unreadable figure → A6.
+
+## D. Working implementation
+`manhwa-rain/paint/figure.js` (`window.FK`) implements part B: `FK.pose` (head-unit landmarks, contrapposto, plumb line),
+`FK.mannequin` / `FK.silhouette`, garments (`FK.raincoat`, `FK.longCoat`, `FK.boots`, …), `FK.paintFigure` (light-direction shading,
+fold valleys/ridges, PVC specular, rim light = form minus itself shifted AWAY from the light, contact shadow), `FK.reflect`,
+`FK.crowdFigure` (head on the horizon). Demo: key `study_figures` in `paint/scenes/study_figures.js`;
+result `references/study_figures.jpg`, before/after vs the first manhwa figures `references/before_after.jpg`.
+Known weak spots to improve next: hands (still mittens), Sanzhar's hair/face mass, slightly regular hem lobes.

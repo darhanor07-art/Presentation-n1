@@ -109,7 +109,7 @@
     });
     // head
     const hT = (o.headTilt || 0) * D, nod = o.nod || 0;
-    const headC = (() => { const v = rotv([0, -(.92 - .12 * nod) * s], hT); return [pit[0] + v[0] + (o.headShift || 0) * s, pit[1] + v[1]]; })();
+    const headC = (() => { const v = rotv([0, -(.88 - .14 * nod) * s], hT); return [pit[0] + v[0] + (o.headShift || 0) * s, pit[1] + v[1]]; })();
     const nape = (() => { const v = rotv([0, (g === 'f' ? .27 : .3) * s], hT); return [headC[0] + v[0], headC[1] + v[1]]; })();
     const pose = { s, heads, g, view, sw, G, X, top, thS, thH, pit, pel, chest, waist, hipJ, shJ, spineH, C, B, thv, arms, headC, headTilt: hT, nod, nape, pitD, crotch, kneeD, ankD,
       J: { wHip, fHip, kneeW, kneeF, ankW, ankF, shL, shR }, legs: sw === 1 ? { R: { hip: wHip, knee: kneeW, ank: ankW, weight: true }, L: { hip: fHip, knee: kneeF, ank: ankF } } : { L: { hip: wHip, knee: kneeW, ank: ankW, weight: true }, R: { hip: fHip, knee: kneeF, ank: ankF } } };
@@ -124,7 +124,7 @@
     const pit = P2(-.02, 1.42), hipW = P2(.02, hipJd);
     const headC = P2(.2 + .06 * curve, .5), nape = P2(-.08 + .2, .78), neckBase = P2(-.12, 1.28);
     const shJ = P2(-.04, 1.62), ankW = P2(0, ankD), kneeW = P2(.03, kneeD), hipF = P2(.02, hipJd);
-    const kneeF = P2(.42, kneeD - .05), ankF = P2(-.34, ankD - .08);
+    const kneeF = P2(.3, kneeD - .06), ankF = P2(-.28, ankD - .24);
     const Lu = 1.2 * s, Lf = 1.1 * s, a1 = ang(o.armU === undefined ? 6 : o.armU), a2 = ang(o.armF === undefined ? 14 : o.armF);
     const el = [shJ[0] + a1[0] * Lu, shJ[1] + a1[1] * Lu], wr = [el[0] + a2[0] * Lf, el[1] + a2[1] * Lf];
     return { s, heads, g, view: 'side', G, X, top, pit, hipW, headC, nape, neckBase, shJ, ankW, kneeW, hipF, kneeF, ankF, el, wr, fd: nrm([wr[0] - el[0], wr[1] - el[1]]), P2, crotch, kneeD, ankD, curve,
@@ -151,7 +151,7 @@
     ['L', 'R'].forEach((k) => {
       const lg = pose.legs[k], hip = lg.hip, kn = lg.knee, an = lg.ank, out = k === 'L' ? -1 : 1, tr = f ? 1 : 1.05;
       const th = along(hip, kn, .38), sh2 = along(kn, an, .3), sh3 = along(kn, an, .72);
-      push('leg' + k, limb([hip, th, kn, sh2, sh3, an], [.34 * s * tr, .32 * s * tr, .21 * s, .22 * s, .14 * s, .1 * s], { steps: 5 }));
+      push('leg' + k, limb([hip, th, kn, sh2, sh3, an], [.4 * s * tr, .36 * s * tr, .22 * s, .235 * s, .15 * s, .105 * s], { steps: 5 }));
       push('knee' + k, ell(kn[0], kn[1], .2 * s, .2 * s), 'sph');
       const fy = pose.G;
       if (pose.view === 'back') push('foot' + k, limb([[an[0], an[1]], [an[0] + out * .02 * s, fy - .1 * s]], [.11 * s, .16 * s]));
@@ -160,14 +160,13 @@
     // torso: ribcage egg, pelvis bowl, waist, shoulder bar, trapezius, neck, head
     const B = pose.B, hw = f ? 1 : 1.28;
     const rib = [[-.02, 0], [.05, -.34 * hw], [.3, -.58 * hw], [.65, -.66 * hw], [1.0, -.6 * hw], [1.28, -.48 * hw], [1.42, -.3 * hw], [1.45, 0]];
-    const pelv = f ? [[1.38, 0], [1.42, -.42], [1.7, -.72], [2.0, -.78], [2.3, -.64], [2.5, -.34], [2.56, 0]] : [[1.38, 0], [1.42, -.42], [1.7, -.62], [2.0, -.68], [2.3, -.56], [2.5, -.3], [2.56, 0]];
+    const pelv = f ? [[1.38, 0], [1.42, -.42], [1.65, -.7], [1.9, -.77], [2.1, -.64], [2.24, -.32], [2.28, 0]] : [[1.38, 0], [1.42, -.4], [1.65, -.62], [1.9, -.68], [2.1, -.56], [2.24, -.28], [2.28, 0]];
     const symm = (list) => { const l = list.map(([v, u]) => B(v, u)), r = list.slice().reverse().map(([v, u]) => B(v, -u)); return l.concat(r); };
     push('pelvis', sm(symm(pelv), 5), 'box');
     push('waist', limb([B(1.0, 0), B(1.5, 0), B(1.9, 0)], [.42 * s * hw, .4 * s * hw, .5 * s * hw]), 'cyl');
     push('ribcage', sm(symm(rib), 5), 'sph');
-    const trap = [[-.5, -.2], [-.3, -.32], [-.06, -.5], [.1, -.6], [.34, -.6]];
-    push('trapezius', sm(symm(trap.concat([[.4, 0]])), 5));
-    push('shoulders', limb([pose.J.shL, pose.J.shR], [.17 * s * hw, .17 * s * hw]), 'cyl');
+    const trap = [[-.34, -.2 * hw], [-.22, -.3 * hw], [-.08, -.46 * hw], [.03, -.6 * hw], [.1, -.64 * hw]];
+    push('trapezius', sm(symm(trap.concat([[.45, 0]])), 5));
     // neck: from behind the skull to the trapezius slope
     const nr = (f ? .21 : .27) * s; push('neck', limb([B(.02, 0), along(B(.02, 0), pose.nape, .6), pose.nape], [nr * 1.15, nr, nr * .95]), 'cyl');
     push('head', headPts(pose.headC, s, pose.headTilt, pose.view, pose.nod), 'sph');
@@ -184,14 +183,14 @@
   function sideMannequin(p, push, parts) {
     const s = p.s, f = p.g === 'f', P2 = p.P2, G = p.G, X = p.X, kk = f ? 1 : 1.2, cv = p.curve;
     // legs (weight leg straight, free leg bent)
-    const leg = (hip, kn, an, back) => { const th = along(hip, kn, .4), c1 = along(kn, an, .3), c2 = along(kn, an, .72); push('leg', limb([hip, th, kn, c1, c2, an], [.38 * s * kk, .34 * s * kk, .2 * s, .22 * s, .14 * s, .1 * s], { steps: 5 })); };
+    const leg = (hip, kn, an) => { const th = along(hip, kn, .4), c1 = along(kn, an, .3), c2 = along(kn, an, .72); push('leg', limb([hip, th, kn, c1, c2, an], [.42 * s * kk, .37 * s * kk, .22 * s, .235 * s, .15 * s, .105 * s], { steps: 5 })); };
     leg(p.hipF, p.kneeF, p.ankF); leg(p.hipW, p.kneeW, p.ankW);
-    const foot = (an, lift) => { const toe = [an[0] + .78 * s, G - .02 * s - lift * .3], heel = [an[0] - .22 * s, G - .06 * s - lift]; push('foot', limb([[an[0] - .05 * s, an[1]], [an[0] + .1 * s, G - .12 * s - lift * .6], toe], [.12 * s, .16 * s, .08 * s], { steps: 4 })); push('heel', ell(heel[0] + .06 * s, heel[1] - .02 * s, .13 * s, .13 * s), 'sph'); };
-    foot(p.ankW, 0); foot(p.ankF, .25 * s);
+    const foot = (a, hy) => push('foot', orient(L.smooth([[a[0] - .16 * s, a[1] - .03 * s], [a[0] + .14 * s, a[1] - .02 * s], [a[0] + .5 * s, G - .15 * s - (G - hy) * .45], [a[0] + .84 * s, G - .06 * s], [a[0] + .92 * s, G - .01 * s], [a[0] + .66 * s, G + .005 * s], [a[0] - .06 * s, hy], [a[0] - .2 * s, hy - .1 * s]], true, 5)));
+    foot(p.ankF, G - .22 * s); foot(p.ankW, G);
     // torso: ribcage tilted back, pelvis tilted forward (S-curve)
     const rc = P2(-.1 * cv - .02, 2.02), pc = P2(.0 + .02 * cv, 3.3);
     push('pelvis', ell(pc[0], pc[1], .5 * s, .55 * s, (10 * cv) * D), 'box');
-    push('glute', ell(P2(-.36, 3.5)[0], P2(-.36, 3.5)[1], .36 * s * (f ? 1 : .8), .4 * s, 0), 'sph');
+    push('glute', ell(P2(-.3, 3.45)[0], P2(-.3, 3.45)[1], .3 * s * (f ? 1 : .8), .36 * s, 0), 'sph');
     push('waist', limb([P2(-.06, 2.2), P2(-.04, 2.75), P2(-.0, 3.1)], [.42 * s, .38 * s, .44 * s]));
     push('ribcage', ell(rc[0], rc[1], .52 * s * kk, .9 * s, (-9 * cv) * D), 'sph');
     if (f) push('bust', ell(P2(.36, 2.0)[0], P2(.36, 2.0)[1], .26 * s, .26 * s), 'sph');
@@ -237,7 +236,7 @@
       let sg = 0; for (let i = 1; i < pts.length; i++) { const t = nrm([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]); sg += (-t[1]) * d[0] + t[0] * d[1]; } sg = sg >= 0 ? 1 : -1;
       val.fillStyle = L.rgba(P_.deep, fd.a === undefined ? .6 : fd.a); fillPoly(val, taper(pts, w, prof, 0));
       rid.fillStyle = L.rgba(L.mix(P_.lit, Lt.color, .35), (fd.ra === undefined ? .4 : fd.ra)); fillPoly(rid, taper(pts, w * .75, prof, sg * w * .7));
-      if (gl) { spec.fillStyle = L.rgba('#fffbe0', gl * (fd.ra === undefined ? .4 : fd.ra) * 1.7); fillPoly(spec, taper(pts, w * .22, prof, sg * w * .75)); }
+      if (gl) { spec.fillStyle = L.rgba('#fffbe0', gl * (fd.ra === undefined ? .4 : fd.ra) * 2.6); fillPoly(spec, taper(pts, w * .3, prof, sg * w * .72)); }
     });
     c.save(); c.clip(f.path);
     L.blit(c, val, { blur: f.foldSoft === undefined ? s * .018 : f.foldSoft });
@@ -363,10 +362,10 @@
   FK.hemMaker = hemMaker;
 
   FK.legs = function (pose, o = {}) {
-    const s = pose.s, forms = [], col = o.col || TIGHTS, k0 = pose.g === 'f' ? 1 : 1.12;
+    const s = pose.s, forms = [], col = o.col || TIGHTS, k0 = pose.g === 'f' ? 1.06 : 1.2;
     ['L', 'R'].forEach((k) => {
       const lg = pose.legs[k], hip = lg.hip, kn = lg.knee, an = lg.ank, th = along(hip, kn, .38), sh2 = along(kn, an, .3), sh3 = along(kn, an, .72);
-      forms.push({ id: 'leg' + k, pts: limb([hip, th, kn, sh2, sh3, an], [.31 * s * k0, .29 * s * k0, .2 * s * k0, .2 * s * k0, .13 * s, .1 * s], { steps: 5 }), kind: 'cyl', col, mat: 'cloth', z: lg.weight ? 11 : 10, rim: o.rim === undefined ? .8 : o.rim, gloss: o.gloss || 0 });
+      forms.push({ id: 'leg' + k, pts: limb([hip, th, kn, sh2, sh3, an], [.33 * s * k0, .3 * s * k0, .2 * s * k0, .21 * s * k0, .14 * s * k0, .1 * s * k0], { steps: 5 }), kind: 'cyl', col, mat: 'cloth', z: lg.weight ? 11 : 10, rim: o.rim === undefined ? .8 : o.rim, gloss: o.gloss || 0 });
     });
     return forms;
   };
@@ -404,7 +403,7 @@
     folds.push({ type: 'zig', pts: [B(1.2, -.68), B(1.28, -.4), B(1.22, -.15)], w: .045, a: .35, ra: .2 }); folds.push({ type: 'zig', pts: [B(1.3, .7), B(1.22, .42), B(1.34, .2)], w: .05, a: .35, ra: .2 });
     folds.push({ type: 'seam', pts: [B(.3, 0), B(1.2, .01), B(2.2, 0), B(hem.f(0) - .03, 0)], w: .028, a: .55, ra: .15 });
     folds.push({ type: 'seam', pts: [B(.52, -.7), B(.64, -.3), B(.6, .3), B(.5, .7)], w: .022, a: .4, ra: .12 });
-    forms.push({ id: 'coat', pts: bodyPts, kind: 'cyl', col, mat: 'pvc', gloss: .55, z: 20, rim: 1, folds, core: .5 });
+    forms.push({ id: 'coat', pts: bodyPts, kind: 'cyl', col, mat: 'pvc', gloss: .6, z: 20, rim: 1, folds, core: .5, soft: .09 });
     // sleeves (cap tucked under the yoke), zigzag at the elbow, cuff
     ['L', 'R'].forEach((k) => {
       const a = pose.arms[k], sd = k === 'L' ? -1 : 1, el = a.el, wr = a.wr, sh = [a.sh[0] - sd * .04 * s, a.sh[1] - .06 * s];
@@ -436,14 +435,15 @@
     const bodyPts = sm(left.map(([v, u]) => B(v, u)).concat(hemPts.map(([v, u]) => B(v, u))).concat(left.slice().reverse().map(([v, u]) => B(v, -u))), 4);
     const folds = [];
     for (let k = 1; k < n; k++) { const bk = hem.b[k], v0 = 1.6 + rnd() * .7; folds.push({ type: 'pipe', pts: [B(v0, bk * (.3 + rnd() * .3)), B((v0 + hemV) / 2 + .2, bk * (.72 + rnd() * .15) + (rnd() - .5) * .08), B(hem.f(bk) - .03, bk)], w: .08 + rnd() * .09, a: .6, ra: .18, ink: true }); }
-    for (let k = 0; k < n; k++) { const uc = hem.centre(k), e = hem.f(uc), v0 = 1.9 + rnd() * .6; folds.push({ type: 'pipe', pts: [B(v0, uc * .55), B((v0 + e) / 2, uc * .9), B(e - .05, uc)], w: .12 + rnd() * .06, a: .04, ra: .4 }); }
+    for (let k = 0; k < n; k++) { const uc = hem.centre(k), e = hem.f(uc), v0 = 1.9 + rnd() * .6; folds.push({ type: 'pipe', pts: [B(v0, uc * .55), B((v0 + e) / 2, uc * .9), B(e - .05, uc)], w: .12 + rnd() * .06, a: .04, ra: .2 }); }
     [-1, 1].forEach((sd) => {
       const pk0 = B(2.05, sd * .66); folds.push({ type: 'drop', pts: [pk0, B(1.8, sd * .46), B(1.5, sd * .26)], w: .07, a: .45, ra: .25 }); folds.push({ type: 'drop', pts: [pk0, B(1.82, sd * .6), B(1.55, sd * .56)], w: .06, a: .4, ra: .2 }); folds.push({ type: 'drop', pts: [pk0, B(2.3, sd * .56), B(2.7, sd * .47)], w: .08, a: .4, ra: .2 });
     });
     folds.push({ type: 'seam', pts: [B(.45, .005), B(1.3, .02), B(2.3, .01), B(hem.f(0) - .02, .0)], w: .03, a: .8, ra: .1 });
     folds.push({ type: 'zig', pts: [B(1.38, -.72), B(1.45, -.3), B(1.4, 0), B(1.45, .3), B(1.38, .72)], w: .06, a: .5, ra: .2 }); // waist crease
     const placket = (c) => { c.fillStyle = 'rgba(0,0,0,.55)'; };
-    forms.push({ id: 'coat', pts: bodyPts, kind: 'cyl', col, mat, gloss: 0, z: 20, rim: 1, folds, core: .5, details: (c, f) => {
+    forms.push({ id: 'coat', pts: bodyPts, kind: 'cyl', col, mat, gloss: 0, z: 20, rim: 1, folds, core: .5, soft: .08, details: (c, f) => {
+      { const hy = B(hemV, 0)[1], g2 = c.createLinearGradient(0, hy - 1.1 * s, 0, hy + .15 * s); g2.addColorStop(0, 'rgba(255,205,150,0)'); g2.addColorStop(1, 'rgba(255,205,150,.2)'); c.fillStyle = g2; c.fillRect(0, hy - 1.1 * s, c.fw, 1.3 * s); }
       c.save(); c.fillStyle = 'rgba(2,3,6,.55)'; c.beginPath(); [B(.3, -.03), B(.3, .03), B(hem.f(.04), .09), B(hem.f(-.04) , -.09)].forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.fill(); c.restore();
       [.7, 1.05, 1.4].forEach((v, i) => { const p = B(v, .12 * (i ? 1 : 1)); c.fillStyle = 'rgba(0,0,0,.7)'; c.beginPath(); c.arc(p[0], p[1], .045 * s, 0, 7); c.fill(); c.fillStyle = 'rgba(170,190,215,.25)'; c.beginPath(); c.arc(p[0] - .012 * s, p[1] - .014 * s, .016 * s, 0, 7); c.fill(); });
     } });
@@ -456,45 +456,56 @@
       const a = pose.arms[k], sd = k === 'L' ? -1 : 1, sh = [a.sh[0] - sd * .03 * s, a.sh[1] - .05 * s], el = a.el, wr = a.wr, ad = nrm([el[0] - sh[0], el[1] - sh[1]]), nn = [-ad[1], ad[0]], zf = [];
       for (let i = 0; i < 3; i++) { const dy = (i - .7) * .18 * s; zf.push({ type: 'zig', pts: [[el[0] - nn[0] * .3 * s + ad[0] * dy, el[1] - nn[1] * .3 * s + ad[1] * dy], [el[0] + ad[0] * (dy + .1 * s), el[1] + ad[1] * (dy + .1 * s)], [el[0] + nn[0] * .3 * s + ad[0] * dy, el[1] + nn[1] * .3 * s + ad[1] * dy]], w: .06, a: .5, ra: .3 }); }
       const fa = nrm([wr[0] - el[0], wr[1] - el[1]]); for (let i = 0; i < 2; i++) { const p = along(el, wr, .5 + i * .22); zf.push({ type: 'zig', pts: [[p[0] - .26 * s * (-fa[1]), p[1] - .26 * s * fa[0]], [p[0] + fa[0] * .08 * s, p[1] + fa[1] * .08 * s], [p[0] + .26 * s * (-fa[1]), p[1] + .26 * s * fa[0]]], w: .05, a: .4, ra: .25 }); }
-      forms.push({ id: 'sleeve' + k, pts: limb([sh, along(sh, el, .5), el, along(el, wr, .5), [wr[0] + fa[0] * .04 * s, wr[1] + fa[1] * .04 * s]], [.27 * s, .28 * s, .26 * s, .24 * s, .21 * s], { steps: 5 }), kind: 'cyl', col, mat, z: 30, rim: 1, folds: zf, core: .45 });
+      forms.push({ id: 'sleeve' + k, pts: limb([sh, along(sh, el, .5), el, along(el, wr, .5), [wr[0] + fa[0] * .04 * s, wr[1] + fa[1] * .04 * s]], [.27 * s, .28 * s, .26 * s, .24 * s, .21 * s], { steps: 5 }), kind: 'cyl', col, mat, z: 30, rim: 1, folds: zf, core: .45, soft: .07 });
     });
     return forms;
   };
 
   // front-view head in deep shadow (backlit): hair crown catches the rim light
   FK.headFront = function (pose, o = {}) {
-    const s = pose.s, hc = pose.headC, nod = pose.nod, forms = [], skin = o.skin || { lit: '#5b4545', mid: '#2b2024', dark: '#0e0b0e', deep: '#050405' }, hair = o.hair || { lit: '#2b3342', mid: '#0f131b', dark: '#05070a', deep: '#000' };
+    const s = pose.s, hc = pose.headC, nod = pose.nod, forms = [], skin = o.skin || { lit: '#7a6262', mid: '#3a2b2f', dark: '#120d10', deep: '#050405' }, hair = o.hair || { lit: '#2b3342', mid: '#0f131b', dark: '#05070a', deep: '#000' };
     const Hh = (u, w) => { const p = rotv([u * s, w * s], pose.headTilt); return [hc[0] + p[0], hc[1] + p[1]]; };
     forms.push({ id: 'neck', pts: limb([pose.B(.1, 0), pose.nape], [.27 * s, .25 * s], { steps: 3 }), kind: 'cyl', col: skin, mat: 'skin', z: 25, rim: .3 });
     forms.push({ id: 'earL', pts: ell(...Hh(-.38, .06), .06 * s, .11 * s, pose.headTilt), kind: 'sph', col: skin, mat: 'skin', z: 36, rim: .5 });
     forms.push({ id: 'earR', pts: ell(...Hh(.38, .06), .06 * s, .11 * s, pose.headTilt), kind: 'sph', col: skin, mat: 'skin', z: 36, rim: .5 });
     forms.push({ id: 'head', pts: headPts(hc, s, pose.headTilt, 'front', nod), kind: 'sph', col: skin, mat: 'skin', z: 37, rim: .7, core: .5, details: (c) => {
-      c.fillStyle = 'rgba(0,0,0,.5)'; const be = Hh(0, -.02 + .05 * nod); c.beginPath(); c.ellipse(be[0], be[1], .3 * s, .06 * s, pose.headTilt, 0, 7); c.fill(); // brow / eye socket band
+      const be = Hh(0, .0 + .05 * nod); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(be[0], be[1], .28 * s, .045 * s, pose.headTilt, 0, 7); c.fill(); // brow shadow plane
       const nz = Hh(.02, .17); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(nz[0] + .03 * s, nz[1], .05 * s, .1 * s, pose.headTilt, 0, 7); c.fill();
       const mo = Hh(0, .31); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(mo[0], mo[1], .1 * s, .022 * s, pose.headTilt, 0, 7); c.fill();
     } });
     const dn = .07 * nod;
-    const hp = sm([Hh(-.42, .02), Hh(-.48, -.3), Hh(-.4, -.64), Hh(-.12, -.83), Hh(.2, -.79), Hh(.43, -.58), Hh(.49, -.26), Hh(.42, .02), Hh(.37, -.1 + dn), Hh(.23, -.2 + dn), Hh(.12, -.09 + dn), Hh(-.02, -.25 + dn), Hh(-.14, -.1 + dn), Hh(-.27, -.22 + dn), Hh(-.35, -.06)], 5);
-    const hl = [[-.3, -.72, -.4, -.45, -.4, -.22], [-.05, -.8, -.12, -.5, -.1, -.26], [.15, -.78, .22, -.5, .3, -.28], [.32, -.66, .42, -.42, .43, -.12], [-.4, -.5, -.46, -.3, -.43, -.05]].map((q) => ({ type: 'pipe', pts: [Hh(q[0], q[1]), Hh(q[2], q[3]), Hh(q[4], q[5] + dn)], w: .07, a: .4, ra: .6 }));
+    const hp = sm([Hh(-.39, .1), Hh(-.44, -.2), Hh(-.4, -.48), Hh(-.24, -.68), Hh(-.04, -.76), Hh(.08, -.86), Hh(.2, -.73), Hh(.36, -.62), Hh(.43, -.36), Hh(.41, 0), Hh(.4, .14), Hh(.34, .0 + dn), Hh(.25, -.15 + dn), Hh(.1, -.24 + dn), Hh(-.06, -.2 + dn), Hh(-.2, -.3 + dn), Hh(-.33, -.14 + dn), Hh(-.35, 0)], 4);
+    const hl = [[-.3, -.7, -.4, -.48, -.4, -.22], [-.03, -.78, -.14, -.52, -.16, -.3], [.2, -.74, .28, -.5, .36, -.28]].map((q) => ({ type: 'pipe', pts: [Hh(q[0], q[1]), Hh(q[2], q[3]), Hh(q[4], q[5] + dn)], w: .1, a: .12, ra: .35 }));
     forms.push({ id: 'hair', pts: hp, kind: 'sph', col: hair, mat: 'hair', gloss: .5, z: 38, rim: 1.5, folds: hl, core: .4 });
     return forms;
   };
 
   FK.shoes = function (pose, o = {}) {
     const s = pose.s, forms = [], col = o.col || { lit: '#2c3646', mid: '#0e131b', dark: '#030406', deep: '#000' };
-    ['L', 'R'].forEach((k) => { const lg = pose.legs[k], an = lg.ank, out = k === 'L' ? -1 : 1, footY = an[1] + (pose.heads - pose.ankD) * s;
-      forms.push({ id: 'shoe' + k, pts: sm([[an[0] - .17 * s, an[1] - .02 * s], [an[0] - .22 * s, footY - .16 * s], [an[0] + out * .05 * s - .27 * s, footY - .05 * s], [an[0] + out * .06 * s - .24 * s, footY + .03 * s], [an[0] + out * .06 * s + .24 * s, footY + .03 * s], [an[0] + out * .05 * s + .27 * s, footY - .05 * s], [an[0] + .22 * s, footY - .16 * s], [an[0] + .17 * s, an[1] - .02 * s]], 4), kind: 'cyl', col, mat: 'leather', gloss: .9, z: lg.weight ? 13 : 12, rim: 1, core: .3 }); });
+    ['L', 'R'].forEach((k) => { const lg = pose.legs[k], an = lg.ank, out = k === 'L' ? -1 : 1, footY = an[1] + (pose.heads - pose.ankD) * s, cx = an[0] + out * .07 * s, my = (an[1] + footY) / 2;
+      forms.push({ id: 'shoe' + k, pts: sm([[an[0] - .15 * s, an[1]], [an[0] - .18 * s, my - .02 * s], [cx - .22 * s, footY - .08 * s], [cx - .2 * s, footY + .02 * s], [cx + .2 * s, footY + .02 * s], [cx + .22 * s, footY - .08 * s], [an[0] + .18 * s, my - .02 * s], [an[0] + .15 * s, an[1]]], 4), kind: 'cyl', col, mat: 'leather', gloss: .6, z: lg.weight ? 13 : 12, rim: .45, core: .3,
+        details: (c) => { c.fillStyle = 'rgba(190,210,235,.28)'; c.beginPath(); c.ellipse(cx, footY - .08 * s, .12 * s, .035 * s, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(an[0] - .4 * s, footY - .03 * s, .8 * s, .08 * s); } });
+    });
     return forms;
   };
   FK.collar = function (pose, o = {}) {
     const B = pose.B, s = pose.s, col = o.col, forms = [];
-    [-1, 1].forEach((sd) => forms.push({ id: 'collar' + sd, pts: sm([B(.12, sd * .12), B(-.12, sd * .26), B(-.36, sd * .24), B(-.4, sd * .38), B(-.1, sd * .44), B(.26, sd * .38), B(.3, sd * .14)], 4), kind: 'cyl', col, mat: 'wool', z: 27, rim: 1, core: .5 }));
+    forms.push({ id: 'collarBack', pts: sm([B(-.05, -.44), B(-.4, -.36), B(-.56, -.12), B(-.58, .1), B(-.4, .36), B(-.05, .44), B(.3, .3), B(.3, -.3)], 4), kind: 'cyl', col: { lit: col.mid, mid: col.dark, dark: col.deep, deep: '#000' }, mat: 'wool', z: 24, rim: .8, core: .3 });
+    forms.push({ id: 'shirt', pts: sm([B(-.34, -.3), B(-.3, .3), B(.2, .22), B(.5, .05), B(.5, -.05), B(.2, -.22)], 3), kind: 'cyl', col: { lit: '#26303f', mid: '#10161f', dark: '#05080c', deep: '#000' }, mat: 'cloth', z: 26, rim: .3, core: .5 });
+    [-1, 1].forEach((sd) => forms.push({ id: 'collar' + sd, pts: sm([B(.14, sd * .1), B(-.05, sd * .22), B(-.28, sd * .26), B(-.34, sd * .38), B(-.08, sd * .46), B(.26, sd * .4), B(.3, sd * .14)], 4), kind: 'cyl', col, mat: 'wool', z: 27, rim: 1, core: .5, soft: .05 }));
     return forms;
   };
   FK.pocketFlaps = function (pose, o = {}) {
     const s = pose.s, forms = [];
     ['L', 'R'].forEach((k) => { const a = pose.arms[k]; if (!a.pocket) return; const sd = k === 'L' ? -1 : 1, w = a.wr; forms.push({ id: 'pocket' + k, pts: ell(w[0] - sd * .04 * s, w[1] + .03 * s, .1 * s, .27 * s, sd * -.55), kind: 'box', col: { lit: '#020305', mid: '#020305', dark: '#020305', deep: '#000' }, mat: 'wool', z: 35, rim: 0, flat: true }); });
     return forms;
+  };
+
+  // flyaway strands around the crown/fringe (polylines) for a final pencil pass
+  FK.hairStrands = function (pose, seed, n = 9) {
+    const r = L.rng(seed || 4), s = pose.s, hc = pose.headC, out = [];
+    for (let i = 0; i < n; i++) { const a = (-165 + 150 * (i + r() * .6) / n) * D, R0 = (.46 + r() * .18) * s, R1 = R0 + (.1 + r() * .16) * s, cu = (r() - .5) * .5, p0 = [hc[0] + cos(a) * R0 * .9, hc[1] + sin(a) * R0 * 1.15 * .85], p1 = [hc[0] + cos(a + cu * .5) * (R0 + R1) / 2 * .9, hc[1] + sin(a + cu * .5) * (R0 + R1) / 2 * 1.0], p2 = [hc[0] + cos(a + cu) * R1 * .9, hc[1] + sin(a + cu) * R1 * 1.0]; out.push([p0, p1, p2]); }
+    return out;
   };
 
   /* =========================== CROWD =========================== */
@@ -510,7 +521,7 @@
     const legCol = L.mix(col, '#000', .35); c.fillStyle = legCol;
     [[-1, walk], [1, -walk]].forEach(([sd, w]) => { const hip = [x0 + sd * .3 * hu, Y(4.4)], ank = [x0 + sd * (.32 + w * .6) * hu, Y(7.15 - Math.max(0, w) * .5)]; c.beginPath(); FK_poly(c, limb([hip, along(hip, ank, .5), ank], [.28 * hu, .24 * hu, .15 * hu], { steps: 3 })); c.fill(); c.beginPath(); c.ellipse(ank[0] + sd * .05 * hu, ank[1] + .08 * hu, .22 * hu, .09 * hu, 0, 0, 7); c.fill(); });
     // coat
-    const g = c.createLinearGradient(x0 - .8 * hu, 0, x0 + .8 * hu, 0); const lit = L.mix(col, o.lamp || '#9fb6d0', .22);
+    const g = c.createLinearGradient(x0 - .8 * hu, 0, x0 + .8 * hu, 0); const lit = L.mix(col, o.lamp || '#9fb6d0', .14);
     g.addColorStop(0, o.lampSide < 0 ? lit : L.mix(col, '#000', .25)); g.addColorStop(.5, col); g.addColorStop(1, o.lampSide < 0 ? L.mix(col, '#000', .25) : lit);
     c.fillStyle = g; c.beginPath(); FK_poly(c, body); c.fill();
     if (o.accent) { c.fillStyle = L.rgba('#000', .18); c.beginPath(); c.moveTo(x0, Y(1.3)); c.lineTo(x0 + .03 * hu, Y(4.7)); c.lineWidth = hu * .05; c.strokeStyle = c.fillStyle; c.stroke(); }

@@ -5,8 +5,8 @@
    Not a manhwa asset: written to assets/_review only in --quick mode; never part of the manifest. */
 (function () {
   const P = PAINT, L = P.lib, W = 1080, H = 1512;
-  const MEREY = { s: 62, heads: 7.25, view: 'back', gender: 'f', weightLeg: 'L', hipTilt: 9, shoulderTilt: 6, headTilt: -4, lean: .04, stride: 1.05, arms: { L: { u: -9, f: -4 }, R: { u: 15, f: 8 } } };
-  const SANZH = { s: 60, heads: 8, view: 'front', gender: 'm', weightLeg: 'L', hipTilt: 6, shoulderTilt: 5, headTilt: 6, nod: .7, lean: .06, stride: .8, arms: { L: 'pockets', R: 'pockets' } };
+  const MEREY = { s: 62, heads: 7.25, view: 'back', gender: 'f', weightLeg: 'L', hipTilt: 10, shoulderTilt: 7, headTilt: -5, lean: .05, stride: 1.1, arms: { L: { u: -8, f: -3 }, R: { u: 17, f: 10 } } };
+  const SANZH = { s: 60, heads: 8, view: 'front', gender: 'm', weightLeg: 'L', hipTilt: 8, shoulderTilt: 6, headTilt: 8, nod: .7, lean: .1, stride: .85, arms: { L: 'pockets', R: 'pockets' } };
   const COAT = { lit: '#34455c', mid: '#121a27', dark: '#05080d', deep: '#000' };
   const TROUSER = { lit: '#1c2634', mid: '#0b1017', dark: '#030507', deep: '#000' };
 
@@ -24,6 +24,8 @@
     c.save(); c.font = `${o.w || 600} ${o.size || 17}px CG`; c.fillStyle = o.color || 'rgba(196,210,224,.8)'; c.textAlign = o.align || 'left'; c.textBaseline = 'alphabetic';
     if ('letterSpacing' in c) c.letterSpacing = (o.ls === undefined ? 1 : o.ls) + 'px'; c.fillText(str, x, y); c.restore();
   };
+  const drizzle = (ctx, r, n, seed, o = {}) => { const rr = L.rng(seed), a = (o.ang === undefined ? 10 : o.ang) * Math.PI / 180; ctx.save(); ctx.beginPath(); ctx.rect(r[0], r[1], r[2] - r[0], r[3] - r[1]); ctx.clip(); ctx.lineCap = 'round';
+    for (let i = 0; i < n; i++) { const x = r[0] + rr() * (r[2] - r[0]), y = r[1] + rr() * (r[3] - r[1]), l = (o.len || 50) * (.5 + rr()); ctx.strokeStyle = L.rgba(o.color || '#d6e2f0', (o.a || .2) * (.4 + rr() * .8)); ctx.lineWidth = (o.w || .9) * (.6 + rr() * .8); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.sin(a) * l, y + Math.cos(a) * l); ctx.stroke(); } ctx.restore(); };
   const pencil = (ctx, lines, o = {}) => L.paint(ctx, (b, rnd) => { lines.forEach((l) => L.ink(b, l, { brush: o.brush || 'pen', color: '#000', w: o.w || .5, rnd, gap: o.gap === undefined ? .12 : o.gap, wig: o.wig === undefined ? .6 : o.wig, chunk: o.chunk || [40, 160] })); }, { seed: o.seed || 3, mode: 'mask', color: o.color || '#9fb4ca', alpha: o.alpha === undefined ? .4 : o.alpha, gain: o.gain || 1.8 });
 
   P.register('study_figures', { w: W, h: H, seed: 9100, kind: 'plate' }, async (k) => {
@@ -59,7 +61,7 @@
     // landmark ticks on the front figure
     const lm = pF.lm;
     [['иек', lm.chin], ['кеуде', lm.bust], ['кіндік', lm.navel], ['жамбас', lm.crotch], ['тізе', lm.knee]].forEach(([t, y]) => { text(sheet, t, 34, y - 3, { size: 14, color: 'rgba(214,226,238,.7)' }); });
-    pencil(sheet, [[lm.chin, lm.bust, lm.navel, lm.crotch, lm.knee].map((y) => [[84, y], [100, y]])][0], { seed: 24, alpha: .6, w: .7, gap: 0 });
+    pencil(sheet, [[lm.chin, lm.bust, lm.navel, lm.crotch, lm.knee].map((y) => [[84, y], [150, y]])][0], { seed: 24, alpha: .6, w: .7, gap: 0 });
     text(sheet, 'Пропорция (бас бірлігі)', 40, 572, { size: 20, w: 700, color: 'rgba(222,232,242,.88)', ls: 1.4 });
 
     /* =============== ROW 2 =============== */
@@ -83,7 +85,7 @@
       casts: [{ from: 'hood', onto: 'coat', dist: .16, a: .5, color: '#3a2506' }, { from: 'sleeveL', onto: 'coat', dist: .1, a: .4, color: '#3a2506' }, { from: 'sleeveR', onto: 'coat', dist: .1, a: .4, color: '#3a2506' }] });
     FK.reflect(cM, G1, { len: 105, amp: 3.5, alpha: .8 });
     L.blit(sheet, cM, { x: 30, y: oy2, w: 360, h: 620 });
-    clipPanel(ax0, ax1, () => { L.rain(sheet, { n: 90, ang: 10, len: [30, 80], color: '#cfdbe8', alpha: .22, rect: { x0: ax0, y0: PT, x1: ax1, y1: PB }, seed: 61 }); });
+    drizzle(sheet, [ax0, PT, ax1, PB], 120, 61, { a: .22, len: 55 });
     frame(ax0, ax1);
     text(sheet, 'Мерей — артынан', ax0 + 14, PB - 12, { size: 20, w: 700 });
 
@@ -100,10 +102,12 @@
     const san = buildSanzhar(SANZH.s, 180, G1, 3);
     const cS = L.layer(360, 620);
     FK.paintFigure(cS, san.forms, { light: { dir: [-.45, -1], color: '#ffd29a', amb: '#26364c' }, s: SANZH.s, seed: 6, contact: contactOf(san.pose), rim: { w: .05, color: '#ffd9a0', lo: .1, hi: .55, a: 1 }, creases: { a: .35, light: '#9db5d0', la: .18 },
-      casts: [{ from: 'head', onto: 'neck', dist: .1, a: .7 }, { from: 'sleeveL', onto: 'coat', dist: .1, a: .5 }, { from: 'sleeveR', onto: 'coat', dist: .1, a: .5 }], glaze: [{ color: '#0a1018', alpha: .35 }] });
+      casts: [{ from: 'head', onto: 'neck', dist: .07, a: .45 }, { from: 'sleeveL', onto: 'coat', dist: .1, a: .5 }, { from: 'sleeveR', onto: 'coat', dist: .1, a: .5 }], glaze: [{ color: '#0a1018', alpha: .35 }] });
+    { const st = FK.hairStrands(san.pose, 11, 10);
+      L.paint(cS, (b, rnd) => { b.set('cpencil', '#000', .6); st.forEach((p) => b.spline(p.map((q, i) => [q[0], q[1], .9 - i * .35]), .6)); }, { seed: 44, mode: 'mask', color: '#ffd9a0', alpha: .55, gain: 1.8 }); }
     FK.reflect(cS, G1, { len: 105, amp: 3.5, alpha: .75 });
     L.blit(sheet, cS, { x: 400, y: oy2, w: 360, h: 620 });
-    clipPanel(bx0, bx1, () => { L.rain(sheet, { n: 110, ang: 10, len: [30, 90], color: '#ffe9c0', alpha: .22, rect: { x0: bx0, y0: PT, x1: bx1, y1: PB }, seed: 62, cone: { x: 520, y: 620, spread: 30, len: 560, color: '#ffe9a8' } }); });
+    drizzle(sheet, [bx0, PT, bx1, PB], 140, 62, { a: .2, len: 55, color: '#f0e6d2' });
     frame(bx0, bx1);
     text(sheet, 'Санжар — контржарық', bx0 + 14, PB - 12, { size: 20, w: 700 });
 
@@ -127,7 +131,7 @@
     L.bokeh(sheet, { n: 16, area: { x0: 30, y0: HZ + 4, x1: W - 30, y1: HZ + 120 }, rmin: 5, rmax: 18, colors: [['#f2c230', 3], ['#ffcf8a', 2], ['#c5d0da', 2]], a: .3, seed: 9 });
     L.glow(sheet, 540, HZ + 40, 380, '#6e89a3', .28);
     // crowd: far -> near; every head centre sits ON the horizon
-    const gray = ['#202a38', '#1b2330', '#2a3342', '#18202b', '#263040', '#141b25'], umb = ['#3a4a60', '#2c3a50', '#4a5a72', '#33435a', '#1f2c40'];
+    const gray = ['#1a2330', '#161d29', '#222b3a', '#131a24', '#1f2938', '#10161f'], umb = ['#3a4a60', '#2c3a50', '#4a5a72', '#33435a', '#1f2c40'];
     const cr = [[96, 1320, 0], [250, 1318, 1], [418, 1323, 0], [592, 1321, 1], [770, 1319, 0], [905, 1324, 1], [985, 1322, 0], [330, 1334, 1], [700, 1338, 0], [140, 1350, 1], [860, 1352, 0], [480, 1366, 1], [1000, 1372, 0], [250, 1392, 1], [640, 1398, 0], [90, 1424, 0], [770, 1432, 1], [400, 1446, 1], [950, 1470, 0], [560, 1478, 1], [200, 1480, 0]];
     cr.sort((a, b) => a[1] - b[1]);
     const rr = L.rng(77);
@@ -138,8 +142,7 @@
     L.rain(sheet, { n: 160, ang: 10, len: [20, 60], color: '#cfdbe8', alpha: .2, rect: { x0: 24, y0: SY0, x1: W - 24, y1: SY1 }, seed: 63 });
     sheet.restore();
     // horizon line at eye level (dashed pencil) + label
-    const dash = []; for (let x = 30; x < W - 30; x += 22) dash.push([[x, HZ], [x + 12, HZ]]);
-    pencil(sheet, dash, { seed: 81, alpha: .55, w: .6, color: '#cfe0f4', gap: .05, chunk: [10, 14] });
+    sheet.save(); sheet.setLineDash([12, 9]); sheet.strokeStyle = 'rgba(214,230,248,.6)'; sheet.lineWidth = 1; sheet.beginPath(); sheet.moveTo(26, HZ + .5); sheet.lineTo(W - 26, HZ + .5); sheet.stroke(); sheet.restore();
     pencil(sheet, [[[24, SY0], [W - 24, SY0], [W - 24, SY1], [24, SY1], [24, SY0]]], { seed: 82, alpha: .5, w: .6, color: '#7f93aa', gap: .08, chunk: [80, 260] });
     text(sheet, 'Көкжиек = бас деңгейі', W - 40, HZ - 8, { size: 19, w: 700, align: 'right', color: 'rgba(222,232,242,.9)' });
 
