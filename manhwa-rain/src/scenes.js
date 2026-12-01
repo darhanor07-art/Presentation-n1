@@ -164,21 +164,32 @@
   });
 
   /* ---------- 4 · Шалшық — «…ал мен жоқпын» ---------- */
-  const bootPos = p => { const q = clamp((p - .1) / .8), pos = q * 16, g = Math.min(15, Math.floor(pos)); return { pos, g, a: g % 8, b: g + 1 < 16 ? (g + 1) % 8 : g % 8, f: pos - g, sa: g >= 8 ? 1 : 0, sb: g + 1 >= 8 ? 1 : 0 }; };
+  /* swing arc 0..1..0: rises (sine) to the peak at pk, then falls with an accelerating ease (decisive landing) */
+  const arc = (q, pk) => q <= 0 || q >= 1 ? 0 : q < pk ? Math.sin(Math.PI / 2 * q / pk) : 1 - E.accelExit((q - pk) / (1 - pk));
+  let legDark = null;
+  const darkLeg = () => { const img = MS.img('boot_leg'); if (legDark && legDark.src === img) return legDark.c; const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(6,10,18,.5)'; g.fillRect(0, 0, cv.width, cv.height); legDark = { src: img, c: cv }; return cv; };
+  const leg = (c, o) => { const img = o.dark ? darkLeg() : MS.img('boot_leg'), ww = o.w, hh = ww * img.height / img.width; c.save(); c.translate(o.x, o.y); c.rotate(o.rot); c.scale(1, o.sq); c.drawImage(img, -.5 * ww, -hh, ww, hh); c.restore(); };
+  const stepRot = (q, r0) => q < .9 ? lerp(r0, .05, sm(q / .9)) : lerp(.05, 0, (q - .9) / .1);
+  const squash = k => k > 0 && k < 1 ? 1 - .06 * Math.sin(Math.PI * k) : 1;
   const contact = j => .1 + .8 * (3.5 + 8 * j) / 16;
   MS.scenes.push({
-    id: 'puddle', len: 3.6, tr: 'flip', keys: ['puddle_bg', 'boot_00', 'boot_01', 'boot_02', 'boot_03', 'boot_04', 'boot_05', 'boot_06', 'boot_07'], grade: { bloom: .45 },
+    id: 'puddle', len: 3.6, tr: 'flip', keys: ['puddle_bg', 'boot_leg'], grade: { bloom: .45 },
     draw(c, p, t, s, X) {
-      const w = W(), h = H(), u = U(), bp = bootPos(p);
+      const w = W(), h = H(), u = U();
       const map = L(c, 'puddle_bg', p, .25, { z: 1.12 + .08 * eo(p) }), sy = map.y(.8), pz = { y0: map.y(.64) / h, y1: map.y(.94) / h, x0: map.x(.06) / w, x1: map.x(.94) / w };
-      X.pz = { x0: map.x(.06), y0: map.y(.64), x1: map.x(.94), y1: map.y(.94) }; X.boot = { x: w * .46, y: sy };
+      X.pz = { x0: map.x(.06), y0: map.y(.64), x1: map.x(.94), y1: map.y(.94) }; X.boot = { x: w * (p < .55 ? .46 : .6), y: sy };
       MS.rain(c, t, s, { id: 'p4', layers: [0, 1], ang: 8, lenk: 1.1, scroll: .3 });
-      const im0 = { x: .46, y: (sy / h), k: (p - contact(0)) / .17, size: .75 }, im1 = { x: .5, y: (sy / h), k: (p - contact(1)) / .17, size: .75 };
+      const c0 = contact(0), c1 = contact(1), im0 = { x: .46, y: (sy / h), k: (p - c0) / .17, size: .75 }, im1 = { x: .6, y: (sy / h), k: (p - c1) / .17, size: .75 };
       MS.ripples(c, t, s, Object.assign({ id: 'p4', n: 9, asp: .26, rmax: 60, impact: im0.k > 0 && im0.k < 1.4 ? im0 : null }, pz));
       MS.ripples(c, t, s, Object.assign({ id: 'p4b', n: 0, asp: .26, impact: im1.k > 0 && im1.k < 1.4 ? im1 : null }, pz));
-      const bx = st => w * (.46 + .04 * st);
-      MS.sprite(c, 'boot_0' + bp.a, { x: bx(bp.sa), y: sy, w: w * .64, ax: .5, ay: .78, a: 1 });
-      if (bp.f > .02 && bp.b !== bp.a) MS.sprite(c, 'boot_0' + bp.b, { x: bx(bp.sb), y: sy, w: w * .64, ax: .5, ay: .78, a: sm(bp.f) });
+      // leg A (front, lit): enters from the upper left, heel-first swing, lands at c0. leg B (back, dark, .9): rests at the left, then swings past A and lands at c1
+      const lw = w * .36, qa = clamp((p - .03) / (c0 - .03)), qb = clamp((p - .47) / (c1 - .47));
+      const A = { x: w * lerp(.18, .46, sm(qa)), y: sy - h * .55 * (1 - sm(clamp(qa / .55))) - h * .12 * arc(qa, .45), w: lw, rot: stepRot(qa, -.35), sq: squash((p - c0) / .05) };
+      const B = { x: w * lerp(.28, .6, sm(qb)), y: sy - 6 * u - h * .14 * arc(qb, .4), w: lw * .9, rot: lerp(0, stepRot(qb, -.3), clamp(qb / .15)), sq: squash((p - c1) / .05), dark: true };
+      const SZ = w * .19, k0 = (p - c0) / .12, k1 = (p - c1) / .12;
+      MS.splash(c, w * .46, sy, k0, SZ, 0, 1); MS.splash(c, w * .6, sy - 6 * u, k1, SZ * .9, 0, 2);
+      leg(c, B); leg(c, A);
+      MS.splash(c, w * .46, sy, k0, SZ, 1, 1); MS.splash(c, w * .6, sy - 6 * u, k1, SZ * .9, 1, 2);
       MS.rain(c, t, s, { id: 'p4', layers: [2], ang: 8, lenk: 1.1, scroll: .3, splash: { y: sy / h, band: .1, n: 40 } });
     },
     windows: [Object.assign({
@@ -191,7 +202,7 @@
     }, reel({ n: 2, p0: .44, p1: .95, duty: .5, xs: [.3, .7], ys: [.8, .74], w: .46, ar: 1.35, rise: 1.65, rots: [-2, 2] }))],
     items: [
       { type: 'cap', text: 'Шалшыққа абайсызда бастым.', a: .05, b: .98, x: .5, y: .085, w: .8, par: 0 },
-      { type: 'sfx', text: 'шалп!', a: .26, b: .46, x: .7, y: .24, w: .5, par: 0, cls: 'big' },
+      { type: 'sfx', text: 'шалп!', a: .355, b: .54, x: .7, y: .24, w: .5, par: 0, cls: 'big' },
       { type: 'thought', text: 'Су бетінде шамдар да, аспан да бар…', lines: ['Су бетінде шамдар', 'да, аспан да бар…'], a: .44, b: .98, x: .3, y: .2, par: .1 },
       { type: 'thought', cls: 'shiver', text: '…ал мен жоқпын.', a: .76, b: .98, x: .7, y: .38, w: .46, h: .17, par: .1 }
     ]

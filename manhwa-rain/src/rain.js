@@ -162,6 +162,46 @@
     c.restore();
   };
 
+  /* ---------- splash (seek-safe, deterministic). c,x,y = sole line centre; k 0..1 (time since impact); size = px half-width of the boot sole;
+     half: 0 = back half (draw before the boot), 1 = front half (draw after), 2 = both ---------- */
+  MS.splash = function (c, x, y, k, size, half, seed) {
+    if (k <= 0 || k >= 1) return; half = half == null ? 2 : half; seed = (seed || 0) * 97;
+    const N = 18, g = size * 3.4; c.save(); c.lineCap = 'round';
+    const inHalf = i => half === 2 || (hash(i + seed, 71) > .5 ? 1 : 0) === half;
+    if (half !== 0) {                                          // impact flash on the water, mustard tint mixed with cyan-white
+      const f = clamp(1 - k / .32); if (f > 0) {
+        c.save(); c.translate(x, y); c.scale(1, .32); MS.glow(c, 0, 0, size * 1.7, '242,194,48', .6 * f, 'screen'); MS.glow(c, 0, 0, size * 1.1, '214,240,255', .75 * f, 'screen'); c.restore();
+      }
+    }
+    // thin rim (elliptical sheet) that grows and breaks into arcs with gaps
+    { const r = size * (.28 + 1.05 * eo(clamp(k / .8))), a = clamp(1 - k / .85) * .8, a0 = half === 0 ? Math.PI : half === 1 ? 0 : 0, a1 = half === 0 ? TAU : half === 1 ? Math.PI : TAU;
+      if (a > .02) for (let j = 0; j < 9; j++) {
+        const s0 = j / 9 * TAU, gap = hash(j + seed, 72) * clamp((k - .25) / .5) * .75, s1 = s0 + TAU / 9 * (1 - gap);
+        const lo = Math.max(s0, a0), hi = Math.min(s1, a1); if (hi <= lo) continue;
+        c.strokeStyle = 'rgba(226,238,250,' + a.toFixed(3) + ')'; c.lineWidth = Math.max(1.5, size * .04 * (1 - k * .6)); c.beginPath(); c.ellipse(x, y, r, r * .27, 0, lo, hi); c.stroke();
+      }
+    }
+    // crown: tapered streaks with round heads on ballistic arcs
+    for (let i = 0; i < N; i++) {
+      if (!inHalf(i)) continue;
+      const sd = i % 2 ? 1 : -1, th = sd * (.1 + .95 * hash(i + seed, 73)), v = size * (1.5 + 1.3 * hash(i + seed, 74)), ox = sd * size * (.15 + .85 * hash(i + seed, 75));
+      const vx = Math.sin(th) * v * 1.15, vy = -Math.cos(th) * v * 1.45, r = size * .055 * (.6 + .9 * hash(i + seed, 76));
+      const pos = kk => ({ x: x + ox + vx * kk, y: y + vy * kk + g * kk * kk * .5 }), P = pos(k), T = pos(Math.max(0, k - .09));
+      const al = Math.pow(1 - k, .8) * clamp(k / .05), dx = P.x - T.x, dy = P.y - T.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, rr = r * (1 - k * .35);
+      c.fillStyle = 'rgba(214,228,242,' + (al * .85).toFixed(3) + ')'; c.beginPath(); c.moveTo(T.x, T.y); c.lineTo(P.x + nx * rr, P.y + ny * rr); c.lineTo(P.x - nx * rr, P.y - ny * rr); c.closePath(); c.fill();
+      c.beginPath(); c.arc(P.x, P.y, rr, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(244,250,255,' + (al * .9).toFixed(3) + ')'; c.beginPath(); c.arc(P.x - rr * .2, P.y - rr * .25, rr * .5, 0, TAU); c.fill();
+    }
+    // spray specks
+    for (let i = 0; i < 26; i++) {
+      if (!inHalf(i + 40)) continue;
+      const th = (hash(i + seed, 81) - .5) * 2.5, v = size * (1.2 + 2.2 * hash(i + seed, 82)), ox = (hash(i + seed, 83) - .5) * size * 1.6, kk = k * (.8 + .4 * hash(i + seed, 84));
+      const px = x + ox + Math.sin(th) * v * 1.2 * kk, py = y - Math.cos(th) * v * 1.1 * kk + g * kk * kk * .45, al = Math.pow(1 - k, 1.2) * .85;
+      c.fillStyle = 'rgba(226,238,250,' + al.toFixed(3) + ')'; c.beginPath(); c.arc(px, py, size * (.014 + .018 * hash(i + seed, 85)), 0, TAU); c.fill();
+    }
+    c.restore();
+  };
+
   /* ---------- lightning ---------- */
   MS.lightFlash = function (t, per, off) {           // 0..1, double/triple pulse once per period
     const ph = mod(t + (off || 0), per || 5.5); let f = 0;

@@ -348,5 +348,12 @@
     "h": 1512,
     "alpha": true,
     "kind": "layer"
+  },
+  "boot_leg": {
+    "file": "boot_leg.webp",
+    "w": 600,
+    "h": 720,
+    "alpha": true,
+    "kind": "char"
   }
 }
