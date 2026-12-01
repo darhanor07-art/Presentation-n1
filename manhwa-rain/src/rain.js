@@ -179,18 +179,21 @@
     if (half !== 1) {                                          // translucent water crown: two lobes beside the sole, serrated top edge, rises fast then collapses
       const rise = k < .35 ? Math.sin(Math.PI / 2 * k / .35) : Math.pow(Math.max(0, 1 - (k - .35) / .6), 1.6);
       if (rise > .02) for (const sd of [-1, 1]) {
-        const M = 8, x0 = x + sd * size * .5, x1 = x + sd * size * (1.55 + .25 * rise), H = size * 1.3 * rise, pts = [];
-        for (let i = 0; i < M; i++) {
-          const f = i / (M - 1), spike = i % 2 ? 1 : .75 + .2 * hash(i + seed + sd * 5, 91), kd = .22 + .1 * hash(i + seed + sd * 5, 92), sh = 1 - clamp((k - kd) / .25);
-          pts.push({ x: lerp(x0, x1, f) + sd * H * .22 * Math.sin(Math.PI * f), y: y - H * Math.pow(Math.sin(Math.PI * Math.min(1, f * .92 + .04)), .8) * spike * (.35 + .65 * sh), kd, i });
+        const NT = 4, x0 = x + sd * size * .5, x1 = x + sd * size * (1.6 + .25 * rise), H = size * 1.3 * rise, pts = [{ x: x0, y }], tips = [];
+        for (let j = 0; j < NT; j++) {
+          const f = (j + .5) / NT, kd = .2 + .12 * hash(j + seed + sd * 5, 92), sh = 1 - clamp((k - kd) / .25), hh = H * (.55 + .45 * Math.sin(Math.PI * Math.min(1, f * .9 + .1))) * (.8 + .2 * hash(j + seed + sd * 5, 91)) * (.3 + .7 * sh);
+          const T = { x: lerp(x0, x1, f) + sd * hh * .3, y: y - hh, kd, hh }; tips.push(T); pts.push(T);
+          if (j < NT - 1) { const f2 = (j + 1) / NT; pts.push({ x: lerp(x0, x1, f2) + sd * hh * .22, y: y - hh * .42 }); }       // valley between beads
         }
-        const gr = c.createLinearGradient(0, y - H, 0, y); gr.addColorStop(0, 'rgba(205,226,246,' + (.62 * fade).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(150,190,225,' + (.3 * fade).toFixed(3) + ')');
-        c.fillStyle = gr; c.beginPath(); c.moveTo(x0, y); for (const P of pts) c.lineTo(P.x, P.y); c.lineTo(x1, y); c.quadraticCurveTo((x0 + x1) / 2, y + size * .12, x0, y); c.fill();
-        c.strokeStyle = 'rgba(160,200,235,' + (.2 * fade).toFixed(3) + ')'; c.lineWidth = size * .07; c.beginPath(); pts.forEach((P, i) => i ? c.lineTo(P.x, P.y) : c.moveTo(P.x, P.y)); c.stroke();
+        pts.push({ x: x1 + sd * size * .12, y: y - H * .14 }); pts.push({ x: x1 + sd * size * .1, y });
+        const mid = (A, B) => ({ x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 }), outline = () => { c.moveTo(x0, y); for (let i = 1; i < pts.length - 1; i++) { const m = mid(pts[i], pts[i + 1]); c.quadraticCurveTo(pts[i].x, pts[i].y, m.x, m.y); } c.lineTo(pts[pts.length - 1].x, y); };
+        const gr = c.createLinearGradient(0, y - H, 0, y); gr.addColorStop(0, 'rgba(205,226,246,' + (.45 * fade).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(150,190,225,' + (.38 * fade).toFixed(3) + ')');
+        c.fillStyle = gr; c.beginPath(); outline(); c.quadraticCurveTo((x0 + x1) / 2, y + size * .14, x0, y); c.fill();
+        c.strokeStyle = 'rgba(160,200,235,' + (.2 * fade).toFixed(3) + ')'; c.lineWidth = size * .07; c.beginPath(); outline(); c.stroke();
         c.strokeStyle = 'rgba(238,247,255,' + (.85 * fade).toFixed(3) + ')'; c.lineWidth = Math.max(1.5, size * .022); c.stroke();
-        for (const P of pts) if (P.i % 2 && k > P.kd) {   // spike tips detach into droplets
-          const q = k - P.kd, px = P.x + sd * size * 2 * q, py = P.y - size * 1.2 * q + size * 4 * q * q;
-          c.fillStyle = 'rgba(226,240,252,' + (fade * clamp(1 - q / .5)).toFixed(3) + ')'; c.beginPath(); c.arc(px, py, size * .03, 0, TAU); c.fill();
+        for (const T of tips) {                                  // bead at each tip; after kd it detaches as a droplet
+          const q = k - T.kd, bx = q > 0 ? T.x + sd * size * 1.6 * q : T.x, by = q > 0 ? T.y - size * .9 * q + size * 3.6 * q * q : T.y, al = q > 0 ? fade * clamp(1 - q / .55) : fade;
+          c.fillStyle = 'rgba(226,240,252,' + (al * .85).toFixed(3) + ')'; c.beginPath(); c.arc(bx, by, size * .05, 0, TAU); c.fill(); c.fillStyle = 'rgba(250,253,255,' + (al * .9).toFixed(3) + ')'; c.beginPath(); c.arc(bx - size * .012, by - size * .014, size * .02, 0, TAU); c.fill();
         }
       }
     }
@@ -207,9 +210,9 @@
       if (!inHalf(i)) continue;
       const sd = i % 2 ? 1 : -1, big = i % 7 === 0, th = sd * (.08 + .97 * hash(i + seed, 73)), v = size * (.85 + .5 * hash(i + seed, 74)), ox = sd * size * (.2 + .9 * hash(i + seed, 75));
       const vx = Math.sin(th) * v * 2.4, vy = -Math.cos(th) * v * 3.2, r = size * (.016 + (big ? .05 : .034) * Math.pow(hash(i + seed, 76), 1.4));
-      const pos = q => ({ x: x + ox + vx * q, y: y + vy * q + g * q * q }), P = pos(u), T = pos(Math.max(0, u - .14));
+      const pos = q => ({ x: x + ox + vx * q, y: y + vy * q + g * q * q }), P = pos(u), T0 = pos(Math.max(0, u - .14));
       const al = Math.pow(1 - k, .7) * clamp(k / .03); if (P.y > y + size * .15) continue;
-      const dx = P.x - T.x, dy = P.y - T.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, rr = r * (1 - k * .3);
+      const rr = r * (1.25 - k * .3), dx0 = P.x - T0.x, dy0 = P.y - T0.y, L0 = Math.hypot(dx0, dy0) || 1, tl = Math.min(L0, rr * 2.5), dx = dx0 / L0, dy = dy0 / L0, T = { x: P.x - dx * tl, y: P.y - dy * tl }, nx = -dy, ny = dx;
       c.fillStyle = 'rgba(170,205,240,' + (al * .22).toFixed(3) + ')'; c.beginPath(); c.arc(P.x, P.y, rr * 2.6, 0, TAU); c.fill();
       c.fillStyle = 'rgba(214,228,242,' + (al * .85).toFixed(3) + ')'; c.beginPath(); c.moveTo(T.x, T.y); c.lineTo(P.x + nx * rr, P.y + ny * rr); c.lineTo(P.x - nx * rr, P.y - ny * rr); c.closePath(); c.fill();
       c.beginPath(); c.arc(P.x, P.y, rr, 0, TAU); c.fill();
