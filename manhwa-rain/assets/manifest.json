@@ -1,359 +1,359 @@
 {
   "boot_00": {
-    "file": "boot_00.webp",
-    "w": 1080,
-    "h": 1080,
     "alpha": true,
-    "kind": "seq"
+    "file": "boot_00.webp",
+    "h": 1080,
+    "kind": "seq",
+    "w": 1080
   },
   "boot_01": {
-    "file": "boot_01.webp",
-    "w": 1080,
-    "h": 1080,
     "alpha": true,
-    "kind": "seq"
+    "file": "boot_01.webp",
+    "h": 1080,
+    "kind": "seq",
+    "w": 1080
   },
   "boot_02": {
-    "file": "boot_02.webp",
-    "w": 1080,
-    "h": 1080,
     "alpha": true,
-    "kind": "seq"
+    "file": "boot_02.webp",
+    "h": 1080,
+    "kind": "seq",
+    "w": 1080
   },
   "boot_03": {
-    "file": "boot_03.webp",
-    "w": 1080,
-    "h": 1080,
     "alpha": true,
-    "kind": "seq"
+    "file": "boot_03.webp",
+    "h": 1080,
+    "kind": "seq",
+    "w": 1080
   },
   "boot_04": {
-    "file": "boot_04.webp",
-    "w": 1080,
-    "h": 1080,
     "alpha": true,
-    "kind": "seq"
+    "file": "boot_04.webp",
+    "h": 1080,
+    "kind": "seq",
+    "w": 1080
   },
   "boot_05": {
-    "file": "boot_05.webp",
-    "w": 1080,
-    "h": 1080,
     "alpha": true,
-    "kind": "seq"
+    "file": "boot_05.webp",
+    "h": 1080,
+    "kind": "seq",
+    "w": 1080
   },
   "boot_06": {
-    "file": "boot_06.webp",
-    "w": 1080,
-    "h": 1080,
     "alpha": true,
-    "kind": "seq"
+    "file": "boot_06.webp",
+    "h": 1080,
+    "kind": "seq",
+    "w": 1080
   },
   "boot_07": {
+    "alpha": true,
     "file": "boot_07.webp",
-    "w": 1080,
     "h": 1080,
-    "alpha": true,
-    "kind": "seq"
-  },
-  "crossing_bg": {
-    "file": "crossing_bg.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "crossing_car": {
-    "file": "crossing_car.webp",
-    "w": 1080,
-    "h": 720,
-    "alpha": true,
-    "kind": "layer"
-  },
-  "eye_merey_closed": {
-    "file": "eye_merey_closed.webp",
-    "w": 1200,
-    "h": 700,
-    "alpha": false,
-    "kind": "eye"
-  },
-  "eye_merey_half": {
-    "file": "eye_merey_half.webp",
-    "w": 1200,
-    "h": 700,
-    "alpha": false,
-    "kind": "eye"
-  },
-  "eye_merey_open": {
-    "file": "eye_merey_open.webp",
-    "w": 1200,
-    "h": 700,
-    "alpha": false,
-    "kind": "eye"
-  },
-  "eye_sanzhar": {
-    "file": "eye_sanzhar.webp",
-    "w": 1200,
-    "h": 700,
-    "alpha": false,
-    "kind": "eye"
-  },
-  "finale_city": {
-    "file": "finale_city.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": true,
-    "kind": "layer"
-  },
-  "finale_roof": {
-    "file": "finale_roof.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": true,
-    "kind": "layer"
-  },
-  "finale_sky": {
-    "file": "finale_sky.webp",
-    "w": 1080,
-    "h": 1890,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "hand_grab": {
-    "file": "hand_grab.webp",
-    "w": 960,
-    "h": 640,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "hook_city": {
-    "file": "hook_city.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": true,
-    "kind": "layer"
-  },
-  "hook_roofs": {
-    "file": "hook_roofs.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": true,
-    "kind": "layer"
-  },
-  "hook_sky": {
-    "file": "hook_sky.webp",
-    "w": 1080,
-    "h": 1890,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "kitchen_bg": {
-    "file": "kitchen_bg.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "merey_cross": {
-    "file": "merey_cross.webp",
-    "w": 600,
-    "h": 1200,
-    "alpha": true,
-    "kind": "char"
-  },
-  "merey_table": {
-    "file": "merey_table.webp",
-    "w": 600,
-    "h": 900,
-    "alpha": true,
-    "kind": "char"
-  },
-  "merey_top": {
-    "file": "merey_top.webp",
-    "w": 360,
-    "h": 360,
-    "alpha": true,
-    "kind": "char"
-  },
-  "merey_turn": {
-    "file": "merey_turn.webp",
-    "w": 1080,
-    "h": 1350,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "mother_hand": {
-    "file": "mother_hand.webp",
-    "w": 900,
-    "h": 600,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "ots_bg": {
-    "file": "ots_bg.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "ots_merey_fg": {
-    "file": "ots_merey_fg.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": true,
-    "kind": "layer"
-  },
-  "pair_0": {
-    "file": "pair_0.webp",
-    "w": 1600,
-    "h": 560,
-    "alpha": false,
-    "kind": "eye"
-  },
-  "pair_1": {
-    "file": "pair_1.webp",
-    "w": 1600,
-    "h": 560,
-    "alpha": false,
-    "kind": "eye"
-  },
-  "pair_2": {
-    "file": "pair_2.webp",
-    "w": 1600,
-    "h": 560,
-    "alpha": false,
-    "kind": "eye"
-  },
-  "pair_3": {
-    "file": "pair_3.webp",
-    "w": 1600,
-    "h": 560,
-    "alpha": false,
-    "kind": "eye"
-  },
-  "poster_00": {
-    "file": "poster_00.webp",
-    "w": 720,
-    "h": 1008,
-    "alpha": false,
-    "kind": "seq"
-  },
-  "poster_01": {
-    "file": "poster_01.webp",
-    "w": 720,
-    "h": 1008,
-    "alpha": false,
-    "kind": "seq"
-  },
-  "poster_02": {
-    "file": "poster_02.webp",
-    "w": 720,
-    "h": 1008,
-    "alpha": false,
-    "kind": "seq"
-  },
-  "poster_03": {
-    "file": "poster_03.webp",
-    "w": 720,
-    "h": 1008,
-    "alpha": false,
-    "kind": "seq"
-  },
-  "poster_04": {
-    "file": "poster_04.webp",
-    "w": 720,
-    "h": 1008,
-    "alpha": false,
-    "kind": "seq"
-  },
-  "poster_05": {
-    "file": "poster_05.webp",
-    "w": 720,
-    "h": 1008,
-    "alpha": false,
-    "kind": "seq"
-  },
-  "poster_stop": {
-    "file": "poster_stop.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "puddle_bg": {
-    "file": "puddle_bg.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "roof_deck": {
-    "file": "roof_deck.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": true,
-    "kind": "layer"
-  },
-  "roof_pair": {
-    "file": "roof_pair.webp",
-    "w": 540,
-    "h": 540,
-    "alpha": true,
-    "kind": "char"
-  },
-  "roof_sky": {
-    "file": "roof_sky.webp",
-    "w": 1080,
-    "h": 1890,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "sanzhar_fig": {
-    "file": "sanzhar_fig.webp",
-    "w": 540,
-    "h": 1260,
-    "alpha": true,
-    "kind": "char"
-  },
-  "street_ground": {
-    "file": "street_ground.webp",
-    "w": 1080,
-    "h": 2160,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "street_umbrellas": {
-    "file": "street_umbrellas.webp",
-    "w": 1080,
-    "h": 2160,
-    "alpha": true,
-    "kind": "layer"
-  },
-  "watch_0317": {
-    "file": "watch_0317.webp",
-    "w": 900,
-    "h": 640,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "window_city": {
-    "file": "window_city.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": false,
-    "kind": "plate"
-  },
-  "window_frame": {
-    "file": "window_frame.webp",
-    "w": 1080,
-    "h": 1512,
-    "alpha": true,
-    "kind": "layer"
+    "kind": "seq",
+    "w": 1080
   },
   "boot_leg": {
-    "file": "boot_leg.webp",
-    "w": 600,
-    "h": 720,
     "alpha": true,
-    "kind": "char"
+    "file": "boot_leg.webp",
+    "h": 550,
+    "kind": "char",
+    "w": 265
+  },
+  "crossing_bg": {
+    "alpha": false,
+    "file": "crossing_bg.webp",
+    "h": 1512,
+    "kind": "plate",
+    "w": 1080
+  },
+  "crossing_car": {
+    "alpha": true,
+    "file": "crossing_car.webp",
+    "h": 720,
+    "kind": "layer",
+    "w": 1080
+  },
+  "eye_merey_closed": {
+    "alpha": false,
+    "file": "eye_merey_closed.webp",
+    "h": 700,
+    "kind": "eye",
+    "w": 1200
+  },
+  "eye_merey_half": {
+    "alpha": false,
+    "file": "eye_merey_half.webp",
+    "h": 700,
+    "kind": "eye",
+    "w": 1200
+  },
+  "eye_merey_open": {
+    "alpha": false,
+    "file": "eye_merey_open.webp",
+    "h": 700,
+    "kind": "eye",
+    "w": 1200
+  },
+  "eye_sanzhar": {
+    "alpha": false,
+    "file": "eye_sanzhar.webp",
+    "h": 700,
+    "kind": "eye",
+    "w": 1200
+  },
+  "finale_city": {
+    "alpha": true,
+    "file": "finale_city.webp",
+    "h": 1512,
+    "kind": "layer",
+    "w": 1080
+  },
+  "finale_roof": {
+    "alpha": true,
+    "file": "finale_roof.webp",
+    "h": 1512,
+    "kind": "layer",
+    "w": 1080
+  },
+  "finale_sky": {
+    "alpha": false,
+    "file": "finale_sky.webp",
+    "h": 1890,
+    "kind": "plate",
+    "w": 1080
+  },
+  "hand_grab": {
+    "alpha": false,
+    "file": "hand_grab.webp",
+    "h": 640,
+    "kind": "plate",
+    "w": 960
+  },
+  "hook_city": {
+    "alpha": true,
+    "file": "hook_city.webp",
+    "h": 1512,
+    "kind": "layer",
+    "w": 1080
+  },
+  "hook_roofs": {
+    "alpha": true,
+    "file": "hook_roofs.webp",
+    "h": 1512,
+    "kind": "layer",
+    "w": 1080
+  },
+  "hook_sky": {
+    "alpha": false,
+    "file": "hook_sky.webp",
+    "h": 1890,
+    "kind": "plate",
+    "w": 1080
+  },
+  "kitchen_bg": {
+    "alpha": false,
+    "file": "kitchen_bg.webp",
+    "h": 1512,
+    "kind": "plate",
+    "w": 1080
+  },
+  "merey_cross": {
+    "alpha": true,
+    "file": "merey_cross.webp",
+    "h": 1200,
+    "kind": "char",
+    "w": 600
+  },
+  "merey_table": {
+    "alpha": true,
+    "file": "merey_table.webp",
+    "h": 900,
+    "kind": "char",
+    "w": 600
+  },
+  "merey_top": {
+    "alpha": true,
+    "file": "merey_top.webp",
+    "h": 360,
+    "kind": "char",
+    "w": 360
+  },
+  "merey_turn": {
+    "alpha": false,
+    "file": "merey_turn.webp",
+    "h": 1350,
+    "kind": "plate",
+    "w": 1080
+  },
+  "mother_hand": {
+    "alpha": false,
+    "file": "mother_hand.webp",
+    "h": 600,
+    "kind": "plate",
+    "w": 900
+  },
+  "ots_bg": {
+    "alpha": false,
+    "file": "ots_bg.webp",
+    "h": 1512,
+    "kind": "plate",
+    "w": 1080
+  },
+  "ots_merey_fg": {
+    "alpha": true,
+    "file": "ots_merey_fg.webp",
+    "h": 1512,
+    "kind": "layer",
+    "w": 1080
+  },
+  "pair_0": {
+    "alpha": false,
+    "file": "pair_0.webp",
+    "h": 560,
+    "kind": "eye",
+    "w": 1600
+  },
+  "pair_1": {
+    "alpha": false,
+    "file": "pair_1.webp",
+    "h": 560,
+    "kind": "eye",
+    "w": 1600
+  },
+  "pair_2": {
+    "alpha": false,
+    "file": "pair_2.webp",
+    "h": 560,
+    "kind": "eye",
+    "w": 1600
+  },
+  "pair_3": {
+    "alpha": false,
+    "file": "pair_3.webp",
+    "h": 560,
+    "kind": "eye",
+    "w": 1600
+  },
+  "poster_00": {
+    "alpha": false,
+    "file": "poster_00.webp",
+    "h": 1008,
+    "kind": "seq",
+    "w": 720
+  },
+  "poster_01": {
+    "alpha": false,
+    "file": "poster_01.webp",
+    "h": 1008,
+    "kind": "seq",
+    "w": 720
+  },
+  "poster_02": {
+    "alpha": false,
+    "file": "poster_02.webp",
+    "h": 1008,
+    "kind": "seq",
+    "w": 720
+  },
+  "poster_03": {
+    "alpha": false,
+    "file": "poster_03.webp",
+    "h": 1008,
+    "kind": "seq",
+    "w": 720
+  },
+  "poster_04": {
+    "alpha": false,
+    "file": "poster_04.webp",
+    "h": 1008,
+    "kind": "seq",
+    "w": 720
+  },
+  "poster_05": {
+    "alpha": false,
+    "file": "poster_05.webp",
+    "h": 1008,
+    "kind": "seq",
+    "w": 720
+  },
+  "poster_stop": {
+    "alpha": false,
+    "file": "poster_stop.webp",
+    "h": 1512,
+    "kind": "plate",
+    "w": 1080
+  },
+  "puddle_bg": {
+    "alpha": false,
+    "file": "puddle_bg.webp",
+    "h": 1512,
+    "kind": "plate",
+    "w": 1080
+  },
+  "roof_deck": {
+    "alpha": true,
+    "file": "roof_deck.webp",
+    "h": 1512,
+    "kind": "layer",
+    "w": 1080
+  },
+  "roof_pair": {
+    "alpha": true,
+    "file": "roof_pair.webp",
+    "h": 540,
+    "kind": "char",
+    "w": 540
+  },
+  "roof_sky": {
+    "alpha": false,
+    "file": "roof_sky.webp",
+    "h": 1890,
+    "kind": "plate",
+    "w": 1080
+  },
+  "sanzhar_fig": {
+    "alpha": true,
+    "file": "sanzhar_fig.webp",
+    "h": 1260,
+    "kind": "char",
+    "w": 540
+  },
+  "street_ground": {
+    "alpha": false,
+    "file": "street_ground.webp",
+    "h": 2160,
+    "kind": "plate",
+    "w": 1080
+  },
+  "street_umbrellas": {
+    "alpha": true,
+    "file": "street_umbrellas.webp",
+    "h": 2160,
+    "kind": "layer",
+    "w": 1080
+  },
+  "watch_0317": {
+    "alpha": false,
+    "file": "watch_0317.webp",
+    "h": 640,
+    "kind": "plate",
+    "w": 900
+  },
+  "window_city": {
+    "alpha": false,
+    "file": "window_city.webp",
+    "h": 1512,
+    "kind": "plate",
+    "w": 1080
+  },
+  "window_frame": {
+    "alpha": true,
+    "file": "window_frame.webp",
+    "h": 1512,
+    "kind": "layer",
+    "w": 1080
   }
 }
