@@ -975,7 +975,8 @@ window.__MS_ASSETS={"assets":[{"name":"boot_leg","kind":"char","w":600,"h":720,"
       const x = box.x + im.x * box.w, y = box.y + im.y * box.h, sz = (im.size || .5) * box.w;
       for (let j = 0; j < 5; j++) {
         const kj = im.k - j * .1; if (kj <= 0) continue; const r = (.03 + .97 * eo(kj / 1.15)) * sz, a = clamp(1 - kj / 1.15) * (.9 - j * .1) * al;
-        if (a < .01) continue; c.strokeStyle = 'rgba(226,238,250,' + a.toFixed(3) + ')'; c.lineWidth = Math.max(1, (4.2 - j * .6 - kj * 1.6) * u);
+        if (a < .01) continue; c.strokeStyle = 'rgba(226,238,250,' + (a * .22).toFixed(3) + ')'; c.lineWidth = (8 - kj * 3) * u; c.beginPath(); c.ellipse(x, y, r, r * asp, 0, 0, TAU); c.stroke();
+        c.strokeStyle = 'rgba(226,238,250,' + (a * .85).toFixed(3) + ')'; c.lineWidth = Math.max(2, (3.2 - j * .3 - kj * .8) * u);
         c.beginPath(); c.ellipse(x, y, r, r * asp, 0, 0, TAU); c.stroke();
         c.strokeStyle = 'rgba(8,14,22,' + (a * .35).toFixed(3) + ')'; c.lineWidth = Math.max(1, 2.4 * u); c.beginPath(); c.ellipse(x, y + 3 * u, r, r * asp, 0, 0, TAU); c.stroke();
       }
@@ -985,41 +986,63 @@ window.__MS_ASSETS={"assets":[{"name":"boot_leg","kind":"char","w":600,"h":720,"
   };
 
   /* ---------- splash (seek-safe, deterministic). c,x,y = sole line centre; k 0..1 (time since impact); size = px half-width of the boot sole;
-     half: 0 = back half (draw before the boot), 1 = front half (draw after), 2 = both ---------- */
+     half: 0 = back half (crown sheet, wet patch, back droplets; draw before the boot), 1 = front half (draw after), 2 = both ---------- */
   MS.splash = function (c, x, y, k, size, half, seed) {
     if (k <= 0 || k >= 1) return; half = half == null ? 2 : half; seed = (seed || 0) * 97;
-    const N = 18, g = size * 3.4; c.save(); c.lineCap = 'round';
-    const inHalf = i => half === 2 || (hash(i + seed, 71) > .5 ? 1 : 0) === half;
-    if (half !== 0) {                                          // impact flash on the water, mustard tint mixed with cyan-white
-      const f = clamp(1 - k / .32); if (f > 0) {
-        c.save(); c.translate(x, y); c.scale(1, .32); MS.glow(c, 0, 0, size * 1.7, '242,194,48', .6 * f, 'screen'); MS.glow(c, 0, 0, size * 1.1, '214,240,255', .75 * f, 'screen'); c.restore();
+    const N = 32, g = size * 2.6, u = k < .15 ? .5 * Math.pow(k / .15, .7) : .5 + .5 * (k - .15) / .85;     // whip out of the water, then slow gravity
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    const inHalf = i => half === 2 || (hash(i + seed, 71) > .45 ? 1 : 0) === half, fade = Math.pow(1 - k, .7);
+    if (half !== 1) {                                          // wet displacement: dark patch under the sole
+      const d = clamp(1 - k / .8) * .55; if (d > .01) { c.fillStyle = 'rgba(3,7,12,' + d.toFixed(3) + ')'; c.beginPath(); c.ellipse(x, y + size * .02, size * 1.35 * (.6 + .5 * eo(clamp(k / .3))), size * .34 * (.6 + .5 * eo(clamp(k / .3))), 0, 0, TAU); c.fill(); }
+    }
+    if (half !== 0) {                                          // impact flash, mustard tint mixed with cyan-white
+      const f = clamp(1 - k / .3); if (f > 0) { c.save(); c.translate(x, y); c.scale(1, .32); MS.glow(c, 0, 0, size * 2.1, '242,194,48', .65 * f, 'screen'); MS.glow(c, 0, 0, size * 1.3, '214,240,255', .8 * f, 'screen'); c.restore(); }
+    }
+    if (half !== 1) {                                          // translucent water crown: two lobes beside the sole, serrated top edge, rises fast then collapses
+      const rise = k < .35 ? Math.sin(Math.PI / 2 * k / .35) : Math.pow(Math.max(0, 1 - (k - .35) / .6), 1.6);
+      if (rise > .02) for (const sd of [-1, 1]) {
+        const M = 8, x0 = x + sd * size * .5, x1 = x + sd * size * (1.55 + .25 * rise), H = size * 1.3 * rise, pts = [];
+        for (let i = 0; i < M; i++) {
+          const f = i / (M - 1), spike = i % 2 ? 1 : .75 + .2 * hash(i + seed + sd * 5, 91), kd = .22 + .1 * hash(i + seed + sd * 5, 92), sh = 1 - clamp((k - kd) / .25);
+          pts.push({ x: lerp(x0, x1, f) + sd * H * .22 * Math.sin(Math.PI * f), y: y - H * Math.pow(Math.sin(Math.PI * Math.min(1, f * .92 + .04)), .8) * spike * (.35 + .65 * sh), kd, i });
+        }
+        const gr = c.createLinearGradient(0, y - H, 0, y); gr.addColorStop(0, 'rgba(205,226,246,' + (.62 * fade).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(150,190,225,' + (.3 * fade).toFixed(3) + ')');
+        c.fillStyle = gr; c.beginPath(); c.moveTo(x0, y); for (const P of pts) c.lineTo(P.x, P.y); c.lineTo(x1, y); c.quadraticCurveTo((x0 + x1) / 2, y + size * .12, x0, y); c.fill();
+        c.strokeStyle = 'rgba(160,200,235,' + (.2 * fade).toFixed(3) + ')'; c.lineWidth = size * .07; c.beginPath(); pts.forEach((P, i) => i ? c.lineTo(P.x, P.y) : c.moveTo(P.x, P.y)); c.stroke();
+        c.strokeStyle = 'rgba(238,247,255,' + (.85 * fade).toFixed(3) + ')'; c.lineWidth = Math.max(1.5, size * .022); c.stroke();
+        for (const P of pts) if (P.i % 2 && k > P.kd) {   // spike tips detach into droplets
+          const q = k - P.kd, px = P.x + sd * size * 2 * q, py = P.y - size * 1.2 * q + size * 4 * q * q;
+          c.fillStyle = 'rgba(226,240,252,' + (fade * clamp(1 - q / .5)).toFixed(3) + ')'; c.beginPath(); c.arc(px, py, size * .03, 0, TAU); c.fill();
+        }
       }
     }
-    // thin rim (elliptical sheet) that grows and breaks into arcs with gaps
-    { const r = size * (.28 + 1.05 * eo(clamp(k / .8))), a = clamp(1 - k / .85) * .8, a0 = half === 0 ? Math.PI : half === 1 ? 0 : 0, a1 = half === 0 ? TAU : half === 1 ? Math.PI : TAU;
+    // foam ring around the sole: wide soft + thin bright, grows then breaks into arcs with gaps
+    { const r = size * (.3 + 1.35 * eo(clamp(k / .75))), a = clamp(1 - k / .8) * .85, a0 = half === 0 ? Math.PI : 0, a1 = half === 1 ? Math.PI : TAU;
       if (a > .02) for (let j = 0; j < 9; j++) {
-        const s0 = j / 9 * TAU, gap = hash(j + seed, 72) * clamp((k - .25) / .5) * .75, s1 = s0 + TAU / 9 * (1 - gap);
-        const lo = Math.max(s0, a0), hi = Math.min(s1, a1); if (hi <= lo) continue;
-        c.strokeStyle = 'rgba(226,238,250,' + a.toFixed(3) + ')'; c.lineWidth = Math.max(1.5, size * .04 * (1 - k * .6)); c.beginPath(); c.ellipse(x, y, r, r * .27, 0, lo, hi); c.stroke();
+        const s0 = j / 9 * TAU, gap = hash(j + seed, 72) * clamp((k - .25) / .5) * .75, s1 = s0 + TAU / 9 * (1 - gap), lo = Math.max(s0, a0), hi = Math.min(s1, a1); if (hi <= lo) continue;
+        c.strokeStyle = 'rgba(226,238,250,' + (a * .28).toFixed(3) + ')'; c.lineWidth = Math.max(4, size * .09 * (1 - k * .5)); c.beginPath(); c.ellipse(x, y, r, r * .27, 0, lo, hi); c.stroke();
+        c.strokeStyle = 'rgba(240,248,255,' + a.toFixed(3) + ')'; c.lineWidth = Math.max(2, size * .035 * (1 - k * .5)); c.beginPath(); c.ellipse(x, y, r, r * .27, 0, lo, hi); c.stroke();
       }
     }
-    // crown: tapered streaks with round heads on ballistic arcs
+    // droplets: tapered streaks with round heads on ballistic arcs, soft light-blue glow, a few big blobs
     for (let i = 0; i < N; i++) {
       if (!inHalf(i)) continue;
-      const sd = i % 2 ? 1 : -1, th = sd * (.1 + .95 * hash(i + seed, 73)), v = size * (1.5 + 1.3 * hash(i + seed, 74)), ox = sd * size * (.15 + .85 * hash(i + seed, 75));
-      const vx = Math.sin(th) * v * 1.15, vy = -Math.cos(th) * v * 1.45, r = size * .055 * (.6 + .9 * hash(i + seed, 76));
-      const pos = kk => ({ x: x + ox + vx * kk, y: y + vy * kk + g * kk * kk * .5 }), P = pos(k), T = pos(Math.max(0, k - .09));
-      const al = Math.pow(1 - k, .8) * clamp(k / .05), dx = P.x - T.x, dy = P.y - T.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, rr = r * (1 - k * .35);
+      const sd = i % 2 ? 1 : -1, big = i % 7 === 0, th = sd * (.08 + .97 * hash(i + seed, 73)), v = size * (.85 + .5 * hash(i + seed, 74)), ox = sd * size * (.2 + .9 * hash(i + seed, 75));
+      const vx = Math.sin(th) * v * 2.4, vy = -Math.cos(th) * v * 3.2, r = size * (.016 + (big ? .05 : .034) * Math.pow(hash(i + seed, 76), 1.4));
+      const pos = q => ({ x: x + ox + vx * q, y: y + vy * q + g * q * q }), P = pos(u), T = pos(Math.max(0, u - .14));
+      const al = Math.pow(1 - k, .7) * clamp(k / .03); if (P.y > y + size * .15) continue;
+      const dx = P.x - T.x, dy = P.y - T.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, rr = r * (1 - k * .3);
+      c.fillStyle = 'rgba(170,205,240,' + (al * .22).toFixed(3) + ')'; c.beginPath(); c.arc(P.x, P.y, rr * 2.6, 0, TAU); c.fill();
       c.fillStyle = 'rgba(214,228,242,' + (al * .85).toFixed(3) + ')'; c.beginPath(); c.moveTo(T.x, T.y); c.lineTo(P.x + nx * rr, P.y + ny * rr); c.lineTo(P.x - nx * rr, P.y - ny * rr); c.closePath(); c.fill();
       c.beginPath(); c.arc(P.x, P.y, rr, 0, TAU); c.fill();
-      c.fillStyle = 'rgba(244,250,255,' + (al * .9).toFixed(3) + ')'; c.beginPath(); c.arc(P.x - rr * .2, P.y - rr * .25, rr * .5, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(246,251,255,' + (al * .95).toFixed(3) + ')'; c.beginPath(); c.arc(P.x - rr * .2, P.y - rr * .25, rr * .5, 0, TAU); c.fill();
     }
     // spray specks
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 28; i++) {
       if (!inHalf(i + 40)) continue;
-      const th = (hash(i + seed, 81) - .5) * 2.5, v = size * (1.2 + 2.2 * hash(i + seed, 82)), ox = (hash(i + seed, 83) - .5) * size * 1.6, kk = k * (.8 + .4 * hash(i + seed, 84));
-      const px = x + ox + Math.sin(th) * v * 1.2 * kk, py = y - Math.cos(th) * v * 1.1 * kk + g * kk * kk * .45, al = Math.pow(1 - k, 1.2) * .85;
-      c.fillStyle = 'rgba(226,238,250,' + al.toFixed(3) + ')'; c.beginPath(); c.arc(px, py, size * (.014 + .018 * hash(i + seed, 85)), 0, TAU); c.fill();
+      const th = (hash(i + seed, 81) - .5) * 3, v = size * (1.2 + 2 * hash(i + seed, 82)), ox = (hash(i + seed, 83) - .5) * size * 1.8, q = u * (.8 + .4 * hash(i + seed, 84));
+      const px = x + ox + Math.sin(th) * v * 1.3 * q, py = y - Math.cos(th) * v * 1.5 * q + g * q * q * .8, al = Math.pow(1 - k, 1.1) * .85;
+      c.fillStyle = 'rgba(226,238,250,' + al.toFixed(3) + ')'; c.beginPath(); c.arc(px, py, size * (.012 + .016 * hash(i + seed, 85)), 0, TAU); c.fill();
     }
     c.restore();
   };
@@ -1356,7 +1379,7 @@ window.__MS_ASSETS={"assets":[{"name":"boot_leg","kind":"char","w":600,"h":720,"
       const lw = w * .36, qa = clamp((p - .03) / (c0 - .03)), qb = clamp((p - .47) / (c1 - .47));
       const A = { x: w * lerp(.18, .46, sm(qa)), y: sy - h * .55 * (1 - sm(clamp(qa / .55))) - h * .12 * arc(qa, .45), w: lw, rot: stepRot(qa, -.35), sq: squash((p - c0) / .05) };
       const B = { x: w * lerp(.28, .6, sm(qb)), y: sy - 6 * u - h * .14 * arc(qb, .4), w: lw * .9, rot: lerp(0, stepRot(qb, -.3), clamp(qb / .15)), sq: squash((p - c1) / .05), dark: true };
-      const SZ = w * .19, k0 = (p - c0) / .12, k1 = (p - c1) / .12;
+      const SZ = w * .19, k0 = (p - c0) / .18, k1 = (p - c1) / .18;
       MS.splash(c, w * .46, sy, k0, SZ, 0, 1); MS.splash(c, w * .6, sy - 6 * u, k1, SZ * .9, 0, 2);
       leg(c, B); leg(c, A);
       MS.splash(c, w * .46, sy, k0, SZ, 1, 1); MS.splash(c, w * .6, sy - 6 * u, k1, SZ * .9, 1, 2);

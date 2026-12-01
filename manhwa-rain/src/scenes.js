@@ -186,7 +186,7 @@
       const lw = w * .36, qa = clamp((p - .03) / (c0 - .03)), qb = clamp((p - .47) / (c1 - .47));
       const A = { x: w * lerp(.18, .46, sm(qa)), y: sy - h * .55 * (1 - sm(clamp(qa / .55))) - h * .12 * arc(qa, .45), w: lw, rot: stepRot(qa, -.35), sq: squash((p - c0) / .05) };
       const B = { x: w * lerp(.28, .6, sm(qb)), y: sy - 6 * u - h * .14 * arc(qb, .4), w: lw * .9, rot: lerp(0, stepRot(qb, -.3), clamp(qb / .15)), sq: squash((p - c1) / .05), dark: true };
-      const SZ = w * .19, k0 = (p - c0) / .12, k1 = (p - c1) / .12;
+      const SZ = w * .19, k0 = (p - c0) / .18, k1 = (p - c1) / .18;
       MS.splash(c, w * .46, sy, k0, SZ, 0, 1); MS.splash(c, w * .6, sy - 6 * u, k1, SZ * .9, 0, 2);
       leg(c, B); leg(c, A);
       MS.splash(c, w * .46, sy, k0, SZ, 1, 1); MS.splash(c, w * .6, sy - 6 * u, k1, SZ * .9, 1, 2);
