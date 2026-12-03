@@ -27,6 +27,9 @@
  *   scene.swap(slot,[{text,at}],{out,in}).
  * Objects: scene.pop(el,{at,peak,up,settle}); scene.draw(svgEl,{at,dur,ease}); scene.strike(el,{at,dur}); scene.tiles(el,{...});
  *   scene.wipeBy(el,{at,dur,from}); scene.doors(elL,elR,{at,dur}); scene.on(fn(localMs)) custom hook.
+ * MX.reel options: autoplay:false -> play() is not started after MX.ready (deck/gallery drives seek itself); ?capture=1 never autoplays.
+ *   fadeFromBlack({at,dur,ease:'linear'}); wipeBy/whip distances use the stage element's own size (offsetWidth/Height, fallback w/h);
+ *   scene.tiles(el,{cols,rows,w,h,x,y,...}) also builds inside a display:none scene (geometry from w/h/x/y or the element's CSS).
  * Reel transitions (overlay/world effects, pure in t): reel.flash({at,glow,white,fade}) reel.blurCut({at,hold,px})
  *   reel.defocus({at,in,out,px}) reel.whip({at,dir,dur}) reel.fadeFromBlack({at,dur}); reel.on(fn(ms)).
  * Overlays: MX.grain(target,{opacity,fps}) MX.vignette(target,{strength}) MX.furniture(target,{rails,barcode,tabs,dots,ticks}).
@@ -344,14 +347,17 @@
   Scene.prototype.tiles = function (el, o) {
     el = this.resolve(el); var cols = o.cols || 5, rows = o.rows || 5, R = rand(o.seed || 7), self = this;
     var img = el.tagName === 'IMG' ? el.src : getComputedStyle(el).backgroundImage.replace(/^url\(["']?|["']?\)$/g, '');
+    // geometry works while the scene is display:none: offset* are 0 there, so fall back to o.w/o.h/o.x/o.y, then to the element's CSS values
+    var cs = getComputedStyle(el), pf = function (v) { return parseFloat(v) || 0; };
+    var EW = o.w || el.offsetWidth || pf(cs.width), EH = o.h || el.offsetHeight || pf(cs.height), EX = o.x != null ? o.x : (el.offsetLeft || pf(cs.left)), EY = o.y != null ? o.y : (el.offsetTop || pf(cs.top));
     var box = mk('div', 'mx-tiles', el.parentNode);
-    box.style.cssText = 'position:absolute;left:' + el.offsetLeft + 'px;top:' + el.offsetTop + 'px;width:' + el.offsetWidth + 'px;height:' + el.offsetHeight + 'px';
+    box.style.cssText = 'position:absolute;left:' + EX + 'px;top:' + EY + 'px;width:' + EW + 'px;height:' + EH + 'px';
     el.style.visibility = 'hidden'; el.style.backgroundImage = 'none';
-    var tw = el.offsetWidth / cols, th = el.offsetHeight / rows, sp = o.spread == null ? .1 : o.spread, dur = o.dur || 400, st = o.stagger == null ? 15 : o.stagger;
+    var tw = EW / cols, th = EH / rows, sp = o.spread == null ? .1 : o.spread, dur = o.dur || 400, st = o.stagger == null ? 15 : o.stagger;
     for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
       var t = mk('div', 'mx-tile', box), i = r * cols + c;
       t.style.cssText = 'position:absolute;left:' + c * tw + 'px;top:' + r * th + 'px;width:' + tw + 'px;height:' + th + 'px;background-image:url("' + img + '");background-size:' + cols * 100 + '% ' + rows * 100 + '%;background-position:' + (cols > 1 ? c / (cols - 1) * 100 : 0) + '% ' + (rows > 1 ? r / (rows - 1) * 100 : 0) + '%';
-      var d = (o.at || 0) + i * st, rx = (R() - .5) * 2 * sp * el.offsetWidth, ry = (R() - .5) * 2 * sp * el.offsetHeight, rr = (R() - .5) * 2 * (o.rot == null ? 15 : o.rot);
+      var d = (o.at || 0) + i * st, rx = (R() - .5) * 2 * sp * EW, ry = (R() - .5) * 2 * sp * EH, rr = (R() - .5) * 2 * (o.rot == null ? 15 : o.rot);
       self.track_(t).add({
         x: [[d, rx], [d + dur, 0, 'outCubic']], y: [[d, ry], [d + dur, 0, 'outCubic']], rot: [[d, rr], [d + dur, 0, 'outCubic']],
         blur: [[d, o.blur == null ? 8 : o.blur], [d + dur, 0, 'linear']], opacity: [[d, 0], [d + dur * .4, 1, 'linear']]
@@ -361,9 +367,10 @@
   };
   Scene.prototype.wipeBy = function (el, o) {
     el = this.resolve(el); var from = o.from || 'right', dur = o.dur || 500, at = o.at, ease = getEase(o.ease || 'inOutCubic'), horiz = from === 'left' || from === 'right';
-    var sign = (from === 'right' || from === 'bottom') ? 1 : -1, W = this.reel.w, H = this.reel.h;
+    var sign = (from === 'right' || from === 'bottom') ? 1 : -1, stg = this.reel.stage, rl = this.reel;
     var fn = function (lt) {
-      var size = horiz ? el.offsetWidth : el.offsetHeight, span = (horiz ? W : H), p = ease(Math.max(0, Math.min(1, (lt - at) / dur)));
+      var size = horiz ? el.offsetWidth : el.offsetHeight, span = horiz ? (stg.offsetWidth || rl.w) : (stg.offsetHeight || rl.h),   // relative to the stage element's own size
+           p = ease(Math.max(0, Math.min(1, (lt - at) / dur)));
       return sign * (span - p * (span + size));
     };
     var ch = {}; ch[horiz ? 'x' : 'y'] = fn; this.track_(el).add(ch, { autoMB: { k: o.mb == null ? .35 : o.mb, axis: horiz ? 'x' : 'y', max: 50 } });
@@ -473,9 +480,10 @@
     return this;
   };
   Reel.prototype.whip = function (o) {
-    var at = o.at, dur = o.dur == null ? 380 : o.dur, half = dur / 2, H = this.h, s = o.dir === 'down' ? 1 : -1;
+    var at = o.at, dur = o.dur == null ? 380 : o.dur, half = dur / 2, rl = this, s = o.dir === 'down' ? 1 : -1;
     this.upd.push(function (t, w) {
       if (t < at - half || t >= at + half) return;
+      var H = rl.stage.offsetHeight || rl.h;   // relative to the stage element's own size
       var p, y, v;
       if (t < at) { p = (t - (at - half)) / half; y = s * H * .6 * EASE.inQuad(p); v = Math.abs(s * H * .6 * (EASE.inQuad(clamp01(p + .02)) - EASE.inQuad(clamp01(p - .02)))) * 0.5; }
       else { p = (t - at) / half; y = -s * H * .6 * (1 - EASE.outQuad(p)); v = Math.abs(H * .6 * (EASE.outQuad(clamp01(p + .02)) - EASE.outQuad(clamp01(p - .02)))) * 0.5; }
@@ -484,8 +492,8 @@
     return this;
   };
   Reel.prototype.fadeFromBlack = function (o) {
-    var at = o.at || 0, dur = o.dur == null ? 1600 : o.dur, d = mk('div', 'mx-black', this.fxEl);
-    this.upd.push(function (t) { d.style.opacity = 1 - EASE.inOut(clamp01((t - at) / dur)); });
+    var at = o.at || 0, dur = o.dur == null ? 1600 : o.dur, d = mk('div', 'mx-black', this.fxEl), ez = getEase(o.ease || 'linear');   // default linear (finale fade)
+    this.upd.push(function (t) { d.style.opacity = 1 - ez(clamp01((t - at) / dur)); });
     return this;
   };
 

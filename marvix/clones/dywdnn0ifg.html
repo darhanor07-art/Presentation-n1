@@ -28,9 +28,9 @@
   #m1 { left: 359px; top: 719.7px; font: 800 64px/1 var(--mx-sans); letter-spacing: -.02em; }
   #m2 { left: 358px; top: 795.9px; font: 500 58px/1 var(--mx-sans); letter-spacing: -.03em; }
   #m3 { left: 358px; top: 863.9px; font: 500 58px/1 var(--mx-sans); letter-spacing: -.03em; }
-  #apara { left: 358px; top: 910px; width: 540px; font: 400 20px/25.5px var(--mx-sans); letter-spacing: -.02em; color: #3b3027; }
+  #apara { left: 358px; top: 936px; width: 540px; font: 400 20px/25.5px var(--mx-sans); letter-spacing: -.02em; color: #3b3027; }
   #btn { left: 523px; top: 1691px; width: 34px; height: 34px; border-radius: 50%; background: #0d0d0d; }
-  #compass { left: -87px; top: -66px; width: 400px; height: 367px; }
+  #compass { left: -61px; top: -66px; width: 400px; height: 367px; }
   #pen { left: -290px; top: 1316px; width: 700px; height: 59px; }
   #watch { left: 753px; top: 1452px; width: 300px; height: 420px; }
 
@@ -57,7 +57,7 @@
   #csubw { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 700px 960px; }
   #ret { left: 713px; top: 665px; font: 700 47px/1 var(--mx-mono); color: #fdfbfc; }
   .cond { font: 700 140px/1 var(--mx-cond-kk); color: #fdfbfc; text-transform: uppercase; }
-  #inc { left: 421px; top: 902px; }
+  #inc { left: 421px; top: 902px; font-size: 142px; }
   #wat { left: 421px; top: 1018px; background: linear-gradient(180deg, #e8933a 0%, #f0ac52 30%, #f6cf8a 70%, #fbe8bf 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
   #csub { right: 85px; top: 1248px; font: 300 33px/1 var(--mx-sans); color: #a2a09e; }
   #cpara { left: 930px; top: 1306px; width: 110px; font: 400 6.5px/16.8px var(--mx-sans); color: #8f8d8b; }
@@ -86,6 +86,9 @@
   <section id="A">
     <div class="abs grid"></div>
     <div class="abs ring" style="left:90px;top:430px;width:900px;height:900px;border:1.5px solid #e7c9aa"></div>
+    <div class="abs ring" style="left:-110px;top:310px;width:1180px;height:1180px;border:1.2px solid rgba(150,100,60,.38)"></div>
+    <div class="abs" style="left:260px;top:0;width:1px;height:1920px;background:rgba(150,100,60,.3)"></div><div class="abs" style="left:550px;top:0;width:1px;height:1920px;background:rgba(150,100,60,.3)"></div><div class="abs" style="left:820px;top:0;width:1px;height:1920px;background:rgba(150,100,60,.3)"></div><div class="abs" style="left:900px;top:0;width:1px;height:1920px;background:rgba(150,100,60,.3)"></div>
+    <div class="abs" style="left:0;top:546px;width:1080px;height:1px;background:rgba(150,100,60,.3)"></div><div class="abs" style="left:0;top:824px;width:1080px;height:1px;background:rgba(150,100,60,.3)"></div><div class="abs" style="left:0;top:1096px;width:1080px;height:1px;background:rgba(150,100,60,.3)"></div><div class="abs" style="left:0;top:1644px;width:1080px;height:1px;background:rgba(150,100,60,.3)"></div><div class="abs" style="left:0;top:1800px;width:1080px;height:1px;background:rgba(150,100,60,.3)"></div>
     <div class="abs" id="btn"><svg viewBox="0 0 34 34" width="34" height="34"><path d="M10 17h13M18 12l5 5-5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="prop sh" id="compass"><img src="../assets/dyw/compass.webp" alt=""></div>
     <div class="prop sh" id="pen"><img src="../assets/dyw/pen.webp" alt=""></div>
@@ -185,7 +188,7 @@ A.anim('#apara', { opacity: [[430, 0], [1750, 1, 'outQuad']] });
 const B = reel.scene('#B', { start: 2033, end: 3367 });
 B.cam({ scale: [[0, 1], [570, 1], [1300, 1.166, 'std']], y: [[0, 0], [820, 0], [1300, -215, 'inCubic'], [1334, -260, 'inCubic']] }, { origin: '540px 370px' });
 B.anim('#bands', { x: [[0, 0], [1334, 40, 'linear']] });
-B.anim('#statue', { x: [[0, 0], [570, 0], [1334, -110, 'std']] });
+B.anim('#statue', { x: [[0, 0], [570, 0], [1334, -40, 'std']] });
 B.anim('#dof', { x: [[0, 409], [17, 312], [33, 252], [50, 213], [67, 182], [83, 155], [100, 135], [117, 116], [133, 100], [150, 88], [183, 65], [217, 47], [250, 34], [283, 23], [317, 16], [350, 9], [400, 3], [450, 0]],   // (m) right edge sampled from meas/DYw/dyw_dof_x
    y: [[560, 0], [920, 300, 'inQuad']] });
 B.karaoke('#b1', [250, 370], { from: '#f7f5ef', to: '#f7f5ef', dur: 1, fade: 150, blur: 6 });
@@ -204,7 +207,7 @@ C.anim('#ccol', { scale: [[0, 1.08], [1300, 1, 'outExpo']] });
 C.anim('#csubw', { scale: [[0, 1.08], [1300, 1, 'outExpo']] });
 C.anim('#csub', { opacity: [[0, 0], [120, 1]], y: [[0, 60], [500, 0, 'outCubic']] });
 C.decode('#ret', { at: 75, dur: 320 });
-C.anim('#inc', { opacity: [[80, 0], [180, 1, 'linear']], color: [[83, '#5c5c5c'], [383, '#fdfbfc', 'linear']], blur: [[80, 2], [230, 0, 'linear']], ls: [[183, 0.038], [623, 0, 'outQuad']] });
+C.anim('#inc', { opacity: [[50, 0], [150, 1, 'linear']], color: [[83, '#5c5c5c'], [383, '#fdfbfc', 'linear']], blur: [[50, 2], [200, 0.8, 'linear']], ls: [[183, 0.038], [650, 0, 'outQuad']] });
 C.anim('#wat', { opacity: [[740, 0], [840, 1]], blur: [[740, 8], [840, 0]], sx: [[0, .80]] }, { origin: '0% 50%' });
 
 /* ---------------- D ---------------- */

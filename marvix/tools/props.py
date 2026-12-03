@@ -14,6 +14,7 @@ BUILD TOOL ONLY. Network is used here, never at runtime in pages (pages load the
         alpha   - keep existing alpha, trim            white/black - flood-fill matte from the borders + feather + despill
         grabcut - OpenCV GrabCut with centred rect     auto - alpha if present, else plain border (white/black), else grabcut
       Saves WebP+alpha, trimmed, longest side <= --max, and appends an attribution line to <out dir>/SOURCES.md.
+  python3 marvix/tools/props.py tone <file.webp> [--mul 1,.94,.82] [--dark-right 0.1]   in-place colour tweak (warm tint / dark nib)
 Needs: PIL, numpy; optional cv2 (pip3 install opencv-python-headless) for grabcut.
 """
 import sys, os, io, re, json, time, argparse, urllib.request, urllib.parse, urllib.error
@@ -225,12 +226,24 @@ def cmd_fetch(a):
     print('saved %s %s; attribution appended to %s' % (a.out, im.size, sf))
 
 
+def cmd_tone(a):
+    """In-place colour tweak of a saved prop (alpha kept): --mul r,g,b multiplies all pixels; --dark-right F darkens/desaturates the right F of the width
+    (e.g. a gold pen nib that must read as dark steel)."""
+    im = Image.open(a.file).convert('RGBA'); px = np.array(im).astype(float)
+    if a.mul: px[..., :3] *= np.array([float(x) for x in a.mul.split(',')])
+    if a.dark_right:
+        x0 = int(im.width * (1 - a.dark_right)); g = px[:, x0:, :3].mean(2, keepdims=True)
+        px[:, x0:, :3] = np.clip(g * 0.45, 0, 255) * np.array([1, 1, 1.05])
+    Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), 'RGBA').save(a.file, 'WEBP', quality=88, method=6); print('toned', a.file)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('search'); s.add_argument('query'); s.add_argument('--n', type=int, default=16); s.add_argument('--sheet'); s.add_argument('--source', default='auto', choices=['auto', 'openverse', 'commons'])
     f = sp.add_parser('fetch'); f.add_argument('id'); f.add_argument('--out', required=True); f.add_argument('--cut', default='auto'); f.add_argument('--max', type=int, default=1000)
+    t = sp.add_parser('tone'); t.add_argument('file'); t.add_argument('--mul'); t.add_argument('--dark-right', type=float, default=0)
     a = ap.parse_args()
-    {'search': cmd_search, 'fetch': cmd_fetch}[a.cmd](a)
+    {'search': cmd_search, 'fetch': cmd_fetch, 'tone': cmd_tone}[a.cmd](a)
 
 
 if __name__ == '__main__': main()

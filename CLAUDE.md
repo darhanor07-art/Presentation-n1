@@ -30,3 +30,14 @@ return ok
 - Trivial edits (typo, one-line change) may be done directly without the pipeline.
 - Agents never commit or push — only the orchestrator does, after the check passes.
 - Agent definitions live in `.claude/agents/` (`context-scout.md` → haiku, `coder.md` → sonnet).
+
+# Default presentation style: marvix
+
+> Жаңа презентациялар әдепкі бойынша @marvix.motion стилінде жасалады (пайдаланушы басқа стиль сұрамаса).
+
+- Every new presentation / slide deck / animated video in this repo uses the **marvix** style unless the user asks
+  for another one. Load the `marvix-style` skill first (`.claude/skills/marvix-style/SKILL.md`).
+- Style bible (Kazakh, measured timings): `marvix/STYLE.md`; starting point: copy `marvix/template/`
+  (deck layer `marvix/lib/mx-deck.js` on the `marvix/lib/mx.js` engine); live catalogue of moves: `marvix/template/gallery.html`.
+- Kazakh text: use the Kazakh-capable fonts listed in the skill (Playfair Display, Space Mono, JetBrains Mono lack ә ғ қ ң ө ұ ү һ і).
+- Reference reels are analysed in `marvix/ANALYSIS.md`; their frames/videos stay in the gitignored `.reanimate/` and are never committed.
