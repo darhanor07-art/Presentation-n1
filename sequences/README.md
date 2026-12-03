@@ -28,6 +28,7 @@
 1. На слайде 31 нажмите `K`, вставьте ссылку на игру — QR перерисуется, ссылка запомнится в браузере (`localStorage`, ключ `seq.kahootUrl`).
 2. Адрес с параметром: `index.html?kahoot=https://kahoot.it/challenge/123456`.
 3. Один раз вписать в `index.html`: в конце файла `VoxDeck.create({ slides: S, kahootUrl: 'https://…' })`.
+В просмотрщике артефакта claude.ai (песочница) параметры адреса и `localStorage` недоступны, а `prompt()` запрещён: ссылку и PIN вводят клавишами `K` / `P` во встроенном окне («Готово» или Enter, «Отмена» или Esc); без хранилища QR после перезагрузки возвращается к ссылке по умолчанию.
 Приоритет: параметр `?kahoot=` → localStorage → `kahootUrl` → kahoot.it. Сбросить: в консоли `localStorage.removeItem('seq.kahootUrl')`.
 
 ## Kahoot

@@ -605,7 +605,8 @@
     var KAH = { url: 'https://kahoot.it', pin: '' };
     var deck = { slides: slides, KAH: KAH };
     // kahoot link
-    try { KAH.url = qs.get('kahoot') || localStorage.getItem('seq.kahootUrl') || opts.kahootUrl || KAH.url; } catch (e) { KAH.url = qs.get('kahoot') || KAH.url; }
+    var saved = null; try { saved = localStorage.getItem('seq.kahootUrl'); } catch (e) { saved = null; }
+    KAH.url = qs.get('kahoot') || saved || opts.kahootUrl || KAH.url;
     // positions
     var y = 0, DX = 2400, DY = 1500, regions = [];
     SECT.forEach(function (sc) {
@@ -771,8 +772,22 @@
     deck.refreshKahoot = function () { refreshKahoot(slides[idxOf(31)].X); };
     function runLate() { slides.forEach(function (sp) { sp.X.late.forEach(function (f) { f(); }); }); refreshKahoot(slides[idxOf(31)].X); }
     function setKahootUrl(u) { KAH.url = u; try { localStorage.setItem('seq.kahootUrl', u); } catch (e) { } refreshKahoot(slides[idxOf(31)].X); }
+    /* in-page dialog (prompt() is refused in sandboxed iframes) */
+    var dlgOpen = false;
+    function askText(title, value, cb) {
+      var ov = mk('vx-dlg', document.body, ''), card = mk('vx-dlg-card', ov, ''), h = mk('vx-dlg-h', card, '', esc(title)), inp = mk('vx-dlg-in', card, '', null, 'input');
+      var row = mk('vx-dlg-row', card, ''), ok = mk('vx-dlg-btn ok', row, '', 'Готово', 'button'), no = mk('vx-dlg-btn', row, '', 'Отмена', 'button');
+      inp.type = 'text'; inp.value = value || ''; dlgOpen = true;
+      function close(v) { if (!dlgOpen) return; dlgOpen = false; ov.remove(); if (v != null) cb(v); }
+      ok.onclick = function () { close(inp.value); }; no.onclick = function () { close(null); };
+      inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); close(inp.value); } else if (e.key === 'Escape') { e.preventDefault(); close(null); } });
+      ov.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(null); });
+      ['click', 'touchstart', 'touchend'].forEach(function (t) { ov.addEventListener(t, function (e) { e.stopPropagation(); }); });
+      inp.focus(); inp.select();
+    }
     window.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (dlgOpen) return;
       var K = e.key, used = true, sp = slides[S.i], on31 = sp.n === 31, on33 = sp.n === 33;
       if (K === 'ArrowRight' || K === ' ' || K === 'PageDown' || K === 'Enter' || K === 'ArrowDown') next();
       else if (K === 'ArrowLeft' || K === 'PageUp' || K === 'Backspace' || K === 'ArrowUp') prev();
@@ -781,8 +796,8 @@
       else if (K === 'f' || K === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
       else if (K === 'n' || K === 'N') notes.classList.toggle('on');
       else if (K === 'r' || K === 'R') go(sp.n, false, null);
-      else if ((K === 'k' || K === 'K') && on31) { var u = window.prompt('Вставьте ссылку на игру Kahoot', KAH.url); if (u && u.trim()) setKahootUrl(u.trim()); }
-      else if ((K === 'p' || K === 'P') && on31) { var p = window.prompt('PIN игры Kahoot', KAH.pin); if (p != null) { KAH.pin = p.trim(); refreshKahoot(sp.X); } }
+      else if ((K === 'k' || K === 'K') && on31) { askText('Ссылка на игру Kahoot', KAH.url, function (u) { if (u && u.trim()) setKahootUrl(u.trim()); }); }
+      else if ((K === 'p' || K === 'P') && on31) { askText('PIN игры Kahoot', KAH.pin, function (p) { KAH.pin = (p || '').trim(); refreshKahoot(sp.X); }); }
       else if ((K === 'o' || K === 'O') && on31) go(36, false, null);
       else if (on33 && /^[0-9]$/.test(K)) { sp.X.focus.push({ at: performance.now() - S.enterAt, k: K === '0' ? 10 : +K }); }
       else if (on33 && K === 'Escape') { sp.X.focus.push({ at: performance.now() - S.enterAt, k: 0 }); }

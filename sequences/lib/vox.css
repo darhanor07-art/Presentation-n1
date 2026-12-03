@@ -172,3 +172,13 @@ html.mx, html.mx body { background: #171716; }
 .vx-stamp.on-tile { color: #EEEDED; border-color: #EEEDED; mix-blend-mode: normal; opacity: .95; }
 .vx-tile .vx-ell { stroke: #EEEDED; }
 .vx-tile svg { position: absolute; left: 0; top: 0; }
+
+/* in-page dialog (K / P) */
+.vx-dlg { position: fixed; inset: 0; background: rgba(23, 23, 22, .55); z-index: 200; display: flex; align-items: center; justify-content: center; }
+.vx-dlg-card { background: #EEEDED; width: min(720px, 90vw); padding: 26px 30px 24px; box-shadow: 3px 6px 10px rgba(23, 23, 22, .35); transform: rotate(-.6deg); border-radius: 3px; background-image: repeating-linear-gradient(to bottom, transparent 0 46px, rgba(76, 112, 170, .3) 46px 48px); font-family: 'Inter', sans-serif; }
+.vx-dlg-h { font: 700 28px 'Oswald', sans-serif; letter-spacing: .04em; color: #93403C; margin-bottom: 14px; text-transform: uppercase; }
+.vx-dlg-in { width: 100%; box-sizing: border-box; height: 48px; font: 700 22px 'Roboto Mono', monospace; padding: 0 12px; border: 3px solid #171716; background: #EEEDED; color: #171716; border-radius: 3px; }
+.vx-dlg-row { display: flex; gap: 14px; margin-top: 18px; justify-content: flex-end; }
+.vx-dlg-btn { min-width: 120px; height: 44px; font: 700 18px 'Inter', sans-serif; border: 3px solid #171716; background: #EEEDED; color: #171716; cursor: pointer; border-radius: 3px; }
+.vx-dlg-btn.ok { background: #171716; color: #EEEDED; }
+.mx-capture .vx-dlg { display: none; }
