@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 1171" width="896" height="1171">
+<defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1171"><stop offset="0" stop-color="#fcf3ea"/><stop offset=".30" stop-color="#ecdccb"/><stop offset=".44" stop-color="#b49a84"/><stop offset=".62" stop-color="#6d5444"/><stop offset="1" stop-color="#2a1d15"/></linearGradient>
+<linearGradient id="d" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1171"><stop offset="0" stop-color="#f4e8dc"/><stop offset=".35" stop-color="#c2ab97"/><stop offset=".55" stop-color="#76594a"/><stop offset="1" stop-color="#2a1d15"/></linearGradient>
+<radialGradient id="h" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdb8a4"/></radialGradient></defs>
+<path d="M0 1171C20 820 120 640 300 590L600 590C780 640 880 820 896 1171Z" fill="url(#m)"/>
+<path d="M200 1171C230 900 300 760 420 700C400 850 420 1000 520 1171Z" fill="#cdb6a2" opacity=".55"/>
+<path d="M300 1171C360 1000 380 860 520 780C620 760 700 800 760 1171Z" fill="url(#d)"/>
+<g transform="rotate(-8 520 880)"><rect x="470" y="760" width="300" height="360" rx="14" fill="#efe0cf" stroke="#a39f97" stroke-width="6"/>
+<g stroke="#8b877f" stroke-width="5" opacity=".6"><path d="M505 830h220M505 880h200M505 930h220M505 980h180"/></g></g>
+<path d="M360 610C300 520 300 380 380 300L600 300C680 380 690 520 620 610C560 650 420 650 360 610Z" fill="url(#h)"/>
+<path d="M340 400C310 180 480 80 620 160C720 220 700 380 660 400C640 300 560 240 480 250C400 260 360 320 340 400Z" fill="url(#m)"/>
+<g fill="url(#m)" stroke="#c2ab97" stroke-width="3"><circle cx="400" cy="230" r="50"/><circle cx="470" cy="190" r="55"/><circle cx="550" cy="190" r="55"/><circle cx="620" cy="230" r="50"/><circle cx="350" cy="320" r="42"/><circle cx="660" cy="320" r="42"/></g>
+<path d="M380 470C420 700 560 740 640 470C600 560 440 580 380 470Z" fill="url(#m)" stroke="#c2ab97" stroke-width="3"/>
+<path d="M395 380q30-22 60 0M545 380q30-22 60 0" stroke="#8a867f" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M500 400l-12 60h24z" fill="#c2ab97"/><path d="M450 520q50 30 100 0" stroke="#9b978f" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M120 900C140 830 190 800 250 830L330 920L220 1000z" fill="url(#d)"/>
+</svg>

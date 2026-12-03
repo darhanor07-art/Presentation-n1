@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 210" width="216" height="210">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fcf3a"/><stop offset="1" stop-color="#2f7d1f"/></linearGradient>
+<linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e65a"/><stop offset="1" stop-color="#3f9a28"/></linearGradient></defs>
+<path d="M-10 10C50 40 110 80 190 150" stroke="#5b4a2a" stroke-width="5" fill="none"/>
+<g id="l"><path d="M0 0C14-26 42-26 58 0C42 26 14 26 0 0z"/></g>
+<g fill="url(#g)"><use href="#l" transform="translate(30 25) rotate(40)"/><use href="#l" transform="translate(70 55) rotate(10) scale(1.1)"/><use href="#l" transform="translate(110 90) rotate(60)"/><use href="#l" transform="translate(150 120) rotate(30) scale(1.1)"/><use href="#l" transform="translate(40 8) rotate(-20)"/></g>
+<g fill="url(#g2)"><use href="#l" transform="translate(48 40) rotate(95)"/><use href="#l" transform="translate(90 70) rotate(70) scale(1.15)"/><use href="#l" transform="translate(132 106) rotate(100)"/><use href="#l" transform="translate(172 140) rotate(80) scale(.9)"/><use href="#l" transform="translate(15 45) rotate(75) scale(.9)"/></g></svg>

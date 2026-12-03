@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>marvix clone — "Editing showcase: YOU DON'T NEED! ... turn that attention INTO ACTION"</title>
+<!-- Study recreation of instagram.com/reel/Dd9Nqy5hg5x by @marvix.motion (motion-faithful re-build with MX; stand-in props,
+     no reference frames embedded). Stage 1080x1920, 14283 ms, 60 fps. Open normally to loop (scrub bar bottom, Space = play/pause,
+     arrows = 1 frame); add ?capture=1 for deterministic frame capture. Original: marvix.motion on Instagram. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/mx.css">
+<style>
+  .t { position: absolute; white-space: nowrap; line-height: 1; }
+  .abs { position: absolute; }
+  .sc { position: absolute; inset: 0; }
+  svg.f { position: absolute; left: 0; top: 0; overflow: visible; }
+
+  /* ================= A ================= */
+  #A { background: #000; }
+  .arc { position: absolute; border-radius: 50%; }
+  #hel { left: 370px; top: 690px; width: 340px; height: 700px; }
+  #head { left: 0; top: 358px; width: 1080px; height: 150px; }
+  #head .hl { position: absolute; left: 0; width: 1080px; top: 0; text-align: center; white-space: nowrap; line-height: 150px;
+              font: 700 124px/150px var(--mx-cond); transform: scaleX(.835); transform-origin: 50% 50%; letter-spacing: 0; text-shadow: 0 0 22px rgba(255,235,225,.28); }
+  #head .w { color: #f3ece7; } #head .r { color: #c8283a; text-shadow: 0 0 22px rgba(210,30,50,.55); }
+  #bar { left: 177px; top: 516px; width: 725px; height: 68px; border-radius: 9px; background: rgba(139,18,24,.9); box-shadow: 0 0 20px rgba(150,10,20,.5); }
+  #cap { left: 177px; top: 516px; width: 725px; height: 68px; text-align: center; font: 500 52px/68px var(--mx-sans); color: #fff; white-space: nowrap; letter-spacing: -.005em; }
+  #cap .y { color: #ffe6e6; }
+  #body { left: 50px; top: 1446px; font: 400 33px/32px var(--mx-sans); color: #ece3e0; white-space: nowrap; text-shadow: 0 0 8px rgba(0,0,0,.6); }
+  #body .p { color: #f59ab0; }
+  #axe { left: 740px; top: 1470px; width: 340px; height: 450px; }
+  #lan { left: 0; top: 1440px; width: 150px; height: 480px; }
+
+  /* ================= B ================= */
+  #B { background: radial-gradient(ellipse 80% 55% at 50% 45%, #1c170c 0%, #0b0905 55%, #000 100%); }
+  #brain { left: 226px; top: 496px; width: 624px; height: 548px; }
+  .chip { position: absolute; background: linear-gradient(180deg, #1d1a17, #0d0c0b); border: 2px solid #3d3731; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.6); }
+  .chip .tx { position: absolute; left: 40px; top: 0; height: 100%; display: flex; align-items: center; font: 500 46px/1 var(--mx-sans); color: #dad2c8; letter-spacing: .01em; white-space: nowrap; }
+  #chA { left: 160px; top: 540px; width: 360px; height: 104px; }
+  #chC { left: 664px; top: 744px; width: 330px; height: 92px; background: linear-gradient(180deg, #17130f, #000); border-color: #2a2622; }
+  #chC .tx { color: #fff4e6; left: 32px; }
+  #chR { left: 232px; top: 906px; width: 400px; height: 112px; }
+  #rew, #thk { left: 270px; top: 1148px; font: 600 175px/1 var(--mx-sans); color: #f6e7d2; letter-spacing: -.01em; }
+  #thk { font-style: italic; font-weight: 700; }
+  #sub { left: 284px; top: 1292px; font: 300 92px/1 var(--mx-sans); color: #f0ebe4; letter-spacing: -.03em; }
+  #orn { left: 218px; top: 1630px; width: 640px; height: 90px; }
+
+  /* ================= C ================= */
+  #C { background: #000; }
+  #Cwrap { position: absolute; inset: 0; }
+  #face { left: 0; top: 0; width: 1080px; height: 1920px; }
+  .door { position: absolute; top: 0; height: 1920px; width: 1300px; background-color: #e3dccf; overflow: hidden; }
+  .door::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.018 .03' numOctaves='5' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .33  0 0 0 .55 -.05'/></filter><rect width='600' height='600' filter='url(%23n)'/></svg>"); opacity: .55; }
+  #dL { background: linear-gradient(90deg, #d9d1c3 0%, #ece6da 60%, #f1ece2 92%, #d4ccbd 100%); }
+  #dR { background: linear-gradient(90deg, #d4ccbd 0%, #ebe5d9 6%, #e5decf 60%, #d8d0c1 100%); }
+  .mic { position: absolute; font: 400 8px/1.5 var(--mx-mono-kk); color: #6a6258; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .vmic { writing-mode: vertical-rl; }
+  .hand { position: absolute; }
+  #cl1 { left: 44px; top: 690px; font: 900 150px/1 var(--mx-serif); color: #111; }
+  .cu { font: 700 56px/1 var(--mx-cond); letter-spacing: 0; white-space: nowrap; position: absolute; }
+  #cu1 { left: 36px; top: 788px; color: #a4161a; }
+  #cu2 { left: 36px; top: 868px; color: #111; }
+  #cu3 { left: 36px; top: 868px; color: #111; }
+  #tht { left: 748px; top: 1030px; font: italic 600 70px/1 var(--mx-serif); color: #7d1618; white-space: nowrap; }
+  #tat { left: 702px; top: 1098px; font: 700 76px/1 var(--mx-cond); color: #c1121f; white-space: nowrap; letter-spacing: -.005em; transform-origin: 0 50%; }
+
+  /* ================= D ================= */
+  #D { background: linear-gradient(180deg, #f6dfbd 0%, #fbe8cd 35%, #fbe5c8 100%); }
+  #dtop { left: 230px; top: 98px; width: 640px; height: 100px; filter: blur(1.6px); opacity: .8; }
+  #pframe { left: 82px; top: 842px; width: 650px; height: 790px; transform-origin: 50% 50%; }
+  #dsp { left: 0; top: 0; width: 1080px; text-align: center; font: 600 45px/1 var(--mx-sans); color: #1a1210; letter-spacing: -.03em; top: 454px; white-space: nowrap; }
+  #dtw { left: 0; width: 1080px; text-align: center; top: 462px; font: 800 140px/1 var(--mx-serif); color: #c6102e; white-space: nowrap; letter-spacing: -.01em; }
+  #drel { left: 760px; top: 1018px; font: 700 29px/1 var(--mx-cond); color: #c4163a; letter-spacing: 0; white-space: nowrap; }
+  #dbody { left: 760px; top: 1054px; width: 340px; font: 600 22px/28px var(--mx-serif); color: #3a2a24; white-space: nowrap; }
+  #strip { left: 925px; top: 0px; width: 170px; height: 1000px; transform-origin: 50% 0; }
+  #sheet { left: 0; top: 0; width: 1080px; height: 1920px; }
+  #lilyL { left: 0; top: 1560px; width: 560px; height: 360px; }
+  #lilyT { left: 0; top: 720px; width: 360px; height: 200px; }
+  #lilyB { left: 260px; top: 1620px; width: 560px; height: 300px; filter: blur(5px); }
+
+  /* ================= E ================= */
+  #E { background: #000; }
+  #bill { left: -40px; top: 100px; width: 1160px; height: 560px; transform-origin: 54% 40%; }
+  #eT { left: 74px; top: 880px; font: 600 198px/180px var(--mx-sans); color: #f6ebdc; letter-spacing: -.035em; white-space: nowrap; }
+  #eT .l1, #eT .l2 { display: block; }
+  #eT .tt { color: #f6ebdc; }
+  #eFoot { left: 60px; top: 1700px; font: 400 18px/24px var(--mx-sans); color: #9a9a9a; white-space: nowrap; }
+  #eInto { left: 0; width: 1080px; text-align: center; top: 920px; font: 700 178px/1 var(--mx-serif); color: #d6192c; letter-spacing: -.01em; text-shadow: 0 0 40px rgba(220,30,45,.6); }
+  #eAct { left: 0; width: 1080px; text-align: center; top: 1090px; font: 700 217px/1 var(--mx-serif); color: #cf1429; letter-spacing: -.02em; text-shadow: 0 0 40px rgba(220,30,45,.55); }
+
+  /* ================= F ================= */
+  #F { background: transparent; }
+  #poster { position: absolute; left: 8px; top: 10px; width: 1160px; height: 1990px; background: #f7ead1; }
+  #poster::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .3  0 0 0 .35 0'/></filter><rect width='500' height='500' filter='url(%23n)'/></svg>"); opacity: .35; }
+  .nav { position: absolute; top: 268px; font: 600 16px/1 var(--mx-serif); color: #7a6f60; white-space: nowrap; }
+  .rail { position: absolute; transform-origin: 0 0; white-space: nowrap; line-height: 1; }
+  #fq { left: 140px; top: 660px; font: 900 300px/1 var(--mx-serif); color: #0d2a3c; letter-spacing: -.02em; }
+  .fs { position: absolute; left: 146px; font: 600 55.5px/56px var(--mx-sans); color: #111; white-space: nowrap; letter-spacing: -.012em; }
+  #s1 { top: 805px; } #s2 { top: 861px; } #s3 { top: 917px; }
+  #dr { position: relative; display: inline-block; padding: 0 12px; margin: 0 -12px 0 -12px; }
+  #ro { font: 700 69px/56px var(--mx-hand); color: #bf2a3c; letter-spacing: 0; position: relative; top: 2px; }
+  .fb { position: absolute; font-size: 12px; line-height: 17px; color: #4a4339; white-space: nowrap; font-family: var(--mx-sans); }
+  #Fvig { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ======================================================================= A 0–1900 -->
+<section id="A">
+  <div class="arc" style="left:-420px;top:420px;width:640px;height:1180px;border-right:36px solid rgba(135,16,26,.9);filter:blur(16px)"></div>
+  <div class="arc" style="left:700px;top:790px;width:520px;height:520px;background:radial-gradient(circle,rgba(120,12,22,.85) 0%,rgba(80,6,14,.6) 45%,rgba(0,0,0,0) 72%);filter:blur(10px)"></div>
+  <div class="arc" style="left:60px;top:1650px;width:330px;height:480px;border:26px solid rgba(150,14,26,.8);filter:blur(10px)"></div>
+  <div class="arc" style="left:240px;top:1290px;width:600px;height:110px;background:radial-gradient(ellipse,rgba(110,10,18,.7),rgba(0,0,0,0) 70%)"></div>
+
+  <svg id="hel" class="f" viewBox="0 0 340 700">
+    <defs>
+      <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf6a"/><stop offset=".45" stop-color="#e69a28"/><stop offset="1" stop-color="#7a3d0c"/></linearGradient>
+      <radialGradient id="hg2" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffe08a"/><stop offset=".35" stop-color="#eaa233"/><stop offset=".8" stop-color="#a45a14"/><stop offset="1" stop-color="#5a2808"/></radialGradient>
+      <linearGradient id="hcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e83a2c"/><stop offset="1" stop-color="#8a1210"/></linearGradient>
+      <linearGradient id="hbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b24a"/><stop offset="1" stop-color="#d28a26"/></linearGradient>
+      <linearGradient id="hbr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8662a"/><stop offset="1" stop-color="#6b2a14"/></linearGradient>
+      <pattern id="hor" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 Q3.5 0 7 7 T14 7" fill="none" stroke="#f1b55a" stroke-width="1.6"/></pattern>
+    </defs>
+    <rect x="124" y="21" width="92" height="24" rx="3" fill="#f6b43c"/>
+    <path d="M128 0 H212 L206 150 H134 Z" fill="url(#hcr)"/><rect x="124" y="21" width="92" height="24" rx="3" fill="#f6b43c"/>
+    <path d="M34 335 C14 230 80 140 170 140 C260 140 326 230 306 335 Z" fill="url(#hg2)"/>
+    <path d="M20 340 C70 300 270 300 320 340 L322 470 C240 442 100 442 18 470 Z" fill="url(#hbg)" stroke="#f2b552" stroke-width="3"/>
+    <path d="M28 340 C70 300 270 300 312 340 L318 470 C240 442 100 442 22 470 Z" fill="url(#hor)" opacity=".5"/>
+    <path d="M22 470 C100 445 240 445 318 470 L312 600 C296 650 262 690 234 696 L214 560 L170 640 L126 560 L106 696 C78 690 44 650 28 600 Z" fill="#9a5226" stroke="#d99a44" stroke-width="3"/>
+    <path d="M62 500 L132 520 L128 640 L96 660 Z M278 500 L208 520 L212 640 L244 660 Z" fill="#050303"/>
+    <path d="M148 470 H192 L196 540 L170 640 L144 540 Z" fill="url(#hg1)" stroke="#f0b050" stroke-width="2"/>
+    <path d="M34 430 C20 520 30 600 44 650 M306 430 C320 520 310 600 296 650" stroke="#f0b050" stroke-width="3" fill="none"/>
+    <g stroke="#f4c070" stroke-width="2" fill="none" opacity=".8"><path d="M60 460 q18 -14 36 0 t36 0 M208 460 q18 -14 36 0 t36 0 M60 500 q18 -14 36 0 t30 0 M214 500 q18 -14 36 0 t30 0"/></g>
+  </svg>
+
+  <div id="head"><div class="hl"><span class="w">YOU DON'T </span><span class="r">NEED!</span></div></div>
+  <div class="abs" id="bar"></div>
+  <div class="abs" id="cap">EVERYONE TO NOTICE <span class="y">YOU</span></div>
+  <div class="t" id="body">Your goal is not to attract everyone but to <span class="p">capture</span><br>the attention of the people who matter.</div>
+
+  <svg id="lan" class="f" viewBox="0 0 150 480">
+    <defs><radialGradient id="lg" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff7b8"/><stop offset=".7" stop-color="#f2cf5a"/><stop offset="1" stop-color="#b8861c"/></radialGradient></defs>
+    <path d="M30 0 V90" stroke="#d8b25a" stroke-width="3"/>
+    <rect x="-10" y="90" width="76" height="130" rx="6" fill="url(#lg)" stroke="#8a5a14" stroke-width="5"/>
+    <path d="M-10 118 H66 M-10 192 H66" stroke="#8a5a14" stroke-width="4"/>
+    <circle cx="28" cy="155" r="40" fill="#fff6c0" opacity=".55"/>
+    <path d="M30 220 V330" stroke="#d8b25a" stroke-width="3"/>
+    <rect x="-10" y="330" width="76" height="150" rx="6" fill="url(#lg)" stroke="#8a5a14" stroke-width="5"/>
+    <path d="M-10 366 H66 M-10 444 H66" stroke="#8a5a14" stroke-width="4"/>
+  </svg>
+  <svg id="axe" class="f" viewBox="0 0 340 450">
+    <defs><linearGradient id="axg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e48a52"/><stop offset=".5" stop-color="#a34a24"/><stop offset="1" stop-color="#4c1c10"/></linearGradient></defs>
+    <path d="M300 450 L270 150 L330 0" stroke="#b8a070" stroke-width="12" fill="none"/>
+    <path d="M300 10 L322 -8 L330 30 Z" fill="#c9b27a"/>
+    <path d="M150 60 C210 50 262 110 262 200 C262 280 215 330 180 420 C185 330 120 340 80 440 C40 340 60 190 150 60 Z" fill="url(#axg)" stroke="#e9b27a" stroke-width="4"/>
+    <circle cx="228" cy="268" r="14" fill="#141a2a" stroke="#d9b070" stroke-width="3"/>
+    <path d="M130 200 q40 -40 80 0 q-40 60 -80 0 Z" fill="none" stroke="#f0b878" stroke-width="3"/>
+  </svg>
+</section>
+
+<!-- ======================================================================= B 1900–4217 -->
+<section id="B">
+  <div class="abs" style="left:700px;top:-120px;width:520px;height:260px;border-radius:50%;background:radial-gradient(ellipse,rgba(130,50,80,.55),rgba(0,0,0,0) 70%);filter:blur(14px)"></div>
+  <div class="chip" id="chA"><div class="tx">ATTENTION</div></div>
+  <div class="chip" id="chR"><div class="tx">RETENTION</div></div>
+  <svg id="brain" class="f" viewBox="0 0 624 548">
+    <defs>
+      <radialGradient id="bg1" cx=".42" cy=".3" r=".75"><stop offset="0" stop-color="#f6dc9c"/><stop offset=".4" stop-color="#d9a85a"/><stop offset=".8" stop-color="#8d6128"/><stop offset="1" stop-color="#4a3112"/></radialGradient>
+      <radialGradient id="bg2" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#b98440"/><stop offset="1" stop-color="#4b3010"/></radialGradient>
+      <filter id="bfl" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".016 .022" numOctaves="3" seed="8" result="t"/><feDiffuseLighting in="t" surfaceScale="9" diffuseConstant="1.15" lighting-color="#f3d28e" result="l"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feComposite in="l" in2="SourceAlpha" operator="in"/></filter>
+      <filter id="bfx" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26"/></filter>
+    </defs>
+    <path d="M380 380 C410 440 400 500 372 540 C350 520 350 440 330 400 Z" fill="#6a4a1c"/>
+    <ellipse cx="420" cy="410" rx="74" ry="60" fill="url(#bg2)" stroke="#d8b068" stroke-width="2"/>
+    <g filter="url(#bfx)">
+      <path d="M24 300 C0 190 90 60 230 30 C360 0 500 40 560 150 C612 240 590 330 520 370 C470 400 420 380 380 392 C300 410 240 370 160 392 C90 410 40 370 24 300 Z" fill="url(#bg1)"/>
+      <path d="M24 300 C0 190 90 60 230 30 C360 0 500 40 560 150 C612 240 590 330 520 370 C470 400 420 380 380 392 C300 410 240 370 160 392 C90 410 40 370 24 300 Z" fill="#fff" filter="url(#bfl)" style="mix-blend-mode:multiply"/>
+    </g>
+    <g fill="none" stroke="#fff0c0" stroke-width="2.6" opacity=".75" stroke-linecap="round">
+      <path d="M80 270 C110 210 150 230 170 180 C190 130 240 140 260 100"/><path d="M130 320 C170 280 210 300 240 250 C270 200 320 220 350 170"/>
+      <path d="M220 340 C260 310 300 330 330 290 C360 250 410 270 440 220"/><path d="M300 90 C340 120 360 80 400 110 C440 140 470 110 500 150"/>
+      <path d="M120 200 C150 170 190 190 210 150"/><path d="M380 300 C420 270 460 290 500 250 C530 220 560 240 580 200"/>
+      <path d="M60 220 C90 190 120 200 140 170"/><path d="M260 190 C300 170 330 200 370 180 C400 160 430 180 450 150"/>
+      <path d="M170 380 C200 350 240 370 270 340"/><path d="M430 340 C460 320 490 330 520 300"/>
+    </g>
+    <g fill="none" stroke="#5a3a12" stroke-width="3" opacity=".6" stroke-linecap="round">
+      <path d="M100 250 C130 190 170 210 190 160 C210 110 250 120 280 80"/><path d="M160 340 C200 300 240 320 270 270 C300 220 350 240 380 190"/>
+      <path d="M250 360 C290 330 330 350 360 310 C390 270 440 290 470 240"/><path d="M330 70 C370 100 390 60 430 90"/>
+      <path d="M410 320 C450 290 490 310 530 270"/><path d="M200 140 C240 120 270 150 310 130"/>
+    </g>
+  </svg>
+  <div class="chip" id="chC"><div class="tx">CURIOSITY</div></div>
+  <svg class="f" id="shL" style="left:0;top:780px;width:100px;height:720px" viewBox="0 0 100 720">
+    <defs><linearGradient id="shg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4a58"/><stop offset="1" stop-color="#ff7482"/></linearGradient></defs>
+    <path d="M0 24 L84 40 L84 240 L40 262 L40 360 L70 372 L70 620 L0 690 Z" fill="url(#shg)"/>
+  </svg>
+  <svg class="f" id="shR" style="left:940px;top:480px;width:140px;height:880px" viewBox="0 0 140 880">
+    <path d="M140 30 L100 580 L80 620 L84 700 L110 720 L140 860 Z" fill="url(#shg)"/>
+    <path d="M140 30 L118 340 L96 346 L106 560 L100 580" fill="#ff8b96" opacity=".4"/>
+  </svg>
+  <div class="t" id="rew">rewire</div>
+  <div class="t" id="thk">think</div>
+  <div class="t" id="sub">the way they</div>
+  <svg id="orn" class="f" viewBox="0 0 640 90">
+    <g stroke="#c89a48" fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M0 14 H640"/><path d="M0 14 H640" stroke="#6a4a1c" stroke-width="1" transform="translate(0,4)"/>
+      <circle cx="320" cy="12" r="9" fill="#e0b660"/><circle cx="244" cy="14" r="5" fill="#e0b660"/><circle cx="396" cy="14" r="5" fill="#e0b660"/>
+      <path d="M300 20 C270 22 250 40 230 62 C260 58 290 52 300 30 M340 20 C370 22 390 40 410 62 C380 58 350 52 340 30"/>
+      <path d="M200 20 C170 28 150 50 130 66 C160 66 186 56 200 34 M440 20 C470 28 490 50 510 66 C480 66 454 56 440 34"/>
+    </g>
+    <g fill="#e0b660"><ellipse cx="236" cy="48" rx="26" ry="14"/><ellipse cx="404" cy="48" rx="26" ry="14"/><ellipse cx="150" cy="56" rx="22" ry="9"/><ellipse cx="490" cy="56" rx="22" ry="9"/></g>
+  </svg>
+</section>
+
+<!-- ======================================================================= C 4217–6417 -->
+<section id="C">
+  <div id="Cwrap">
+    <div id="Cface" class="sc">
+      <svg id="face" class="f" viewBox="0 0 1080 1920">
+        <defs>
+          <radialGradient id="fk" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#cf9a80"/><stop offset=".6" stop-color="#a97058"/><stop offset="1" stop-color="#6e4332"/></radialGradient>
+          <filter id="stub"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .07  0 0 0 1.6 -.55"/></filter>
+          <linearGradient id="hdsh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+        </defs>
+        <rect width="1080" height="1920" fill="#000"/>
+        <path d="M300 1000 L270 1400 L760 1400 L690 1000 Z" fill="#7d4c39"/>
+        <rect x="0" y="1330" width="1080" height="600" fill="#040404"/>
+        <path d="M230 1330 C300 1300 700 1300 780 1330 L780 1920 L230 1920 Z" fill="#030303"/>
+        <ellipse cx="480" cy="700" rx="290" ry="430" fill="url(#fk)"/>
+        <path d="M470 300 C340 300 240 420 230 600 L200 760 C230 780 260 700 280 640 C300 440 380 330 480 330 Z" fill="#c4917a" opacity=".6"/>
+        <rect x="190" y="880" width="580" height="290" rx="140" fill="#2a1a12" filter="url(#stub)" opacity=".85"/>
+        <ellipse cx="480" cy="1110" rx="150" ry="40" fill="#1c120d" opacity=".7"/>
+        <rect x="0" y="590" width="1080" height="174" fill="#8c8c8c" opacity=".82"/>
+        <rect x="0" y="764" width="1080" height="118" fill="#e65a3c" opacity=".38"/>
+        <g>
+          <path d="M330 648 Q385 612 450 646" stroke="#2c1d17" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M520 646 Q590 606 650 640" stroke="#2c1d17" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <ellipse cx="385" cy="690" rx="52" ry="22" fill="#e9e2da"/><circle cx="385" cy="690" r="17" fill="#2a1a12"/>
+          <ellipse cx="580" cy="690" rx="52" ry="22" fill="#e9e2da"/><circle cx="580" cy="690" r="17" fill="#2a1a12"/>
+          <path d="M330 690 Q385 660 440 690 M525 690 Q580 660 635 690" stroke="#222" stroke-width="5" fill="none"/>
+          <path d="M470 700 C450 780 440 810 460 830 C490 850 520 840 530 820 C520 800 500 780 500 700 Z" fill="#6b3f2e" opacity=".55"/>
+          <path d="M440 830 q35 20 70 0" stroke="#331a12" stroke-width="7" fill="none"/>
+          <path d="M385 960 Q480 990 575 950 Q480 1010 385 960 Z" fill="#2a120e"/>
+          <path d="M395 962 Q480 1000 565 954" stroke="#120706" stroke-width="9" fill="none"/>
+        </g>
+        <rect x="340" y="1050" width="260" height="170" fill="#000" opacity=".28"/>
+        <rect x="520" y="1056" width="70" height="134" fill="#0a0504" opacity=".95"/>
+      </svg>
+    </div>
+    <div class="door" id="dL" style="left:-846px">
+      <div class="mic" style="left:848px;top:62px;filter:blur(.6px);width:360px;white-space:normal">RECORD ROLL FEATURE FILM STUDIO PRESENTS A PROJECT · ALL RIGHTS RESERVED · 2026 · SOUND MIX</div>
+      <div class="mic" style="left:848px;top:92px;filter:blur(.6px)">▮▮▮ ▮ ▮▮ ▮▮ REL. 05</div>
+      <div class="mic vmic" style="left:866px;top:1050px">ATTENTION IS THE NEW CURRENCY · RETENTION IS THE NEW GROWTH · MOTION IS LANGUAGE</div>
+      <div class="mic vmic" style="left:866px;top:1500px">DESIGN FOR THE PEOPLE WHO MATTER · NOTHING ELSE</div>
+      <div class="mic" style="left:866px;top:1410px;font-size:20px;color:#8a1b1b">▲</div>
+    </div>
+    <div class="door" id="dR" style="left:610px">
+      <div class="mic vmic" style="left:392px;top:20px">DESIGN FOR THE PEOPLE WHO MATTER</div>
+      <div class="mic vmic" style="left:392px;top:510px">ATTENTION IS THE NEW CURRENCY · MOTION IS LANGUAGE · STAY</div>
+      <div class="mic vmic" style="left:392px;top:850px;">RETENTION BY DESIGN</div>
+      <div class="mic" style="left:392px;top:380px;font-size:18px;color:#7a2a2a">▲</div>
+      <div class="mic" style="left:392px;top:470px;font-size:18px;color:#7a2a2a">▲</div>
+      <div class="mic" style="left:392px;top:820px;font-size:18px;color:#7a2a2a">▲</div>
+      <div class="mic" style="left:60px;top:1630px">✺ &nbsp; ✕ &nbsp; ✦ &nbsp;&nbsp; THE DOOR IS ALWAYS OPEN<br>RELEASE 2026 · 04 · 11 · SOUND BY MIX</div>
+    </div>
+    <svg id="hT" class="hand f" style="left:300px;top:270px;width:220px;height:270px" viewBox="0 0 220 270">
+      <defs><linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c4a6"/><stop offset="1" stop-color="#d89878"/></linearGradient>
+      <filter id="shd"><feDropShadow dx="6" dy="8" stdDeviation="6" flood-color="#000" flood-opacity=".35"/></filter></defs>
+      <g filter="url(#shd)" fill="url(#sk)" stroke="#c88868" stroke-width="2">
+        <rect x="40" y="10" width="140" height="54" rx="27"/><rect x="30" y="64" width="170" height="56" rx="28"/>
+        <rect x="26" y="120" width="170" height="56" rx="28"/><rect x="40" y="176" width="140" height="54" rx="27"/>
+      </g>
+      <g fill="#f4bcc0" opacity=".85"><ellipse cx="62" cy="38" rx="14" ry="10"/><ellipse cx="56" cy="92" rx="14" ry="10"/><ellipse cx="52" cy="148" rx="14" ry="10"/><ellipse cx="62" cy="204" rx="14" ry="10"/></g>
+    </svg>
+    <svg id="hB" class="hand f" style="left:560px;top:1120px;width:210px;height:270px" viewBox="0 0 210 270">
+      <g filter="url(#shd)" fill="url(#sk)" stroke="#c88868" stroke-width="2">
+        <rect x="26" y="20" width="140" height="54" rx="27"/><rect x="12" y="74" width="170" height="56" rx="28"/>
+        <rect x="12" y="130" width="170" height="56" rx="28"/><rect x="26" y="186" width="140" height="54" rx="27"/>
+      </g>
+      <g fill="#f4bcc0" opacity=".85"><ellipse cx="150" cy="48" rx="14" ry="10"/><ellipse cx="164" cy="102" rx="14" ry="10"/><ellipse cx="164" cy="158" rx="14" ry="10"/><ellipse cx="150" cy="214" rx="14" ry="10"/></g>
+    </svg>
+    <div class="abs" style="left:0;top:0;width:1080px;height:1920px">
+      <div class="t" id="cl1">&#8220;</div>
+      <div class="cu" id="cu1">UNDERSTAND</div>
+      <div class="cu" id="cu2">WHAT</div>
+      <div class="cu" id="cu3" style="left:176px">CAPTURES</div>
+      <div class="t" id="tht">their</div>
+      <div class="t" id="tat">ATTENTION</div>
+    </div>
+  </div>
+  <div class="abs" id="Cflash" style="left:0;top:0;width:1080px;height:1920px;background:#fff;z-index:5;opacity:0"></div>
+</section>
+
+<!-- ======================================================================= D 6417–8133 -->
+<section id="D">
+  <svg id="dtop" class="f" viewBox="0 0 640 100"><g fill="#a5544a" opacity=".55"><rect x="60" y="20" width="460" height="3"/><rect x="40" y="30" width="560" height="3"/><rect x="100" y="40" width="440" height="3"/><rect x="0" y="60" width="90" height="4"/><rect x="130" y="60" width="60" height="4"/><rect x="230" y="60" width="150" height="4"/><rect x="520" y="56" width="60" height="10" fill="#b2344a"/><rect x="580" y="56" width="50" height="10" fill="#b2344a"/></g></svg>
+  <svg id="sheet" class="f" viewBox="0 0 1080 1920">
+    <path d="M0 760 C80 730 160 800 260 850 C560 850 860 780 1080 860 L1080 1200 C900 1400 560 1380 340 1330 C220 1320 100 1360 0 1390 Z" fill="#fff" opacity=".95"/>
+  </svg>
+  <svg id="strip" class="f" viewBox="0 0 170 1000"><defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ee7a1a"/><stop offset=".5" stop-color="#c8481a"/><stop offset="1" stop-color="#e4833a"/></linearGradient></defs>
+    <path d="M0 0 H170 V1000 Z" fill="url(#og)"/></svg>
+  <svg id="lilyT" class="f" viewBox="0 0 360 200"><g fill="#fff" stroke="#e8dcc8" stroke-width="2"><path d="M0 200 C60 120 120 90 230 80 C190 140 100 180 0 200 Z"/><path d="M60 160 C120 60 200 30 270 40 C230 100 150 150 60 160 Z"/></g>
+    <g stroke="#c8281c" stroke-width="7" stroke-linecap="round"><path d="M70 120 L40 50"/><path d="M90 110 L80 40"/><path d="M110 100 L130 36"/></g><g fill="#a01810"><ellipse cx="40" cy="48" rx="9" ry="16"/><ellipse cx="80" cy="38" rx="9" ry="16"/><ellipse cx="130" cy="34" rx="9" ry="16"/></g></svg>
+  <svg id="pframe" class="f" viewBox="0 0 650 790">
+    <defs>
+      <linearGradient id="fgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ee6a1c"/><stop offset=".3" stop-color="#e0901e"/><stop offset=".7" stop-color="#c8801a"/><stop offset="1" stop-color="#a86014"/></linearGradient>
+      <radialGradient id="fbg" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#4a2a10"/><stop offset="1" stop-color="#0a0503"/></radialGradient>
+      <linearGradient id="bust" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d27a"/><stop offset=".5" stop-color="#cc8a2c"/><stop offset="1" stop-color="#6a3a10"/></linearGradient>
+      <pattern id="fpat" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 11 Q5.5 0 11 11 T22 11" fill="none" stroke="#f9c453" stroke-width="2.4"/><circle cx="11" cy="4" r="2" fill="#7a3a0a"/></pattern>
+    </defs>
+    <rect x="0" y="0" width="650" height="790" fill="url(#fgg)"/><rect x="0" y="0" width="650" height="790" fill="url(#fpat)" opacity=".8"/>
+    <rect x="62" y="62" width="526" height="666" fill="#c07818" stroke="#f2b84a" stroke-width="6"/>
+    <rect x="86" y="86" width="478" height="618" fill="url(#fbg)" stroke="#f6c460" stroke-width="5"/>
+    <path d="M236 640 C240 590 270 570 290 548 L300 500 L420 500 L428 548 C450 570 470 590 474 640 Z" fill="url(#bust)"/>
+    <path d="M290 330 C280 250 330 215 380 220 C430 228 450 280 440 340 C436 410 420 470 380 500 C330 500 296 420 290 330 Z" fill="url(#bust)"/>
+    <path d="M300 300 C290 210 380 170 440 220 C470 250 460 290 440 300 C410 260 340 250 300 300 Z" fill="#e8b455"/>
+    <g fill="#e8b455"><circle cx="300" cy="250" r="26"/><circle cx="345" cy="212" r="28"/><circle cx="395" cy="214" r="26"/><circle cx="436" cy="246" r="22"/><circle cx="296" cy="300" r="20"/></g>
+    <path d="M360 340 q30 5 56 20 M335 420 q34 14 66 0" stroke="#5a2e08" stroke-width="6" fill="none"/><path d="M380 340 L372 400 L396 410" stroke="#7a4a14" stroke-width="5" fill="none"/>
+    <rect x="236" y="640" width="200" height="70" fill="#251a14"/>
+  </svg>
+  <svg id="lilyL" class="f" viewBox="0 0 560 360"><g fill="#fff" stroke="#eadfcb" stroke-width="2"><path d="M0 360 C60 220 160 130 300 110 C280 200 160 300 40 360 Z"/><path d="M120 360 C180 220 280 150 400 160 C360 260 260 330 160 360 Z"/><path d="M0 280 C40 200 120 170 200 180 C160 240 90 270 0 280 Z"/></g>
+    <g stroke="#c8281c" stroke-width="8" stroke-linecap="round"><path d="M110 250 L40 110"/><path d="M140 240 L110 90"/><path d="M170 230 L190 90"/></g><g fill="#a01810"><ellipse cx="40" cy="104" rx="10" ry="20"/><ellipse cx="110" cy="84" rx="10" ry="20"/><ellipse cx="190" cy="84" rx="10" ry="20"/></g></svg>
+  <svg id="lilyB" class="f" viewBox="0 0 560 300"><g fill="#fffdf6"><ellipse cx="160" cy="220" rx="150" ry="90"/><ellipse cx="360" cy="190" rx="140" ry="100"/><ellipse cx="500" cy="270" rx="100" ry="70"/></g><circle cx="360" cy="200" r="30" fill="#f1c97a"/><circle cx="170" cy="230" r="26" fill="#efce8c"/></svg>
+  <div class="t" id="dsp">Speak directly to what</div>
+  <div class="t" id="dtw">they want!</div>
+  <div class="t" id="drel">RELEVANT</div>
+  <div class="t" id="dbody">Understand what your audience<br>truly wants, what they care<br>about, and what makes them<br>stop and pay attention.</div>
+</section>
+
+<!-- ======================================================================= E 8133–10067 -->
+<section id="E">
+  <div class="abs" style="left:150px;top:300px;width:780px;height:1500px;background:radial-gradient(ellipse,rgba(90,90,96,.32),rgba(0,0,0,0) 65%)"></div>
+  <div class="t" id="eFoot">Attention is only valuable when it leads to action.<br>It starts by giving people a clear reason to act.</div>
+  <svg id="bill" class="f" viewBox="0 0 1160 560">
+    <defs>
+      <clipPath id="bwv"><path d="M0 70 C140 10 260 20 400 60 C560 110 680 60 820 30 C960 0 1060 20 1160 70 L1160 520 C1050 470 940 500 800 530 C650 560 520 520 380 500 C240 480 120 520 0 540 Z"/></clipPath>
+      <pattern id="gl" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 4.5 Q2.25 0 4.5 4.5 T9 4.5" stroke="#6f7a62" stroke-width=".9" fill="none"/></pattern>
+      <pattern id="ln" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5 H5" stroke="#555e4c" stroke-width="1"/></pattern>
+      <radialGradient id="seal" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#16a04a"/><stop offset="1" stop-color="#0b7a34"/></radialGradient>
+    </defs>
+    <g clip-path="url(#bwv)">
+      <rect width="1160" height="560" fill="#dfe2cf"/>
+      <rect x="20" y="30" width="1120" height="500" fill="url(#gl)" opacity=".55"/>
+      <rect x="44" y="60" width="1072" height="440" fill="#e8ead8" stroke="#4c5642" stroke-width="3"/>
+      <rect x="58" y="74" width="1044" height="412" fill="none" stroke="#4c5642" stroke-width="1.5"/>
+      <ellipse cx="412" cy="300" rx="132" ry="172" fill="#d0d3bd" stroke="#4c5642" stroke-width="5"/>
+      <ellipse cx="412" cy="300" rx="116" ry="156" fill="url(#ln)"/>
+      <path d="M340 440 C350 360 380 320 412 300 C444 320 474 360 484 440 Z" fill="#454d3d"/><ellipse cx="412" cy="260" rx="48" ry="62" fill="#59624f"/>
+      <path d="M360 230 C370 190 450 190 466 230" fill="none" stroke="#2e3528" stroke-width="5"/>
+      <circle cx="866" cy="288" r="96" fill="url(#seal)" stroke="#0a5a28" stroke-width="5"/><circle cx="866" cy="288" r="70" fill="none" stroke="#bfe8c8" stroke-width="2.5" stroke-dasharray="4 5"/><path d="M830 300 L866 240 L902 300 Z M840 306 H892" fill="none" stroke="#d7f2dc" stroke-width="4"/>
+      <circle cx="150" cy="290" r="62" fill="#e8ead8" stroke="#4c5642" stroke-width="5"/><circle cx="150" cy="290" r="44" fill="url(#gl)" stroke="#4c5642" stroke-width="3"/>
+      <text x="150" y="304" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="42" fill="#3f4838">A</text>
+      <text x="640" y="120" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="48" fill="#3f4838" letter-spacing="6">NATIONAL NOTE OF NOWHERE</text>
+      <text x="640" y="170" text-anchor="middle" font-family="Playfair Display,serif" font-weight="600" font-size="30" fill="#4c5642" letter-spacing="4">REPUBLIC OF NO PLACE</text>
+      <text x="660" y="470" text-anchor="middle" font-family="Playfair Display,serif" font-weight="800" font-size="62" fill="#2f3828" letter-spacing="8">ONE UNIT</text>
+      <text x="1000" y="170" font-family="Space Mono,monospace" font-weight="700" font-size="28" fill="#1f8a45">A 0000000 Z</text>
+      <text x="90" y="430" font-family="Space Mono,monospace" font-weight="700" font-size="28" fill="#1f8a45">A 0000000 Z</text>
+      <text x="990" y="480" font-family="Playfair Display,serif" font-style="italic" font-size="30" fill="#3b4533">J. Doe</text>
+      <rect x="560" y="270" width="150" height="120" fill="url(#ln)" opacity=".8"/>
+      <path d="M44 60 L44 500 M1116 60 V500" stroke="#4c5642" stroke-width="2"/>
+      <g fill="#fff" stroke="#4c5642" stroke-width="4"><circle cx="98" cy="118" r="42"/><circle cx="1066" cy="118" r="42"/><circle cx="98" cy="446" r="42"/><circle cx="1066" cy="446" r="42"/></g>
+      <g font-family="Playfair Display,serif" font-weight="800" font-size="52" fill="#3f4838" text-anchor="middle"><text x="98" y="136">1</text><text x="1066" y="136">1</text><text x="98" y="464">1</text><text x="1066" y="464">1</text></g>
+      <rect width="1160" height="560" fill="url(#gl)" opacity=".18"/>
+    </g>
+  </svg>
+  <div class="t" id="eT"><span class="l1"><span class="tt1">turn </span><span class="tt2">that</span></span><span class="l2">attention.</span></div>
+  <div class="t" id="eInto">INTO</div>
+  <div class="t" id="eAct">ACTION</div>
+</section>
+
+<!-- ======================================================================= F 10067–14283 -->
+<section id="F">
+  <div id="poster">
+    <div class="nav" style="left:174px">Bach</div><div class="nav" style="left:358px">Beethoven</div><div class="nav" style="left:586px">Bach-Busoni</div><div class="nav" style="left:822px">Ginastera</div>
+    <div class="rail" style="left:62px;top:290px;transform:rotate(90deg) translate(0,-100%);font:400 40px/1 var(--mx-serif);color:#a89d8c;opacity:.85">The Confession</div>
+    <div class="rail" style="left:62px;top:1112px;transform:rotate(90deg) translate(0,-100%);font:500 24px/1 var(--mx-sans);color:#6c6256">Pianist &nbsp;<b style="font-weight:600;font-size:32px">Han Sung &amp; Oh Soo</b></div>
+    <div class="rail" style="left:1032px;top:296px;transform:rotate(90deg) translate(0,-100%);font:500 30px/1 var(--mx-sans);color:#7a6f62;letter-spacing:.02em">2016. 03. 17. [Thu] 8pm</div>
+    <div class="rail" style="left:1032px;top:1114px;transform:rotate(90deg) translate(0,-100%);font:600 32px/1 var(--mx-sans);color:#5c5348">Blue Light Live Hall</div>
+    <div class="fb" style="left:90px;top:1435px;font:600 25px/1 var(--mx-serif);color:#3b3329;border-bottom:2px solid #3b3329;padding-bottom:3px">The Confession</div>
+    <div class="fb" style="left:550px;top:1440px">2016. 03. 17<br>Thursday<br>Late 8 pm<br><br>Blue Light Live Hall<br><br>Pianist<br>Han Sung &amp; Oh Soo</div>
+    <div class="fb" style="left:728px;top:1440px;font-size:11px">Reserved &nbsp; 20,000<br>Advance &nbsp; 15,000<br>Student &nbsp; 10,000</div>
+    <div class="fb" style="left:928px;top:1440px;font-size:11px">Inquiry<br>project_yac<br>010-9361-7297</div>
+    <div class="fb" style="left:852px;top:1628px;font:700 30px/1 var(--mx-hand);color:#5a5046">Bl.sa</div><div class="fb" style="left:1008px;top:1630px;font:700 28px/1 var(--mx-hand);color:#8a7f70;filter:blur(1px)">gae</div>
+    <div class="t" id="fq">&#8220;</div>
+    <div class="fs" id="s1">Because the right message</div>
+    <div class="fs" id="s2"><span id="dr">doesn&#8217;t reach everyone</span> it</div>
+    <div class="fs" id="s3">reaches the <span id="ro">right one</span></div>
+  </div>
+  <div id="Fvig"></div>
+</section>
+
+</div>
+<script src="../lib/mx.js"></script>
+<script>
+const reel = MX.reel({ stage: '#stage', w: 1080, h: 1920, duration: 14283, fps: 60, loop: true });
+const kf = (arr) => arr;   // (m) marks keyframes sampled from the measured reference curves (meas/Dd9)
+
+/* ---------------------------------------------------------------- A 0–1900 */
+const A = reel.scene('#A', { start: 0, end: 1900 });
+A.cam({ scale: [[0, 1.06], [1900, 1, 'out']] }, { origin: '540px 960px' });
+// helmet: rack-focus rise. top edge + scale sampled from helmet_cy/helmet_h (m); blur from helmet_sharp (stays soft until 650, then snaps sharp)
+A.anim('#hel', {
+  y: [[0, 1010], [100, 925], [117, 863], [150, 807], [183, 737], [200, 695], [233, 610], [267, 525], [300, 444], [333, 376], [367, 321], [400, 275], [433, 239], [467, 206], [500, 179], [533, 158], [567, 140], [600, 128], [700, 94], [800, 68], [900, 50], [1000, 36], [1200, 18], [1400, 6], [1600, 2], [1900, 0]],
+  scale: [[0, 2.3], [117, 2.1], [200, 1.95], [333, 1.76], [367, 1.67], [400, 1.58], [433, 1.52], [467, 1.47], [500, 1.42], [533, 1.39], [567, 1.36], [600, 1.335], [700, 1.24], [800, 1.19], [900, 1.14], [1000, 1.10], [1200, 1.04], [1400, 1.03], [1600, 1.01], [1900, 1.0]],
+  blur: [[0, 30], [150, 28], [300, 20], [400, 13], [500, 7], [600, 3.2], [650, 2.2], [660, 0]],
+  opacity: [[0, 0], [30, 1]]
+}, { origin: '50% 0%' });
+// headline: from the right with motion blur, settles by scale (m: head_w -> scale = w/426)
+A.anim('#head', {
+  x: [[200, 760], [335, 0, 'outCubic']],
+  scale: [[200, 1.62], [333, 1.55], [450, 1.43], [567, 1.28], [683, 1.18], [800, 1.115], [917, 1.068], [1033, 1.035], [1150, 1.02], [1267, 1.0], [1380, .99], [1900, .97]],
+  opacity: [[0, 0], [200, 1, 'step']],
+  y: [[0, 0], [1000, 0], [1900, -8]]
+}, { autoMB: { k: .55, axis: 'x', max: 70 }, origin: '50% 50%' });
+// red bar: right edge / left edge sampled from dd9_redbar_x1 / x0 (m); clipR = hidden share of the 725 px bar
+const BX1 = [156, 185, 218, 256, 298, 343, 392, 440, 486, 533, 575, 614, 651, 683, 713, 739, 762, 783, 803, 820, 834, 847, 856, 862, 876, 883, 889, 895, 899, 902];
+const BX0 = [120, 125, 131, 135, 140, 144, 151, 160, 163, 168, 176, 180, 185, 182, 195, 194, 199, 186, 194, 183, 186, 192, 184, 185, 184, 184, 183, 178, 177, 175];
+const barX = [], barClip = [];
+BX1.forEach((x1, i) => { const t = 780 + i * 33.3 * 1; const x0 = BX0[i]; barX.push([t, x0 - 177]); barClip.push([t, Math.max(0, (1 - (x1 - x0) / 725) * 100)]); });
+barX.push([1900, 0]); barClip.push([1900, 0]);
+A.anim('#bar', { x: [[0, -57], ...barX], clipR: [[0, 100], [770, 100], ...barClip], opacity: [[0, 0], [770, 0], [780, 1]] });
+A.typeChars('#cap', { at: 900, per: 24, dur: 90, fromY: 0 });
+A.anim('#body', { x: [[480, -260], [760, 0, 'outCubic']], opacity: [[480, 0], [760, 1]] }, { autoMB: { k: .4, axis: 'x', max: 30 } });
+A.anim('#axe', { y: [[450, 260], [800, 0, 'outCubic']], blur: [[450, 14], [800, 0]], opacity: [[0, 0], [450, 1, 'step']] });
+A.anim('#lan', { y: [[450, 260], [800, 0, 'outCubic']], blur: [[450, 14], [800, 0]], opacity: [[0, 0], [450, 1, 'step']] });
+
+/* ---------------------------------------------------------------- B 1900–4217 */
+const B = reel.scene('#B', { start: 1900, end: 4217 });
+B.cam({ scale: [[0, 1], [2050 - 0, 1], [2317, 1.16, 'in']] }, { origin: '540px 740px' });
+B.anim('#brain', { scale: [[0, 1.3], [350, 1, 'outCubic']], opacity: [[0, .15], [200, 1]] }, { origin: '50% 50%' });
+B.anim('#orn', { opacity: [[200, 0], [350, 1]] });
+B.anim('#shL', { x: [[200, -120], [420, 0, 'outCubic']] });
+B.anim('#shR', { x: [[200, 120], [420, 0, 'outCubic']] });
+[['#chA', 300], ['#chC', 420], ['#chR', 540]].forEach(([id, at]) => {
+  B.anim(id, { clipR: [[at, 100], [at + 160, 0, 'outCubic']], opacity: [[at, 0], [at + 10, 1, 'step']] });
+  B.typeChars(id + ' .tx', { at: at + 30, per: 25, dur: 80, fromY: 0 });
+});
+B.anim('#rew', { x: [[1200, -170], [1450, 0, 'outQuart']], sx: [[1200, 1.5], [1450, 1, 'outQuart'], [2000, 1], [2100, 1]],
+  opacity: [[1200, 0], [1230, 1, 'step'], [2000, 1], [2100, 0, 'linear']], blur: [[1200, 8], [1450, 0, 'linear']] }, { autoMB: { k: .5, axis: 'x', max: 80 }, origin: '0% 50%' });
+B.anim('#thk', { opacity: [[0, 0], [2000, 0], [2060, 1, 'linear']], y: [[2000, -30], [2160, 0, 'outCubic']], blur: [[2000, 10], [2160, 0, 'linear']] });
+B.karaoke('#sub', [1520, 1620, 1720], { from: '#7e7b76', to: '#f0ebe4', dur: 200, fade: 90, blur: 5 });
+
+/* ---------------------------------------------------------------- C 4217–6417 */
+const C = reel.scene('#C', { start: 4217, end: 6417 });
+// camera zoom into the slit (origin lower-right), sampled from the slit edge track (m)
+C.cam({ scale: [[0, 1], [1550, 1], [1583, 1.0], [1683, 1.063], [1783, 1.227], [1883, 1.283], [1983, 1.305], [2083, 1.32], [2200, 1.325]] }, { origin: '1090px 1150px' });
+const Ltab = [[183, -330], [283, -230], [383, 278], [483, 330], [583, 362], [683, 386], [783, 402], [983, 426], [1183, 442], [1383, 452], [1483, 454]];
+const Rtab = [[183, 1600], [283, 1100], [383, 720], [483, 688], [583, 668], [683, 654], [783, 644], [983, 630], [1183, 620], [1383, 614], [1483, 610]];
+C.anim('#dL', { x: Ltab.map(([t, e]) => [t, e - 454]) });
+C.anim('#dR', { x: Rtab.map(([t, e]) => [t, e - 610]) });
+C.anim('#hT', { x: Ltab.map(([t, e]) => [t, e - 454]), opacity: [[0, 0], [250, 0], [300, 1, 'step']] });
+C.anim('#hB', { x: Rtab.map(([t, e]) => [t, e - 610]), opacity: [[0, 0], [250, 0], [300, 1, 'step']] });
+C.anim('#Cface', { scale: [[0, 1.25], [700, 1.0, 'outCubic']], opacity: [[0, 0], [60, 1]] }, { origin: '540px 1290px' });
+C.anim('#cl1', { x: [[400, -60], [560, 0, 'outCubic']], opacity: [[400, 0], [440, 1]], blur: [[400, 8], [560, 0]] });
+C.anim('#cu1', { x: [[400, -60], [560, 0, 'outCubic']], opacity: [[400, 0], [440, 1]], blur: [[400, 8], [560, 0]] });
+C.anim('#cu2', { x: [[560, -60], [720, 0, 'outCubic']], opacity: [[560, 0], [600, 1]], blur: [[560, 8], [720, 0]] });
+C.anim('#cu3', { x: [[720, -60], [880, 0, 'outCubic']], opacity: [[720, 0], [760, 1]], blur: [[720, 8], [880, 0]] });
+C.anim('#tht', { x: [[1380, 60], [1580, 0, 'outCubic']], opacity: [[1380, 0], [1420, 1]], blur: [[1380, 8], [1580, 0]] });
+C.anim('#tat', { x: [[1480, 60], [1680, 0, 'outCubic']], opacity: [[1480, 0], [1520, 1]], blur: [[1480, 8], [1680, 0]] });
+// white flash into C (frame-stepped, sampled from scene_luma): overlay opacity
+C.anim('#Cflash', { opacity: [[0, .88], [50, .88], [67, 1], [150, 1], [167, .55], [183, .58], [200, .68], [216, .77], [233, .8], [250, .82], [266, .87], [316, .87], [333, .4], [350, .1], [366, 0]] });
+MX.vignette('#C', { strength: .5 });
+MX.grain('#C', { opacity: .06 });
+
+/* ---------------------------------------------------------------- D 6417–8133 */
+const D = reel.scene('#D', { start: 6417, end: 8133 });
+D.anim('#pframe', {
+  x: [[0, -260], [350, 0, 'outCubic'], [1716, -20, 'linear']], y: [[0, 420], [350, 0, 'outCubic']],
+  rot: [[0, -27], [350, -10.5, 'outCubic'], [1716, -9, 'linear']], scale: [[0, 1.4], [350, 1, 'outCubic'], [1716, 1.04, 'linear']]
+});
+D.anim('#lilyL', { x: [[0, -200], [350, 0, 'outCubic']], y: [[0, 200], [350, 0, 'outCubic']] });
+D.anim('#lilyT', { x: [[0, -200], [350, 0, 'outCubic']] });
+D.anim('#lilyB', { y: [[0, 300], [400, 0, 'outCubic']] });
+D.anim('#sheet', { x: [[0, -60], [400, 0, 'outCubic']] });
+
+D.karaoke('#dsp', [50, 200, 340, 480], { from: '#b3a592', to: '#1a1210', dur: [150, 170, 140, 160], fade: 70, blur: 4 });
+D.anim('#drel', { opacity: [[180, 0], [480, 1]] });
+D.anim('#dbody', { opacity: [[180, 0], [480, 1]] });
+D.typeChars('#dtw', { at: 1063, per: 42, dur: 120, fromScale: 1.25, fromColor: '#f3b9bd', fromBlur: 3, fromY: 0 });
+D.anim('#dtop', { opacity: [[0, 0], [300, .8]] });
+
+/* ---------------------------------------------------------------- E 8133–10067 */
+const E = reel.scene('#E', { start: 8133, end: 10450 });
+// bill: rack-focus out (150..280) and back in (1350..1420); position/scale from the seal track (m)
+E.anim('#bill', {
+  scale: [[0, 1.5], [200, 1.3], [400, 1.25], [1200, 1.25], [1267, 1.25], [1400, 1.12], [1550, 1.0], [1700, .96], [1933, .96]],
+  y: [[0, 120], [200, 40], [400, 18], [800, 0], [1007, 2], [1107, 12], [1207, 36], [1267, 70], [1317, 130], [1367, 220], [1417, 290], [1467, 320], [1567, 350], [1667, 358], [1933, 362]],
+  x: [[0, 10], [1933, -40]],
+  blur: [[0, 0], [60, 0], [150, 9], [280, 13, 'outQuad'], [1350, 13], [1420, 0, 'outQuad']]
+});
+const eT = '#eT';
+E.anim('#eT .l1', { x: [[70, -330], [270, -150], [500, 0, 'outCubic']], y: [[70, 330], [270, 216], [500, 0, 'outCubic']], opacity: [[0, 0], [70, 1, 'step']], blur: [[70, 10], [400, 0, 'linear']] }, { autoMB: { k: .4, axis: 'xy', max: 60 } });
+E.anim('#eT .tt2', { color: [[250, '#6d6a66'], [450, '#f6ebdc']] });
+E.anim('#eT .l2', { opacity: [[320, 0], [420, 1]], x: [[320, -80], [500, 0, 'outQuart']], blur: [[320, 8], [480, 0]] });
+E.anim('#eT', { scale: [[0, 1.9], [70, 1.9], [270, 1.4], [500, 1.12, 'outQuart'], [800, 1.0, 'outQuart'], [1000, .99], [1167, .978], [1233, .955], [1300, .91], [1333, .88], [1367, .85], [1400, .8], [1470, .74], [1600, .66], [1700, .62], [1933, .6]],
+  y: [[800, 0], [1067, 2], [1167, 13], [1233, 28], [1300, 54], [1333, 74], [1450, 140], [1700, 180], [1933, 190]],
+  opacity: [[1300, 1], [1470, .6]], blur: [[1300, 0], [1470, 10]] }, { origin: '0% 50%' });
+E.anim('#eFoot', { opacity: [[1400, 0], [1700, .5]] });
+E.anim('#eInto', { opacity: [[1487, 0], [1520, 1, 'step']], blur: [[1487, 14], [1607, 3, 'linear'], [1700, 3]], scale: [[1487, 1.1], [1607, 1, 'outCubic']] });
+E.anim('#eAct', { opacity: [[1620, 0], [1650, 1, 'step']], blur: [[1620, 14], [1740, 3, 'linear']], scale: [[1620, 1.1], [1740, 1, 'outCubic']] });
+
+/* ---------------------------------------------------------------- F 10067–14283 */
+const F = reel.scene('#F', { start: 10067, end: 14283 });
+F.cam({
+  scale: [[0, 1.26], [633, 1.264], [933, 1.264], [1433, 1.253], [1933, 1.242], [2133, 1.231], [2233, 1.209], [2283, 1.192], [2333, 1.137], [2383, 1.055], [2433, 1.04], [2483, 1.033], [2533, 1.022], [2633, 1.016], [2833, 1.011], [3433, 1.005], [4216, 1.0]]
+}, { origin: '520px 950px' });
+const KT1 = [333, 433, 633, 833];            // Because the right message
+const KT2 = [1033, 1333, 1533, 1733];        // doesn't reach everyone it
+const KT3 = [2033, 2233];                    // reaches the
+const kopt = (a, last) => ({ from: '#b7ad9f', to: '#111', dur: a.map((t, i) => (a[i + 1] || last) - t), fade: 70, blur: 3 });
+F.anim('#fq', { opacity: [[0, 0], [313, 0], [383, 1]] });
+F.karaoke('#s1', KT1, kopt(KT1, 1033));
+F.karaoke('#s2', KT2, kopt(KT2, 2033));
+F.karaoke('#s3', KT3, kopt(KT3, 2533));
+F.marker('#dr', { at: 1883, dur: 400, ease: 'out', color: '#000', mode: 'invert' });
+F.typeChars('#ro', { at: 2450, per: 42, dur: 110, fromBlur: 2, fromY: 0 });
+F.anim('#poster', { opacity: [[0, 0], [313, 0], [383, 1]] });
+// blur punch (sampled from punch_sharp (m)): blur ramps in 2183..2313, hold to 2383, out by 2583
+reel.on((ms, w) => {
+  const t = ms - 10067; if (t < 2150 || t > 2650) return;
+  let b = 0;
+  if (t < 2333) b = 14 * MX.ease('in')(Math.min(1, (t - 2183) / 150));
+  else if (t < 2383) b = 14;
+  else b = 14 * (1 - MX.ease('out')(Math.min(1, (t - 2383) / 200)));
+  w.blur = Math.max(w.blur, Math.max(0, b));
+});
+MX.vignette('#F', { strength: .2 });
+MX.grain('#F', { opacity: .05 });
+reel.on((ms) => { const v = document.querySelector('#F .mx-vignette'); if (v) { const t = Math.max(0, ms - 10067); v.style.opacity = Math.min(1, (.55 + Math.min(1, t / 4216) * .45)); } });
+
+/* ---------------------------------------------------------------- global overlays (reel-level) */
+// radial light-burst E -> F at 10067: white ellipse mean 52 % at +0, covers all by +166, pure white to +300, poster fades in 313..383.
+const burst = document.createElement('div');
+burst.className = 'mx-fxb'; burst.style.cssText = 'position:absolute;left:-60%;top:-60%;width:220%;height:220%;opacity:0;background:radial-gradient(ellipse 36% 28% at 50% 50%,#fff 0%,#fff 62%,rgba(255,255,255,0) 100%);pointer-events:none';
+const bf = document.createElement('div'); bf.style.cssText = 'position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none';
+reel.fxEl.appendChild(burst); reel.fxEl.appendChild(bf);
+const dflash = document.createElement('div'); dflash.style.cssText = 'position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none'; reel.fxEl.appendChild(dflash);
+reel.on((ms) => {
+  const t = ms - 10067;
+  if (t >= 0 && t < 383) {
+    const g = t < 166 ? MX.ease('inQuad')(t / 166) : 1;
+    const s = 0.62 + g * 2.6;
+    burst.style.opacity = t < 166 ? 1 : 0;
+    burst.style.transform = 'scale(' + s.toFixed(3) + ')';
+    bf.style.opacity = t < 166 ? Math.max(0, (t - 100) / 66) : (t < 313 ? 1 : 1 - (t - 313) / 70);
+  } else { burst.style.opacity = 0; bf.style.opacity = 0; }
+  const d = ms - 6417; // D start brightness bump
+  const dk = [[0, .28], [17, .12], [33, .05], [50, .02], [67, 0]];
+  let o = 0; if (d >= 0 && d < 67) { for (let i = 1; i < dk.length; i++) if (d < dk[i][0]) { const a = dk[i - 1], b = dk[i]; o = a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); break; } }
+  dflash.style.opacity = o;
+});
+MX.grain('#A', { opacity: .06 }); MX.grain('#B', { opacity: .05 }); MX.grain('#E', { opacity: .05 });
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+/* MX — layout + utility CSS for marvix/lib/mx.js. Everything is absolutely positioned in stage px. */
+@import url('../fonts/fonts.css');
+
+html.mx, html.mx body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+:root {
+  --mx-sans: 'Inter', system-ui, sans-serif;
+  --mx-cond: 'Oswald', 'Roboto Condensed', sans-serif;
+  --mx-cond-kk: 'Roboto Condensed', 'Oswald', sans-serif;
+  --mx-serif: 'Playfair Display', Georgia, serif;
+  --mx-serif-kk: 'Lora', 'Playfair Display', serif;
+  --mx-mono: 'Space Mono', 'JetBrains Mono', monospace;
+  --mx-mono-kk: 'Roboto Mono', 'JetBrains Mono', monospace;
+  --mx-hand: 'Caveat', cursive;
+}
+.mx-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #000; font-family: var(--mx-sans); -webkit-font-smoothing: antialiased; }
+.mx-world, .mx-fx { position: absolute; inset: 0; }
+.mx-fx { pointer-events: none; z-index: 50; }
+.mx-scene { position: absolute; inset: 0; overflow: hidden; }
+.mx-cam { position: absolute; inset: 0; }
+.mx-cam > *, .mx-abs { position: absolute; }
+.mx-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+
+.mx-w, .mx-word { display: inline-block; }
+.mx-word { white-space: nowrap; }
+.mx-c { display: inline-block; position: relative; white-space: pre; }
+.mx-c.mx-scr { color: transparent !important; }
+.mx-c.mx-scr::after { content: attr(data-s); position: absolute; left: 0; right: 0; top: 0; text-align: center; color: var(--mx-c, currentColor); opacity: .45; }
+
+.mx-mk-bar { position: absolute; inset: 0; z-index: -1; }
+.mx-mk-inv { position: absolute; inset: 0; color: #fff; clip-path: inset(0 100% 0 0); }
+.mx-swap { display: inline-grid; }
+.mx-swap-i { grid-area: 1 / 1; }
+.mx-strike { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mx-strike line { stroke: #e5262b; stroke-width: 3; fill: none; }
+.mx-tile { background-repeat: no-repeat; }
+
+.mx-flash, .mx-black, .mx-grain, .mx-vignette, .mx-furn { position: absolute; inset: 0; pointer-events: none; }
+.mx-flash { opacity: 0; } .mx-black { background: #000; }
+.mx-grain { mix-blend-mode: multiply; z-index: 40; } .mx-vignette { z-index: 30; }
+.mx-furn { z-index: 20; }
+.mx-rail { position: absolute; width: 1px; background: currentColor; opacity: .5; }
+.mx-rail .mx-micro { position: absolute; left: 6px; top: 0; writing-mode: vertical-rl; }
+.mx-tab { position: absolute; border: 1px solid currentColor; border-radius: 99px; padding: 2px 8px; }
+.mx-dot { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.mx-tick { position: absolute; background: currentColor; }
+
+.mx-micro { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.mx-mono { font-family: var(--mx-mono); }
+.mx-pill { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: #fff; font-weight: 700; white-space: nowrap; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35); }
+.mx-dof { position: absolute; font-weight: 800; white-space: nowrap; line-height: 1; filter: blur(7px); pointer-events: none; }
+.mx-nowrap { white-space: nowrap; }
+.mx-ink { color: #151107; }
+
+/* scrub bar + time readout (hidden in ?capture=1) */
+.mx-ui { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 4px 10px; border-radius: 99px; background: rgba(0, 0, 0, .55); color: #fff; font: 11px/1 system-ui, monospace; z-index: 99; opacity: .35; transition: opacity .2s; }
+.mx-ui:hover { opacity: 1; }
+.mx-ui button { background: none; border: 0; color: #fff; cursor: pointer; font-size: 13px; }
+.mx-ui input { width: 220px; }
+.mx-capture .mx-ui { display: none; }

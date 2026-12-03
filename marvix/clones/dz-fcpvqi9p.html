@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>marvix clone — "Still copying everyone else?"</title>
+<!-- Study recreation of instagram.com/reel/DZ-FCpvqI9P by @marvix.motion (motion-faithful re-build with MX; stand-in props,
+     no reference frames embedded). Stage 1080x1920, 16533 ms, 60 fps. Open normally to loop; add ?capture=1 for frame capture.
+     Text sizes are fitted at load (fit()) to widths measured on the reference; sampled curves (K arrays) come from meas/DZ. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/mx.css">
+<style>
+  #stage { position: relative; width: 1080px; height: 1920px; }
+  #stage > section { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .t { position: absolute; white-space: nowrap; line-height: 1; }
+  .abs { position: absolute; }
+  .mi { position: absolute; font: 700 14px/1 var(--mx-sans); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+  .mv { writing-mode: vertical-rl; }
+  img.abs, .prop img { display: block; }
+  .serif { font-family: var(--mx-serif); } .sans { font-family: var(--mx-sans); }
+
+  /* A */
+  #A { background: radial-gradient(ellipse at 50% 40%, #1c1c1c 0%, #121212 55%, #0a0a0a 100%); }
+  #st { font: 900 100px/1 var(--mx-serif); color: #4e4e4e; }
+  .dot { position: absolute; top: 228px; width: 64px; height: 64px; border-radius: 50%; background: #bdbdbd; }
+  #want, #to, #online { font: 400 100px/1 var(--mx-sans); color: #f1f1ee; }
+  #online { font-weight: 400; }
+  #stand, #out { font: 800 100px/1 var(--mx-serif); color: #f5f5f2; letter-spacing: -.02em; }
+  .stk { position: absolute; left: 0; width: 216px; text-align: center; font: 700 100px/1 'Oswald', var(--mx-cond); color: #8a8a88; }
+
+  /* B */
+  #B { background: radial-gradient(ellipse at 50% 46%, #ececec 0%, #d6d6d6 45%, #a9a9a9 100%); }
+  #stopcop { font: 800 100px/1 var(--mx-serif); color: #171516; letter-spacing: -.035em; }
+  #stopo { font: 800 100px/1 var(--mx-sans); color: transparent; -webkit-text-stroke: 2px rgba(240, 80, 90, .55); letter-spacing: -.03em; white-space: pre; }
+  #viral { font: 800 100px/1 var(--mx-sans); color: #151515; letter-spacing: -.05em; }
+  #tl { left: 340px; top: 742px; width: 360px; height: 400px; }
+  #tl img { position: absolute; left: 0; top: 0; width: 360px; height: 400px; }
+  #bloom { position: absolute; left: -250px; top: -170px; width: 800px; height: 760px; background: radial-gradient(circle at 415px 440px, rgba(255, 60, 60, .5) 0, rgba(255, 80, 80, .22) 110px, rgba(255, 120, 120, 0) 230px); }
+
+  /* C */
+  #C { background: #000; }
+  #card { left: 54px; top: 60px; width: 972px; height: 1800px; background: linear-gradient(125deg, #4a4a4a 0%, #686868 24%, #d6d6d6 40%, #f2f2f2 47%, #c4c4c4 55%, #848484 66%, #666 82%, #5c5c5c 100%); }
+  #cstart { font: 600 100px/1 var(--mx-serif); color: #262626; letter-spacing: -.02em; }
+  #orig { font: 800 100px/1 var(--mx-serif); color: #111; letter-spacing: -.03em; }
+  #bulb { left: 390px; top: 746px; width: 300px; height: 560px; }
+  #bulb img { width: 300px; height: 560px; }
+  #bulbglow { position: absolute; left: -90px; top: -60px; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 190, 60, .45), rgba(255, 190, 60, 0) 65%); }
+  #ideas { font: 900 100px/1 var(--mx-sans); color: #0b0b0b; letter-spacing: -.03em; }
+
+  /* D */
+  #D { background: radial-gradient(ellipse at 38% 38%, #f6f6f6 0%, #e4e4e4 40%, #bcbcbc 100%); }
+  #big { font: 400 100px/1 var(--mx-sans); color: #8a8a8a; }
+  #creator { font: 700 100px/1 var(--mx-sans); color: #4a4a4a; letter-spacing: -.045em; }
+  #man { left: 160px; top: 700px; width: 900px; height: 1220px; }
+  #man img { width: 900px; height: 1220px; }
+
+  /* E */
+  #E { background: radial-gradient(ellipse at 50% 46%, #1a1414 0%, #0d0b0b 55%, #070707 100%); }
+  #inam { font: 700 100px/1 var(--mx-sans); color: #232323; -webkit-text-stroke: 2px #8a8a8a; letter-spacing: -.02em; }
+  #nerica { font: 600 100px/1 var(--mx-sans); color: #e8e8e8; }
+  #dontwin { font: 700 100px/1 var(--mx-serif); color: #f5f5f5; letter-spacing: -.03em; }
+  #dontw { font: 700 170px/1 var(--mx-sans); color: #9a9a9a; letter-spacing: -.04em; }
+  #trophy { left: 230px; top: 745px; width: 560px; height: 560px; }
+  #trophy img { width: 560px; height: 560px; }
+  #smoke { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: radial-gradient(ellipse 320px 220px at 330px 840px, rgba(150, 20, 20, .35), rgba(150, 20, 20, 0) 100%); }
+
+  /* F */
+  #F { background: #0c1014; }
+  #plate { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #plate svg { position: absolute; left: 0; top: 0; }
+  #because { font: 600 100px/1 var(--mx-serif); color: #fff; letter-spacing: -.03em; }
+  #follow { font: 300 100px/1 var(--mx-sans); color: #b9c3c6; }
+  #crowdt { font: 600 100px/1 var(--mx-serif); color: #fff; letter-spacing: -.03em; }
+  .cr { position: absolute; left: 80px; width: 840px; color: #8d959a; font: 400 9px/12px var(--mx-sans); text-transform: uppercase; letter-spacing: .05em; opacity: .75; }
+
+  /* G */
+  #G { background: radial-gradient(ellipse at 50% 46%, #e6e6e6 0%, #d4d4d4 50%, #b0b0b0 100%); }
+  #Gcard { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #igcard { position: absolute; left: 220px; top: 636px; width: 640px; height: 700px; background: #fff; border-radius: 46px; box-shadow: 0 22px 36px rgba(0, 0, 0, .22); }
+  #igphoto { position: absolute; left: 42px; top: 48px; width: 558px; height: 556px; border-radius: 8px; background: radial-gradient(ellipse at 55% 45%, #3a3a3a 0%, #121212 70%, #050505 100%); overflow: hidden; }
+  #htrophy { position: absolute; left: 400px; top: 536px; width: 440px; height: 760px; }
+  #htrophy img { width: 440px; height: 760px; }
+  #they { font: 600 100px/1 var(--mx-serif); color: #6f6f6f; letter-spacing: -.02em; }
+  #win { font: italic 600 100px/1 var(--mx-serif); color: #8a8a8a; }
+  #becs { font: 800 100px/1 var(--mx-sans); color: #111; letter-spacing: -.03em; }
+
+  /* H */
+  #H { background: #5f5f5f; }
+  #linen { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.26) 0 2px, rgba(255,255,255,.07) 2px 4px), repeating-linear-gradient(90deg, rgba(0,0,0,.26) 0 2px, rgba(255,255,255,.07) 2px 4px), radial-gradient(ellipse at 50% 50%, #787878, #4e4e4e); }
+  #ghost { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; filter: blur(16px) grayscale(.75); opacity: .6; }
+  #ppl { font: italic 600 100px/1 var(--mx-serif); color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.45); letter-spacing: -.045em; }
+  #recog { font: 800 100px/1 var(--mx-sans); color: #fff; letter-spacing: -.05em; text-shadow: 0 0 18px rgba(255, 110, 150, .8), 0 6px 14px rgba(0,0,0,.35); }
+  #their { font: 300 100px/1 var(--mx-sans); color: #d6d6d6; }
+  #pcard { position: absolute; left: 214px; top: 1014px; width: 806px; height: 366px; background: #fff; border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.3); font-family: var(--mx-sans); color: #222; }
+  #pcard .av { position: absolute; left: 62px; top: 22px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffe6c8, #f4c79a); }
+  #pcard .av i { position: absolute; left: 24px; top: 20px; width: 40px; height: 48px; background: #e8501c; clip-path: polygon(0 100%, 0 20%, 50% 0, 100% 20%, 100% 100%, 70% 100%, 50% 40%, 30% 100%); }
+  #pcard .nm { position: absolute; left: 124px; top: 14px; font: 700 21px/1 var(--mx-sans); white-space: nowrap; }
+  #pcard .st { position: absolute; top: 56px; font: 400 20px/24px var(--mx-sans); text-align: center; white-space: nowrap; }
+  #pcard .st b { font-weight: 600; display: block; font-size: 22px; }
+  #pcard .bio { position: absolute; left: 60px; top: 150px; font: 400 21px/28px var(--mx-sans); white-space: nowrap; }
+  #pcard .bio u { text-decoration: none; display: block; }
+  #parrow { position: absolute; left: 40px; top: 950px; width: 150px; height: 240px; overflow: visible; }
+
+  /* I */
+  #I { background: radial-gradient(ellipse at 50% 52%, #f4f4f4 0%, #e0e0e0 45%, #b4b4b4 100%); }
+  #iyour { font: 400 100px/1 var(--mx-sans); color: #111; letter-spacing: -.04em; }
+  #looks { font: 800 100px/1 var(--mx-sans); color: #111; letter-spacing: -.05em; }
+  #mkbar { position: absolute; left: 301px; top: 1166px; width: 526px; height: 84px; background: #ff5a14; }
+  #mktxt { font: 600 100px/1 var(--mx-serif); color: #111; letter-spacing: -.045em; }
+  #phone { left: 380px; top: 720px; width: 320px; height: 650px; transform-style: preserve-3d; }
+  #phone .f { position: absolute; inset: 0; border-radius: 48px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #phone .fr { background: linear-gradient(135deg, #8c8c8c, #1a1a1a 12%, #0a0a0a 90%, #6e6e6e); box-shadow: 18px 26px 40px rgba(0,0,0,.35); }
+  #phone .scr { position: absolute; left: 14px; top: 14px; right: 14px; bottom: 14px; border-radius: 36px; overflow: hidden; background: linear-gradient(180deg, #151a26 0%, #1f2638 45%, #0c0e14 100%); }
+  #phone .bk { transform: rotateY(180deg); background: linear-gradient(135deg, #3a3a3c, #0c0c0d 40%, #1c1c1e); box-shadow: -18px 26px 40px rgba(0,0,0,.35); }
+  #phone .cam { position: absolute; left: 22px; top: 22px; width: 130px; height: 130px; border-radius: 34px; background: #151517; border: 3px solid #4a4a4c; }
+  #phone .cam i { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #3b4a66, #06080c 70%); border: 4px solid #55565a; }
+  .iclab { position: absolute; font: 700 16px/1 var(--mx-sans); letter-spacing: .12em; color: #666; white-space: nowrap; }
+
+  /* J */
+  #J { background: radial-gradient(ellipse 62% 56% at 50% 50%, #020202 0%, #070707 45%, #232323 100%); }
+  #quote { font: italic 600 100px/1 var(--mx-sans); color: #f2f2f2; letter-spacing: -.03em; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ A 0–1517 ============ -->
+  <section id="A">
+    <div class="abs" id="Ag" style="left:0;top:0;width:1080px;height:1920px">
+      <div class="t" id="st">st</div>
+      <div class="abs" id="dots" style="left:264px;top:0;width:400px;height:300px"><i class="dot" style="left:0"></i><i class="dot" style="left:80px"></i><i class="dot" style="left:160px"></i><i class="dot" style="left:240px"></i><i class="dot" style="left:320px"></i></div>
+      <div class="t" id="want">want</div><div class="t" id="to">to</div>
+      <div class="t" id="stand">stand</div><div class="t" id="out">out</div>
+      <div class="t" id="online">online?</div>
+    </div>
+    <div class="abs" id="stk">
+      <div class="stk" id="ks">S</div><div class="stk" id="kt">T</div><div class="stk" id="ka">A</div><div class="stk" id="kn">N</div><div class="stk" id="kd">D</div>
+    </div>
+    <div class="abs" id="Afurn"></div>
+  </section>
+
+  <!-- ============ B 1517–3283 ============ -->
+  <section id="B">
+    <div class="abs" id="Bspec"></div>
+    <div class="t" id="stopo">STOP!
+STOP!
+STOP!
+STOP!</div>
+    <div class="abs" id="tl"><div id="bloom"></div><img src="../assets/dz/tl.svg" alt=""></div>
+    <div class="t" id="stopcop"><span>Stop!</span> <span>copying</span></div>
+    <div class="t" id="viral"><span>VIRAL </span><span id="trends">TRENDS</span></div>
+  </section>
+
+  <!-- ============ C 3283–5000 ============ -->
+  <section id="C">
+    <div class="abs" id="Cg" style="left:0;top:0;width:1080px;height:1920px">
+      <div class="abs" id="card"></div>
+      <div class="t" id="cstart"><span>Start</span> <span>creating</span></div>
+      <div class="t" id="orig">original</div>
+      <div class="abs" id="bulb"><div id="bulbglow"></div><img src="../assets/dz/bulb.svg" alt=""></div>
+    </div>
+    <div class="t" id="ideas"><span>I</span><span>D</span><span>E</span><span>A</span><span>S</span></div>
+    <div class="abs" id="Crails"></div>
+  </section>
+
+  <!-- ============ D 5000–6200 ============ -->
+  <section id="D">
+    <div class="abs" id="Dfurn"></div>
+    <div class="t" id="big">biggest</div>
+    <div class="t" id="creator">Creator</div>
+    <div class="abs" id="man"><img src="../assets/dz/man.svg" alt=""></div>
+  </section>
+
+  <!-- ============ E 6200–7483 ============ -->
+  <section id="E">
+    <div id="smoke"></div>
+    <div class="abs" id="Efurn"></div>
+    <div class="t" id="nerica">america</div>
+    <div class="t" id="inam">in america</div>
+    <div class="abs" id="trophy"><img src="../assets/dz/trophy.svg" alt=""></div>
+    <div class="t" id="dontwin">Don't Win!</div>
+    <div class="t" id="dontw">don't win!</div>
+  </section>
+
+  <!-- ============ F 7483–8850 ============ -->
+  <section id="F">
+    <div id="plate"><svg id="crowd" width="1080" height="1920" viewBox="0 0 1080 1920"></svg></div>
+    <div class="abs" style="left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse 62% 52% at 48% 44%,rgba(0,0,0,0) 25%,rgba(0,0,0,.72) 100%)"></div>
+    <div class="abs" id="Ffurn"></div>
+    <div class="t" id="because">because</div>
+    <div class="t" id="follow"><span>they</span> <span>follow</span></div>
+    <div class="t" id="crowdt">the crowd</div>
+  </section>
+
+  <!-- ============ G 8850–9933 ============ -->
+  <section id="G">
+    <div class="abs" id="Gfurn"></div>
+    <div id="Gcard">
+      <div class="t" id="they">they</div>
+      <div class="t" id="win">win</div>
+      <div id="igcard"><div id="igphoto"></div>
+        <svg class="abs" style="left:42px;top:626px" width="560" height="44" viewBox="0 0 560 44" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M20 14c-6-8-18-2-12 8l12 12 12-12c6-10-6-16-12-8z"/><circle cx="68" cy="22" r="11"/><path d="M104 12l24 9-24 9 4-9z"/><path d="M526 10h16v26l-8-7-8 7z"/></svg>
+      </div>
+      <div id="htrophy"><img src="../assets/dz/handtrophy.svg" alt=""></div>
+      <div class="t" id="becs">because...</div>
+    </div>
+  </section>
+
+  <!-- ============ H 9933–11867 ============ -->
+  <section id="H">
+    <div id="linen"></div>
+    <div class="abs" id="Hfurn"></div>
+    <div id="ghost"></div>
+    <div class="t" id="ppl">people instantly</div>
+    <div class="t" id="recog">Recognize</div>
+    <div class="t" id="their"><span>their</span> <span>style</span></div>
+    <svg id="parrow" viewBox="0 0 150 240" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6 C-4 70 6 150 40 188 C60 208 92 210 128 200"/><path d="M104 176 L130 200 L100 220"/></svg>
+    <div id="pcard">
+      <div class="av"><i></i></div><div class="nm">Marvix Motion | Visual Storyteller</div>
+      <div class="st" style="left:190px"><b>105</b>posts</div><div class="st" style="left:318px"><b>12.3K</b>followers</div><div class="st" style="left:468px"><b>214</b>following</div>
+      <div class="bio"><u style="color:#777;font-size:18px">Editor</u><u>Storytelling through visuals</u><u>Motion Graphics</u><u>Documentary Style</u><u>Storytelling</u><u>marvixportfolio.tiny.site and 4 more</u><u style="color:#555">Marvix Updates · 44 members</u></div>
+    </div>
+  </section>
+
+  <!-- ============ I 11867–14050 ============ -->
+  <section id="I">
+    <div class="abs" id="Ifurn"></div>
+    <div class="t" id="iyour">if your content</div>
+    <div class="t" id="looks"><span>looks</span> <span>like</span></div>
+    <div class="abs" id="phone">
+      <div class="f fr"><div class="scr" id="scr"></div></div>
+      <div class="f bk"><div class="cam"><i style="left:12px;top:12px"></i><i style="left:68px;top:12px"></i><i style="left:40px;top:66px"></i></div></div>
+    </div>
+    <div class="abs" id="mkbar"></div>
+    <div class="t" id="mktxt">everyone elses</div>
+  </section>
+
+  <!-- ============ J 14050–16533 ============ -->
+  <section id="J">
+    <div class="t" id="quote"><span>“Viewers</span> <span>have</span> <span>no</span> <span>reason</span><br><span>to</span> <span>remember</span> <span>you</span> <span>”</span></div>
+  </section>
+
+</div>
+<script src="../lib/mx.js"></script>
+<script>
+/* sampled reference curves (meas/DZ), scene-local ms; (m) = measured */
+const TLX = [[0,-328],[16,-280],[33,-247],[50,-218],[66,-194],[83,-172],[100,-153],[116,-137],[133,-122],[150,-110],[166,-99],[183,-89],[200,-79],[216,-72],[233,-63],[250,-56],[266,-49],[283,-43],[300,-38],[316,-32],[333,-28],[350,-24],[366,-19]];
+const BULBCY = [[-13,1726],[4,1726],[120,1345],[137,1303],[154,1253],[170,1194],[187,1150],[204,1110],[220,1074],[237,1046],[254,1020],[270,998],[287,986],[304,977],[320,970],[337,963],[354,957],[370,952],[387,948],[404,944],[420,942],[437,940],[454,939],[470,938],[487,938],[504,938],[520,941],[537,943],[554,946],[570,950],[587,952],[604,954],[620,954],[637,954],[654,954]];
+const BULBH = [[-13,107],[4,107],[120,178],[137,210],[154,246],[170,313],[187,351],[204,383],[220,410],[237,431],[254,451],[270,468],[287,475],[304,472],[320,471],[337,472],[354,470],[370,468],[387,464],[404,461],[420,456],[437,451],[454,446],[470,443],[487,437],[504,432],[520,424],[537,418],[554,409],[570,402],[587,397],[604,390],[620,387],[637,385],[654,383]];
+const CARDY = [[-13,506],[4,506],[20,450],[37,391],[54,340],[70,298],[87,267],[104,237],[120,212],[137,194],[154,174],[170,157],[187,144],[204,130],[220,118],[237,107],[254,97],[270,88],[287,80],[304,71],[320,64],[337,58],[354,52],[370,45],[387,41],[404,35],[420,31],[437,27],[454,23],[470,19],[487,16],[504,14],[520,11],[537,8],[554,6],[570,5],[587,3],[604,2],[620,1],[637,0],[654,0]];
+const TROPCY = [[17,1359],[33,1290],[50,1305],[67,1276],[83,1248],[100,1218],[117,1198],[133,1176],[150,1155],[167,1138],[183,1122],[200,1109],[217,1098],[233,1086],[250,1077],[267,1073],[283,1064],[300,1058],[317,1051],[333,1044],[350,1039],[367,1034],[383,1029],[400,1024],[417,1022],[433,1017],[450,1014],[467,1012],[483,1010]];
+const TROPH = [[17,214],[33,296],[50,457],[67,477],[83,499],[100,499],[117,491],[133,491],[150,492],[167,493],[183,493],[200,492],[217,491],[233,491],[250,490],[267,482],[283,481],[300,479],[317,478],[333,478],[350,478],[367,476],[383,476],[400,476],[417,475],[433,476],[450,474],[467,471],[483,470]];
+const MANY = [[-30,514],[-13,514],[53,1860],[70,1764],[87,1686],[103,1621],[120,1574],[137,1356],[153,1158],[170,1139],[187,1113],[203,1095],[220,1080],[237,1066],[253,1054],[270,1043],[287,1035],[303,1018],[320,1011],[337,1005],[353,998],[370,991],[387,984],[403,975],[420,968],[437,961],[453,954],[470,924],[487,890],[503,857],[520,853],[537,849],[553,777],[570,778],[587,779]];
+const BECH = [[-33,91],[-16,91],[17,30],[34,172],[50,166],[67,160],[84,152],[100,143],[117,133],[134,127],[150,122],[167,117],[184,112],[200,109],[217,106],[234,103],[250,100],[267,98],[284,98],[300,128],[317,133],[334,133],[350,131],[367,129],[384,126],[400,125],[417,123],[434,122],[450,120],[467,119],[484,117],[500,116],[517,114],[534,108],[550,98],[567,95],[584,94],[600,93]];
+const IGW = [[0,498],[33,518],[67,538],[100,553],[133,565],[167,575],[200,585],[233,593],[267,601],[300,608],[333,613],[367,619],[400,625],[433,629]];
+const PROFW = [[1017,33],[1034,51],[1050,83],[1067,117],[1084,151],[1100,200],[1117,244],[1134,288],[1150,346],[1167,398],[1184,447],[1200,518],[1217,568],[1234,615],[1250,670],[1267,715],[1284,753],[1300,771],[1317,780],[1334,786],[1350,791],[1367,792],[1384,792],[1400,790],[1417,788],[1434,785],[1450,781],[1467,777],[1484,773],[1500,768]];
+const MARKX1 = [[1216,323],[1233,325],[1250,327],[1266,331],[1283,335],[1300,339],[1316,344],[1333,352],[1350,360],[1366,370],[1383,381],[1400,393],[1416,407],[1433,423],[1450,442],[1466,457],[1483,488],[1500,511],[1516,533],[1533,567],[1550,595],[1566,623],[1583,650],[1600,663],[1616,693],[1633,723],[1650,734],[1666,761],[1683,780],[1700,792],[1716,819],[1733,832],[1750,845],[1766,862],[1783,872],[1800,874],[1816,895],[1833,906],[1850,914],[1866,924],[1883,934],[1900,937],[1916,944],[1933,951],[1950,956],[1966,961],[1983,964],[2000,968],[2016,973]];
+
+const $ = s => document.querySelector(s);
+const el = (tag, cls, parent, css) => { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (parent) parent.appendChild(e); return e; };
+
+/* fit(): size text so its width equals o.w (px) at the font already set in CSS; place left edge o.x (or centre o.cx) and baseline o.base.
+   o.size = fixed font-size; o.like = copy font-size from another element; o.meas = child whose width is measured; o.lh = line pitch px. */
+function fit(sel, o) {
+  const e = $(sel); e.style.position = 'absolute';
+  if (o.like) e.style.fontSize = $(o.like).style.fontSize;
+  else if (o.size) e.style.fontSize = o.size + 'px';
+  else {
+    e.style.fontSize = '400px'; const m = o.meas ? e.querySelector(o.meas) : e;
+    e.style.left = '0px'; const w0 = m.offsetWidth; e.style.fontSize = (400 * o.w / w0) + 'px';
+  }
+  const fs = parseFloat(e.style.fontSize);
+  if (o.lh) e.style.lineHeight = o.lh + 'px';
+  e.style.top = '0px';
+  const p = el('span', null, e, 'display:inline-block;width:0;height:0;vertical-align:baseline'); const b0 = p.offsetTop; p.remove();
+  e.style.top = (o.base - b0) + 'px';
+  const m2 = o.meas ? e.querySelector(o.meas) : e;
+  if (o.cx != null) e.style.left = (o.cx - e.offsetWidth / 2) + 'px';
+  else if (o.meas) { e.style.left = '0px'; e.style.left = (o.x - m2.offsetLeft) + 'px'; }
+  else e.style.left = o.x + 'px';
+  return fs;
+}
+function mic(parent, list) {
+  list.forEach(o => { const e = el('div', 'mi' + (o.v ? ' mv' : ''), parent); e.textContent = o.t; e.style.left = o.x + 'px'; e.style.top = o.y + 'px';
+    e.style.fontSize = (o.s || 14) + 'px'; e.style.color = o.c || '#777'; if (o.w) e.style.fontWeight = o.w; if (o.o) e.style.opacity = o.o; });
+}
+const K = (arr, from, to) => arr.filter(([t]) => t >= (from == null ? -1e9 : from) && t <= (to == null ? 1e9 : to));
+
+/* crowd plate stand-in: top-down grey figures, one white figure in a cyan pool */
+function buildCrowd() {
+  const svg = $('#crowd'), R = MX.rand(21); let h = '<defs><radialGradient id="pool" cx="520" cy="830" r="470" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#53dcec" stop-opacity=".7"/><stop offset=".5" stop-color="#2a8fa0" stop-opacity=".25"/><stop offset="1" stop-color="#2a8fa0" stop-opacity="0"/></radialGradient>' +
+    '<filter id="wglow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs><rect width="1080" height="1920" fill="#0b0f13"/>';
+  for (let y = -20; y < 2050;) {
+    const s = 56 + Math.max(0, y) * 0.052, off = R() * s;
+    for (let x = -off; x < 1100; x += s * 0.92) {
+      const jx = x + (R() - .5) * s * .3, jy = y + (R() - .5) * s * .25, d = Math.hypot(jx - 520, (jy - 830) * .85), k = Math.max(0, 1 - d / 640), v = .75 + R() * .5;
+      const kk = Math.pow(k, 2.3), r = Math.round((11 + 40 * kk) * v), g = Math.round((14 + 118 * kk) * v), b = Math.round((18 + 128 * kk) * v);
+      h += `<ellipse cx="${jx.toFixed(1)}" cy="${(jy + s * .22).toFixed(1)}" rx="${(s * .36).toFixed(1)}" ry="${(s * .3).toFixed(1)}" fill="rgb(${r},${g},${b})"/>` +
+           `<circle cx="${jx.toFixed(1)}" cy="${(jy + s * .02).toFixed(1)}" r="${(s * .15).toFixed(1)}" fill="rgb(${Math.min(255, r + 14)},${Math.min(255, g + 18)},${Math.min(255, b + 20)})"/>`;
+    }
+    y += s * 0.62;
+  }
+  h += '<rect width="1080" height="1920" fill="url(#pool)"/>';
+  h += '<g filter="url(#wglow)" opacity=".9"><ellipse cx="520" cy="830" rx="70" ry="120" fill="#bff6ff"/></g>';
+  h += '<g fill="#fff"><ellipse cx="520" cy="842" rx="46" ry="30"/><circle cx="520" cy="806" r="22"/><path d="M482 842 L486 940 L552 940 L558 842Z"/></g>';
+  h += '<rect width="1080" height="1920" fill="url(#vg)"/>';
+  svg.innerHTML = h.replace('<rect width="1080" height="1920" fill="url(#vg)"/>', '');
+}
+
+const fontsReady = Promise.all([
+  '900 100px "Playfair Display"', '800 100px "Playfair Display"', '700 100px "Playfair Display"', '600 100px "Playfair Display"', 'italic 600 100px "Playfair Display"',
+  '300 100px Inter', '400 100px Inter', '600 100px Inter', '700 100px Inter', '800 100px Inter', '900 100px Inter', '700 100px Oswald'
+].map(f => document.fonts.load(f, 'abcSTOPAND'))).then(() => document.fonts.ready);
+
+const built = fontsReady.then(() => {
+  buildCrowd();
+  /* ---------- fits (stage px, measured on reference frames) ---------- */
+  fit('#st', { size: 780, x: 330, base: 870 });
+  fit('#want', { w: 148, x: 468, base: 566 }); fit('#to', { like: '#want', x: 796, base: 566 });
+  fit('#stand', { w: 460, x: 296, base: 690 }); fit('#out', { like: '#stand', x: 800, base: 690 });
+  fit('#online', { w: 252, x: 468, base: 762 });
+  const ofs = fit('#kt', { w: 180, x: 0, base: 690 });
+  [['#ks', 175], ['#ka', 1205], ['#kn', 1720], ['#kd', 2235]].forEach(([s, b]) => fit(s, { like: '#kt', x: 0, base: b }));
+  { const cx = document.createElement('canvas').getContext('2d'); cx.font = '700 ' + ofs + 'px Oswald'; const asc = cx.measureText('T').actualBoundingBoxAscent, sy = 380 / asc;
+    document.querySelectorAll('.stk').forEach((e, i) => { e.style.transformOrigin = '50% ' + (parseFloat(e.style.top) + 0) * 0 + 'px'; const p = el('span', null, e, 'display:inline-block;width:0;height:0;vertical-align:baseline'); const b0 = p.offsetTop; p.remove();
+      e.style.transformOrigin = '50% ' + b0 + 'px'; e.style.transform = 'scaleY(' + sy.toFixed(3) + ')'; }); }
+  fit('#stopcop', { w: 648, cx: 506, base: 500 });
+  fit('#stopo', { w: 488, x: 296, base: 1110, lh: 100 });
+  fit('#viral', { w: 756, meas: '#trends', x: 161, base: 1588 });
+  fit('#cstart', { w: 748, x: 156, base: 741 }); fit('#orig', { w: 752, x: 156, base: 915 });
+  const ifs = fit('#ideas', { w: 884, x: 20, base: 1660 }); $('#ideas').style.transform = 'scaleY(' + (276 / (0.727 * ifs)).toFixed(3) + ')'; $('#ideas').style.transformOrigin = '0 100%';
+  fit('#big', { w: 230, x: 260, base: 676 }); fit('#creator', { w: 400, x: 180, base: 770 });
+  fit('#nerica', { w: 640, x: -170, base: 300 }); fit('#inam', { w: 790, x: 146, base: 1070 });
+  fit('#dontwin', { w: 480, cx: 540, base: 1262 }); fit('#dontw', { size: 170, x: 500, base: 1620 });
+  fit('#because', { w: 486, x: 104, base: 462 }); fit('#follow', { w: 306, x: 104, base: 530 }); fit('#crowdt', { w: 688, x: 192, base: 1190 });
+  fit('#they', { w: 160, x: 260, base: 590 }); fit('#win', { w: 130, x: 440, base: 590 }); fit('#becs', { w: 496, x: 464, base: 1318 });
+  fit('#ppl', { w: 420, x: 120, base: 662 }); fit('#recog', { w: 730, x: 10, base: 784 }); fit('#their', { w: 330, x: 40, base: 850 });
+  fit('#iyour', { w: 442, x: 112, base: 628 }); fit('#looks', { w: 440, x: 112, base: 690 }); fit('#mktxt', { w: 500, x: 312, base: 1232 });
+  fit('#quote', { w: 606, meas: null, x: 214, base: 956 });
+  $('#quote').style.lineHeight = '56px';
+
+  /* ---------- furniture ---------- */
+  mic($('#Afurn'), [
+    { t: 'DESIGNLAB 400', x: 958, y: 1000, s: 12, c: '#6a6a6a' }, { t: 'DESIGNLAB 400', x: 958, y: 1742, s: 12, c: '#6a6a6a' },
+    { t: 'UNFOLD', x: 946, y: 1310, s: 11, c: '#5a5a5a', v: 1 }, { t: '004', x: 270, y: 1128, s: 16, c: '#888' }, { t: 'AIRLOCK 03', x: 300, y: 1152, s: 9, c: '#777' }]);
+  el('div', null, $('#Afurn'), 'position:absolute;left:260px;top:370px;width:2px;height:640px;background:rgba(255,255,255,.18)');
+  el('div', null, $('#Afurn'), 'position:absolute;left:770px;top:1630px;width:160px;height:2px;background:rgba(255,255,255,.3)');
+  el('div', null, $('#Afurn'), 'position:absolute;left:262px;top:1136px;width:180px;height:3px;background:rgba(255,255,255,.4)');
+  mic($('#Bspec'), [
+    { t: 'DESIGNLAB 400', x: 266, y: 600, s: 12, c: '#444' }, { t: '→ 23', x: 510, y: 600, s: 12, c: '#444' }, { t: 'NICKSON STOCK', x: 690, y: 600, s: 12, c: '#444' },
+    { t: 'DESIGNLAB 400', x: 266, y: 1252, s: 12, c: '#444' }, { t: '→ 23', x: 510, y: 1252, s: 12, c: '#444' }, { t: 'NICKSON STOCK', x: 690, y: 1252, s: 12, c: '#444' },
+    { t: 'NICKSON STOCK', x: 212, y: 700, s: 12, c: '#444', v: 1 }, { t: 'DESIGNLAB 400', x: 842, y: 700, s: 12, c: '#444', v: 1 },
+    { t: '004', x: 70, y: 600, s: 22, c: '#222' }, { t: 'AIRLOCK 03', x: 70, y: 636, s: 10, c: '#555' }]);
+  { const bc = el('div', null, $('#Bspec'), 'position:absolute;left:440px;top:1316px;width:200px;height:84px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 5px,#111 5px 8px,transparent 8px 9px,#111 9px 10px,transparent 10px 14px)');
+    el('div', null, $('#Bspec'), 'position:absolute;left:220px;top:604px;width:630px;height:656px;border:1.5px solid rgba(60,60,60,.45)'); }
+  mic($('#Crails'), [
+    { t: 'NICKSON STOCK', x: 24, y: 360, s: 14, c: '#666', v: 1 }, { t: 'DESIGNLAB 400', x: 24, y: 880, s: 14, c: '#666', v: 1 }, { t: '23', x: 24, y: 40, s: 14, c: '#666', v: 1 }, { t: '23', x: 24, y: 1300, s: 14, c: '#666', v: 1 },
+    { t: 'DESIGNLAB 400', x: 1012, y: 80, s: 14, c: '#666', v: 1 }, { t: 'NICKSON STOCK', x: 1012, y: 800, s: 14, c: '#666', v: 1 }, { t: '23', x: 1012, y: 500, s: 14, c: '#666', v: 1 }, { t: 'DESIGNLAB 400', x: 1012, y: 1370, s: 14, c: '#666', v: 1 }]);
+  mic($('#Dfurn'), [
+    { t: '004', x: 400, y: 10, s: 26, c: '#222' }, { t: 'AIRLOCK 03 · SHARP', x: 480, y: 34, s: 9, c: '#444' },
+    { t: 'DESIGNLAB 400', x: 710, y: 380, s: 13, c: '#777' }, { t: 'NICKSON STOCK', x: 48, y: 300, s: 13, c: '#555', v: 1 }, { t: 'DESIGNLAB 400', x: 48, y: 800, s: 13, c: '#555', v: 1 }, { t: 'NICKSON STOCK', x: 48, y: 1520, s: 13, c: '#555', v: 1 }, { t: '23', x: 48, y: 1120, s: 13, c: '#555', v: 1 }]);
+  el('div', null, $('#Dfurn'), 'position:absolute;left:1030px;top:380px;width:36px;height:200px;background:repeating-linear-gradient(0deg,#333 0 3px,transparent 3px 6px)');
+  el('div', null, $('#Dfurn'), 'position:absolute;left:1030px;top:900px;width:36px;height:200px;background:repeating-linear-gradient(0deg,#333 0 3px,transparent 3px 6px)');
+  mic($('#Efurn'), [{ t: 'DESIGNLAB 400', x: 1140 - 80, y: 1100, s: 12, c: '#333', v: 1 }, { t: 'NICKSON STOCK', x: 210, y: 1060, s: 12, c: '#333', v: 1 }]);
+  const cr = $('#Ffurn'); [1740, 1770, 1800, 1826, 1850].forEach((y, i) => el('div', 'cr', cr, `top:${y}px;left:${120 + i * 6}px;width:${820 - i * 12}px;white-space:nowrap;overflow:hidden`).textContent = 'LNE PRODUCTIONS AND ENTERTAINING DOCUMENTARY ENTERPRISES PRESENT A MAE GRACE & HUDSON FILM — EVE WATERMAN & CO ALEX LOFTUS SARAH ROSE GIBSON');
+  mic($('#Gfurn'), [{ t: 'READY FOR LIFT-OFF', x: 170, y: 34, s: 8, c: '#666', w: 400 }, { t: 'SPACE-AGE STYLE THAT\'S OUT OF THIS WORLD', x: 170, y: 58, s: 8, c: '#666', w: 400 }, { t: 'ROCK P-8000 · A BLAST FROM THE PAST', x: 170, y: 100, s: 8, c: '#666', w: 400 }]);
+  el('div', null, $('#Gfurn'), 'position:absolute;left:36px;top:60px;width:60px;height:36px;border-radius:60px 60px 0 0;border:3px solid #333;border-bottom:0');
+  mic($('#Hfurn'), [{ t: 'HD-DVD', x: 330, y: 52, s: 14, c: '#ddd' }, { t: 'DOLBY DIGITAL', x: 830, y: 52, s: 14, c: '#ddd' }, { t: 'LNE PRODUCTIONS · ENTERTAINING DOCUMENTARY', x: 500, y: 14, s: 7, c: '#ddd', w: 400 }]);
+  const ih = $('#Ifurn');
+  const hl = (cls, t, x, y) => { const e = el('div', 'iclab', ih); e.textContent = t; e.style.left = x + 'px'; e.style.top = y + 'px'; e.dataset.k = cls; return e; };
+  const IT = [hl('l', 'DESIGNLAB 400', 124, 424), hl('c', '▶ 23', 500, 424), hl('r', 'NICKSON STOCK', 780, 424)];
+  const IB = [hl('l', 'DESIGNLAB 400', 112, 1438), hl('c', '▶ 23', 496, 1438), hl('r', 'NICKSON STOCK', 770, 1438)];
+  mic(ih, [{ t: 'DESIGNLAB 400', x: 44, y: 520, s: 12, c: '#666', v: 1 }, { t: 'NICKSON STOCK', x: 1024, y: 520, s: 12, c: '#666', v: 1 }, { t: 'DESIGNLAB 400', x: 44, y: 1150, s: 12, c: '#666', v: 1 }, { t: 'NICKSON STOCK', x: 1024, y: 1150, s: 12, c: '#666', v: 1 }]);
+  el('div', null, ih, 'position:absolute;left:120px;top:1290px;width:220px;height:110px;background:rgba(0,0,0,.10);filter:blur(8px);transform:skewX(-35deg)');
+  /* phone screen stand-in: reel thumbnail (dark city bokeh + presenter + gradient caption) */
+  const sc = $('#scr');
+  el('div', null, sc, 'position:absolute;inset:0;background:radial-gradient(circle at 20% 22%,rgba(255,170,60,.55) 0,transparent 14%),radial-gradient(circle at 70% 18%,rgba(255,120,40,.4) 0,transparent 12%),radial-gradient(circle at 40% 30%,rgba(90,130,200,.35) 0,transparent 16%)');
+  el('div', null, sc, 'position:absolute;left:70px;top:260px;width:190px;height:380px;border-radius:90px 90px 0 0;background:linear-gradient(180deg,#8c6a52,#59606c 45%,#3e4552)');
+  el('div', null, sc, 'position:absolute;left:112px;top:200px;width:100px;height:116px;border-radius:50%;background:linear-gradient(180deg,#3a2418,#8b5a3c 40%,#a2694a)');
+  const cap = el('div', null, sc, 'position:absolute;left:30px;top:410px;font:800 30px/1 var(--mx-sans);letter-spacing:-.02em;color:#ff4fb8;text-shadow:0 2px 0 #1a1a1a'); cap.innerHTML = 'INSTAGRAM<br><span style="color:#fff;font-size:20px">BIG UPDATE</span>';
+  el('div', null, sc, 'position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(0deg,#0b0b0e,rgba(11,11,14,0))');
+  el('div', null, sc, 'position:absolute;left:16px;top:10px;font:600 16px/1 var(--mx-sans);color:#ddd').textContent = '← Reels';
+
+  /* ghost of scene G for the defocus transition into H */
+  { const g = $('#Gcard').cloneNode(true); g.id = 'Gghost';
+    g.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;transform:translate(5px,38px) scale(.77);transform-origin:541px 962px';
+    $('#ghost').appendChild(g); }
+
+  /* ====================================================== reel ====================================================== */
+  const reel = MX.reel({ stage: '#stage', w: 1080, h: 1920, duration: 16533, fps: 60, loop: true });
+
+  /* ---------------- A ---------------- */
+  const A = reel.scene('#A', { start: 0, end: 1517 });
+  MX.grain('#A', { opacity: .16 }); MX.vignette('#A', { strength: .5 });
+  A.anim('#Ag', { scale: [[0, 1.2], [700, 1.165], [1000, 1.131], [1200, 1.106], [1400, 1.037], [1450, 1, 'linear'], [1517, 0.94, 'linear']] }, { origin: '1150px 917px' });
+  A.anim('#st', { blur: [[0, 22], [470, 18], [800, 3, 'outCubic']] });
+  A.anim('#dots', { y: [[300, -90], [480, 0, 'outCubic']] });
+  A.anim('#want', { opacity: [[430, 0], [520, 1]] }); A.anim('#to', { opacity: [[430, 0], [520, 1]] });
+  A.anim('#stand', { opacity: [[545, 0], [600, 1, 'linear']], blur: [[545, 8], [665, 0, 'linear']] });
+  A.anim('#out', { opacity: [[620, 0], [680, 1, 'linear']], color: [[620, '#8a8a8a'], [710, '#f5f5f2', 'linear']], blur: [[620, 8], [740, 0, 'linear']] });
+  A.anim('#online', { opacity: [[1100, 0], [1160, 1]] });
+  A.anim('#stk', { x: [[900, -154], [1000, -138], [1100, -126], [1200, -108], [1300, -82], [1400, -38], [1450, 0], [1517, 90, 'linear']] });
+  A.anim('#Afurn', { opacity: [[200, 0], [500, 1]] });
+
+  /* ---------------- B ---------------- */
+  const B = reel.scene('#B', { start: 1517, end: 3283 });
+  MX.grain('#B', { opacity: .1 }); MX.vignette('#B', { strength: .4 });
+  B.cam({ scale: [[0, 1.045], [1450, 1, 'outExpo']],
+          x: [[483, 0], [1283, 32, 'linear']],
+          y: [[1369, 0], [1450, -10], [1583, -71], [1733, -205], [1766, -244]] }, { origin: '540px 960px' });
+  B.anim('#tl', { x: K(TLX).concat([[433, -9], [500, -4], [600, -1], [700, 0]]) }, { autoMB: { k: .5, axis: 'x', max: 40 } });
+  B.karaoke('#stopcop', [100, 230], { from: '#9a9a9a', to: '#171516', dur: [1, 220], fade: 40, blur: 5 });
+  B.anim('#stopo', { opacity: [[150, 0], [450, 1]] });
+  B.anim('#Bspec', { opacity: [[60, 0], [400, 1]] });
+  B.typeChars('#viral', { at: 750, per: 50, dur: 80, fromY: 0, fromBlur: 6 });
+
+  /* ---------------- C ---------------- */
+  const C = reel.scene('#C', { start: 3283, end: 5000 });
+  MX.grain('#C', { opacity: .06 });
+  const cy = K(CARDY, 0, 640); C.anim('#card', { y: [[0, 510]].concat(cy.slice(1)).concat([[660, 0]]) });
+  C.anim('#cstart', { y: [[0, 330], [117, 252, 'linear'], [417, 52, 'linear'], [667, 0, 'outCubic']] });
+  C.karaoke('#cstart', [0, 230], { from: '#6a6a6a', to: '#262626', dur: [380, 300], fade: 40, blur: 0 });
+  /* bulb: glass centre / glass height sampled from the reference gold-mask curves */
+  const GH = 372; // gold-mask height of the glass at scale 1 (calibrated)
+  C.anim('#bulb', {
+    y: K(BULBCY, 100, 650).map(([t, v]) => [t, v - 936]).concat([[1034, -54, 'inOut']]),
+    scale: K(BULBH, 100, 650).map(([t, v]) => [t, v / GH]).concat([[1034, 1.1, 'inOut']]),
+    x: [[100, 120], [300, -60, 'outCubic'], [650, 0, 'inOut']],
+    rot: [[100, 25], [300, -4, 'outCubic'], [650, 0, 'inOut']]
+  }, { origin: '150px 190px' });
+  /* continue bulb: after reference window keep settling (it is bigger again after the cut: framing scale handled by #Cg) */
+  C.anim('#Cg', { scale: [[734, 1], [1034, 0.99, 'linear'], [1050, 0.856, 'step']], blur: [[0, 0]] }, { origin: '540px 960px' });
+  C.anim('#orig', { opacity: [[1017, 0], [1017.1, 1]] });
+  C.anim('#ideas span', { opacity: [[0, 0]] });
+  [['D', 1167], ['E', 1184], ['A', 1200], ['S', 1234], ['I', 1284]].forEach(([c, t]) => {
+    const i = 'IDEAS'.indexOf(c); C.anim($('#ideas').children[i], { opacity: [[t - 1, 0], [t, 1, 'step']], blur: [[t, 6], [t + 80, 0, 'linear']] });
+  });
+  $('#ideas').children[0].style.color = '#fff';
+  C.anim('#Crails', { opacity: [[1000, 0], [1017, 1, 'step']] });
+
+  /* ---------------- D ---------------- */
+  const D = reel.scene('#D', { start: 5000, end: 6200 });
+  MX.grain('#D', { opacity: .06 }); MX.vignette('#D', { strength: .15 });
+  D.cam({ scale: [[0, 1], [1200, 1.04, 'linear']] }, { origin: '540px 960px' });
+  const INK_TOP = 776 + 0; // face-ink top (dark mask y0) of the stand-in at rest
+  D.anim('#man', { y: K(MANY, 53, 590).map(([t, v]) => [t, v - 778]).concat([[700, -4, 'outCubic'], [1200, 0, 'linear']]), blur: [[50, 16], [600, 0, 'outCubic']] });
+  D.karaoke('#big', [300], { from: '#8a8a8a', to: '#8a8a8a', dur: 1, fade: 60, blur: 6 });
+  D.karaoke('#creator', [420], { from: '#8a8a8a', to: '#1a1a1a', dur: 600, fade: 60, blur: 6 });
+  D.anim('#Dfurn', { y: [[400, -120], [650, 0, 'outCubic']], opacity: [[400, 0], [450, 1]] });
+
+  /* ---------------- E ---------------- */
+  const E = reel.scene('#E', { start: 6200, end: 7483 });
+  MX.grain('#E', { opacity: .12 }); MX.vignette('#E', { strength: .5 });
+  const TG = 450;
+  E.anim('#trophy', {
+    y: [[0, 349]].concat(K(TROPCY, 17, 483).map(([t, v]) => [t, v - 1010])).concat([[600, 0, 'emph']]),
+    scale: [[0, .4]].concat(K(TROPH, 17, 483).map(([t, v]) => [t, v / TG])).concat([[600, 470 / TG, 'linear']]),
+    rot: [[17, -30], [400, 0, 'outCubic']]
+  }, { origin: '310px 265px', autoMB: { k: .5, axis: 'y', max: 50 } });
+  E.anim('#trophy', { opacity: [[0, 0], [17, 1, 'step']] });
+  E.karaoke('#inam', [120], { from: '#232323', to: '#232323', dur: 1, fade: 80, blur: 6 });
+  E.anim('#nerica', { x: [[150, -200], [600, 0, 'outCubic']], blur: [[0, 4]], opacity: [[150, 0], [210, 1]] });
+  E.typeChars('#dontwin', { at: 620, per: 35, dur: 120, fromY: 14 });
+  E.anim('#dontw', { x: [[620, 250], [1100, 0, 'outCubic']], blur: [[0, 8]], opacity: [[620, 0], [700, 1]] });
+  E.anim('#Efurn', { opacity: [[300, 0], [700, .8]] });
+
+  /* ---------------- F ---------------- */
+  const F = reel.scene('#F', { start: 7483, end: 8850 });
+  MX.grain('#F', { opacity: .08 });
+  F.cam({ scale: [[1150, 1], [1367, 1.42, 'in']] }, { origin: '540px 960px' });
+  F.anim('#plate', { scale: [[0, 1], [1150, 1.08, 'linear']] }, { origin: '520px 830px' });
+  F.anim('#plate', { /* brightness handled via overlay */ });
+  F.anim('#because', {
+    scale: K(BECH, 34, 284).map(([t, v]) => [t, v / 98]).concat([[300, 1, 'linear'], [1150, .93, 'linear']]),
+    opacity: [[0, 0], [17, 1, 'step']]
+  }, { origin: '100% 80%' });
+  F.karaoke('#follow', [300, 420], { from: '#ffffff', to: '#b9c3c6', dur: 200, fade: 60, blur: 4 });
+  F.typeChars('#crowdt', { at: 750, per: 45, dur: 140, fromColor: '#8a8a8a', fromY: -8, fromScale: 1.15 });
+
+  /* ---------------- G ---------------- */
+  const G = reel.scene('#G', { start: 8850, end: 9933 });
+  MX.grain('#G', { opacity: .06 });
+  G.anim('#Gcard', { scale: [[0, .79], [630, 1, 'outCubic']], y: [[0, 0], [1080, -30, 'linear']] }, { origin: '540px 986px' });
+  G.karaoke('#they', [150], { from: '#777', to: '#1c1c1c', dur: 900, fade: 60, blur: 4, ease: 'linear' });
+  G.karaoke('#win', [300], { from: '#8a8a8a', to: '#8a8a8a', dur: 1, fade: 60, blur: 4 });
+  G.typeChars('#becs', { at: 450, per: 60, dur: 330, fromY: 90, fromScale: .75, fromColor: '#9a9a9a' });
+  G.anim('#Gfurn', { opacity: [[0, 0], [200, 1]] });
+
+  /* ---------------- H ---------------- */
+  const H = reel.scene('#H', { start: 9933, end: 11867 });
+  MX.grain('#H', { opacity: .06 }); MX.vignette('#H', { strength: .25 });
+  H.anim('#ghost', { opacity: [[0, .6]] });
+  H.typeChars('#ppl', { at: 80, per: 25, dur: 140, fromY: 6, fromBlur: 3 });
+  H.anim('#recog', { opacity: [[560, 0], [600, 1]], scale: [[0, 1.22], [790, 1.22], [960, 1, 'ease']], blur: [[560, 6], [660, 0, 'linear']] }, { origin: '0% 70%' });
+  H.karaoke('#their', [1133, 1300], { from: '#d6d6d6', to: '#d6d6d6', dur: 1, fade: 80, blur: 4 });
+  H.anim('#pcard', { scale: K(PROFW, 1017, 1500).map(([t, v]) => [t, v / 792]).concat([[1017 - 1, 0.04]]).sort((a, b) => a[0] - b[0]) , opacity: [[1016, 0], [1017, 1, 'step']] }, { origin: '0% 0%' });
+  H.draw('#parrow', { at: 1067, dur: 233, ease: 'outCubic' });
+  H.anim('#Hfurn', { opacity: [[0, 0], [300, 1]] });
+
+  /* ---------------- I ---------------- */
+  const I = reel.scene('#I', { start: 11867, end: 14050 });
+  MX.grain('#I', { opacity: .06 }); MX.vignette('#I', { strength: .12 });
+  const std = MX.ease('std');
+  const camS = t => t <= 1300 ? 1 : 1 + .45 * std(Math.min(1, (t - 1300) / 883));
+  I.cam({ scale: camS, blur: [[2050, 0], [2183, 6, 'linear']] }, { origin: '486px 1056px' });
+  IT.forEach(e => I.anim(e, { x: [[0, e.dataset.k === 'l' ? -230 : e.dataset.k === 'r' ? 230 : 0], [300, 0, 'outCubic']], y: [[133, -282], [433, -58], [733, 0, 'outCubic']] }));
+  IB.forEach(e => I.anim(e, { x: [[0, e.dataset.k === 'l' ? -230 : e.dataset.k === 'r' ? 230 : 0], [300, 0, 'outCubic']], y: [[133, 56], [433, 56], [733, 0, 'outCubic']] }));
+  I.anim('#phone', {
+    y: [[100, 760], [520, 0, 'outQuint']], ry: [[100, 165], [520, 15, 'outCubic']], rot: [[0, -5]],
+    scale: [[100, 2.1], [1900, 1, 'outExpo']], opacity: [[0, 0], [100, 1, 'step']], blur: [[1150, 0], [1500, 8, 'linear']]
+  });
+  ['#iyour', '#looks', '#Ifurn'].forEach(q => I.anim(q, { blur: [[1150, 0], [1500, 8, 'linear']] }));
+  I.typeChars('#iyour', { at: 230, per: 40, dur: 120, fromY: 0 });
+  I.karaoke('#looks', [950, 1150], { from: '#111', to: '#111', dur: 1, fade: 60, blur: 5 });
+  I.anim('#mkbar', { clipR: K(MARKX1, 1216, 2020).map(([t, v]) => { const s = camS(t), x = 486 + (v - 486) / s; return [t, Math.max(0, Math.min(100, (827 - x) / 526 * 100))]; }).reduce((a, k) => { a.push(k); return a; }, [[1215, 100]]) });
+  I.typeChars('#mktxt', { at: 1250, per: 55, dur: 120, fromY: 0 });
+
+  /* ---------------- J ---------------- */
+  const J = reel.scene('#J', { start: 14050, end: 16533 });
+  MX.grain('#J', { opacity: .05 });
+  J.karaoke('#quote', [200, 300, 400, 500, 650, 800, 900, 950], { from: '#5a5a5a', to: '#f2f2f2', dur: 160, fade: 60, blur: 3 });
+
+  /* ---------------- world transitions ---------------- */
+  reel.on((t, w) => { if (t >= 4017 && t < 4317) w.blur = Math.max(w.blur, 24); });   // blur-cut (ON in 1 frame, hold 300 ms, OFF in 1 frame)
+  reel.defocus({ at: 9933, in: 50, out: 500, px: 14 });
+  reel.seek(0);
+  if (!MX.capture) reel.play();
+  window.reel = reel;
+  return reel;
+});
+const _r = MX.ready; MX.ready = built.then(() => _r);
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>marvix clone — "Motion graphics aren't just pretty visuals"</title>
+<!-- Study recreation of instagram.com/reel/DYwdnn0iFG- by @marvix.motion (motion-faithful re-build with MX; stand-in props,
+     no reference frames embedded). Stage 1080x1920, 6350 ms, 60 fps. Open normally to loop; add ?capture=1 for frame capture. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/mx.css">
+<style>
+  .t { position: absolute; white-space: nowrap; line-height: 1; }
+  .abs { position: absolute; }
+  .prop { position: absolute; }
+  .prop img { display: block; width: 100%; height: 100%; }
+  .sh img { filter: drop-shadow(0 18px 22px rgba(80, 40, 10, .35)); }
+  .sc { position: absolute; inset: 0; }
+
+  /* ---- A ---- */
+  #A { background: #f8e0c6; }
+  #A .grid { left: 0; top: 0; width: 1080px; height: 1920px; background: repeating-linear-gradient(90deg, rgba(150,100,50,.07) 0 1px, transparent 1px 108px); }
+  .ring { border-radius: 50%; box-sizing: border-box; }
+  .pg { font: 600 17px/1 var(--mx-sans); color: #2a211a; }
+  .pg i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #2a211a; top: 32px; margin-left: -2px; }
+  #pill { left: 358px; top: 612px; width: 414px; height: 107px; border-radius: 54px; background: linear-gradient(180deg, #fa9c00, #f58f2c);
+          box-shadow: inset 0 3px 0 rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center; color: #fff; font: 700 60px/1 var(--mx-sans); letter-spacing: -.02em; }
+  #A-block, #A-txt { left: 0; top: 0; width: 1080px; height: 1920px; }
+  .ink { color: #151107; }
+  #m1 { left: 359px; top: 719.7px; font: 800 64px/1 var(--mx-sans); letter-spacing: -.02em; }
+  #m2 { left: 358px; top: 795.9px; font: 500 58px/1 var(--mx-sans); letter-spacing: -.03em; }
+  #m3 { left: 358px; top: 863.9px; font: 500 58px/1 var(--mx-sans); letter-spacing: -.03em; }
+  #apara { left: 358px; top: 910px; width: 540px; font: 400 20px/25.5px var(--mx-sans); letter-spacing: -.02em; color: #3b3027; }
+  #btn { left: 523px; top: 1691px; width: 34px; height: 34px; border-radius: 50%; background: #0d0d0d; }
+  #compass { left: -87px; top: -66px; width: 400px; height: 367px; }
+  #pen { left: -290px; top: 1316px; width: 700px; height: 59px; }
+  #watch { left: 753px; top: 1452px; width: 300px; height: 420px; }
+
+  /* ---- B ---- */
+  #B { background: #f9e2c8; }
+  .bl { background: rgba(110,70,30,.12); filter: blur(40px); width: 120px; height: 2800px; top: -500px; transform: rotate(-35deg); }
+  .line1 { height: 1.5px; background: rgba(150,100,60,.45); left: 0; width: 1080px; }
+  #card { left: 281px; top: 370px; width: 474px; height: 552px; background: #fa8640; }
+  #statue { left: 286px; top: 346px; width: 740px; height: 1171px; }
+  #statue img { filter: drop-shadow(14px 18px 26px rgba(70,50,40,.35)); }
+  #dof { right: 441px; top: 1565px; font: 800 330px/1 var(--mx-sans); color: #f6a46a; opacity: .7; filter: blur(7px); }
+  #b1 { left: 194px; top: 1011px; font: 800 74px/1 var(--mx-sans); color: #f7f5ef; text-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  #b2 { left: 194px; top: 1083px; font: 800 77px/1 var(--mx-sans); }
+  #b2 .mx-w { background: linear-gradient(90deg, #ff8a2a, #ffc24a 50%, #ff8a2a); background-size: 200% 100%; background-position: calc(var(--g, 0) * 100%) 0;
+              -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .02em; }
+  #b2 .mx-w + .mx-w { margin-left: .26em; }
+
+  /* ---- C ---- */
+  #C { background: #070706; }
+  #hgw { left: 0; top: 0; width: 1080px; height: 1920px; }
+  #hg { left: 12px; top: 510px; width: 477px; height: 900px; }
+  .gl { width: 5px; height: 5px; border-radius: 50%; background: #ffd067; box-shadow: 0 0 8px 2px rgba(255,190,70,.65); }
+  #ccol { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 700px 960px; }
+  #csubw { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 700px 960px; }
+  #ret { left: 713px; top: 665px; font: 700 47px/1 var(--mx-mono); color: #fdfbfc; }
+  .cond { font: 700 140px/1 var(--mx-cond-kk); color: #fdfbfc; text-transform: uppercase; }
+  #inc { left: 421px; top: 902px; }
+  #wat { left: 421px; top: 1018px; background: linear-gradient(180deg, #e8933a 0%, #f0ac52 30%, #f6cf8a 70%, #fbe8bf 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  #csub { right: 85px; top: 1248px; font: 300 33px/1 var(--mx-sans); color: #a2a09e; }
+  #cpara { left: 930px; top: 1306px; width: 110px; font: 400 6.5px/16.8px var(--mx-sans); color: #8f8d8b; }
+
+  /* ---- D ---- */
+  #D { background: #fde9cc; }
+  #star { left: -120px; top: 410px; width: 900px; height: 900px; }
+  #conv { left: 0; width: 1080px; text-align: center; top: 262px; font: 400 58px/1 var(--mx-sans); color: #261c1a; }
+  #pill2 { left: 184px; top: 345px; width: 712px; height: 97px; border-radius: 49px; background: linear-gradient(180deg, #fa9b01, #f96e06);
+           box-shadow: 0 10px 22px rgba(250,110,6,.28), inset 0 2px 0 rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font: 600 60px/1 var(--mx-sans); color: #fff; white-space: pre; }
+  #buy { left: 421px; top: 552px; font: 700 55px/1 var(--mx-mono); color: #e44e03; }
+  #vie { left: 400px; top: 1418px; font: 700 50px/1 var(--mx-mono); color: #262525; }
+  #dpara { left: 60px; top: 1612px; width: 960px; text-align: center; font: 400 24.5px/31.5px var(--mx-sans); color: #2c2420; }
+  .pz { }
+  .pz img { filter: drop-shadow(0 14px 22px rgba(0,0,0,.35)); }
+  #pzb { left: 183px; top: 862px; width: 368px; height: 338px; }
+  #pzo { left: 562px; top: 787px; width: 399px; height: 365px; }
+  svg.ln { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  svg.ln path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ A 0–2033 (hard cuts at 2033 / 3367 / 4683 ms, verified against the 60 fps reference decode) ============ -->
+  <section id="A">
+    <div class="abs grid"></div>
+    <div class="abs ring" style="left:90px;top:430px;width:900px;height:900px;border:1.5px solid #e7c9aa"></div>
+    <div class="abs" id="btn"><svg viewBox="0 0 34 34" width="34" height="34"><path d="M10 17h13M18 12l5 5-5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="prop sh" id="compass"><img src="../assets/dyw/compass.webp" alt=""></div>
+    <div class="prop sh" id="pen"><img src="../assets/dyw/pen.webp" alt=""></div>
+    <div class="prop sh" id="watch"><img src="../assets/dyw/watch.svg" alt=""></div>
+    <div class="abs" id="A-block">
+    <div class="abs" id="pagin" style="left:455px;top:368px;width:160px;height:40px">
+      <span class="t pg" style="left:0;top:0">01<i style="left:11px"></i></span><span class="t pg" style="left:46px;top:0">02<i style="left:11px"></i></span><span class="t pg" style="left:92px;top:0">03<i style="left:11px"></i></span><span class="t pg" style="left:138px;top:0">04<i style="left:11px"></i></span>
+    </div>
+      <div class="abs" id="pill">Packaging</div>
+      <div class="abs" id="A-txt">
+      <div class="t ink" id="m1">Motion graphic</div>
+      <div class="t ink" id="m2">aren't just pretty</div>
+      <div class="t ink" id="m3">visuals.</div>
+      <div class="abs" id="apara">they're a psychological attention tool. Fast-moving text, smooth transitions, cinematic pacing, sound-synced cuts, and animated elements constantly stimulate the viewer's brain, making the content feel more valuable, more professional, and more worth watching. In a feed where people decide within seconds whether to stay or scroll, motion graphics help create curiosity, emotion, and retention which is exactly why top creators and brands use them to increase watch time, build authority, and convert viewers into customers.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ B 2033–3367 ============ -->
+  <section id="B">
+    <div class="abs" id="bands">
+      <div class="bl abs" style="left:120px"></div><div class="bl abs" style="left:380px"></div><div class="bl abs" style="left:640px"></div><div class="bl abs" style="left:900px"></div>
+    </div>
+    <div class="abs ring" style="left:20px;top:-120px;width:1040px;height:1520px;border:1.5px solid rgba(150,100,60,.45);border-radius:520px"></div>
+    <div class="abs" style="left:216px;top:269px;width:734px;height:845px;border:1.5px solid rgba(150,100,60,.45);box-sizing:border-box"></div>
+    <div class="abs ring" style="left:120px;top:1410px;width:840px;height:840px;border:1.5px solid rgba(150,100,60,.45)"></div>
+    <div class="abs line1" style="top:1000px"></div><div class="abs line1" style="top:1012px"></div>
+    <div class="abs" id="card"></div>
+    <div class="prop" id="statue"><img src="../assets/dyw/statue.webp" alt=""></div>
+    <div class="prop sh" id="branch" style="left:0;top:0;width:216px;height:210px"><img src="../assets/dyw/branch.svg" alt=""></div>
+    <div class="t" id="dof">authority</div>
+    <div class="t" id="b1">they build</div>
+    <div class="t" id="b2">brand authority</div>
+  </section>
+
+  <!-- ============ C 3367–4683 ============ -->
+  <section id="C">
+    <div class="abs" id="csubw"><div class="t" id="csub">Attention That Keeps Viewers Watching</div></div>
+    <div class="abs" id="hgw">
+      <img class="prop" id="hg" src="../assets/dyw/hourglass.webp" alt="">
+      <div id="glit"></div>
+    </div>
+    <div class="abs" id="ccol">
+      <div class="t" id="ret">Retention</div>
+      <div class="t cond" id="inc">INCREASE</div>
+      <div class="t cond" id="wat">WATCHTIME</div>
+      <div class="abs" id="cpara">Increase watch time by pairing sound-synced cuts, animated elements and fast-paced edits, driving curiosity, emotion and retention so viewers stay longer and convert into customers across every feed.</div>
+    </div>
+  </section>
+
+  <!-- ============ D 4683–6350 ============ -->
+  <section id="D">
+    <img class="abs" id="star" src="../assets/dyw/star.svg" alt="">
+    <div class="t" id="conv">and convert</div>
+    <div class="abs" id="pill2"><span id="pl2t">viewers into buyers</span></div>
+    <svg class="ln" viewBox="0 0 1080 1920">
+      <g id="lnB"><path d="M546 636H801V800" stroke="#e44e03"/><circle cx="546" cy="636" r="3" fill="#e44e03"/><circle cx="801" cy="800" r="3" fill="#e44e03"/></g>
+      <g id="lnV"><path d="M249 1236V1410H510" stroke="#262525"/><circle cx="249" cy="1236" r="3" fill="#262525"/><circle cx="510" cy="1410" r="3" fill="#262525"/></g>
+    </svg>
+    <div class="t" id="buy">buyers</div>
+    <div class="t" id="vie">viewers</div>
+    <div class="prop pz" id="pzb"><img src="../assets/dyw/puzzle-black.svg" alt=""></div>
+    <div class="prop pz" id="pzo"><img src="../assets/dyw/puzzle-orange.svg" alt=""></div>
+    <div class="abs" id="dpara">The right visuals don't just make your content look good they shape how people emotionally perceive your brand within seconds. High-quality motion graphics, cinematic editing, and strategic visual storytelling build trust, increase perceived value, and make your content feel more premium and authoritative.</div>
+  </section>
+
+</div>
+<script src="../lib/mx.js"></script>
+<script>
+const reel = MX.reel({ stage: '#stage', w: 1080, h: 1920, duration: 6350, fps: 60, loop: true });
+const INK = '#151107', GREY = '#c8b9a8';
+
+/* ---------------- A ---------------- */
+// Keyframes marked (m) are sampled from the reference curves (meas/DYw) rather than a single named easing.
+const A = reel.scene('#A', { start: 0, end: 2033 });
+A.anim('#compass', {
+  x: [[0, -89], [100, -53], [200, -37], [300, -28], [400, -21], [500, -17], [600, -7], [700, -5], [800, -3], [900, -1], [1000, 0], [1100, 0], [1200, -5], [1300, -24], [1400, -52], [1500, -73], [1600, -90, 'linear'], [2033, -170, 'inQuad']],   // (m)
+  y: [[0, -152], [100, -103], [200, -80], [300, -63], [400, -49], [500, -37], [600, -27], [700, -19], [800, -12], [900, -7], [1000, -3], [1100, 0], [1200, -4], [1300, -22], [1400, -49], [1500, -68], [1600, -82, 'linear'], [2033, -150, 'inQuad']] });   // (m)
+A.anim('#pen', { x: [[67, -345], [100, -322], [200, -231], [300, -172], [400, -131], [500, -99], [600, -73], [700, -52], [800, -35], [900, -20], [1000, -10], [1100, -1], [1150, 0],
+  [1300, -11], [1400, -31], [1500, -44], [1600, -53], [1700, -66], [1800, -85], [1900, -126], [2033, -170]], opacity: [[0, 0], [67, 1, 'step']] });   // (m)
+A.anim('#watch', {
+  y: [[0, 146], [17, 150], [33, 83], [50, 51], [67, 28], [83, 12], [100, 0], [200, 10], [300, 24], [400, 35], [500, 43], [600, 50], [700, 56], [800, 62], [900, 67], [1000, 70], [1100, 74], [1200, 83], [1300, 101], [1400, 127], [1500, 146], [1600, 157], [1700, 165], [1800, 170], [1900, 173], [2033, 176]],   // (m)
+  x: [[0, -63], [17, -46], [33, -33], [50, -24], [67, -16], [83, -10], [100, -5], [117, 0], [1400, 0], [1500, -10], [1600, -19], [1700, -32], [1800, -54], [1900, -95], [2033, -130]] });   // (m)
+A.anim('#btn', { opacity: [[100, 0], [140, 1]], x: [[1100, 0], [1300, -8], [1400, -30], [1900, -144, 'inOut']], y: [[1100, 0], [1900, 116, 'inOut']] });
+A.anim('#pagin', { y: [[0, 37], [1100, 0, 'outCubic']] });
+A.anim('#A-block', {
+  x: [[0, 0], [1100, 0], [1200, -10], [1300, -30], [1400, -58], [1500, -78], [1600, -92], [1700, -108], [1800, -134], [1900, -176], [2033, -205]],   // (m)
+  y: [[0, 0], [1100, 0], [1300, -10], [1400, -24], [1500, -32], [1600, -38], [1700, -43], [1800, -45], [1900, -46], [2033, -52]] });   // (m)
+A.anim('#pill', { x: [[30, -8], [200, -4], [300, 0]], scale: [[30, 0.03], [450, 1, 'inOut'], [500, 1], [850, 0.823, 'ease'], [1900, 0.98, 'std']] }, { origin: '0% 50%' });
+A.anim('#A-txt', { scale: [[0, 1], [500, 1], [1900, 1.16, 'inOut']] }, { origin: '358px 724px' });
+A.karaoke('#m1', [0, 170], { from: GREY, to: INK, dur: [260, 260], fade: 60, ease: 'linear' });
+A.karaoke('#m2', [940, 1040, 1210], { from: GREY, to: INK, dur: 180, fade: 60, ease: 'linear' });
+A.karaoke('#m3', [1340], { from: GREY, to: INK, dur: 180, fade: 60, ease: 'linear' });
+A.anim('#apara', { opacity: [[430, 0], [1750, 1, 'outQuad']] });
+
+/* ---------------- B ---------------- */
+const B = reel.scene('#B', { start: 2033, end: 3367 });
+B.cam({ scale: [[0, 1], [570, 1], [1300, 1.166, 'std']], y: [[0, 0], [820, 0], [1300, -215, 'inCubic'], [1334, -260, 'inCubic']] }, { origin: '540px 370px' });
+B.anim('#bands', { x: [[0, 0], [1334, 40, 'linear']] });
+B.anim('#statue', { x: [[0, 0], [570, 0], [1334, -110, 'std']] });
+B.anim('#dof', { x: [[0, 409], [17, 312], [33, 252], [50, 213], [67, 182], [83, 155], [100, 135], [117, 116], [133, 100], [150, 88], [183, 65], [217, 47], [250, 34], [283, 23], [317, 16], [350, 9], [400, 3], [450, 0]],   // (m) right edge sampled from meas/DYw/dyw_dof_x
+   y: [[560, 0], [920, 300, 'inQuad']] });
+B.karaoke('#b1', [250, 370], { from: '#f7f5ef', to: '#f7f5ef', dur: 1, fade: 150, blur: 6 });
+B.karaoke('#b2', [620, 760], { from: '#ff8a2a', to: '#ff8a2a', dur: 1, fade: 150, blur: 6 });
+B.anim('#b2 .mx-w', { grad: [[760, 0], [1080, 1, 'inOut']] });
+
+/* ---------------- C ---------------- */
+const C = reel.scene('#C', { start: 3367, end: 4683 });
+C.anim('#hgw', { scale: [[0, 1.35], [1950, 1, 'outExpo']] }, { origin: '250px 960px' });
+const R = MX.rand(11), glit = document.getElementById('glit');
+for (let i = 0; i < 12; i++) {
+  const d = document.createElement('div'); d.className = 'gl abs'; d.style.left = (150 + R() * 200) + 'px'; d.style.top = (665 + R() * 140) + 'px'; glit.appendChild(d);
+  C.anim(d, { y: [[0, 0], [1316, 40, 'linear']], opacity: [[0, .6 + R() * .4]] });
+}
+C.anim('#ccol', { scale: [[0, 1.08], [1300, 1, 'outExpo']] });
+C.anim('#csubw', { scale: [[0, 1.08], [1300, 1, 'outExpo']] });
+C.anim('#csub', { opacity: [[0, 0], [120, 1]], y: [[0, 60], [500, 0, 'outCubic']] });
+C.decode('#ret', { at: 75, dur: 320 });
+C.anim('#inc', { opacity: [[80, 0], [180, 1, 'linear']], color: [[83, '#5c5c5c'], [383, '#fdfbfc', 'linear']], blur: [[80, 2], [230, 0, 'linear']], ls: [[183, 0.038], [623, 0, 'outQuad']] });
+C.anim('#wat', { opacity: [[740, 0], [840, 1]], blur: [[740, 8], [840, 0]], sx: [[0, .80]] }, { origin: '0% 50%' });
+
+/* ---------------- D ---------------- */
+const D = reel.scene('#D', { start: 4683, end: 6350 });
+D.cam({ scale: [[0, 1.62], [217, 1.43], [417, 1.29], [617, 1.175], [700, 1.145], [783, 1.11], [867, 1.09], [950, 1.07], [1033, 1.052], [1117, 1.038], [1200, 1.027], [1283, 1.015], [1367, 1.009], [1450, 1.002], [1500, 1]] }, { origin: '540px 960px' });
+D.anim('#pzb', { x: [[0, -560], [640, 0, 'outCubic']] }, { autoMB: { k: .5, axis: 'x', max: 60 } });
+D.anim('#pzo', { x: [[30, 620], [550, 0, 'outCubic']] }, { autoMB: { k: .5, axis: 'x', max: 60 } });
+D.draw('#lnB', { at: 260, dur: 220 });
+D.draw('#lnV', { at: 260, dur: 220 });
+D.typeChars('#buy', { at: 650, per: 95, dur: 130 });
+D.typeChars('#vie', { at: 480, per: 70, dur: 130 });
+D.decode('#conv', { at: 330, dur: 300 });
+D.anim('#pill2', { opacity: [[620, 0], [690, 1]] });
+D.karaoke('#pl2t', [700, 790, 880], { from: 'rgba(255,255,255,.35)', to: '#ffffff', dur: 120, fade: 60, blur: 3 });
+D.anim('#dpara', { opacity: [[470, 0], [750, 1]], y: [[470, 30], [750, 0, 'outCubic']] });
+</script>
+</body>
+</html>

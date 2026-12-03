@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 760" width="440" height="760">
+<defs>
+<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b8801c"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#e8b030"/><stop offset="1" stop-color="#b8801c"/></linearGradient>
+<linearGradient id="sk" x1="0" x2="1"><stop offset="0" stop-color="#d98e62"/><stop offset="1" stop-color="#b86a44"/></linearGradient>
+</defs>
+<g fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"><path d="M110 30 C40 20 40 110 120 150"/><path d="M330 30 C400 20 400 110 320 150"/></g>
+<path d="M110 20 H330 C330 140 300 190 220 210 C140 190 110 140 110 20Z" fill="url(#g)"/>
+<rect x="100" y="12" width="240" height="14" rx="7" fill="url(#g)"/>
+<path d="M205 208 H235 L240 330 H200Z" fill="url(#g)"/>
+<path d="M130 520 L180 330 H260 L310 520Z" fill="url(#g)"/>
+<path d="M160 470 H280 L292 520 H148Z" fill="#17120a"/>
+<path d="M175 300 Q240 280 290 330 L330 470 Q250 520 190 460Z" fill="url(#sk)"/>
+<path d="M290 430 L440 520 L440 760 L250 760 L260 560Z" fill="url(#sk)"/>
+<path d="M190 330 q40 -40 90 0" stroke="#a05a38" stroke-width="5" fill="none"/>
+</svg>
