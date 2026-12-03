@@ -5,10 +5,10 @@ Photo props (all CC0 / public domain, fetched and cut out with `marvix/tools/pro
 - `statue.webp` - "Socrates Louvre.jpg", copy of Lysippos (?), public domain, https://commons.wikimedia.org/wiki/File:Socrates_Louvre.jpg (`--cut grabcut`, mouth hole filled, shadow patch erased)
 - `compass.webp` - "Plastic-compass.jpg", by Evan-Amos, public domain, https://commons.wikimedia.org/wiki/File:Plastic-compass.jpg, `--cut white`
 - `pen.webp` - "Sheaffer No. 89C Ebony Lifetime fountain pen.png", public domain, `--cut auto` (alpha); gold nib darkened with `props.py tone --dark-right 0.11` so the dark-mask rows still see the tip
-- `hourglass.webp` - "Half-hour sand glass MET ES268.jpg", Metropolitan Museum of Art, CC0, `--cut grabcut`
+- `hourglass.webp` - "Half-hour sand glass MET ES268.jpg", Metropolitan Museum of Art, CC0, `--cut grabcut` — **not used in the final clone**: the antique frame is gold all over, which breaks the gold-sand measurement, so scene C uses the SVG `hourglass.svg` (dark wood, gold sand) at the spec size
 
 Hand-written SVG stand-ins kept (no usable CC0/PDM photo found: watch search only gave white-dial prints / chained gold watches, Commons rate-limited the fetch; branch search gave wallpaper/botanical plates):
-`watch.svg`, `branch.svg`, `star.svg`, `puzzle-black.svg` (#262525), `puzzle-orange.svg` (#fc5c00). The old SVG `compass.svg`, `pen.svg`, `statue.svg`, `hourglass.svg` remain as fallbacks (not referenced).
+`watch.svg`, `branch.svg`, `star.svg`, `puzzle-black.svg` (#262525), `puzzle-orange.svg` (#fc5c00). The old SVG `compass.svg`, `pen.svg`, `statue.svg` remain as fallbacks (not referenced); `hourglass.svg` is the one in use.
 Dark props keep a dark bezel/tip (mask `dark`: luma < 60), the hourglass keeps gold (mask `gold`).
 
 ## AI attempt (rejected)

@@ -1,0 +1,7 @@
+{
+ "dd9_head_x0": "reference series has no valid samples before t=150 ms and is a random bbox left edge afterwards: mask 'white' l>200 in ROI y 17-32 % (326-614 px) catches the headline plus, from series t 967 ms, the white caption; left edge = leftmost white pixel of whichever of the two is wider, jumping 25/42/1/2/0/8 px in the first 6 frames (headline off-frame, motion-smeared) - not a motion curve",
+ "head_x0": "reference series is entirely empty (None): mask 'white' in ROI y 4-21 % (77-403 px) sits above the headline caps, fewer than 30 white px in every frame",
+ "door_x0": "mask 'dark' l<60 in ROI y 55-62 % (1056-1190 px) selects the neck/stubble shadow of the PHOTOGRAPHIC face: x0 alternates frame-to-frame between ~531 and ~447 px during 5.5-5.8 s (series t 1200-1500) because of beard texture; a stand-in face has no such texture (x1 = door-edge shadow is scored)",
+ "frame_cx": "orange mask (r>200, 80<g<170, b<90; ROI x<75 %, y>38 %) bbox on a PHOTOGRAPHIC gold frame: its centre (410->390 px) is set by which lit frame-moulding and lily-stamen pixels pass the colour thresholds, not by the frame pose, which is nearly constant after the 0.35 s swing-in; flat SVG stand-in colours cannot reproduce that",
+ "frame_h": "same orange mask: reference h is non-monotone (917->1065 px, dips to 972 at series t 867 ms, jumps to 1100 at t 1000 ms) with no frame motion, because photographic highlights / lily stamens enter and leave the colour mask; not a motion curve a stand-in can follow"
+}

@@ -1,0 +1,8 @@
+{
+ "dyw_scene_luma": "whole-frame mean luma moves only ~5 units; dominated by how dark the photographic props are",
+ "C_sub_area": "ROI is mostly the hourglass glass highlights (photographic), not the subtitle",
+ "dyw_pill_x0": "left edge is the pill's anchor (scale from left): its 14 px range is measurement noise",
+ "dyw_card_w": "visible card width is occluded by the larger stand-in statue; the same camera push-in is scored by dyw_card_y0",
+ "A_compass_x1": "reference start-to-end change is only ~16 px (1.5 % of the width), so the ratio is ill-conditioned; the curve itself matches (nRMSE ~0.02)",
+ "dyw_increase_sharp": "Laplacian variance level depends on glyph-edge crispness and codec (reference VP9 ~2.2 Mbps vs crisp clone), so ratio/nRMSE compare renderers, not motion; the focus timing itself is scored by dt50"
+}

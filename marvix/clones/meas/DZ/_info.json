@@ -1,0 +1,5 @@
+{
+ "trophy_sharp": "reference sharpness alternates frame-to-frame (2 / 147 / 8 / 105 / 144 / 28 / 189 ...) during the spin because the source video repeats/blends frames; no deterministic render reproduces that strobing, only the trend (blurred -> sharp over 0.3-0.55 s) which is covered by trophy_h/trophy_cy",
+ "because_w": "word slides in from the left frame edge, so its visible width first grows (clipped) then shrinks; reference start-to-end change is only ~16 px, ratio ill-conditioned (nRMSE 0.05 shows the shape matches)",
+ "defocus2_sharp": "reference curve is a dip (sharp -> blurred -> sharp, start ~= end), so t50/ratio are undefined; whole-frame Laplacian level is set by the reference's high-frequency linen weave, which the softer stand-in texture lacks"
+}

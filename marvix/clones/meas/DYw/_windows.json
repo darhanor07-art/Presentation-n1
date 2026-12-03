@@ -1,0 +1,46 @@
+{
+ "C_glass_h": [
+  50,
+  1250
+ ],
+ "B_dof_y0": [
+  50,
+  960
+ ],
+ "B_text_orange_x1": [
+  700,
+  1300
+ ],
+ "dyw_dof_x": [
+  50,
+  560
+ ],
+ "dyw_increase_w": [
+  183,
+  570
+ ],
+ "dyw_increase_sharp": [
+  33,
+  420
+ ],
+ "A_compass_x1": [
+  0,
+  1500
+ ],
+ "A_compass_y1": [
+  0,
+  1500
+ ],
+ "dyw_card_w": [
+  550,
+  1340
+ ],
+ "C_retention_area": [
+  67,
+  640
+ ],
+ "D_line_area": [
+  200,
+  940
+ ]
+}
