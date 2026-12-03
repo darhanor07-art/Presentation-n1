@@ -13,7 +13,7 @@
 | `lib/sunflower-spirals.js` | Спирали подсолнуха из `assets/img/sunflower-spirals.json` (генерируется `tools/embed_spirals.py`) |
 | `assets/img/*` | Картинки, нарисованные кодом (`SOURCES.md`) |
 | `kahoot/kahoot-import.xlsx`, `kahoot/questions.csv` | 10 вопросов в формате импорта Kahoot (`tools/make_kahoot.py`) |
-| `preview.mp4` | Запись всей презентации (30 к/с, 1920×1080) |
+| `preview.mp4` | Запись всей презентации (30 к/с, 1280×720) |
 | `tools/` | `make_kahoot.py`, `embed_spirals.py`, `check_content.py` (сверка с SCENARIO.md), `capture_shards.mjs` (параллельная запись кадров) |
 
 ## Движок v2 (общий с 10 классом)
@@ -43,7 +43,7 @@
 ## Как перезаписать превью
 ```
 NODE_PATH=/opt/node-tools/node_modules node sequences/tools/capture_shards.mjs .reanimate/seq/frames --fps 30 --shards 4
-ffmpeg -framerate 30 -i .reanimate/seq/frames/%05d.jpg -c:v libx264 -crf 26 -pix_fmt yuv420p -movflags +faststart sequences/preview.mp4
+ffmpeg -framerate 30 -i .reanimate/seq/frames/%05d.jpg -vf scale=1280:720 -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart sequences/preview.mp4
 ```
 (или штатный `marvix/tools/capture.mjs sequences/index.html <outDir> --fps 30 --dur <MX.duration> --w 1920 --h 1080` — медленнее). Режим `?capture=1`: одна детерминированная шкала, все щелчки идут автоматически, таймеры стоят на 10:00, офлайн-Kahoot проигрывается (вопрос → 3 с → ответ). Страница даёт `MX.seek(ms)`, `MX.ready`, `MX.duration`.
 
