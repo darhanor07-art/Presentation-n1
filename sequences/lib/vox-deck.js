@@ -211,7 +211,8 @@
     var cardAns = sp.ans, cardRule = sp.rule;
     if (cardAns) cy += Math.round(fs * 1.72);
     if (cardRule && !cardAns && rows.length > 1 && !rows[rows.length - 1].hasAns) cy += Math.round(fs * .75);
-    var annoL = !table && sp.annos ? sp.annos : [], afs = 0, aLH = 0, annoY = cy;
+    var hasEll = sp.ellipse || rows.some(function (r) { return r.ellipse; });
+    var annoL = !table && sp.annos && !hasEll ? sp.annos : [], afs = 0, aLH = 0, annoY = cy;
     if (annoL.length) {
       var amx = 0; annoL.forEach(function (a) { amx = Math.max(amx, a.t.length); });
       afs = Math.min(Math.round(fs * .8), Math.floor((cw - L - 40) / (amx * .44))); aLH = Math.round(afs * 1.12); cy += annoL.length * aLH + 6 + (cardRule && rows.length > 1 ? 14 : 0);
@@ -318,6 +319,12 @@
     if (cardRule) X.plate(cardRule.t || cardRule, 'left:' + (L - 30) + 'px;top:' + f1(ch - 40) + 'px;font-size:44px;transform:rotate(-1.4deg)', cardRule.beat || sp.ruleBeat || (cardAns && cardAns.beat) || 2, cardRule.delay != null ? cardRule.delay : 1050, null, card);
     rows.forEach(function (r) { if (r.beat) { r.els.forEach(function (e) { X.show(e, r.beat, 0); }); X.dur(r.beat, 800); } });
     if (sp.ask) { var ak = mk('vx-ask', X.g, 'left:' + f1(cx0) + 'px;top:36px;width:' + f1(cw) + 'px;transform:rotate(-.4deg)', esc(sp.ask)); }
+    if (!table && hasEll && sp.annos) sp.annos.forEach(function (a) {   // note next to the circled pair
+      var er = sp.ellipse ? (sp.ellipse.rows || rows.map(function (r, k) { return k; })) : rows.map(function (r, k) { return r.ellipse ? k : -1; }).filter(function (k) { return k >= 0; }), xr = 0, yc = 0;
+      er.forEach(function (k) { var c = rows[k].cell[rows[k].cell.length - 1]; xr = Math.max(xr, c.cx + c.w / 2); yc += rows[k].y + fs * .1; });
+      var el = mk('vx-hand note', card, 'left:' + f1(xr + fs * .5) + 'px;top:' + f1(yc / er.length) + 'px;font-size:' + f1(fs * .8) + 'px', esc(a.t));
+      X.write(el, a.beat, 0, 900); X.dur(a.beat, 1300);
+    });
     annoL.forEach(function (a, i) {
       var el = mk('vx-hand note', card, 'left:' + L + 'px;top:' + f1(annoY + i * aLH) + 'px;font-size:' + afs + 'px', esc(a.t));
       X.write(el, a.beat, 0, 900); X.dur(a.beat, 1300);
@@ -403,7 +410,7 @@
     });
     X.dur(1, 1900);
     // camera shots belong to the slide spec; caption after the cut
-    X.plate('34 и 55 спиралей — соседние числа Фибоначчи', 'left:' + (px + PW * .5 - 440) + 'px;top:' + (py + PW * .58 + 300) + 'px;font-size:40px;transform:rotate(-1deg)', 3, 500 + 55 * 35 + 450);
+    X.plate('34 и 55 спиралей — соседние числа Фибоначчи', 'left:' + (px + PW * .5 - 440) + 'px;top:' + (py + PW * .58 + 270) + 'px;font-size:40px;transform:rotate(-1deg)', 3, 500 + 55 * 35 + 450);
     X.dur(2, 1100 + 34 * 45 + 900); X.dur(3, 500 + 55 * 35 + 450 + 1400);
     if (sp.ratio) { X.plate(sp.ratio, 'left:540px;top:190px;font-size:42px;transform:rotate(-1deg)', 4, 0); X.dur(4, 2200); }
   };
@@ -412,8 +419,8 @@
     var card = X.card(160, 150, 1600, 780, -.8, 'black');
     var bt = sp.blackTitle || (sp.caseNo || /\n|<br>/.test(sp.title || '') ? sp.title : 'ЧИСЛОВАЯ\nПОСЛЕДОВАТЕЛЬНОСТЬ');
     mk('vx-black-t', card, '', '<span class="k">ДЕЛО № ' + esc(sp.caseNo || '6') + '</span><div class="t">' + nl(bt) + '</div><div class="g">' + nl(sp.goal || 'Цель: найти правило ряда за 1 минуту') + '</div>');
-    var stk = mk('vx-sticker', X.g, 'left:1330px;top:770px;transform:rotate(5deg)', nl(sp.sticker || 'В конце —\nKahoot')); stk.setAttribute('data-cover', '1');
-    X.stamp(sp.stampT || 'KAHOOT', 'left:1352px;top:828px;font-size:50px', -9, 1, 0);
+    var stk = mk('vx-sticker', X.g, 'left:1290px;top:765px;transform:rotate(3deg);padding-bottom:78px', nl(sp.sticker || 'В конце — Kahoot').replace(/<br>/g, ' ')); stk.style.width = '440px'; stk.setAttribute('data-cover', '1');
+    X.stamp(sp.stampT || 'KAHOOT', 'left:1345px;top:845px;font-size:46px', -9, 1, 0);
     X.mainCard = card; X.pin = { x: 960, y: 160 };
   };
 
@@ -546,12 +553,12 @@
       if (txt) { var el = mk('vx-hand note chip', X.g, 'left:1060px;top:' + (130 + lab * 100) + 'px;font-size:64px', esc(txt)); X.write(el, ab, i * 300 + 300, 500); lab++; }
       X.dur(ab, i * 300 + 900);
     });
-    if (sp.ans) X.answer(X.g, sp.ans.t, 1260, y0 + 5 * sty - 62, 100, sp.ans.beat || 2, 0, 71);
+    if (sp.ans) X.answer(X.g, sp.ans.t, 1580, y0 + 5 * sty - 62, 100, sp.ans.beat || 2, 0, 71);
     if (sp.rule) {
       var rb = sp.rule.beat || 3, rt = sp.rule.t || sp.rule, k2 = rt.indexOf(' — ');
       if (k2 > 0) rt = rt.slice(0, k2) + '\n' + rt.slice(k2 + 1);
-      X.plate(rt, 'left:1060px;top:500px;font-size:40px;transform:rotate(-1deg)', rb, 0);
-      for (var q = 0; q < R.length; q++) { var sm = mk('vx-hand note sum chip', X.g, 'left:1690px;top:' + (y0 + q * sty - 40) + 'px;font-size:68px', '= ' + Math.pow(2, q)); X.show(sm, rb, 200 + q * 150); }
+      X.plate(rt, 'left:1110px;top:470px;font-size:40px;transform:rotate(-1deg)', rb, 0);
+      for (var q = 0; q < R.length; q++) { var sm = mk('vx-hand note sum chip', X.g, 'left:' + (cx0 + q * stx / 2 + cw / 2 + 40) + 'px;top:' + (y0 + q * sty - 40) + 'px;font-size:68px', '= ' + Math.pow(2, q)); X.show(sm, rb, 200 + q * 150); }
       X.dur(rb, 1700);
     }
     X.mainCard = null; X.pin = { x: cx0, y: y0 - 70 };
@@ -705,12 +712,13 @@
     var shapes = ['▲', '◆', '●', '■'], cols = ['red', 'blue', 'yellow', 'green'], tiles = [];
     sp.answers.forEach(function (a, i) {
       var col = i % 2, row = Math.floor(i / 2), x = 70 + col * 900, y = 560 + row * 240;
-      var t = mk('vx-tile ' + cols[i], X.g, 'left:' + x + 'px;top:' + y + 'px;transform:rotate(' + [-.5, .4, .3, -.4][i] + 'deg)', '<i>' + shapes[i] + '</i><span>' + esc(a) + '</span>');
+      var tfs = Math.min(96, Math.floor(540 / (a.length * .6)));
+      var t = mk('vx-tile ' + cols[i], X.g, 'left:' + x + 'px;top:' + y + 'px;transform:rotate(' + [-.5, .4, .3, -.4][i] + 'deg)', '<i>' + shapes[i] + '</i><span style="font-size:' + tfs + 'px">' + esc(a) + '</span>');
       tiles.push(t);
       if (i + 1 === sp.correct) {
-        var tw = a.length * .6 * 96, sv = svgBox(t, '', '0 0 780 200'), path = mkS('path', { d: ellipsePath(200 + tw / 2, 100, tw / 2 + 48, 80, 40 + qn), 'class': 'vx-ell' }, sv);
+        var tw = a.length * .6 * tfs, ellR = 200 + tw + 48, fitS = ellR + 16 + 250 <= 775, sv = svgBox(t, '', '0 0 780 200'), path = mkS('path', { d: ellipsePath(200 + tw / 2, 100, tw / 2 + 48, 80, 40 + qn), 'class': 'vx-ell' }, sv);
         sv.style.width = '780px'; sv.style.height = '200px'; X.draw(path, 1, 200, 800);
-        X.stamp('ВЕРНО', 'left:' + (x + 500) + 'px;top:' + (y + 62) + 'px;font-size:58px', -8, 1, 1000).classList.add('on-tile');
+        X.stamp('ВЕРНО', fitS ? 'left:' + (x + Math.max(500, ellR + 16)) + 'px;top:' + (y + 62) + 'px;font-size:58px' : 'left:' + (x + Math.max(630, ellR + 34)) + 'px;top:' + (y - 46) + 'px;font-size:42px', -8, 1, 1000).classList.add('on-tile');
       } else { X.on(function (c) { ss(t, 'opacity', c.lt >= c.B[1] + 150 ? '.28' : '1'); }); }
     });
     X.plate(sp.rule, 'left:240px;top:' + 410 + 'px;font-size:50px;transform:rotate(-1deg)', 1, 1200);
