@@ -39,7 +39,7 @@
   .bl { background: rgba(110,70,30,.12); filter: blur(40px); width: 120px; height: 2800px; top: -500px; transform: rotate(-35deg); }
   .line1 { height: 1.5px; background: rgba(150,100,60,.45); left: 0; width: 1080px; }
   #card { left: 330px; top: 370px; width: 450px; height: 552px; background: #fa8640; }
-  #statue { left: 400px; top: 400px; width: 520px; height: 823px; -webkit-mask-image: linear-gradient(#000 82%, transparent 98%); mask-image: linear-gradient(#000 82%, transparent 98%); }
+  #statue { left: 226px; top: 346px; width: 800px; height: 1266px; -webkit-mask-image: linear-gradient(#000 82%, transparent 98%); mask-image: linear-gradient(#000 82%, transparent 98%); }
   #statue img { filter: drop-shadow(14px 18px 26px rgba(70,50,40,.35)); }
   #dof { right: 441px; top: 1565px; font: 800 330px/1 var(--mx-sans); color: #f6a46a; opacity: .7; filter: blur(7px); }
   #b1 { left: 194px; top: 1011px; font: 800 74px/1 var(--mx-sans); color: #f7f5ef; text-shadow: 0 4px 14px rgba(0,0,0,.45); }
@@ -51,7 +51,7 @@
   /* ---- C ---- */
   #C { background: #070706; }
   #hgw { left: 0; top: 0; width: 1080px; height: 1920px; }
-  #hg { left: 12px; top: 510px; width: 477px; height: 900px; }
+  #hg { left: -110px; top: -40px; width: 760px; height: 2000px; }
   .gl { width: 5px; height: 5px; border-radius: 50%; background: #ffd067; box-shadow: 0 0 8px 2px rgba(255,190,70,.65); }
   #ccol { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 700px 960px; }
   #csubw { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 700px 960px; }
@@ -129,7 +129,7 @@
   <section id="C">
     <div class="abs" id="csubw"><div class="t" id="csub">Attention That Keeps Viewers Watching</div></div>
     <div class="abs" id="hgw">
-      <img class="prop" id="hg" src="../assets/dyw/hourglass.webp" alt="">
+      <img class="prop" id="hg" src="../assets/dyw/hourglass.svg" alt="">
       <div id="glit"></div>
     </div>
     <div class="abs" id="ccol">
@@ -183,7 +183,7 @@ A.anim('#A-txt', { scale: [[0, 1], [500, 1], [1900, 1.16, 'inOut']] }, { origin:
 A.karaoke('#m1', [0, 170], { from: GREY, to: INK, dur: [260, 260], fade: 60, ease: 'linear' });
 A.karaoke('#m2', [940, 1040, 1210], { from: GREY, to: INK, dur: 180, fade: 60, ease: 'linear' });
 A.karaoke('#m3', [1340], { from: GREY, to: INK, dur: 180, fade: 60, ease: 'linear' });
-A.anim('#apara', { opacity: [[430, 0], [1750, 1, 'outQuad']] });
+A.anim('#apara', { opacity: [[330, 0], [1650, 1, 'outQuad']] });
 
 /* ---------------- B ---------------- */
 const B = reel.scene('#B', { start: 2033, end: 3367 });
@@ -201,14 +201,14 @@ const C = reel.scene('#C', { start: 3367, end: 4683 });
 C.anim('#hgw', { scale: [[0, 1.35], [1950, 1, 'outExpo']] }, { origin: '250px 960px' });
 const R = MX.rand(11), glit = document.getElementById('glit');
 for (let i = 0; i < 12; i++) {
-  const d = document.createElement('div'); d.className = 'gl abs'; d.style.left = (150 + R() * 200) + 'px'; d.style.top = (665 + R() * 140) + 'px'; glit.appendChild(d);
+  const d = document.createElement('div'); d.className = 'gl abs'; d.style.left = (120 + R() * 300) + 'px'; d.style.top = (400 + R() * 300) + 'px'; glit.appendChild(d);
   C.anim(d, { y: [[0, 0], [1316, 40, 'linear']], opacity: [[0, .6 + R() * .4]] });
 }
 C.anim('#ccol', { scale: [[0, 1.08], [1300, 1, 'outExpo']] });
 C.anim('#csubw', { scale: [[0, 1.08], [1300, 1, 'outExpo']] });
 C.anim('#csub', { opacity: [[0, 0], [120, 1]], y: [[0, 60], [500, 0, 'outCubic']] });
 C.decode('#ret', { at: 75, dur: 320 });
-C.anim('#inc', { opacity: [[50, 0], [150, 1, 'linear']], color: [[83, '#5c5c5c'], [383, '#fdfbfc', 'linear']], blur: [[50, 2], [200, 0.3, 'linear']], ls: [[183, 0.038], [650, 0, 'outQuad']] });
+C.anim('#inc', { opacity: [[50, 0], [150, 1, 'linear']], color: [[83, '#5c5c5c'], [383, '#fdfbfc', 'linear']], blur: [[50, 2], [200, 0.6, 'linear']], ls: [[183, 0.038], [650, 0, 'outQuad']] });
 C.anim('#wat', { opacity: [[740, 0], [840, 1]], blur: [[740, 8], [840, 0]], sx: [[0, .80]] }, { origin: '0% 50%' });
 
 /* ---------------- D ---------------- */

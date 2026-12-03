@@ -231,6 +231,9 @@ def cmd_tone(a):
     (e.g. a gold pen nib that must read as dark steel)."""
     im = Image.open(a.file).convert('RGBA'); px = np.array(im).astype(float)
     if a.mul: px[..., :3] *= np.array([float(x) for x in a.mul.split(',')])
+    if a.dim_gold:   # darken yellow-gold metal (g/r high) to bronze-brown, leave orange sand / glass
+        r, g, b = px[..., 0], px[..., 1], px[..., 2]; m = (r > 90) & (g > .76 * r) & (b < .6 * r)
+        px[..., :3] = np.where(m[..., None], px[..., :3] * a.dim_gold, px[..., :3])
     if a.dark_right:
         x0 = int(im.width * (1 - a.dark_right)); g = px[:, x0:, :3].mean(2, keepdims=True)
         px[:, x0:, :3] = np.clip(g * 0.45, 0, 255) * np.array([1, 1, 1.05])
@@ -241,7 +244,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('search'); s.add_argument('query'); s.add_argument('--n', type=int, default=16); s.add_argument('--sheet'); s.add_argument('--source', default='auto', choices=['auto', 'openverse', 'commons'])
     f = sp.add_parser('fetch'); f.add_argument('id'); f.add_argument('--out', required=True); f.add_argument('--cut', default='auto'); f.add_argument('--max', type=int, default=1000)
-    t = sp.add_parser('tone'); t.add_argument('file'); t.add_argument('--mul'); t.add_argument('--dark-right', type=float, default=0)
+    t = sp.add_parser('tone'); t.add_argument('file'); t.add_argument('--mul'); t.add_argument('--dark-right', type=float, default=0); t.add_argument('--dim-gold', type=float, default=0)
     a = ap.parse_args()
     {'search': cmd_search, 'fetch': cmd_fetch, 'tone': cmd_tone}[a.cmd](a)
 

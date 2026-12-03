@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 1700" width="710" height="1700">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 1700" width="710" height="1700" preserveAspectRatio="none">
 <defs><clipPath id="c"><path d="M50 135C40 420 260 690 325 870C260 1050 20 1300 40 1560L640 1560C660 1300 420 1050 355 870C420 690 640 420 630 135Z"/></clipPath>
-<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a0642c" stop-opacity=".75"/><stop offset=".5" stop-color="#5a3318" stop-opacity=".5"/><stop offset="1" stop-color="#a8702f" stop-opacity=".7"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8742c" stop-opacity=".8"/><stop offset=".5" stop-color="#8a5220" stop-opacity=".45"/><stop offset="1" stop-color="#a8702f" stop-opacity=".7"/></linearGradient>
 <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4020"/><stop offset=".5" stop-color="#3b2210"/><stop offset="1" stop-color="#241209"/></linearGradient>
 <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b82e"/><stop offset="1" stop-color="#d79a1c"/></linearGradient>
 <radialGradient id="gw" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
-<ellipse cx="340" cy="1000" rx="420" ry="700" fill="url(#gw)"/>
+<ellipse cx="340" cy="1000" rx="420" ry="700" fill="url(#gw)"/><ellipse cx="340" cy="1180" rx="200" ry="150" fill="#ffb347" opacity=".18"/>
 <path d="M50 135C40 420 260 690 325 870C260 1050 20 1300 40 1560L640 1560C660 1300 420 1050 355 870C420 690 640 420 630 135Z" fill="url(#gl)"/>
 <g clip-path="url(#c)">
 <path d="M0 700C180 680 300 640 340 660C400 640 520 690 700 700L700 1560L0 1560Z" fill="url(#s)" transform="translate(0 -4) matrix(1 0 0 0 0 0)" opacity="0"/>
