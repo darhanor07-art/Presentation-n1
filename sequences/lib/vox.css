@@ -37,8 +37,9 @@ html.mx, html.mx body { background: #171716; }
 .vx-arc { stroke-width: 5; }
 .vx-thread { stroke-width: 6; }
 .vx-ell { stroke-width: 7; }
-.vx-spiral { stroke-width: 3.2; opacity: .95; }
-.vx-spiral.b { stroke: #5b1f1d; stroke-width: 2.6; }
+.vx-spiral { stroke-width: 6; }
+.vx-spiral.a { stroke: #B65255; }
+.vx-spiral.b { stroke: #171716; stroke-width: 2; }
 .vx-lab { font: 700 40px var(--hand); color: var(--red); transform: translateX(-50%); white-space: nowrap; line-height: 1; }
 .vx-ul { height: 5px; background: var(--red); border-radius: 3px; }
 .vx-ans { transform: translateX(-50%); white-space: nowrap; line-height: 1; }

@@ -209,7 +209,8 @@
         else { ccx = cur + w / 2; cur += (s.length + 2) * .6 * fs; }
         r.cell.push({ cx: ccx, w: w });
         var q = s === '?', last = i === r.seq.length - 1;
-        mk('vx-num' + (q ? ' q' : ''), card, 'left:' + f1(ccx - w / 2) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', esc(s) + (table || last ? '' : ','));
+        mk('vx-num' + (q ? ' q' : ''), card, 'left:' + f1(ccx - w / 2) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', esc(s) + (table || last || q ? '' : ','));
+        if (q && !table && !last) mk('vx-num', card, 'left:' + f1(ccx + w / 2 + fs * .3) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', ',');
         if (q) {
           r.qi = i; var qb = mk('vx-qbox', card, 'left:' + f1(ccx - w / 2 - fs * .22) + 'px;top:' + f1(r.y + fs * .02) + 'px;width:' + f1(w + fs * .44) + 'px;height:' + f1(fs * .98) + 'px;transform:rotate(' + ((r.qi % 2 ? 1 : -1) * 1.4) + 'deg)');
         }
@@ -295,7 +296,7 @@
     mk('vx-folder-label', X.g, 'left:250px;top:610px;transform:rotate(-3deg)', 'ДЕЛО № 6');
     X.newsprint(780, 100, 1000, 270, 1.4, '<div class="h1">ЧИСЛОВАЯ<br>ПОСЛЕДОВАТЕЛЬНОСТЬ</div>', 5, 'big');
     X.photo('magnifier.webp', 1450, 500, 380, 380, 6, {});
-    buildRows(X, { rows: [{ seq: '1, 1, 2, 3, 5, 8, ?' }], w: 690, x: 740, y: 540, rot: -2, fsMax: 54, padL: 80, padR: 40, padT: 44, id: '№ 6' });
+    buildRows(X, { rows: [{ seq: '1, 1, 2, 3, 5, 8, ?' }], w: 690, x: 740, y: 540, rot: -2, fsMax: 54, padL: 80, padR: 40, padT: 44 });
     X.plate('6 класс · Математическая грамотность', 'left:600px;top:900px;font-size:44px;transform:rotate(-1.2deg)', 0, 1700);
     X.dur(0, 3200);
   };
@@ -306,7 +307,7 @@
       { seq: '1, 4, 9, 16, ?', x: 110, y: 540, r: 1.8 }, { seq: '1, 1, 2, 3, 5, 8, ?', x: 1050, y: 560, r: -1.4 }];
     var pins = [];
     cards.forEach(function (c, i) {
-      var cd = buildRows(X, { rows: [{ seq: c.seq }], w: 760, x: c.x, y: c.y, rot: c.r, fsMax: 70, padL: 80, padR: 60, padT: 52, rowGap: 20, id: '№ ' + (i + 1) });
+      var cd = buildRows(X, { rows: [{ seq: c.seq }], w: 760, x: c.x, y: c.y, rot: c.r, fsMax: 70, padL: 80, padR: 60, padT: 52, rowGap: 20, id: 'Улика ' + (i + 1) });
       var ch = parseFloat(cd.style.height), cwid = 760, k = [[1, 1], [-1, 1], [1, -1], [-1, -1]][i]; pins.push({ x: c.x + (k[0] > 0 ? cwid - 36 : 36), y: c.y + (k[1] > 0 ? ch - 22 : 22) });
     });
     X.mainCard = null; X.pin = { x: 960, y: 560 };
@@ -323,23 +324,24 @@
     var PW = 1000, px = 70, py = 40;
     X.photo('sunflower.webp', px, py, PW, PW * 1508 / 1497, 0, { bare: true }).classList.add('sf');
     // spirals (image coords -> group coords)
-    var S = global.VOX_SPIRALS, k = PW / 1497, sv = svgBox(X.g, '', '0 0 1920 1080');
-    var paths34 = [], paths55 = [];
+    var S = global.VOX_SPIRALS, k = PW / 1497, sv = svgBox(X.g, '', '0 0 1920 1080'), sv34 = svgBox(X.g, '', '0 0 1920 1080');
     if (S) {
       var toD = function (pl) { return pl.map(function (p, i) { return (i ? 'L' : 'M') + f1(px + p[0] * k) + ',' + f1(py + p[1] * k); }).join(''); };
-      S.spirals34.forEach(function (pl, i) { var p = mkS('path', { d: toD(pl), 'class': 'vx-spiral a' }, sv); X.draw(p, 2, 1100 + i * 45, 500, 'inOut'); });
-      S.spirals55.forEach(function (pl, i) { var p = mkS('path', { d: toD(pl), 'class': 'vx-spiral b' }, sv); X.draw(p, 2, 1100 + 34 * 45 + 300 + i * 30, 450, 'inOut'); });
+      S.spirals34.forEach(function (pl, i) { var p = mkS('path', { d: toD(pl), 'class': 'vx-spiral a' }, sv34); X.draw(p, 2, 1100 + i * 45, 500, 'inOut'); });
+      S.spirals55.forEach(function (pl, i) { var p = mkS('path', { d: toD(pl), 'class': 'vx-spiral b' }, sv); X.draw(p, 3, 500 + i * 35, 450, 'inOut'); });
     }
-    var clip = X.newsprint(1130, 230, 700, 500, 1.8, '<div class="kick">Улика № 7</div><div class="h2">Леонардо Пизанский (Фибоначчи),</div><div class="h3">«Книга абака»,</div><div class="h2"><span class="y1202">1202</span> г.</div>', 9);
+    X.on(function (c) { ss(sv34, 'opacity', f1(1 - .65 * c.p(c.B[3], 500))); });
+    var clip = X.newsprint(1130, 230, 700, 500, 1.8, '<div class="kick">Улика 5</div><div class="h2">Леонардо Пизанский (Фибоначчи),</div><div class="h3">«Книга абака»,</div><div class="h2"><span class="y1202">1202</span> г.</div>', 9);
+    // after the cut to the seed close-up (beat 2 + 850 ms) the clipping is not part of the scan: hide it (Vox: no half-visible neighbour labels)
+    X.on(function (c) { ss(clip, 'visibility', c.lt >= c.B[2] + 850 ? 'hidden' : 'visible'); });
     X.late.push(function () {
       var sp2 = clip.querySelector('.y1202'), tx = clip.querySelector('.vx-clip-tx');
       X.marker(tx, 'left:' + (sp2.offsetLeft - 8) + 'px;top:' + (sp2.offsetTop + sp2.offsetHeight * .28) + 'px;width:' + (sp2.offsetWidth + 16) + 'px;height:' + sp2.offsetHeight * .62 + 'px', 1, 0, 1200);
     });
     X.dur(1, 1900);
     // camera shots belong to the slide spec; caption after the cut
-    var t0 = 1100 + 34 * 45 + 300 + 55 * 30 + 450;
-    X.plate('34 и 55 спиралей — соседние числа Фибоначчи', 'left:' + (px + PW * .5 - 330) + 'px;top:' + (py + PW * .58 + 150) + 'px;font-size:31px;transform:rotate(-1deg)', 2, 700);
-    X.dur(2, t0 + 400);
+    X.plate('34 и 55 спиралей — соседние числа Фибоначчи', 'left:' + (px + PW * .5 - 440) + 'px;top:' + (py + PW * .58 + 300) + 'px;font-size:40px;transform:rotate(-1deg)', 3, 500 + 55 * 35 + 450);
+    X.dur(2, 1100 + 34 * 45 + 900); X.dur(3, 500 + 55 * 35 + 450 + 1400);
   };
 
   TYPES.black = function (X, sp) {
@@ -421,7 +423,7 @@
     X.plate('Чётное — встаём, нечётное — садимся', 'left:380px;top:70px;font-size:62px;transform:rotate(-1deg)', 0, 0);
     var pos = [[120, 230, -1.8], [1000, 250, 1.4], [150, 610, 1.6], [1010, 640, -1.3]];
     sp.items.forEach(function (it, i) {
-      var cd = buildRows(X, { rows: [{ seq: it.seq }], w: 780, x: pos[i][0], y: pos[i][1], rot: pos[i][2], fsMax: 60, padL: 70, padR: 60, padT: 40, rowGap: 14, id: '№ ' + (i + 1) });
+      var cd = buildRows(X, { rows: [{ seq: it.seq }], w: 780, x: pos[i][0], y: pos[i][1], rot: pos[i][2], fsMax: 60, padL: 70, padR: 60, padT: 40, rowGap: 14 });
       var up = it.up, b = i + 1;
       var res = mk('vx-phys', cd, '', '<span class="vx-hand">' + esc(it.ans) + '</span><em>' + (up ? '↑ встаём' : '↓ сидим') + '</em>');
       X.write(res.firstChild, b, 0, 350); var em = res.querySelector('em'); X.show(em, b, 300);
@@ -444,7 +446,7 @@
     X.late.push(function () { var w = hw.offsetWidth, h = hw.offsetHeight, pw = w + 100, ph = h * .86 + 24; svg.setAttribute('viewBox', '0 0 ' + pw + ' ' + ph); svg.style.width = pw + 'px'; svg.style.height = ph + 'px'; svg.style.left = (w - pw) / 2 + 'px'; svg.style.top = (h - ph) / 2 + 'px'; path.setAttribute('d', ellipsePath(pw / 2, ph / 2, pw / 2 - 5, ph / 2 - 5, 21)); });
     X.write(hw, 1, 0, 800); X.draw(path, 1, 760, 800); X.dur(1, 1900);
     last.style.visibility = 'visible';
-    X.plate(sp.rule, 'left:1390px;top:' + (yy + 3 * 150 + 24) + 'px;font-size:60px;transform:rotate(-1.3deg)', 2, 0, null, card);
+    X.plate(sp.rule, 'left:760px;top:' + (yy + 3 * 150 + 120) + 'px;font-size:60px;transform:rotate(-1.3deg)', 2, 0, null, card);
     X.mainCard = card; X.pin = { x: 960, y: 110 };
   };
 
@@ -508,7 +510,8 @@
       mk('vx-badge', c, '', String(it.n));
       var cells = [];
       seq.forEach(function (s, j) {
-        mk('vx-num' + (s === '?' ? ' q' : ''), c, 'left:' + f1(cur) + 'px;top:18px;font-size:' + f1(fs) + 'px', esc(s) + (j < seq.length - 1 ? ',' : ''));
+        mk('vx-num' + (s === '?' ? ' q' : ''), c, 'left:' + f1(cur) + 'px;top:18px;font-size:' + f1(fs) + 'px', esc(s) + (j < seq.length - 1 && s !== '?' ? ',' : ''));
+        if (s === '?' && j < seq.length - 1) mk('vx-num', c, 'left:' + f1(cur + .6 * fs + fs * .3) + 'px;top:18px;font-size:' + f1(fs) + 'px', ',');
         if (s === '?') mk('vx-qbox', c, 'left:' + f1(cur - fs * .2) + 'px;top:' + f1(18 + fs * .02) + 'px;width:' + f1(s.length * .6 * fs + fs * .4) + 'px;height:' + f1(fs * .98) + 'px');
         cur += (s.length + 2) * .6 * fs;
       });
@@ -561,7 +564,7 @@
   TYPES.quiz = function (X, sp) {
     var dk = mk('vx-dark', X.g, '');
     mk('vx-qno', X.g, '', 'ВОПРОС <b>' + sp.q + '</b> / 10');
-    var cw = 1620, card = buildRows(X, { rows: [{ seq: sp.seq }], w: cw, x: 240, y: 90, rot: -.5, fsMax: 84, padL: 90, padR: 90, padT: 46, rowGap: 24, id: '№ ' + sp.q, padB: -6 });
+    var cw = 1620, card = buildRows(X, { rows: [{ seq: sp.seq }], w: cw, x: 240, y: 90, rot: -.5, fsMax: 84, padL: 90, padR: 90, padT: 46, rowGap: 24, padB: -6 });
     var shapes = ['▲', '◆', '●', '■'], cols = ['red', 'blue', 'yellow', 'green'], tiles = [];
     sp.answers.forEach(function (a, i) {
       var col = i % 2, row = Math.floor(i / 2), x = 70 + col * 900, y = 560 + row * 240;
