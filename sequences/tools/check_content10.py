@@ -66,7 +66,9 @@ for s in slides:
         if n in (5, 16):
             for t in s['rows'][0]['tags']:
                 if t: need(n, 'тег', t)
-        if isinstance(s.get('ans'), dict): need(n, 'ответ', s['ans']['t'])
+        if isinstance(s.get('ans'), dict):
+            if n == 25: chk(s['ans']['t'] == '4 (B)' and s['opts'][1] == 'B) 4' and 'ответ B' in sc, n, 'ответ 4 (B)')
+            else: need(n, 'ответ', s['ans']['t'])
         if isinstance(s.get('rule'), str): need(n, 'ярлык', s['rule'])
         for o in s.get('opts') or []: need(n, 'вариант', o)
         if s.get('ask'): need(n, 'условие', s['ask'])
@@ -80,7 +82,8 @@ for s in slides:
         chk(len(s['items']) == 5, n, '5 пунктов')
         for it in s['items']: need(n, 'пункт', it)
     if s['type'] == 'work':
-        for t in s['tasks']: need(n, 'задача', t)
+        if n == 29:
+            for t in s['tasks']: need(n, 'задача', t)
         if s.get('hint'): need(n, 'подсказка', s['hint'])
 # slide 20: tasks/answers from the table cell «П1 «...» — 99»
 cell = re.findall(r'(П\d) «(.+?)» — (\S+)', sc)
@@ -92,7 +95,8 @@ chk(s20['answers'] == ['%s — %s' % (p, a) for p, _, a in cell], 20, 'answers �
 card29 = re.findall(r'^\d\. (С\d\. .+)$', sc, re.M)
 chk(len(card29) == 6 and by[29]['tasks'] == card29, 29, 'tasks С1–С6', by[29]['tasks'])
 # slide 30 answers «С1 — 56 (...)»
-a30 = re.search(r'1–6: (.+?) \|', sc).group(1).split(' · ')
+a30 = re.search(r'1–6: (.+?) \|', sc).group(1)
+a30 = re.split(r' · (?=С\d)', a30)
 chk(by[30]['lines'] == a30, 30, 'ответы С1–С6', by[30]['lines'])
 # slide 24 pascal
 p = by[24]

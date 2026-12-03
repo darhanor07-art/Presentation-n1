@@ -18,6 +18,10 @@
   var SINE = 'cubic-bezier(.37,0,.63,1)', TAIL = 'cubic-bezier(.33,0,.2,1)';
   var C = { ink: '#171716', paper: '#EEEDED', paper2: '#E0DCDA', red: '#B65255', redD: '#93403C', marker: 'rgba(218,207,8,.9)', desk: '#E4DDCF' };
   var IMG = 'assets/img/';
+  var DUR = { drop: 2400, arc: 1600, push: 1300, string: 1300, lens: 1800, pullout: 1500, along: 1500, whip: 450, roll: 1200, turn: 1800, sheet: 1200, glide: 1100, cut: 0 };
+  var PD = { under: .6, main: 1, props: 1.2, front: 1.8 };
+  var POOL = ['newsprint-1', 'newsprint-2', 'newsprint-3', 'newsprint-4', 'graph-paper', 'map', 'ledger', 'coffee-ring', 'kraft-strip', 'pascal-paper'];
+  var PROPS = ['paperclip', 'sticky-blank'], FRONTS = ['pencil', 'ruler'];
   var NS = 'http://www.w3.org/2000/svg';
 
   /* ------------------------------------------------------------------ utils */
@@ -68,7 +72,7 @@
   /* ------------------------------------------------------------------ slide builder context (X) */
   function SlideX(deck, sp, idx) {
     this.deck = deck; this.sp = sp; this.i = idx; this.anims = []; this.late = []; this.beatDur = []; this.nb = sp.beats || 0;
-    this.pin = null;
+    this.pin = null; this.lays = [];
   }
   var XP = SlideX.prototype;
   XP.on = function (fn) { this.anims.push(fn); return this; };
@@ -120,7 +124,7 @@
     return el;
   };
   XP.stamp = function (text, css, rot, k, d, parent) {
-    var e = mk('vx-stamp', parent || this.g, css, esc(text)); e.style.visibility = 'hidden'; d = d || 0;
+    var e = mk('vx-stamp', parent || this.g, css, esc(text)); e.style.visibility = 'hidden'; e.setAttribute('data-cover', '1'); d = d || 0;
     this.on(function (c) {
       var t = c.lt - (c.B[k] + d), n = t >= 0 ? Math.floor(t / Q + 1e-9) : -1, sc = n < 0 ? 1 : n === 0 ? 1.12 : n === 1 ? 1.05 : 1;
       ss(e, 'visibility', n >= 0 ? 'visible' : 'hidden'); ss(e, 'transform', 'rotate(' + rot + 'deg) scale(' + sc + ')');
@@ -155,9 +159,13 @@
     o = o || {};
     var e = mk('vx-photo' + (o.bare ? ' bare' : ''), this.g, 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + (rot || 0) + 'deg)');
     var im = mk('', e, '', null, 'img'); im.src = IMG + src; im.alt = ''; im.onerror = function () { e.classList.add('miss'); };
+    e.setAttribute('data-cover', '1');
+    if (!o.still) { var r0 = rot || 0; this.on(function (c) { var p = c.p(0, 550, 'outQuart'); ss(e, 'transform', 'rotate(' + f1(r0 + 12 * (1 - p)) + 'deg)'); }); }
     if (!o.bare) { mk('vx-tape', e, 'left:-34px;top:-14px;transform:rotate(-38deg)'); mk('vx-tape', e, 'right:-40px;bottom:-10px;transform:rotate(-34deg)'); }
     return e;
   };
+  /* layer item: layer = under|main|props|front; sx, sy = centre in screen px of this slide's REST frame; resolved after cameras are known */
+  XP.lay = function (layer, src, sx, sy, w, rot, o) { var L = { layer: layer, src: src, sx: sx, sy: sy, w: w, rot: rot || 0, o: o || {} }; this.lays.push(L); return L; };
   XP.pinAt = function (parent, x, y) { return mk('vx-pin', parent || this.g, 'left:' + f1(x - 17) + 'px;top:' + f1(y - 17) + 'px'); };
   XP.newsprint = function (x, y, w, h, rot, html, seed, cls) {
     var e = mk('vx-clip ' + (cls || ''), this.g, 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + (rot || 0) + 'deg)');
