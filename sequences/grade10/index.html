@@ -5,7 +5,7 @@
 <title>Дело № 10 · Числовые последовательности (10 класс) — Vox</title>
 <!-- 45 slides on one detective desk (Vox style), seamless camera. Slides = DATA below; builders live in ../lib/vox-deck.js, materials in ../lib/vox.css.
      Keys: Right/Space/Enter = next click, Left = back, Home/End, F = fullscreen, N = notes, R = replay slide.
-     Slide 31: K = Kahoot link, P = PIN, O = offline Kahoot (36-45).  Slide 33: 1..9,0 = zoom to question, Esc = back.
+     Slide 31: K = Kahoot link, P = PIN.  Slide 33: 1..9,0 = zoom to question, Esc = back.
      ?capture=1 = deterministic timeline for frame capture; ?kahoot=<url> sets the QR target. -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../../marvix/lib/mx.css">
@@ -158,9 +158,9 @@
     lines: ['С1 — 56 (−4 + 10 · 6)', 'С2 — 189 (3 · (2⁶ − 1))', 'С3 — 30 (разности 1, 3, 5, 7, 9)', 'С4 — 47 (сумма двух предыдущих)', 'С5 — 0,5 м (8 · (½)⁴)', 'С6 — 512 (2⁹)'],
     say: 'Поставьте себе «+» за каждый верный.', clicks: '1–6 — ответы печатаются по одному', clock: '17:35–17:38' });
   add({ n: 31, type: 'kahoot31', enter: 'arc', title: 'Финальный допрос',
-    say: 'Сканируйте QR-код или откройте kahoot.it и введите код с экрана. Если телефонов мало — один на пару.', clicks: 'K — ссылка на игру Kahoot (QR перерисуется, ссылка запомнится в браузере); P — PIN крупно; O — запасной Kahoot без интернета (слайды 36–45). Ссылку можно задать и параметром ?kahoot=<url>', clock: '17:38–17:40' });
+    say: 'Сканируйте QR-код или откройте kahoot.it и введите код с экрана. Если телефонов мало — один на пару.', clicks: 'K — ссылка на игру Kahoot (QR перерисуется, ссылка запомнится в браузере); P — PIN крупно. Ссылку можно задать и параметром ?kahoot=<url>', clock: '17:38–17:40' });
 
-  /* ---------------- KAHOOT DATA (10 questions; slide 33 grid, slides 36-45, kahoot/*.xlsx) ---------------- */
+  /* ---------------- KAHOOT DATA (10 questions; slide 33 grid, kahoot/*.xlsx) ---------------- */
   // [word question or null, sequence or null, options, correct 1-4, seconds, rule]
   var Q = [
     ['Арифметическая прогрессия: a₁ = 4, d = 3. Чему равен a₁₀?', null, ['31', '30', '34', '43'], 1, 20, 'a₁₀ = 4 + 9 · 3'],
@@ -190,13 +190,6 @@
     say: 'Спасибо, детективы!', clicks: '1 — штамп «ДЕЛО ЗАКРЫТО»',
     extra: 'Ответы к ДЗ: 1) 728 (14 + 21 + … + 98, 13 членов); 2) 1023 (2¹⁰ − 1); на всех 64 клетках — 2⁶⁴ − 1 ≈ 1,8 · 10¹⁹; 3) aₙ = n² − 1, a₂₀ = 399.', clock: '17:50' });
 
-  /* ---------------- OFFLINE KAHOOT 36-45 ---------------- */
-  Q.forEach(function (k, i) {
-    var sp = { n: 36 + i, qn: i + 1, type: 'quiz', enter: i === 0 ? 'whip' : 'glide', first: 3000, title: 'Kahoot без интернета · вопрос ' + (i + 1), answers: k[2], correct: k[3], time: k[4], rule: k[5],
-      say: 'Ученики отвечают поднятыми пальцами 1–4. Щелчок — верный ответ и правило.', clicks: 'щелчок — верный ответ (' + k[2][k[3] - 1] + ') и правило', extra: 'Офлайн-Kahoot: вопрос ' + (i + 1) + ' из 10, ' + k[4] + ' с. После вопроса 10 — слайд 32.', clock: 'Kahoot 17:40–17:47' };
-    if (k[0]) sp.q = k[0]; else sp.seq = k[1];
-    add(sp);
-  });
   VoxDeck.create({ slides: S, seamless: true, img: '../assets/img/' });
 })();
 </script>

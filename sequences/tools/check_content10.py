@@ -29,7 +29,7 @@ def ser(seq): return seq if isinstance(seq, str) else ', '.join(seq)
 by = {s['n']: s for s in slides}
 
 # ---- structure
-chk([s['n'] for s in slides] == list(range(1, 46)), 0, '45 слайдов подряд')
+chk([s['n'] for s in slides] == list(range(1, 36)), 0, '35 слайдов подряд')
 chk(opts.get('seamless') is True and opts.get('img') == '../assets/img/', 0, 'seamless + img')
 chk('<title>Дело № 10 · Числовые последовательности (10 класс) — Vox</title>' in html, 0, 'title')
 ALLOWED = {'drop', 'arc', 'push', 'string', 'lens', 'pullout', 'along', 'whip', 'roll', 'turn', 'sheet', 'glide'}
@@ -42,7 +42,6 @@ KIND = {'Опускание': 'drop', 'Перелёт': 'arc', 'Наезд в «
 exp = {}
 for name, where in re.findall(r'^\| ([^|]+?) \| [^|]+ \| ([\d→…, ]+) \|$', sc, re.M):
     if name not in KIND: continue
-    where = where.replace('36→…→45', ','.join('%d→%d' % (i, i + 1) for i in range(36, 45)))
     for grp in where.split(','):
         grp = grp.strip()
         if not grp: continue
@@ -50,7 +49,7 @@ for name, where in re.findall(r'^\| ([^|]+?) \| [^|]+ \| ([\d→…, ]+) \|$', s
         if len(pts) == 1: exp[pts[0]] = KIND[name]
         else:
             for a, b in zip(pts, pts[1:]): exp[b] = KIND[name]
-chk(sorted(exp) == list(range(1, 46)), 0, 'таблица переходов покрывает 1..45', sorted(set(range(1, 46)) - set(exp)))
+chk(sorted(exp) == list(range(1, 36)), 0, 'таблица переходов покрывает 1..35', sorted(set(range(1, 36)) - set(exp)))
 for n, k in exp.items(): chk(by[n].get('enter') == k, n, 'enter по таблице: ' + k, by[n].get('enter'))
 
 # ---- rows (number sequences, answers, rules, option letters)
@@ -118,7 +117,7 @@ chk(by[8]['goal'] == 'Цель: за 2 минуты найти формулу n-
 chk(by[1]['coverSeq'] == '1, 1, 2, 3, 5, 8, 13, ?' and by[1]['coverTag'] == '10 класс · Алгебра и ЕНТ' and by[1]['caseNo'] == '10', 1, 'обложка')
 chk(by[7]['ratio'] == '55 : 34 ≈ 1,618 → φ = (1 + √5) : 2', 7, 'ratio'); need(7, 'ratio', by[7]['ratio'])
 
-# ---- Kahoot table → slides 36-45, slide 33 grid, xlsx, csv
+# ---- Kahoot table → slide 33 grid, xlsx, csv
 krows = re.findall(r'^\| (\d+) \| (.+?) \| (.+?) \| (\d+) с \| (.+?) \|$', sc, re.M)
 chk(len(krows) == 10, 0, '10 строк Kahoot в SCENARIO', len(krows))
 ws = openpyxl.load_workbook(root / 'kahoot/kahoot-import.xlsx').active
@@ -129,15 +128,14 @@ for i, (num, q, ans, t, rule) in enumerate(krows):
     o = [a.strip() for a in ans.split(' · ')]
     c = [k for k, a in enumerate(o) if a.startswith('**')][0] + 1
     o = [a.strip('*') for a in o]
-    sl = by[36 + i]; g = by[33]['items'][i]; row = [x.value for x in ws[i + 2]]
+    g = by[33]['items'][i]; row = [x.value for x in ws[i + 2]]
     seq_q = q.endswith(SEQ); sq = q[:-len(SEQ)] if seq_q else None
-    chk(int(num) == i + 1 and len(q) <= 120 and all(len(a) <= 75 for a in o), 36 + i, 'длины', q)
-    for lab, who in (('слайд', sl), ('сетка', g)):
-        chk((who.get('seq') == sq) if seq_q else (who.get('q') == q and 'seq' not in who), 36 + i, lab + ' вопрос', q)
-    chk(sl['answers'] == o and sl['correct'] == c and sl['time'] == int(t) and sl['rule'] == rule and sl['type'] == 'quiz', 36 + i, 'слайд ответы/время/правило', q)
+    chk(int(num) == i + 1 and len(q) <= 120 and all(len(a) <= 75 for a in o), 33, 'длины', q)
+    for lab, who in (('сетка', g),):
+        chk((who.get('seq') == sq) if seq_q else (who.get('q') == q and 'seq' not in who), 33, lab + ' вопрос', q)
     chk(g['ans'] == o[c - 1] and g['rule'] == rule and g['n'] == i + 1, 33, 'карточка сетки ' + str(i + 1), q)
-    chk(row == [q] + o + [int(t), c], 36 + i, 'xlsx строка', row)
-    chk(csv_rows[i + 1] == [str(x) for x in row], 36 + i, 'csv строка', csv_rows[i + 1])
+    chk(row == [q] + o + [int(t), c], 33, 'xlsx строка', row)
+    chk(csv_rows[i + 1] == [str(x) for x in row], 33, 'csv строка', csv_rows[i + 1])
 chk(sorted(k for k in (int(r[3]) for r in krows)) == [20] * 5 + [30] * 5, 0, 'время 5x20 + 5x30')
 chk(sorted(int(r[2].split(' · ').index([a for a in r[2].split(' · ') if a.startswith('**')][0])) for r in krows).count(0) >= 1, 0, 'верные ответы на разных плитках')
 print('OK checks:', n_ok, ' mismatches:', len(bad))

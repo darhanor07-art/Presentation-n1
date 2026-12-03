@@ -145,20 +145,6 @@ html.mx, html.mx body { background: #171716; }
 .vx-pinfield i { font: 700 54px var(--cond); font-style: normal; letter-spacing: .1em; color: var(--redd); margin-left: 34px; }
 .vx-pinfield b { white-space: nowrap; font: 700 96px var(--mono); margin-left: 34px; letter-spacing: .04em; min-width: 330px; border-bottom: 5px dashed rgba(23, 23, 22, .35); line-height: 1.05; height: 100px; }
 
-/* quiz (offline kahoot) */
-.vx-dark { left: -60px; top: -60px; width: 2040px; height: 1200px; background: #1b1b1a; z-index: -1; }
-.vx-qno { left: 80px; top: 30px; color: #D6D3CF; font: 700 34px var(--mono); letter-spacing: .1em; z-index: 3; }
-.vx-qno b { color: #EEEDED; font-weight: 700; }
-.vx-tile { width: 780px; height: 200px; border-radius: 10px; box-shadow: 4px 8px 12px rgba(0, 0, 0, .35); display: flex; align-items: center; gap: 36px; padding-left: 44px; box-sizing: border-box; color: var(--paper); }
-.vx-tile i { font: 700 96px var(--sans); font-style: normal; width: 110px; text-align: center; opacity: .9; }
-.vx-tile span { font: 700 96px var(--mono); letter-spacing: -.03em; }
-.vx-tile.red { background: #C0453F; } .vx-tile.blue { background: #2D5DA8; } .vx-tile.yellow { background: #D9A81E; color: #1b1b1a; } .vx-tile.green { background: #3E8E41; }
-.vx-ring { left: 70px; top: 130px; width: 130px; height: 130px; z-index: 4; }
-.vx-ring svg { position: absolute; inset: 0; }
-.vx-ring circle { fill: none; stroke-width: 12; }
-.vx-ring circle.bg { stroke: rgba(238, 237, 237, .22); }
-.vx-ring circle.fg { stroke: #EEEDED; stroke-linecap: butt; transform: rotate(-90deg); transform-origin: 75px 75px; }
-.vx-ringn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 52px var(--mono); color: #EEEDED; }
 
 /* grid (33) */
 .vx-badge { left: 20px; top: 20px; width: 80px; height: 80px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 54px/80px var(--mono); text-align: center; }
@@ -175,9 +161,6 @@ html.mx, html.mx body { background: #171716; }
 
 .vx-card.blank { background-image: none; }
 .vx-card.blank::before { display: none; }
-.vx-stamp.on-tile { color: #EEEDED; border-color: #EEEDED; mix-blend-mode: normal; opacity: .95; }
-.vx-tile .vx-ell { stroke: #EEEDED; }
-.vx-tile svg { position: absolute; left: 0; top: 0; }
 
 /* in-page dialog (K / P) */
 .vx-dlg { position: fixed; inset: 0; background: rgba(23, 23, 22, .55); z-index: 200; display: flex; align-items: center; justify-content: center; }
@@ -216,12 +199,10 @@ html.mx, html.mx body { background: #171716; }
 .vx-hw .ts i { position: absolute; left: 0; top: -4px; font: 700 58px/1 var(--num); color: var(--red); font-style: normal; }
 .vx-typed.w { font-size: 34px; line-height: 44px; letter-spacing: -.03em; }
 .vx-gq { left: 160px; top: 8px; width: 700px; height: 78px; font: 600 27px/1.12 var(--cond); color: var(--ink); overflow: hidden; }
-.vx-qtext { left: 90px; top: 30px; right: 90px; font: 600 56px/1.15 var(--cond); color: var(--ink); }
 
 .vx-card.proto .vx-typed.w { font-size: 34px; line-height: 44px; }
 .vx-work-t .ts.lg div { font-size: 44px; margin-top: 18px; }
 .vx-hand.chip { background: var(--paper); padding: 2px 18px 4px; box-shadow: var(--shadow); }
-.vx-qtext { top: 0; bottom: 0; display: flex; align-items: center; }
 .vx-phys.na em { font-size: 60px; line-height: 1; }
 
 .vx-chipbg { position: absolute; z-index: -1; background: var(--paper); border-radius: 18px; box-shadow: var(--shadow); }

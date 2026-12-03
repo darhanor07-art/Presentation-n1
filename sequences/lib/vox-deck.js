@@ -772,43 +772,6 @@
     X.pin = { x: 960, y: 40 };
   };
 
-  /* offline Kahoot slide (36..45) */
-  TYPES.quiz = function (X, sp) {
-    var dk = mk('vx-dark', X.g, ''); X.live = true;
-    var qn = sp.qn != null ? sp.qn : sp.q, word = typeof sp.q === 'string';
-    mk('vx-qno', X.g, '', 'ВОПРОС <b>' + qn + '</b> / 10');
-    var cw = 1620, card;
-    if (word) { card = X.card(240, 90, cw, 270, -.5, 'blank'); mk('vx-qtext', card, '', esc(sp.q)); X.mainCard = card; }
-    else card = buildRows(X, { rows: [{ seq: sp.seq }], w: cw, x: 240, y: 90, rot: -.5, fsMax: 84, padL: 90, padR: 90, padT: 46, rowGap: 24, padB: -6 });
-    var shapes = ['▲', '◆', '●', '■'], cols = ['red', 'blue', 'yellow', 'green'], tiles = [];
-    sp.answers.forEach(function (a, i) {
-      var col = i % 2, row = Math.floor(i / 2), x = 70 + col * 900, y = 560 + row * 240;
-      var tfs = Math.min(96, Math.floor(540 / (a.length * .6)));
-      // the correct answer gets a red ellipse: widen it enough to enclose the glyph box and push the text right so the stroke stays clear of the shape glyph
-      var tw = a.length * .6 * tfs, ih = .44 * tfs, erx = Math.max(tw / 2 + 30, (tw / 2 + 6) / Math.sqrt(.76 - ih * ih / 8836)), ts = i + 1 === sp.correct ? Math.max(190, 160 + 1.05 * erx - tw / 2) : 190;
-      var t = mk('vx-tile ' + cols[i], X.g, 'left:' + x + 'px;top:' + y + 'px;transform:rotate(' + [-.5, .4, .3, -.4][i] + 'deg)', '<i>' + shapes[i] + '</i><span style="font-size:' + tfs + 'px;margin-left:' + f1(ts - 190) + 'px">' + esc(a) + '</span>');
-      tiles.push(t);
-      if (i + 1 === sp.correct) {
-        var ecx = ts + tw / 2, ellR = ecx + 1.05 * erx + 6, fitS = ellR + 16 + 250 <= 775, sv = svgBox(t, '', '0 0 780 200'), path = mkS('path', { d: ellipsePath(ecx, 100, erx, 94, 40 + qn), 'class': 'vx-ell' }, sv);
-        sv.style.width = '780px'; sv.style.height = '200px'; X.draw(path, 1, 200, 800);
-        X.stamp('ВЕРНО', fitS ? 'left:' + (x + Math.max(500, ellR + 16)) + 'px;top:' + (y + 62) + 'px;font-size:58px' : 'left:' + (x + Math.max(630, ellR + 34)) + 'px;top:' + (y - 46) + 'px;font-size:42px', -8, 1, 1000).classList.add('on-tile');
-      } else { X.on(function (c) { ss(t, 'opacity', c.lt >= c.B[1] + 150 ? '.28' : '1'); }); }
-    });
-    X.plate(sp.rule, 'left:240px;top:' + 410 + 'px;font-size:50px;transform:rotate(-1deg)', 1, 1200);
-    // timer ring
-    var R = 62, ring = mk('vx-ring', X.g, ''), sv2 = svgBox(ring, '', '0 0 150 150');
-    mkS('circle', { cx: 75, cy: 75, r: R, 'class': 'bg' }, sv2); var arc = mkS('circle', { cx: 75, cy: 75, r: R, 'class': 'fg', pathLength: 1 }, sv2);
-    arc.style.strokeDasharray = '1 1.01'; var num = mk('vx-ringn', ring, '', String(sp.time));
-    X.on(function (c) {
-      var el = 0;
-      if (!CAP && !c.settled) el = Math.min(sp.time, ((c.B[1] < INF ? c.B[1] : c.lt) - 0) / 1000);
-      if (c.settled) el = 0;
-      var rem = sp.time - el; ss(arc, 'strokeDashoffset', String(f1(1 - rem / sp.time))); st(num, String(Math.ceil(rem - 1e-6)));
-      ss(arc, 'stroke', rem < 6 ? C.red : '#EEEDED');
-    });
-    X.dur(1, 2600); X.mainCard = null; X.pin = { x: 960, y: 100 };
-  };
-
   /* ------------------------------------------------------------------ camera */
   function lerpCam(a, b, e) {
     var sa = Math.log(W / a.w), sb = Math.log(W / b.w), s = Math.exp(lerp(sa, sb, e));
@@ -854,7 +817,7 @@
   }
 
   /* ------------------------------------------------------------------ deck */
-  var SECT = [{ from: 1, to: 22, tone: '#E4DDCF', cols: 8 }, { from: 23, to: 31, tone: '#DCD8CC', cols: 5, wrot: -90 }, { from: 32, to: 35, tone: '#E2D9C6', cols: 4 }, { from: 36, to: 45, tone: '#2a2a28', cols: 5 }];
+  var SECT = [{ from: 1, to: 22, tone: '#E4DDCF', cols: 8 }, { from: 23, to: 31, tone: '#DCD8CC', cols: 5, wrot: -90 }, { from: 32, to: 35, tone: '#E2D9C6', cols: 4 }];
 
   function layImg(src) { return IMG + (/\./.test(src) ? src : src + '.webp'); }
   function mkLayEl(parent, layerName, src, left, top, wl, rot, o, cover) {
@@ -1147,10 +1110,10 @@
     setTimeout(function () { hint.style.opacity = 0; }, 5000);
     function idxOf(n) { for (var i = 0; i < slides.length; i++) if (slides[i].n === n) return i; return 0; }
     function updateUI(i) {
-      var sp = slides[i]; if (!ui) return; st(ui, sp.n + ' / 45');
+      var sp = slides[i]; if (!ui) return; st(ui, sp.n + ' / ' + slides.length);
     }
     function label() {
-      var sp = slides[S.i]; st(ui, sp.n + ' / 45' + (sp.X.nb ? '  ·  ' + Math.min(S.fired + (S.fired < sp.X.nb ? 1 : 0), sp.X.nb) + '/' + sp.X.nb : ''));
+      var sp = slides[S.i]; st(ui, sp.n + ' / ' + slides.length + (sp.X.nb ? '  ·  ' + Math.min(S.fired + (S.fired < sp.X.nb ? 1 : 0), sp.X.nb) + '/' + sp.X.nb : ''));
       notes.innerHTML = '<b>' + sp.n + ' · ' + esc(sp.title || '') + '</b>' + (sp.say ? '<p class="say">' + esc(sp.say) + '</p>' : '') + (sp.notes ? '<p>' + esc(sp.notes).replace(/\n/g, '<br>') + '</p>' : '');
       if (history.replaceState) history.replaceState(null, '', '#' + sp.n);
     }
@@ -1169,8 +1132,8 @@
       } else if (!cam0 && !settled && sp.enterMs > 0 && i === 0) { S.tr = { type: sp.et, ms: sp.enterMs, t0: now, t: 0, from: synthDrop(sp), prevI: -1, synth: true }; S.D = sp.D; }
       label(); S.dirty = now; S.act = now;
     }
-    function nextN(n) { return n === 31 ? 32 : n === 35 ? 0 : n === 45 ? 32 : n + 1; }
-    function prevN(n) { return n === 32 || n === 36 ? 31 : n <= 1 ? 1 : n - 1; }
+    function nextN(n) { return n === 31 ? 32 : n === 35 ? 0 : n + 1; }
+    function prevN(n) { return n === 32 ? 31 : n <= 1 ? 1 : n - 1; }
     function next() {
       var sp = slides[S.i], now = performance.now(), lt = now - S.enterAt;
       if (S.fired < sp.X.nb) { S.fired++; S.B[S.fired] = lt; S.act = now; label(); return; }
@@ -1257,7 +1220,6 @@
       else if (K === 'r' || K === 'R') go(sp.n, false, null, null);
       else if ((K === 'k' || K === 'K') && on31) { askText('Ссылка на игру Kahoot', KAH.url, function (u) { if (u && u.trim()) setKahootUrl(u.trim()); }); }
       else if ((K === 'p' || K === 'P') && on31) { askText('PIN игры Kahoot', KAH.pin, function (p) { KAH.pin = (p || '').trim(); refreshKahoot(sp.X); }); }
-      else if ((K === 'o' || K === 'O') && on31) go(36, false, null, 'fwd');
       else if (on33 && /^[0-9]$/.test(K)) { sp.X.focus.push({ at: performance.now() - S.enterAt, k: K === '0' ? 10 : +K }); S.act = performance.now(); }
       else if (on33 && K === 'Escape') { sp.X.focus.push({ at: performance.now() - S.enterAt, k: 0 }); S.act = performance.now(); }
       else used = false;

@@ -31,7 +31,7 @@ for s in slides:
         if r.get('rule'): need(n, 'ярлык', r['rule'])
     if isinstance(s.get('ans'), dict): need(n, 'ответ', s['ans']['t'])
     if isinstance(s.get('ans'), str) and s['type'] == 'ops': need(n, 'ответ', s['ans'])
-    if isinstance(s.get('rule'), str) and s['type'] not in ('quiz',): need(n, 'ярлык', s['rule'])
+    if isinstance(s.get('rule'), str): need(n, 'ярлык', s['rule'])
     for l in (s.get('lines') or []):
         if s['type'] == 'answers' or True:
             if s['type'] == 'questions': continue
@@ -52,14 +52,12 @@ wb = openpyxl.load_workbook(root / 'kahoot/kahoot-import.xlsx').active
 for i, (q, seq, ans, t, rule) in enumerate(rows):
     opts = [a.strip() for a in ans.split('·')]; correct = [k for k, a in enumerate(opts) if a.startswith('**')][0] + 1
     opts = [a.strip('*') for a in opts]
-    sl = [s for s in slides if s['n'] == 36 + i][0]
     row = [c.value for c in wb[i + 2]]
-    chk = [(sl['seq'] == seq, 'slide seq'), (sl['answers'] == opts, 'slide answers'), (sl['correct'] == correct, 'slide correct'), (sl['time'] == int(t), 'slide time'), (sl['rule'] == rule, 'slide rule'),
-           (row[0] == f'{seq} — какое число вместо «?»', 'xlsx q'), (row[1:5] == opts, 'xlsx ans'), (row[5] == int(t), 'xlsx time'), (row[6] == correct, 'xlsx correct')]
+    chk = [(row[0] == f'{seq} — какое число вместо «?»', 'xlsx q'), (row[1:5] == opts, 'xlsx ans'), (row[5] == int(t), 'xlsx time'), (row[6] == correct, 'xlsx correct')]
     g33 = [s for s in slides if s['n'] == 33][0]['items'][i]
     chk += [(g33['seq'] == seq and g33['ans'] == opts[correct - 1] and g33['rule'] == rule, 'slide33 card')]
     for ok, what in chk:
         if ok: n_ok += 1
-        else: bad.append((36 + i, what, seq))
+        else: bad.append((33, what, seq))
 print('OK checks:', n_ok, ' mismatches:', len(bad))
 for b in bad: print('  MISMATCH', b)
