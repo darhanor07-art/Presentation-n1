@@ -31,7 +31,7 @@
   #B { background: radial-gradient(ellipse at 50% 46%, #ececec 0%, #d6d6d6 45%, #a9a9a9 100%); }
   #stopcop { font: 800 100px/1 var(--mx-serif); color: #171516; letter-spacing: -.035em; }
   #stopo { font: 800 100px/1 var(--mx-sans); color: transparent; -webkit-text-stroke: 2px rgba(240, 80, 90, .55); letter-spacing: -.03em; white-space: pre; }
-  #viral { font: 800 100px/1 var(--mx-sans); color: #151515; letter-spacing: -.05em; }
+  #viral { font: 700 100px/1 var(--mx-sans); color: #151515; letter-spacing: -.045em; }
   #tl { left: 340px; top: 742px; width: 360px; height: 400px; }
   #tl img { position: absolute; left: 0; top: 0; width: 360px; height: 400px; }
   #bloom { position: absolute; left: -250px; top: -170px; width: 800px; height: 760px; background: radial-gradient(circle at 415px 440px, rgba(255, 60, 60, .5) 0, rgba(255, 80, 80, .22) 110px, rgba(255, 120, 120, 0) 230px); }
@@ -44,7 +44,7 @@
   #bulb { left: 390px; top: 746px; width: 300px; height: 560px; }
   #bulb img { width: 300px; height: 560px; }
   #bulbglow { position: absolute; left: -90px; top: -60px; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 190, 60, .45), rgba(255, 190, 60, 0) 65%); }
-  #ideas { font: 900 100px/1 var(--mx-sans); color: #0b0b0b; letter-spacing: -.03em; }
+  #ideas { font: 800 100px/1 var(--mx-sans); color: #0b0b0b; letter-spacing: -.03em; }
 
   /* D */
   #D { background: radial-gradient(ellipse at 38% 38%, #f6f6f6 0%, #e4e4e4 40%, #bcbcbc 100%); }
@@ -86,7 +86,7 @@
   /* H */
   #H { background: #5f5f5f; }
   #linen { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,.26) 0 2px, rgba(255,255,255,.07) 2px 4px), repeating-linear-gradient(90deg, rgba(0,0,0,.26) 0 2px, rgba(255,255,255,.07) 2px 4px), radial-gradient(ellipse at 50% 50%, #787878, #4e4e4e); }
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 2px, rgba(255,255,255,.02) 2px 4px), repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, rgba(255,255,255,.02) 2px 4px), radial-gradient(ellipse at 50% 50%, #787878, #4e4e4e); }
   #ghost { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; filter: blur(16px) grayscale(.75); opacity: .6; }
   #ppl { font: italic 600 100px/1 var(--mx-serif); color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.45); letter-spacing: -.045em; }
   #recog { font: 800 100px/1 var(--mx-sans); color: #fff; letter-spacing: -.05em; text-shadow: 0 0 18px rgba(255, 110, 150, .8), 0 6px 14px rgba(0,0,0,.35); }
@@ -105,9 +105,9 @@
   #I { background: radial-gradient(ellipse at 50% 52%, #f4f4f4 0%, #e0e0e0 45%, #b4b4b4 100%); }
   #iyour { font: 400 100px/1 var(--mx-sans); color: #111; letter-spacing: -.04em; }
   #looks { font: 800 100px/1 var(--mx-sans); color: #111; letter-spacing: -.05em; }
-  #mkbar { position: absolute; left: 301px; top: 1166px; width: 526px; height: 84px; background: #ff5a14; }
+  #mkbar { position: absolute; left: 320px; top: 1166px; width: 472px; height: 84px; background: #ff5a14; }
   #mktxt { font: 600 100px/1 var(--mx-serif); color: #111; letter-spacing: -.045em; }
-  #phone { left: 380px; top: 720px; width: 320px; height: 650px; transform-style: preserve-3d; }
+  #phone { left: 340px; top: 720px; width: 320px; height: 650px; transform-style: preserve-3d; }
   #phone .f { position: absolute; inset: 0; border-radius: 48px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   #phone .fr { background: linear-gradient(135deg, #8c8c8c, #1a1a1a 12%, #0a0a0a 90%, #6e6e6e); box-shadow: 18px 26px 40px rgba(0,0,0,.35); }
   #phone .scr { position: absolute; left: 14px; top: 14px; right: 14px; bottom: 14px; border-radius: 36px; overflow: hidden; background: linear-gradient(180deg, #151a26 0%, #1f2638 45%, #0c0e14 100%); }
@@ -118,7 +118,7 @@
 
   /* J */
   #J { background: radial-gradient(ellipse 62% 56% at 50% 50%, #020202 0%, #070707 45%, #232323 100%); }
-  #quote { font: italic 600 100px/1 var(--mx-sans); color: #f2f2f2; letter-spacing: -.03em; }
+  #quote { font: italic 800 100px/1 var(--mx-sans); color: #f2f2f2; letter-spacing: -.03em; }
 </style>
 </head>
 <body>
@@ -255,6 +255,9 @@ const MANY = [[-30,514],[-13,514],[53,1860],[70,1764],[87,1686],[103,1621],[120,
 const BECH = [[-33,91],[-16,91],[17,30],[34,172],[50,166],[67,160],[84,152],[100,143],[117,133],[134,127],[150,122],[167,117],[184,112],[200,109],[217,106],[234,103],[250,100],[267,98],[284,98],[300,128],[317,133],[334,133],[350,131],[367,129],[384,126],[400,125],[417,123],[434,122],[450,120],[467,119],[484,117],[500,116],[517,114],[534,108],[550,98],[567,95],[584,94],[600,93]];
 const IGW = [[0,498],[33,518],[67,538],[100,553],[133,565],[167,575],[200,585],[233,593],[267,601],[300,608],[333,613],[367,619],[400,625],[433,629]];
 const PROFW = [[1017,33],[1034,51],[1050,83],[1067,117],[1084,151],[1100,200],[1117,244],[1134,288],[1150,346],[1167,398],[1184,447],[1200,518],[1217,568],[1234,615],[1250,670],[1267,715],[1284,753],[1300,771],[1317,780],[1334,786],[1350,791],[1367,792],[1384,792],[1400,790],[1417,788],[1434,785],[1450,781],[1467,777],[1484,773],[1500,768]];
+const PHCX = [[213,337],[246,302],[280,301],[313,314],[346,332],[380,344],[413,358],[446,369],[480,380],[513,399],[546,406],[580,410],[613,416],[646,421],[680,426],[713,428],[746,432],[780,432]];
+const PHCY = [[213,1212],[246,1175],[280,1194],[313,1170],[346,1141],[380,1116],[413,1094],[446,1075],[480,1058],[513,1042],[546,1030],[580,1018],[613,1008],[646,998],[680,991],[713,984],[746,978],[780,974]];
+const PHH = [[213,1401],[246,1395],[280,1395],[313,1287],[346,1202],[380,1129],[413,1066],[446,1014],[480,966],[513,925],[546,889],[580,858],[613,830],[646,805],[680,782],[713,763],[746,747],[780,733],[813,721],[846,711],[880,702],[913,695],[946,690],[980,685],[1013,681],[1046,679],[1080,677],[1113,675],[1146,673],[1180,670],[1213,669]];
 const MARKX1 = [[1216,323],[1233,325],[1250,327],[1266,331],[1283,335],[1300,339],[1316,344],[1333,352],[1350,360],[1366,370],[1383,381],[1400,393],[1416,407],[1433,423],[1450,442],[1466,457],[1483,488],[1500,511],[1516,533],[1533,567],[1550,595],[1566,623],[1583,650],[1600,663],[1616,693],[1633,723],[1650,734],[1666,761],[1683,780],[1700,792],[1716,819],[1733,832],[1750,845],[1766,862],[1783,872],[1800,874],[1816,895],[1833,906],[1850,914],[1866,924],[1883,934],[1900,937],[1916,944],[1933,951],[1950,956],[1966,961],[1983,964],[2000,968],[2016,973]];
 
 const $ = s => document.querySelector(s);
@@ -329,15 +332,15 @@ const built = fontsReady.then(() => {
   fit('#stopo', { w: 488, x: 296, base: 1110, lh: 100 });
   fit('#viral', { w: 756, meas: '#trends', x: 161, base: 1588 });
   fit('#cstart', { w: 748, x: 156, base: 741 }); fit('#orig', { w: 752, x: 156, base: 915 });
-  const ifs = fit('#ideas', { w: 884, x: 20, base: 1660 }); $('#ideas').style.transform = 'scaleY(' + (276 / (0.727 * ifs)).toFixed(3) + ')'; $('#ideas').style.transformOrigin = '0 100%';
+  const ifs = fit('#ideas', { w: 884, x: 20, base: 1660 }); $('#ideas').style.transform = 'scaleY(' + (240 / (0.727 * ifs)).toFixed(3) + ')'; $('#ideas').style.transformOrigin = '0 100%';
   fit('#big', { w: 230, x: 260, base: 676 }); fit('#creator', { w: 400, x: 180, base: 770 });
   fit('#nerica', { w: 640, x: -170, base: 300 }); fit('#inam', { w: 790, x: 146, base: 1070 });
   fit('#dontwin', { w: 480, cx: 540, base: 1262 }); fit('#dontw', { size: 170, x: 500, base: 1620 });
   fit('#because', { w: 486, x: 104, base: 462 }); fit('#follow', { w: 306, x: 104, base: 530 }); fit('#crowdt', { w: 688, x: 192, base: 1190 });
   fit('#they', { w: 160, x: 260, base: 590 }); fit('#win', { w: 130, x: 440, base: 590 }); fit('#becs', { w: 496, x: 464, base: 1318 });
   fit('#ppl', { w: 420, x: 120, base: 662 }); fit('#recog', { w: 730, x: 10, base: 784 }); fit('#their', { w: 330, x: 40, base: 850 });
-  fit('#iyour', { w: 442, x: 112, base: 628 }); fit('#looks', { w: 440, x: 112, base: 690 }); fit('#mktxt', { w: 500, x: 312, base: 1232 });
-  fit('#quote', { w: 606, meas: null, x: 214, base: 956 });
+  fit('#iyour', { w: 442, x: 112, base: 628 }); fit('#looks', { w: 440, x: 112, base: 757 }); fit('#mktxt', { w: 460, x: 328, base: 1232 });
+  fit('#quote', { w: 606, meas: null, x: 214, base: 1004 });
   $('#quote').style.lineHeight = '56px';
 
   /* ---------- furniture ---------- */
@@ -379,7 +382,7 @@ const built = fontsReady.then(() => {
   el('div', null, sc, 'position:absolute;left:70px;top:260px;width:190px;height:380px;border-radius:90px 90px 0 0;background:linear-gradient(180deg,#8c6a52,#59606c 45%,#3e4552)');
   el('div', null, sc, 'position:absolute;left:112px;top:200px;width:100px;height:116px;border-radius:50%;background:linear-gradient(180deg,#3a2418,#8b5a3c 40%,#a2694a)');
   const cap = el('div', null, sc, 'position:absolute;left:30px;top:410px;font:800 30px/1 var(--mx-sans);letter-spacing:-.02em;color:#ff4fb8;text-shadow:0 2px 0 #1a1a1a'); cap.innerHTML = 'INSTAGRAM<br><span style="color:#fff;font-size:20px">BIG UPDATE</span>';
-  el('div', null, sc, 'position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(0deg,#0b0b0e,rgba(11,11,14,0))');
+  el('div', null, sc, 'position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(0deg,#e6e6ea 0,#d8d8de 60%,rgba(216,216,222,0))');
   el('div', null, sc, 'position:absolute;left:16px;top:10px;font:600 16px/1 var(--mx-sans);color:#ddd').textContent = '← Reels';
 
   /* ghost of scene G for the defocus transition into H */
@@ -394,6 +397,7 @@ const built = fontsReady.then(() => {
   const A = reel.scene('#A', { start: 0, end: 1517 });
   MX.grain('#A', { opacity: .16 }); MX.vignette('#A', { strength: .5 });
   A.anim('#Ag', { scale: [[0, 1.2], [700, 1.165], [1000, 1.131], [1200, 1.106], [1400, 1.037], [1450, 1, 'linear'], [1517, 0.94, 'linear']] }, { origin: '1150px 917px' });
+  A.anim('#Ag', { blur: [[0, .4]] });
   A.anim('#st', { blur: [[0, 22], [470, 18], [800, 3, 'outCubic']] });
   A.anim('#dots', { y: [[300, -90], [480, 0, 'outCubic']] });
   A.anim('#want', { opacity: [[430, 0], [520, 1]] }); A.anim('#to', { opacity: [[430, 0], [520, 1]] });
@@ -427,13 +431,13 @@ const built = fontsReady.then(() => {
     y: K(BULBCY, 100, 650).map(([t, v]) => [t, v - 936]).concat([[1034, -54, 'inOut']]),
     scale: K(BULBH, 100, 650).map(([t, v]) => [t, v / GH]).concat([[1034, 1.1, 'inOut']]),
     x: [[100, 120], [300, -60, 'outCubic'], [650, 0, 'inOut']],
-    rot: [[100, 25], [300, -4, 'outCubic'], [650, 0, 'inOut']]
+    rot: [[100, 8], [300, -2, 'outCubic'], [650, 0, 'inOut']]
   }, { origin: '150px 190px' });
   /* continue bulb: after reference window keep settling (it is bigger again after the cut: framing scale handled by #Cg) */
   C.anim('#Cg', { scale: [[734, 1], [1034, 0.99, 'linear'], [1050, 0.856, 'step']], blur: [[0, 0]] }, { origin: '540px 960px' });
   C.anim('#orig', { opacity: [[1017, 0], [1017.1, 1]] });
   C.anim('#ideas span', { opacity: [[0, 0]] });
-  [['D', 1167], ['E', 1184], ['A', 1200], ['S', 1234], ['I', 1284]].forEach(([c, t]) => {
+  [['D', 1167], ['E', 1237], ['A', 1240], ['S', 1243], ['I', 1284]].forEach(([c, t]) => {
     const i = 'IDEAS'.indexOf(c); C.anim($('#ideas').children[i], { opacity: [[t - 1, 0], [t, 1, 'step']], blur: [[t, 6], [t + 80, 0, 'linear']] });
   });
   $('#ideas').children[0].style.color = '#fff';
@@ -444,7 +448,7 @@ const built = fontsReady.then(() => {
   MX.grain('#D', { opacity: .06 }); MX.vignette('#D', { strength: .15 });
   D.cam({ scale: [[0, 1], [1200, 1.04, 'linear']] }, { origin: '540px 960px' });
   const INK_TOP = 776 + 0; // face-ink top (dark mask y0) of the stand-in at rest
-  D.anim('#man', { y: K(MANY, 53, 590).map(([t, v]) => [t, v - 778]).concat([[700, -4, 'outCubic'], [1200, 0, 'linear']]), blur: [[50, 16], [600, 0, 'outCubic']] });
+  D.anim('#man', { y: K(MANY, 53, 590).map(([t, v]) => [t, v - 778]).concat([[700, -4, 'outCubic'], [1200, 0, 'linear']]), blur: [[50, 10], [400, 0, 'outCubic']] });
   D.karaoke('#big', [300], { from: '#8a8a8a', to: '#8a8a8a', dur: 1, fade: 60, blur: 6 });
   D.karaoke('#creator', [420], { from: '#8a8a8a', to: '#1a1a1a', dur: 600, fade: 60, blur: 6 });
   D.anim('#Dfurn', { y: [[400, -120], [650, 0, 'outCubic']], opacity: [[400, 0], [450, 1]] });
@@ -452,13 +456,13 @@ const built = fontsReady.then(() => {
   /* ---------------- E ---------------- */
   const E = reel.scene('#E', { start: 6200, end: 7483 });
   MX.grain('#E', { opacity: .12 }); MX.vignette('#E', { strength: .5 });
-  const TG = 450;
+  const TG = 440;
   E.anim('#trophy', {
     y: [[0, 349]].concat(K(TROPCY, 17, 483).map(([t, v]) => [t, v - 1010])).concat([[600, 0, 'emph']]),
     scale: [[0, .4]].concat(K(TROPH, 17, 483).map(([t, v]) => [t, v / TG])).concat([[600, 470 / TG, 'linear']]),
     rot: [[17, -30], [400, 0, 'outCubic']]
-  }, { origin: '310px 265px', autoMB: { k: .5, axis: 'y', max: 50 } });
-  E.anim('#trophy', { opacity: [[0, 0], [17, 1, 'step']] });
+  }, { origin: '310px 265px', autoMB: { k: .25, axis: 'y', max: 30 } });
+  E.anim('#trophy', { opacity: [[0, 0], [16, 1, 'step']] });
   E.karaoke('#inam', [120], { from: '#232323', to: '#232323', dur: 1, fade: 80, blur: 6 });
   E.anim('#nerica', { x: [[150, -200], [600, 0, 'outCubic']], blur: [[0, 4]], opacity: [[150, 0], [210, 1]] });
   E.typeChars('#dontwin', { at: 620, per: 35, dur: 120, fromY: 14 });
@@ -469,30 +473,32 @@ const built = fontsReady.then(() => {
   const F = reel.scene('#F', { start: 7483, end: 8850 });
   MX.grain('#F', { opacity: .08 });
   F.cam({ scale: [[1150, 1], [1367, 1.42, 'in']] }, { origin: '540px 960px' });
-  F.anim('#plate', { scale: [[0, 1], [1150, 1.08, 'linear']] }, { origin: '520px 830px' });
+  F.anim('#plate', { scale: [[0, 2.2], [67, 1.9], [133, 1.5], [200, 1.15], [300, 1.02], [400, 1], [1150, 1.08, 'linear']] }, { origin: '520px 830px' });
   F.anim('#plate', { /* brightness handled via overlay */ });
   F.anim('#because', {
-    scale: K(BECH, 34, 284).map(([t, v]) => [t, v / 98]).concat([[300, 1, 'linear'], [1150, .93, 'linear']]),
-    opacity: [[0, 0], [17, 1, 'step']]
-  }, { origin: '100% 80%' });
+    scale: K(BECH, 34, 284).map(([t, v]) => [t, v / 73]).concat([[300, 1.34], [420, 1.15], [600, 1.0], [1150, .93, 'linear']]),
+    y: [[0, -80], [420, -48], [1000, 0, 'linear']],
+    x: [[34, -11], [67, 52], [100, 49], [134, 42], [167, 41], [200, 36], [234, 27], [267, 13], [300, 8], [420, 0]],
+    opacity: [[0, 0], [16, 1, 'step']]
+  }, { origin: '496px 80%' });
   F.karaoke('#follow', [300, 420], { from: '#ffffff', to: '#b9c3c6', dur: 200, fade: 60, blur: 4 });
   F.typeChars('#crowdt', { at: 750, per: 45, dur: 140, fromColor: '#8a8a8a', fromY: -8, fromScale: 1.15 });
 
   /* ---------------- G ---------------- */
   const G = reel.scene('#G', { start: 8850, end: 9933 });
-  MX.grain('#G', { opacity: .06 });
+  MX.grain('#G', { opacity: .02 });
   G.anim('#Gcard', { scale: [[0, .79], [630, 1, 'outCubic']], y: [[0, 0], [1080, -30, 'linear']] }, { origin: '540px 986px' });
   G.karaoke('#they', [150], { from: '#777', to: '#1c1c1c', dur: 900, fade: 60, blur: 4, ease: 'linear' });
   G.karaoke('#win', [300], { from: '#8a8a8a', to: '#8a8a8a', dur: 1, fade: 60, blur: 4 });
-  G.typeChars('#becs', { at: 450, per: 60, dur: 330, fromY: 90, fromScale: .75, fromColor: '#9a9a9a' });
+  G.typeChars('#becs', { at: 330, per: 45, dur: 300, fromY: 70, fromScale: .75, fromColor: '#b0b0b0' });
   G.anim('#Gfurn', { opacity: [[0, 0], [200, 1]] });
 
   /* ---------------- H ---------------- */
   const H = reel.scene('#H', { start: 9933, end: 11867 });
-  MX.grain('#H', { opacity: .06 }); MX.vignette('#H', { strength: .25 });
+  MX.grain('#H', { opacity: .04 }); MX.vignette('#H', { strength: .25 });
   H.anim('#ghost', { opacity: [[0, .6]] });
   H.typeChars('#ppl', { at: 80, per: 25, dur: 140, fromY: 6, fromBlur: 3 });
-  H.anim('#recog', { opacity: [[560, 0], [600, 1]], scale: [[0, 1.22], [790, 1.22], [960, 1, 'ease']], blur: [[560, 6], [660, 0, 'linear']] }, { origin: '0% 70%' });
+  H.anim('#recog', { opacity: [[560, 0], [600, 1]], scale: [[0, 1.22], [790, 1.22], [960, 1, 'ease']], blur: [[560, 6], [660, 0, 'linear']] }, { origin: '0% 0%' });
   H.karaoke('#their', [1133, 1300], { from: '#d6d6d6', to: '#d6d6d6', dur: 1, fade: 80, blur: 4 });
   H.anim('#pcard', { scale: K(PROFW, 1017, 1500).map(([t, v]) => [t, v / 792]).concat([[1017 - 1, 0.04]]).sort((a, b) => a[0] - b[0]) , opacity: [[1016, 0], [1017, 1, 'step']] }, { origin: '0% 0%' });
   H.draw('#parrow', { at: 1067, dur: 233, ease: 'outCubic' });
@@ -502,28 +508,37 @@ const built = fontsReady.then(() => {
   const I = reel.scene('#I', { start: 11867, end: 14050 });
   MX.grain('#I', { opacity: .06 }); MX.vignette('#I', { strength: .12 });
   const std = MX.ease('std');
-  const camS = t => t <= 1300 ? 1 : 1 + .45 * std(Math.min(1, (t - 1300) / 883));
+  const oc = MX.ease('outCubic'); const camS = t => t <= 1380 ? 1 : 1 + .59 * oc(Math.min(1, (t - 1380) / 750));
   I.cam({ scale: camS, blur: [[2050, 0], [2183, 6, 'linear']] }, { origin: '486px 1056px' });
   IT.forEach(e => I.anim(e, { x: [[0, e.dataset.k === 'l' ? -230 : e.dataset.k === 'r' ? 230 : 0], [300, 0, 'outCubic']], y: [[133, -282], [433, -58], [733, 0, 'outCubic']] }));
   IB.forEach(e => I.anim(e, { x: [[0, e.dataset.k === 'l' ? -230 : e.dataset.k === 'r' ? 230 : 0], [300, 0, 'outCubic']], y: [[133, 56], [433, 56], [733, 0, 'outCubic']] }));
   I.anim('#phone', {
-    y: [[100, 760], [520, 0, 'outQuint']], ry: [[100, 165], [520, 15, 'outCubic']], rot: [[0, -5]],
-    scale: [[100, 2.1], [1900, 1, 'outExpo']], opacity: [[0, 0], [100, 1, 'step']], blur: [[1150, 0], [1500, 8, 'linear']]
+    x: [[100, 150], [166, 100], [233, 20], [300, 0], [383, -10], [733, 0]],
+    y: [[100, 1300], [166, 1000], [233, 800], [300, 640], [383, 330], [520, 60], [733, 0, 'outCubic']],
+    scale: [[100, 1.9], [233, 1.45], [383, 1.18], [733, 1.0, 'outCubic']],
+    ry: [[100, 175], [233, 110], [300, 90], [383, 60], [520, 35], [733, 15, 'outCubic']], rot: [[0, -5]],
+    opacity: [[0, 0], [100, 1, 'step']], blur: [[1150, 0], [1500, 5, 'linear']]
   });
-  ['#iyour', '#looks', '#Ifurn'].forEach(q => I.anim(q, { blur: [[1150, 0], [1500, 8, 'linear']] }));
-  I.typeChars('#iyour', { at: 230, per: 40, dur: 120, fromY: 0 });
+  ['#iyour', '#looks', '#Ifurn'].forEach(q => I.anim(q, { blur: [[1150, 0], [1500, 5, 'linear']] }));
+  I.typeChars('#iyour', { at: 100, per: 40, dur: 120, fromY: 0 });
+  I.anim('#iyour', { x: [[100, -110], [733, 0, 'outCubic']], y: [[100, -120], [733, 0, 'outCubic']], scale: [[100, 1.4], [733, 1, 'outCubic']] }, { origin: '0% 100%' });
   I.karaoke('#looks', [950, 1150], { from: '#111', to: '#111', dur: 1, fade: 60, blur: 5 });
-  I.anim('#mkbar', { clipR: K(MARKX1, 1216, 2020).map(([t, v]) => { const s = camS(t), x = 486 + (v - 486) / s; return [t, Math.max(0, Math.min(100, (827 - x) / 526 * 100))]; }).reduce((a, k) => { a.push(k); return a; }, [[1215, 100]]) });
-  I.typeChars('#mktxt', { at: 1250, per: 55, dur: 120, fromY: 0 });
+  I.anim('#mkbar', { clipR: K(MARKX1, 1216, 2020).map(([t, v]) => { const s = camS(t), x = 486 + (v - 486) / s; return [t, Math.max(0, Math.min(100, (792 - x) / 472 * 100))]; }).reduce((a, k) => { a.push(k); return a; }, [[1215, 100]]) });
+  I.typeChars('#mktxt', { at: 1250, per: 40, dur: 120, fromY: 0 });
 
   /* ---------------- J ---------------- */
   const J = reel.scene('#J', { start: 14050, end: 16533 });
   MX.grain('#J', { opacity: .05 });
-  J.karaoke('#quote', [200, 300, 400, 500, 650, 800, 900, 950], { from: '#5a5a5a', to: '#f2f2f2', dur: 160, fade: 60, blur: 3 });
+  J.karaoke('#quote', [220, 240, 258, 470, 700, 880, 920, 950], { from: '#5a5a5a', to: '#f2f2f2', dur: 40, fade: 30, blur: 3 });
 
   /* ---------------- world transitions ---------------- */
   reel.on((t, w) => { if (t >= 4017 && t < 4317) w.blur = Math.max(w.blur, 24); });   // blur-cut (ON in 1 frame, hold 300 ms, OFF in 1 frame)
-  reel.defocus({ at: 9933, in: 50, out: 500, px: 14 });
+  { const SH = [9, 15, 25, 34, 42, 46, 58, 68, 84, 95, 114, 120, 125, 128, 144, 155], keys = [[9933, 14], [9983, 14]];
+    SH.forEach((v, i) => keys.push([9933 + 50 + i * 33.33, 14 * (Math.pow(v / 155, -.25) - 1)]));
+    keys.push([9933 + 50 + 16 * 33.33, 0]);
+    reel.on((t, w) => { if (t < keys[0][0] || t >= keys[keys.length - 1][0]) return; let b = 0;
+      for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) { const a = keys[i - 1], p = (t - a[0]) / (keys[i][0] - a[0]); b = a[1] + (keys[i][1] - a[1]) * p; break; }
+      w.blur = Math.max(w.blur, b); }); }
   reel.seek(0);
   if (!MX.capture) reel.play();
   window.reel = reel;

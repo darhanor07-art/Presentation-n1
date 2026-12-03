@@ -20,6 +20,7 @@
 <path d="M370 30 L670 30 L670 400 L370 400Z" fill="url(#bx)"/>
 <path d="M670 30 L740 52 L740 378 L670 400Z" fill="#8f8b83"/>
 <path d="M370 30 L440 8 L740 8 L740 52 L670 30Z" fill="#dedbd2"/>
+<path d="M390 78 H650" stroke="#111" stroke-width="7"/>
 <!-- cartoon face ink -->
 <g transform="translate(0,40)" stroke="#0a0a0a" stroke-width="5" fill="#fff" stroke-linejoin="round" stroke-linecap="round">
 <ellipse cx="440" cy="120" rx="36" ry="44"/><ellipse cx="560" cy="108" rx="34" ry="42"/>

@@ -8,11 +8,11 @@
 <path d="M50 135C40 420 260 690 325 870C260 1050 20 1300 40 1560L640 1560C660 1300 420 1050 355 870C420 690 640 420 630 135Z" fill="url(#gl)"/>
 <g clip-path="url(#c)">
 <path d="M0 700C180 680 300 640 340 660C400 640 520 690 700 700L700 1560L0 1560Z" fill="url(#s)" transform="translate(0 -4) matrix(1 0 0 0 0 0)" opacity="0"/>
-<path d="M120 700C200 650 280 662 340 668C400 662 480 650 560 700C520 780 420 840 355 868L325 868C260 840 160 780 120 700Z" fill="url(#s)"/>
-<ellipse cx="340" cy="670" rx="235" ry="22" fill="#f6c648" opacity=".9" transform="translate(0 -4)"/>
-<rect x="337" y="868" width="6" height="470" fill="#e6ac26"/>
-<path d="M60 1560C110 1500 230 1400 340 1330C450 1400 570 1500 620 1560Z" fill="url(#s)"/>
-<ellipse cx="340" cy="1332" rx="22" ry="8" fill="#f6c648"/>
+<path d="M215 790C260 782 300 786 340 788C380 786 420 782 465 790C440 830 400 855 355 868L325 868C280 855 240 830 215 790Z" fill="url(#s)"/>
+<ellipse cx="340" cy="788" rx="125" ry="12" fill="#f6c648" opacity=".9"/>
+<rect x="337" y="868" width="6" height="534" fill="#e6ac26"/>
+<path d="M120 1500C170 1470 260 1430 340 1400C420 1430 510 1470 560 1500Z" fill="url(#s)"/>
+<ellipse cx="340" cy="1402" rx="22" ry="8" fill="#f6c648"/>
 </g>
 <path d="M90 200C70 450 220 620 280 780" stroke="#fff" stroke-opacity=".45" stroke-width="14" fill="none" stroke-linecap="round"/>
 <path d="M590 220C610 420 520 520 460 600" stroke="#fff" stroke-opacity=".18" stroke-width="10" fill="none" stroke-linecap="round"/>

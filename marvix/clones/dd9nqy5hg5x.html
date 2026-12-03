@@ -21,7 +21,7 @@
   #head { left: 0; top: 374px; width: 1080px; height: 150px; }
   #head .hl { position: absolute; left: 0; width: 1080px; top: 0; text-align: center; white-space: nowrap; line-height: 150px;
               font: 700 124px/150px var(--mx-cond); transform: scaleX(.835); transform-origin: 50% 50%; letter-spacing: 0; text-shadow: 0 0 22px rgba(255,235,225,.28); }
-  #head .w { color: #f3ece7; } #head .r { color: #c8283a; text-shadow: 0 0 22px rgba(210,30,50,.55); }
+  #head .w { color: #f3ece7; } #head .r { color: #e0303f; text-shadow: 0 0 18px rgba(230,40,60,.3); }
   #bar { left: 177px; top: 516px; width: 725px; height: 68px; border-radius: 9px; background: rgba(139,18,24,.9); box-shadow: 0 0 20px rgba(150,10,20,.5); }
   #cap { left: 177px; top: 516px; width: 725px; height: 68px; text-align: center; font: 500 52px/68px var(--mx-sans); color: #fff; white-space: nowrap; letter-spacing: -.005em; }
   #cap .y { color: #ffe6e6; }
@@ -84,16 +84,16 @@
   #eT .l1, #eT .l2 { display: block; }
   #eT .tt { color: #f6ebdc; }
   #eFoot { left: 60px; top: 1700px; font: 400 18px/24px var(--mx-sans); color: #9a9a9a; white-space: nowrap; }
-  #eInto { left: 0; width: 1080px; text-align: center; top: 920px; font: 600 170px/1 var(--mx-serif); color: #c4162b; letter-spacing: -.01em; }
-  #eAct { left: 0; width: 1080px; text-align: center; top: 1090px; font: 600 214px/1 var(--mx-serif); color: #c4162b; letter-spacing: -.02em; }
+  #eInto { left: 0; width: 1080px; text-align: center; top: 920px; font: 600 170px/1 var(--mx-serif); color: transparent; background: linear-gradient(180deg,#d01a2e 0%,#c4162b 45%,#5c0c16 85%); -webkit-background-clip: text; background-clip: text; letter-spacing: -.01em; }
+  #eAct { left: 0; width: 1080px; text-align: center; top: 1090px; font: 600 214px/1 var(--mx-serif); color: transparent; background: linear-gradient(180deg,#d01a2e 0%,#c4162b 40%,#5c0c16 80%); -webkit-background-clip: text; background-clip: text; letter-spacing: -.02em; }
 
   /* ================= F ================= */
   #F { background: transparent; }
-  #poster { position: absolute; left: 8px; top: 10px; width: 1160px; height: 1990px; background: #f7ead1; }
+  #poster { filter: blur(.7px); position: absolute; left: 8px; top: 10px; width: 1160px; height: 1990px; background: #f7ead1; }
   #poster::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .3  0 0 0 .35 0'/></filter><rect width='500' height='500' filter='url(%23n)'/></svg>"); opacity: .12; }
   .nav { position: absolute; top: 268px; font: 600 16px/1 var(--mx-serif); color: #7a6f60; white-space: nowrap; }
   .rail { position: absolute; transform-origin: 0 0; white-space: nowrap; line-height: 1; }
-  #fq { left: 140px; top: 660px; font: 900 300px/1 var(--mx-serif); color: #0d2a3c; letter-spacing: -.02em; }
+  #fq { left: 131px; top: 631px; font: 900 300px/1 var(--mx-serif); color: #0d2a3c; letter-spacing: -.02em; }
   .fs { position: absolute; left: 146px; font: 600 55.5px/56px var(--mx-sans); color: #111; white-space: nowrap; letter-spacing: -.012em; }
   #s1 { top: 805px; } #s2 { top: 861px; } #s3 { top: 917px; }
   #dr { position: relative; display: inline-block; padding: 0 12px; margin: 0 -12px 0 -12px; }
@@ -114,7 +114,7 @@
 
   <svg id="hel" class="f" viewBox="0 0 340 700">
     <defs>
-      <filter id="hnz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="1" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g"/><feComposite in="SourceGraphic" in2="g" operator="arithmetic" k1="0" k2="1" k3=".5" k4="-.25" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter>
+      <filter id="hnz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="1" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g"/><feComposite in="SourceGraphic" in2="g" operator="arithmetic" k1="0" k2="1" k3="1.2" k4="-.6" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter>
       <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf6a"/><stop offset=".45" stop-color="#e69a28"/><stop offset="1" stop-color="#7a3d0c"/></linearGradient>
       <radialGradient id="hg2" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffe08a"/><stop offset=".35" stop-color="#eaa233"/><stop offset=".8" stop-color="#a45a14"/><stop offset="1" stop-color="#5a2808"/></radialGradient>
       <linearGradient id="hcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e83a2c"/><stop offset="1" stop-color="#8a1210"/></linearGradient>
@@ -306,13 +306,13 @@
     <g stroke="#c8281c" stroke-width="7" stroke-linecap="round"><path d="M70 120 L40 50"/><path d="M90 110 L80 40"/><path d="M110 100 L130 36"/></g><g fill="#a01810"><ellipse cx="40" cy="48" rx="9" ry="16"/><ellipse cx="80" cy="38" rx="9" ry="16"/><ellipse cx="130" cy="34" rx="9" ry="16"/></g></svg>
   <svg id="pframe" class="f" viewBox="0 0 650 790">
     <defs>
-      <linearGradient id="fgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ee6a1c"/><stop offset=".3" stop-color="#e0901e"/><stop offset=".7" stop-color="#c8801a"/><stop offset="1" stop-color="#a86014"/></linearGradient>
+      <linearGradient id="fgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2701e"/><stop offset=".3" stop-color="#ee8a22"/><stop offset=".7" stop-color="#e8921f"/><stop offset="1" stop-color="#dc8420"/></linearGradient>
       <radialGradient id="fbg" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#4a2a10"/><stop offset="1" stop-color="#0a0503"/></radialGradient>
       <linearGradient id="bust" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d27a"/><stop offset=".5" stop-color="#cc8a2c"/><stop offset="1" stop-color="#6a3a10"/></linearGradient>
-      <pattern id="fpat" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 11 Q5.5 0 11 11 T22 11" fill="none" stroke="#f9c453" stroke-width="2.4"/><circle cx="11" cy="4" r="2" fill="#7a3a0a"/></pattern>
+      <pattern id="fpat" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 11 Q5.5 0 11 11 T22 11" fill="none" stroke="#f2a232" stroke-width="2.4"/><circle cx="11" cy="4" r="2" fill="#7a3a0a"/></pattern>
     </defs>
     <rect x="0" y="0" width="650" height="790" fill="url(#fgg)"/><rect x="0" y="0" width="650" height="790" fill="url(#fpat)" opacity=".8"/>
-    <rect x="62" y="62" width="526" height="666" fill="#c07818" stroke="#f2b84a" stroke-width="6"/>
+    <rect x="62" y="62" width="526" height="666" fill="#d8801c" stroke="#f0a838" stroke-width="6"/>
     <rect x="86" y="86" width="478" height="618" fill="url(#fbg)" stroke="#f6c460" stroke-width="5"/>
     <path d="M236 640 C240 590 270 570 290 548 L300 500 L420 500 L428 548 C450 570 470 590 474 640 Z" fill="url(#bust)"/>
     <path d="M290 330 C280 250 330 215 380 220 C430 228 450 280 440 340 C436 410 420 470 380 500 C330 500 296 420 290 330 Z" fill="url(#bust)"/>
@@ -322,7 +322,7 @@
     <rect x="236" y="640" width="200" height="70" fill="#251a14"/>
   </svg>
   <svg id="lilyL" class="f" viewBox="0 0 560 360"><g fill="#fff" stroke="#eadfcb" stroke-width="2"><path d="M0 360 C60 220 160 130 300 110 C280 200 160 300 40 360 Z"/><path d="M120 360 C180 220 280 150 400 160 C360 260 260 330 160 360 Z"/><path d="M0 280 C40 200 120 170 200 180 C160 240 90 270 0 280 Z"/></g>
-    <g stroke="#c8281c" stroke-width="8" stroke-linecap="round"><path d="M110 250 L40 110"/><path d="M140 240 L110 90"/><path d="M170 230 L190 90"/></g><g fill="#a01810"><ellipse cx="40" cy="104" rx="10" ry="20"/><ellipse cx="110" cy="84" rx="10" ry="20"/><ellipse cx="190" cy="84" rx="10" ry="20"/></g></svg>
+    <g fill="#e8602a"><ellipse cx="40" cy="330" rx="60" ry="40"/><ellipse cx="20" cy="270" rx="40" ry="30"/></g><g stroke="#c8281c" stroke-width="8" stroke-linecap="round"><path d="M110 250 L40 110"/><path d="M140 240 L110 90"/><path d="M170 230 L190 90"/></g><g fill="#a01810"><ellipse cx="40" cy="104" rx="10" ry="20"/><ellipse cx="110" cy="84" rx="10" ry="20"/><ellipse cx="190" cy="84" rx="10" ry="20"/></g></svg>
   <svg id="lilyB" class="f" viewBox="0 0 560 300"><g fill="#fffdf6"><ellipse cx="160" cy="220" rx="150" ry="90"/><ellipse cx="360" cy="190" rx="140" ry="100"/><ellipse cx="500" cy="270" rx="100" ry="70"/></g><circle cx="360" cy="200" r="30" fill="#f1c97a"/><circle cx="170" cy="230" r="26" fill="#efce8c"/></svg>
   <div class="t" id="dsp">Speak directly to what</div>
   <div class="t" id="dtw">they want!</div>
@@ -333,10 +333,11 @@
 <!-- ======================================================================= E 8133–10067 -->
 <section id="E">
   <div class="abs" style="left:150px;top:300px;width:780px;height:1500px;background:radial-gradient(ellipse,rgba(90,90,96,.2),rgba(0,0,0,0) 65%)"></div>
+  <div class="t" id="eCred" style="left:120px;top:250px;width:840px;text-align:center;font:400 11px/16px var(--mx-sans);color:#c8c8c8;white-space:normal;letter-spacing:.02em">NO MEDIA PRESENTS · IN ASSOCIATION WITH LINE PRODUCTIONS AND ENTERTAINING DOCUMENTARY ENTERPRISES · A MAL GRACE &amp; HUDSON FILM<br>ATTENTION CAST · THE COFFEE ROASTER AND THE RABBIT IN THE WALL · SOUND MIX BY ALYSSA HUDSON<br>HD DVD · NOVEMBER 18 · DOLBY DIGITAL</div>
   <div class="t" id="eFoot">Attention is only valuable when it leads to action.<br>It starts by giving people a clear reason to act.</div>
   <svg id="bill" class="f" viewBox="0 0 1160 560">
     <defs>
-      <filter id="bnz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 .3  0 0 0 0 .32  0 0 0 0 .25  0 0 0 1.2 -.35"/></filter>
+      <filter id="bnz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .27  0 0 0 0 .2  0 0 0 1.7 -.5"/></filter>
       <clipPath id="bwv"><path d="M0 70 C140 10 260 20 400 60 C560 110 680 60 820 30 C960 0 1060 20 1160 70 L1160 520 C1050 470 940 500 800 530 C650 560 520 520 380 500 C240 480 120 520 0 540 Z"/></clipPath>
       <pattern id="gl" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 4.5 Q2.25 0 4.5 4.5 T9 4.5" stroke="#6f7a62" stroke-width=".9" fill="none"/></pattern>
       <pattern id="ln" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5 H5" stroke="#555e4c" stroke-width="1"/></pattern>
@@ -365,7 +366,7 @@
       <g fill="#fff" stroke="#4c5642" stroke-width="4"><circle cx="98" cy="118" r="42"/><circle cx="1066" cy="118" r="42"/><circle cx="98" cy="446" r="42"/><circle cx="1066" cy="446" r="42"/></g>
       <g font-family="Playfair Display,serif" font-weight="800" font-size="52" fill="#3f4838" text-anchor="middle"><text x="98" y="136">1</text><text x="1066" y="136">1</text><text x="98" y="464">1</text><text x="1066" y="464">1</text></g>
       <rect width="1160" height="560" fill="url(#gl)" opacity=".18"/>
-      <rect width="1160" height="560" filter="url(#bnz)" opacity=".5"/>
+      <rect width="1160" height="560" filter="url(#bnz)" opacity="1"/>
     </g>
   </svg>
   <div class="t" id="eT"><span class="l1"><span class="tt1">turn </span><span class="tt2">that</span></span><span class="l2">attention.</span></div>
@@ -407,14 +408,14 @@ A.cam({ scale: [[0, 1.06], [1900, 1, 'out']] }, { origin: '540px 960px' });
 A.anim('#hel', {
   y: [[0, 1010], [100, 925], [117, 863], [150, 807], [183, 737], [200, 695], [233, 610], [267, 525], [300, 444], [333, 376], [367, 321], [400, 275], [433, 239], [467, 206], [500, 179], [533, 158], [567, 140], [600, 128], [700, 94], [800, 68], [900, 50], [1000, 36], [1200, 18], [1400, 6], [1600, 2], [1900, 0]],
   scale: [[0, 2.3], [117, 2.1], [200, 1.95], [333, 1.76], [367, 1.67], [400, 1.58], [433, 1.52], [467, 1.47], [500, 1.42], [533, 1.39], [567, 1.36], [600, 1.335], [700, 1.24], [800, 1.19], [900, 1.14], [1000, 1.10], [1200, 1.04], [1400, 1.03], [1600, 1.01], [1900, 1.0]],
-  blur: [[0, 15], [300, 12], [400, 9], [500, 5], [600, 3], [650, 2.2], [660, 0]],
+  blur: [[0, 15], [300, 12], [400, 7], [450, 5.2], [500, 3.4], [550, 2.6], [600, 2.4], [650, 2.3], [660, 0]],
   opacity: [[0, 0], [30, 1]]
 }, { origin: '50% 0%' });
 // headline: from the right with motion blur, settles by scale (m: head_w -> scale = w/426)
 A.anim('#head', {
   x: [[200, 760], [335, 0, 'outCubic']],
   scale: [[200, 1.62], [333, 1.55], [450, 1.43], [567, 1.28], [683, 1.18], [800, 1.115], [917, 1.068], [1033, 1.035], [1150, 1.02], [1267, 1.0], [1380, .99], [1900, .97]],
-  opacity: [[0, 0], [200, 1, 'step']],
+  opacity: [[0, 0], [200, 1, 'step']], blur: [[200, 9], [333, 5], [450, 2.5], [600, 1.2], [800, .4], [1000, 0]],
   y: [[200, 200], [333, 150], [350, 142], [400, 109], [500, 66], [600, 43], [700, 29], [800, 18], [1000, 8], [1300, 0], [1900, -6]]
 }, { autoMB: { k: .55, axis: 'x', max: 70 }, origin: '50% 50%' });
 // red bar: right edge / left edge sampled from dd9_redbar_x1 / x0 (m); clipR = hidden share of the 725 px bar
@@ -490,20 +491,21 @@ const E = reel.scene('#E', { start: 8133, end: 10450 });
 // bill: rack-focus out (150..280) and back in (1350..1420); position/scale from the seal track (m)
 E.anim('#bill', {
   scale: [[0, 1.5], [200, 1.3], [400, 1.25], [1200, 1.25], [1267, 1.25], [1400, 1.12], [1550, 1.0], [1700, .96], [1933, .96]],
-  y: [[0, 120], [200, 40], [400, 18], [800, 0], [1007, 2], [1107, 12], [1207, 36], [1267, 70], [1317, 130], [1367, 220], [1417, 290], [1467, 320], [1567, 350], [1667, 358], [1933, 362]],
+  y: [[0, 120], [200, 40], [400, 18], [800, 0], [1007, 2], [1107, 12], [1207, 24], [1267, 44], [1317, 82], [1367, 134], [1417, 186], [1467, 214], [1567, 234], [1667, 240], [1933, 242]],
   x: [[0, 10], [1933, -40]],
-  blur: [[0, 0], [60, 0], [150, 9], [280, 13, 'outQuad'], [1330, 13], [1390, 0, 'outQuad']]
+  blur: [[0, 1.9], [60, 1.9], [150, 9], [280, 13, 'outQuad'], [1330, 13], [1390, 0, 'outQuad']]
 });
 const eT = '#eT';
-E.anim('#eT .l1', { x: [[70, -330], [270, -150], [500, 0, 'outCubic']], y: [[70, 330], [270, 216], [500, 0, 'outCubic']], opacity: [[0, 0], [70, 1, 'step']], blur: [[70, 10], [400, 0, 'linear']] }, { autoMB: { k: .4, axis: 'xy', max: 60 } });
+E.anim('#eT .l1', { x: [[70, -330], [270, -150], [500, 0, 'outCubic']], y: [[70, 330], [280, 203], [367, 147], [433, 108], [514, 45], [547, 36.5], [580, 26], [614, 18], [647, 11.3], [680, 6.7], [714, 3.6], [747, 2], [780, .7], [820, 0]], opacity: [[0, 0], [70, 1, 'step']], blur: [[70, 10], [400, 0, 'linear']] }, { autoMB: { k: .4, axis: 'xy', max: 60 } });
 E.anim('#eT .tt2', { color: [[250, '#6d6a66'], [450, '#f6ebdc']] });
-E.anim('#eT .l2', { opacity: [[320, 0], [420, 1]], x: [[320, -80], [500, 0, 'outQuart']], blur: [[320, 8], [480, 0]] });
-E.anim('#eT', { scale: [[0, 1.9], [70, 1.9], [270, 1.4], [514, 1.208], [547, 1.168], [580, 1.121], [614, 1.084], [647, 1.053], [680, 1.031], [714, 1.016], [747, 1.009], [780, 1.003], [800, 1.0], [1000, .99], [1167, .978], [1233, .955], [1300, .91], [1333, .88], [1367, .85], [1400, .8], [1470, .74], [1600, .66], [1700, .62], [1933, .6]],
-  y: [[514, 78], [547, 65], [580, 50], [614, 38], [647, 28], [680, 19], [714, 12], [747, 8], [780, 6], [833, 0], [1067, 2], [1167, 13], [1233, 28], [1300, 54], [1333, 74], [1450, 140], [1700, 180], [1933, 190]],
+E.anim('#eT .l2', { opacity: [[490, 0], [514, 1, 'step']], y: [[514, 111], [547, 90], [580, 64.4], [614, 44.8], [647, 28], [680, 16.6], [714, 8.9], [747, 5], [780, 1.7], [820, 0]], blur: [[514, 4], [614, 0]] });
+E.anim('#eT', { scale: [[0, 1.9], [70, 1.9], [270, 1.45], [350, 1.1], [430, 1.06], [514, 1.05], [547, 1.046], [580, 1.036], [614, 1.028], [647, 1.023], [680, 1.016], [714, 1.012], [747, 1.008], [780, 1.004], [820, 1.0], [1000, .99], [1167, .978], [1233, .955], [1300, .91], [1333, .88], [1367, .85], [1400, .8], [1470, .74], [1600, .66], [1700, .62], [1933, .6]],
+  y: [[820, 0], [1067, 2], [1167, 13], [1233, 28], [1300, 54], [1333, 74], [1450, 140], [1700, 180], [1933, 190]],
   opacity: [[1300, 1], [1470, .6]], blur: [[1300, 0], [1470, 10]] }, { origin: '0% 50%' });
+E.anim('#eCred', { opacity: [[1300, 0], [1500, .75]] });
 E.anim('#eFoot', { opacity: [[1400, 0], [1700, .5]] });
 E.anim('#eInto', { opacity: [[1487, 0], [1520, 1, 'step']], blur: [[1487, 14], [1607, 3, 'linear'], [1700, 3]], scale: [[1487, 1.1], [1607, 1, 'outCubic']] });
-E.anim('#eAct', { opacity: [[1620, 0], [1650, 1, 'step']], blur: [[1620, 14], [1740, 3, 'linear']], scale: [[1620, 1.1], [1740, 1, 'outCubic']], color: [[1620, '#6a0e1a'], [1690, '#6a0e1a'], [1760, '#c4162b']] });
+E.anim('#eAct', { opacity: [[1620, 0], [1650, .55], [1700, .62], [1730, 1]], blur: [[1620, 14], [1740, 3, 'linear']], scale: [[1620, 1.1], [1740, 1, 'outCubic']] });
 
 /* ---------------------------------------------------------------- F 10067–14283 */
 const F = reel.scene('#F', { start: 10067, end: 14283 });
@@ -511,15 +513,15 @@ F.cam({
   scale: [[0, 1.26], [633, 1.264], [933, 1.264], [1433, 1.253], [1933, 1.242], [2133, 1.231], [2233, 1.209], [2283, 1.192], [2333, 1.137], [2383, 1.055], [2433, 1.04], [2483, 1.033], [2533, 1.022], [2633, 1.016], [2833, 1.011], [3433, 1.005], [4216, 1.0]]
 }, { origin: '520px 950px' });
 const KT1 = [333, 433, 633, 833];            // Because the right message
-const KT2 = [1033, 1333, 1533, 1733];        // doesn't reach everyone it
+const KT2 = [1183, 1383, 1533, 1783];        // doesn't reach everyone it  (appearance times read off the reference frames)
 const KT3 = [2033, 2233];                    // reaches the
-const kopt = (a, last) => ({ from: '#b7ad9f', to: '#111', dur: a.map((t, i) => (a[i + 1] || last) - t), fade: 70, blur: 3 });
+const kopt = (a, dur) => ({ from: '#b7ad9f', to: '#111', dur, fade: 70, blur: 3 });
 F.anim('#fq', { opacity: [[0, 0], [313, 0], [383, 1]] });
-F.karaoke('#s1', KT1, kopt(KT1, 1033));
-F.karaoke('#s2', KT2, kopt(KT2, 2033));
-F.karaoke('#s3', KT3, kopt(KT3, 2533));
+F.karaoke('#s1', KT1, kopt(KT1, [500, 500, 500, 650]));
+F.karaoke('#s2', KT2, kopt(KT2, [940, 1060, 1150, 940]));   // words stay grey until the marker / next line (l<60 crossing at 11.9 / 12.03 / 12.23 s)
+F.karaoke('#s3', KT3, kopt(KT3, [700, 700]));
 F.marker('#dr', { at: 1940, dur: 226, ease: 'out', color: '#000', mode: 'invert' });
-const BK = { clipR: [[1940, 100], [1966, 14], [2066, 12], [2166, 0]] };
+const BK = { clipR: [[1900, 100], [1933, 87], [2033, 60], [2133, 28], [2233, 17], [2333, 0]] };
 F.anim('#dr .mx-mk-bar', BK); F.anim('#dr .mx-mk-inv', BK);   // frame-stepped sweep sampled from invbar_head (m)
 F.typeChars('#ro', { at: 2450, per: 42, dur: 110, fromBlur: 2, fromY: 0 });
 F.anim('#poster', { opacity: [[0, 0], [313, 0], [383, 1]] });
