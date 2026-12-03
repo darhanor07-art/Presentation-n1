@@ -223,3 +223,5 @@ html.mx, html.mx body { background: #171716; }
 .vx-hand.chip { background: var(--paper); padding: 2px 18px 4px; box-shadow: var(--shadow); }
 .vx-qtext { top: 0; bottom: 0; display: flex; align-items: center; }
 .vx-phys.na em { font-size: 60px; line-height: 1; }
+
+.vx-chipbg { position: absolute; z-index: -1; background: var(--paper); border-radius: 18px; box-shadow: var(--shadow); }

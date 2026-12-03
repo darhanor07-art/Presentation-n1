@@ -26,6 +26,7 @@
   var ADV = .52;                       // model advance of one character of a number: Roboto Condensed 700 digits are .505 em wide
   var LAZY = !CAP;                     // collage images get their src when their slide is about to be shown (capture loads everything)
   var NOV = { 'paper-desk': 1, 'paper-sheet': 1 };   // no baked variants (tools/bake_variants.py writes assets/img/v/<name>-sh|bl.webp)
+  var ASP = { pencil: 1416 / 169, ruler: 1400 / 215, paperclip: 436 / 1195, 'sticky-blank': 959 / 969 };   // natural w/h of collage props (layout before the lazy src arrives)
   var MAXLAY = 14;                     // collage budget: under + front pieces per slide
 
   /* ------------------------------------------------------------------ utils */
@@ -186,8 +187,11 @@
     opt = opt || {};
     var box = mk('vx-ans', parent, 'left:' + f1(cx) + 'px;top:' + f1(top) + 'px;font-size:' + f1(fs) + 'px'), sp = mk('vx-hand num', box, '', esc(text), 'span');
     var sv = svgBox(box, '', '0 0 10 10'), path = mkS('path', { d: '', 'class': 'vx-ell' }, sv); d = d || 0;
+    var chip = opt.chip ? mk('vx-chipbg', box, 'visibility:hidden') : null;   // paper chip under an answer that sits on the collage
+    if (chip) { box.insertBefore(chip, box.firstChild); this.show(chip, k, d); }
     this.late.push(function () {
       ellFit(sp, sv, path, seed);
+      if (chip) { var cw0 = parseFloat(sv.style.width) - 8, ch0 = parseFloat(sv.style.height) - 8, w0 = sp.offsetWidth, h0 = sp.offsetHeight; chip.style.cssText += ';left:' + f1((w0 - cw0) / 2) + 'px;top:' + f1((h0 - ch0) / 2) + 'px;width:' + f1(cw0) + 'px;height:' + f1(ch0) + 'px'; }
       if (parent.classList && parent.classList.contains('vx-card') && parent.offsetWidth) {   // an answer under the last column must not stick out of the card
         var rx = parseFloat(sv.style.width) / 2 - 8, lo = rx + 22, hi = parent.offsetWidth - rx - 26; box.style.left = f1(clamp(cx, lo, Math.max(lo, hi))) + 'px';
       }
@@ -600,7 +604,7 @@
       if (txt) { var el = mk('vx-hand note chip hnum', X.g, 'left:1060px;top:' + (130 + lab * 100) + 'px;font-size:54px', esc(txt)); X.write(el, ab, i * 300 + 300, 500); lab++; }
       X.dur(ab, i * 300 + 900);
     });
-    if (sp.ans) X.answer(X.g, sp.ans.t, 1580, y0 + 5 * sty - 62, 100, sp.ans.beat || 2, 0, 71);
+    if (sp.ans) X.answer(X.g, sp.ans.t, 1580, y0 + 5 * sty - 62, 100, sp.ans.beat || 2, 0, 71, { chip: true });
     if (sp.rule) {
       var rb = sp.rule.beat || 3, rt = sp.rule.t || sp.rule, k2 = rt.indexOf(' — ');
       if (k2 > 0) rt = rt.slice(0, k2) + '\n' + rt.slice(k2 + 1);
@@ -623,7 +627,10 @@
     var last = mk('vx-ans', card, 'left:900px;top:' + (yy + 3 * 150 + 18) + 'px;font-size:72px;visibility:hidden');
     var hw = mk('vx-hand num', last, '', esc(sp.ans), 'span');
     var svg = svgBox(last, '', '0 0 10 10'), path = mkS('path', { 'class': 'vx-ell' }, svg);
-    X.late.push(function () { ellFit(hw, svg, path, 21); var rx = parseFloat(svg.style.width) / 2 - 8; last.style.left = Math.max(900, 470 + 1.06 * rx) + 'px'; });   // the stroke starts right of the row label and its '?'
+    X.late.push(function () {
+      var rx, fz = 72, cwd = card.offsetWidth || 1600;
+      do { last.style.fontSize = fz + 'px'; ellFit(hw, svg, path, 21); rx = parseFloat(svg.style.width) / 2 - 8; fz -= 4; } while (fz >= 40 && 470 + 2.12 * rx > cwd - 24);
+      last.style.left = Math.max(900, 470 + 1.06 * rx) + 'px'; });   // the stroke starts right of the row label and its '?'
     X.write(hw, 1, 0, 800); X.draw(path, 1, 760, 800); X.dur(1, 1900);
     last.style.visibility = 'visible';
     X.plate(sp.rule, 'left:760px;top:' + (yy + 3 * 150 + 120) + 'px;font-size:60px;transform:rotate(-1.3deg)', 2, 0, null, card);
@@ -855,7 +862,9 @@
     var e = mk('vx-lay ' + layerName, parent, 'left:' + f1(left) + 'px;top:' + f1(top) + 'px;width:' + f1(wl) + 'px;transform:translate(-50%,-50%) rotate(' + f1(rot) + 'deg);' + (o.op != null ? 'opacity:' + o.op + ';' : ''));
     // no CSS filters: shadow / blur come from baked variants (under -> 'sh', front or o.blur -> 'bl')
     var kind = layerName === 'under' ? 'sh' : (layerName === 'front' || o.blur) ? 'bl' : '';
-    mkImg(e, src, kind, LAZY && !o.eager && layerName !== 'main', function () { e.style.display = 'none'; });
+    var im = mkImg(e, src, kind, LAZY && !o.eager && layerName !== 'main', function () { e.style.display = 'none'; });
+    var nm = String(src).replace(/\.webp$/, ''); if (ASP[nm]) im.style.aspectRatio = String(ASP[nm]);
+    if (o.auto) e.setAttribute('data-auto', '1');
     if (cover) e.setAttribute('data-cover', '1');
     return e;
   }
@@ -999,8 +1008,8 @@
           mkLayEl(x.gu, 'under', POOL[Math.floor(r() * POOL.length)], .6 * cx + (r() - .5) * 1500, .6 * cy + (r() - .5) * 1000, 1700 + r() * 800, (r() - .5) * 36, { op: f1(.6 + r() * .2) }, false);
         }
         var ff = .4 + r() * .2, fx0 = lerp(A.x, Bc.x, ff), fy0 = lerp(A.y, Bc.y, ff);
-        mkLayEl(x.gf, 'front', FRONTS[Math.floor(r() * 2)], 1.8 * fx0 + (r() - .5) * 500, 1.8 * fy0 + (r() - .5) * 500, 1000 + r() * 400, (r() - .5) * 50, { blur: 8 }, true);
-        for (k = 0; k < 2; k++) { var fp = .44 + r() * .12; mkLayEl(x.gp, 'props', PROPS[Math.floor(r() * 2)], 1.2 * lerp(A.x, Bc.x, fp) + (r() - .5) * 500, 1.2 * lerp(A.y, Bc.y, fp) + (r() - .5) * 400, 160 + r() * 120, (r() - .5) * 90, {}, true); }
+        mkLayEl(x.gf, 'front', FRONTS[Math.floor(r() * 2)], 1.8 * fx0 + (r() - .5) * 500, 1.8 * fy0 + (r() - .5) * 500, 1000 + r() * 400, (r() - .5) * 50, { blur: 8, auto: 1 }, true);
+        for (k = 0; k < 2; k++) { var fp = .44 + r() * .12; mkLayEl(x.gp, 'props', PROPS[Math.floor(r() * 2)], 1.2 * lerp(A.x, Bc.x, fp) + (r() - .5) * 500, 1.2 * lerp(A.y, Bc.y, fp) + (r() - .5) * 400, 160 + r() * 120, (r() - .5) * 90, { auto: 1 }, true); }
       }
       // one prop at a frame corner of the rest frame
       if (!sp.noProps) {
@@ -1201,6 +1210,22 @@
           rects.forEach(function (r) { if (!(pr.left > r.right + 40 || pr.right < r.left - 40 || pr.top > r.bottom + 40 || pr.bottom < r.top - 40)) ok = false; });
         }
         if (!ok) x.edge.el.style.display = 'none';
+      });
+      slides.forEach(function (sp, i) {   // collage front / prop pieces never overlap a card, plate, option or text (rest and final camera)
+        var x = sp.X, pcs = [].slice.call(x.gp.querySelectorAll('[data-auto]')).concat([].slice.call(x.gf.querySelectorAll('[data-auto]')));
+        if (!pcs.length) return;
+        var Bf = [0]; for (var k = 1; k <= Math.max(x.nb, 1); k++) Bf[k] = -5e5;
+        [firstCam(sp), endCam(sp)].forEach(function (cam) {
+          drawSlide(i, 1e6, Bf, null, true, 0, 0, 0); setCam(cam);
+          var rects = [], rg = document.createRange(), wk = document.createTreeWalker(x.g, NodeFilter.SHOW_TEXT);
+          for (var n; (n = wk.nextNode());) { if (!n.nodeValue.trim()) continue; rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if (r.width > 1) rects.push(r); }
+          x.g.querySelectorAll('.vx-card, .vx-plate, .vx-opt, .vx-ask, .vx-tile, .vx-sticky, .vx-sticker, .vx-clip, .vx-stamp').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width > 1) rects.push(r); });
+          pcs.forEach(function (e) {
+            if (e.style.display === 'none') return;
+            var pr = (e.querySelector('img') || e).getBoundingClientRect();
+            rects.forEach(function (r) { if (!(pr.left > r.right + 16 || pr.right < r.left - 16 || pr.top > r.bottom + 16 || pr.bottom < r.top - 16)) e.style.display = 'none'; });
+          });
+        });
       });
       vis = '';
     }

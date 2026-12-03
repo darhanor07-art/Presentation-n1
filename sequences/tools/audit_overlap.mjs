@@ -34,11 +34,12 @@ function pageAudit(i, isFinal) {
     texts.push({ t, el, r, key: /[0-9?=≈]|^[A-D]\)|\([A-D]\)/.test(t) });
   }
   const covers = [];
-  [X.g, X.gp, X.gf].forEach(g => g.querySelectorAll('[data-cover]').forEach(el => { if (vis(el)) { const r = el.getBoundingClientRect(); if (r.width > 4) covers.push({ el, r }); } }));
+  [X.g, X.gp, X.gf].forEach(g => g.querySelectorAll('[data-cover]').forEach(el => { if (vis(el)) { let r = el.getBoundingClientRect(); const im = el.querySelector('img.bl, img.sh'); if (im) { const q = im.getBoundingClientRect(); r = { left: Math.min(r.left, q.left), top: Math.min(r.top, q.top), right: Math.max(r.right, q.right), bottom: Math.max(r.bottom, q.bottom), width: 0, height: 0 }; r.width = r.right - r.left; r.height = r.bottom - r.top; } if (r.width > 4) covers.push({ el, r }); } }));   // blurred / shadowed variants are drawn scaled beyond their element box: use the img rect
   const cam = D.camNow, vis0 = 0, c0 = sp.shots[0], rest = cam && Math.abs(cam.x - c0.x) < .5 && Math.abs(cam.y - c0.y) < .5 && Math.abs(cam.w - c0.w) < .5 && Math.abs((cam.r || 0) - (c0.r || 0)) < .05;
   const hit = (p, q, sx, sy) => { const px = p.width * sx, py = p.height * sy, qx = q.width * sx, qy = q.height * sy; return !(p.left + px > q.right - qx || q.left + qx > p.right - px || p.top + py > q.bottom - qy || q.top + qy > p.bottom - py); };
   const out = [];
   texts.forEach((T, k) => {
+    if (!T.el.closest('svg')) covers.forEach(K => { if (!T.key && !/vx-plate|vx-opt|vx-ask|vx-card/.test(T.el.className + ' ' + (T.el.closest('.vx-plate,.vx-opt,.vx-ask,.vx-card') || {}).className)) return; if (K.el.contains(T.el) || T.el.contains(K.el)) return; if (!T.key && hit(T.r, K.r, .06, .12)) out.push({ kind: 'cover', text: T.t.slice(0, 40), other: (K.el.className || K.el.tagName).toString().slice(0, 30) }); });
     if (!T.key) return;
     if ((rest || isFinal) && (T.r.left < MARGIN || T.r.top < MARGIN || T.r.right > 1920 - MARGIN || T.r.bottom > 1080 - MARGIN)) out.push({ kind: 'frame', text: T.t.slice(0, 40) });
     { const card = T.el.closest('.vx-card, .vx-tile'); if (card) { const cr = card.getBoundingClientRect(); if (T.r.left < cr.left - 12 || T.r.right > cr.right + 12) out.push({ kind: 'clipped', text: T.t.slice(0, 40), other: 'outside own card' }); }
