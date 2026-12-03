@@ -43,6 +43,7 @@
   function ss(el, k, v) { var c = el._c || (el._c = {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } }
   function st(el, v) { if (el._t !== v) { el._t = v; el.textContent = v; } }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function nl(t) { return esc(t).replace(/&lt;br\s*\/?>|\n/g, '<br>'); }
   var rnd = function (seed) { return MX.rand(seed); };
 
   /* torn newsprint edge: polygon in px */
@@ -159,7 +160,7 @@
     o = o || {};
     var e = mk('vx-photo' + (o.bare ? ' bare' : ''), this.g, 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + (rot || 0) + 'deg)');
     var im = mk('', e, '', null, 'img'); im.src = IMG + src; im.alt = ''; im.onerror = function () { e.classList.add('miss'); };
-    e.setAttribute('data-cover', '1');
+    if (!o.bare) e.setAttribute('data-cover', '1');
     if (!o.still) { var r0 = rot || 0; this.on(function (c) { var p = c.p(0, 550, 'outQuart'); ss(e, 'transform', 'rotate(' + f1(r0 + 12 * (1 - p)) + 'deg)'); }); }
     if (!o.bare) { mk('vx-tape', e, 'left:-34px;top:-14px;transform:rotate(-38deg)'); mk('vx-tape', e, 'right:-40px;bottom:-10px;transform:rotate(-34deg)'); }
     return e;
@@ -175,52 +176,81 @@
   };
 
   /* ------------------------------------------------------------------ row layouts */
-  function splitSeq(s) { return typeof s === 'string' ? s.split(/,\s*/) : s; }
+  function splitSeq(s) { return typeof s === 'string' ? s.split(/,\s+/) : s; }
 
   /* generic card: rows of numbers (+ arcs / tags / markers / answers / rule plates); also tables & double rows */
   function buildRows(X, sp) {
     var rows = sp.rows.map(function (r) { return Object.assign({ pre: '', arcBeat: 1, ansBeat: 2 }, r, { seq: splitSeq(r.seq) }); });
     var table = !!sp.table, L = sp.padL || 150, R = sp.padR || 100, cw = sp.w || 1500, maxC = 0;
-    rows.forEach(function (r) {
-      var n = r.pre ? r.pre.length + 1 : 0; r.seq.forEach(function (s, i) { n += s.length + (i < r.seq.length - 1 ? 2 : 0); });
-      r.chars = n; maxC = Math.max(maxC, n);
-    });
+    var GAP = 2;
+    function calc(g) {
+      maxC = 0;
+      rows.forEach(function (r) {
+        var n = r.pre ? r.pre.length + 1 : 0; r.seq.forEach(function (s, i) { n += s.length + (i < r.seq.length - 1 ? g : 0); });
+        r.chars = n; maxC = Math.max(maxC, n);
+      });
+    }
+    calc(GAP);
     var cols = table ? rows[0].seq.length : 0, fsM = sp.fsMax || 118;
     if (!sp.w && !table) cw = clamp(Math.round(maxC * .6 * fsM + L + R + 40), 900, 1500);
-    var avail = cw - L - R;
-    var fs = table ? clamp(sp.fs || 84, 36, 110) : clamp(Math.floor(avail / (maxC * .6)), 36, fsM);
+    var avail = cw - L - R, minFs = (!sp.fsMax || sp.fsMax >= 56) && !table ? 56 : 36;
+    if (!table && minFs === 56 && Math.floor(avail / (maxC * .6)) < 56) {   // never below 56 px: tighten spacing, then widen the card
+      GAP = 1.5; calc(GAP);
+      if (Math.floor(avail / (maxC * .6)) < 56) { GAP = 1.25; calc(GAP); }
+      if (Math.floor(avail / (maxC * .6)) < 56) { cw = Math.min(1840, Math.ceil(maxC * .6 * 56 + L + R + 10)); avail = cw - L - R; }
+    }
+    var fs = table ? clamp(sp.fs || 84, 36, 110) : clamp(Math.floor(avail / (maxC * .6)), minFs, fsM);
     var colW = table ? (sp.colW || fs * 2.3) : 0;
     var cy = sp.padT || 88, any = false, tx0 = table ? (sp.tl != null ? L + sp.tl : L + (avail - cols * colW) / 2) : 0;
     rows.forEach(function (r) {
       r.hasArcs = !!(r.arcs || r.tags); r.arcZ = r.hasArcs ? Math.round(fs * (rows.length > 1 || table ? 1.32 : 1.05)) : Math.round(sp.rowGap == null ? fs * .35 : sp.rowGap);
       r.hasAns = !!(r.ans || (r.rule && rows.length > 1));
-      r.ansZ = r.hasAns ? Math.round(fs * 1.72) : 0;
+      r.ansZ = r.hasAns ? Math.round(fs * 1.72) : (r.f ? Math.round(fs * .72) : 0);
       r.y = cy + r.arcZ; cy += r.arcZ + fs + r.ansZ + (table ? Math.round(fs * .25) : 6);
     });
     var cardAns = sp.ans, cardRule = sp.rule;
     if (cardAns) cy += Math.round(fs * 1.72);
+    if (cardRule && !cardAns && rows.length > 1 && !rows[rows.length - 1].hasAns) cy += Math.round(fs * .75);
+    var annoL = !table && sp.annos ? sp.annos : [], afs = 0, aLH = 0, annoY = cy;
+    if (annoL.length) {
+      var amx = 0; annoL.forEach(function (a) { amx = Math.max(amx, a.t.length); });
+      afs = Math.min(Math.round(fs * .8), Math.floor((cw - L - 40) / (amx * .44))); aLH = Math.round(afs * 1.12); cy += annoL.length * aLH + 6 + (cardRule && rows.length > 1 ? 14 : 0);
+    }
+    var askH = 0;
+    if (sp.ask) askH = Math.ceil(sp.ask.length * 20.5 / (cw - 80)) * 52 + 40;
     var ch = cy + (rows.length === 1 && (rows[0].rule || cardRule) ? 62 : 34) + (sp.padB || 0);
     var cx0 = sp.x != null ? sp.x : (W - cw) / 2 + (sp.dx || 0), cy0 = sp.y != null ? sp.y : (H - ch) / 2 + (sp.dy || 0);
+    if ((sp.ask || sp.opts) && sp.y == null) cy0 = Math.max(sp.ask ? 36 + askH + 44 : 70, Math.min(cy0, H - (sp.opts ? (cardRule ? 200 : 130) : 30) - ch));
     var card = X.card(cx0, cy0, cw, ch, sp.rot == null ? -1 : sp.rot, sp.cls || '');
     X.mainCard = card; X.pin = { x: cx0 + cw / 2, y: cy0 + 14 };
     if (sp.id) mk('vx-id', card, '', esc(sp.id));
     if (sp.tab) mk('vx-tab', card, '', esc(sp.tab));
+    function addEll(e, idx) {
+      var tops = idx.map(function (k) { return rows[k].y; }), x1 = 1e9, x2 = -1e9;
+      idx.forEach(function (k) { [].concat(e.i).forEach(function (ci) { var c = rows[k].cell[ci]; if (c) { x1 = Math.min(x1, c.cx - c.w / 2); x2 = Math.max(x2, c.cx + c.w / 2); } }); });
+      var top = Math.min.apply(null, tops), bot = Math.max.apply(null, tops) + fs;
+      var sv = svgBox(card, '', '0 0 ' + cw + ' ' + ch), pth = mkS('path', { d: ellipsePath((x1 + x2) / 2, (top + bot) / 2, (x2 - x1) / 2 + fs * .55, (bot - top) / 2 + fs * .42, 60 + idx[0]), 'class': 'vx-ell' }, sv);
+      X.draw(pth, e.beat || 3, 0, 900); X.dur(e.beat || 3, 1300);
+    }
     // cells
     var allQ = [];
     rows.forEach(function (r, ri) {
       var xs = L + (avail - maxC * .6 * fs) / 2, x0 = table ? 0 : xs + (r.pre ? (r.pre.length + 1) * .6 * fs : 0), cur = x0;
-      if (r.pre && !table) mk('vx-num pre', card, 'left:' + f1(xs) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', esc(r.pre));
-      r.cell = [];
+      r.els = [];
+      var mkc = function (a, b, c, d) { var e = mk(a, b, c, d); r.els.push(e); return e; };
+      if (r.f) mkc('vx-hand note f', card, 'left:' + f1(xs) + 'px;top:' + f1(r.y + fs * 1.02) + 'px;font-size:' + f1(fs * .5) + 'px', esc(r.f));
+      if (r.pre && !table) mkc('vx-num pre', card, 'left:' + f1(xs) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', esc(r.pre));
+      r.cell = []; r.arcMid = [];
       r.seq.forEach(function (s, i) {
         var w = s.length * .6 * fs, ccx;
         if (table) { ccx = tx0 + (i + .5) * colW; }
-        else { ccx = cur + w / 2; cur += (s.length + 2) * .6 * fs; }
+        else { ccx = cur + w / 2; cur += (s.length + GAP) * .6 * fs; }
         r.cell.push({ cx: ccx, w: w });
         var q = s === '?', last = i === r.seq.length - 1;
-        mk('vx-num' + (q ? ' q' : ''), card, 'left:' + f1(ccx - w / 2) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', esc(s) + (table || last || q ? '' : ','));
-        if (q && !table && !last) mk('vx-num', card, 'left:' + f1(ccx + w / 2 + fs * .3) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', ',');
+        mkc('vx-num' + (q ? ' q' : ''), card, 'left:' + f1(ccx - w / 2) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', esc(s) + (table || last || q ? '' : ','));
+        if (q && !table && !last) mkc('vx-num', card, 'left:' + f1(ccx + w / 2 + fs * .3) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', ',');
         if (q) {
-          r.qi = i; var qb = mk('vx-qbox', card, 'left:' + f1(ccx - w / 2 - fs * .22) + 'px;top:' + f1(r.y + fs * .02) + 'px;width:' + f1(w + fs * .44) + 'px;height:' + f1(fs * .98) + 'px;transform:rotate(' + ((r.qi % 2 ? 1 : -1) * 1.4) + 'deg)');
+          r.qi = i; var qb = mkc('vx-qbox', card, 'left:' + f1(ccx - w / 2 - fs * .22) + 'px;top:' + f1(r.y + fs * .02) + 'px;width:' + f1(w + fs * .44) + 'px;height:' + f1(fs * .98) + 'px;transform:rotate(' + ((r.qi % 2 ? 1 : -1) * 1.4) + 'deg)');
         }
       });
       if (r.qi == null) r.qi = r.seq.length - 1;
@@ -230,7 +260,7 @@
         r.arcs.forEach(function (a, i) {
           if (i >= r.cell.length - 1) return;
           var lab = typeof a === 'string' ? a : a.t, bk = typeof a === 'string' ? r.arcBeat : (a.beat || r.arcBeat);
-          var x1 = r.cell[i].cx + r.cell[i].w * .25, x2 = r.cell[i + 1].cx - r.cell[i + 1].w * .3, mx = (x1 + x2) / 2, lf = lift * (.92 + rnd(ri * 50 + i + 3)() * .2);
+          var x1 = r.cell[i].cx + r.cell[i].w * .25, x2 = r.cell[i + 1].cx - r.cell[i + 1].w * .3, mx = (x1 + x2) / 2; r.arcMid[i] = mx; var lf = lift * (.92 + rnd(ri * 50 + i + 3)() * .2);
           var ex = x2, ey = yTop, tx = x2 - mx, ty = ey - (yTop - 2 * lf), ang = Math.atan2(ty, tx), hl = fs * .2;
           var d = 'M' + f1(x1) + ',' + f1(yTop) + ' Q' + f1(mx) + ',' + f1(yTop - 2 * lf) + ' ' + f1(ex) + ',' + f1(ey) +
             ' M' + f1(ex - Math.cos(ang - .5) * hl) + ',' + f1(ey - Math.sin(ang - .5) * hl) + ' L' + f1(ex) + ',' + f1(ey) + ' L' + f1(ex - Math.cos(ang + .5) * hl) + ',' + f1(ey - Math.sin(ang + .5) * hl);
@@ -243,6 +273,15 @@
           X.dur(bk, order * 120 + 700);
         });
       }
+      if (r.arcs && r.arcs2) {   // second differences between neighbouring arc midpoints
+        r.arcs2.forEach(function (lab, i) {
+          if (i >= r.arcMid.length - 1) return;
+          var bk = r.arcs2Beat || r.arcBeat, xm = (r.arcMid[i] + r.arcMid[i + 1]) / 2;
+          var tl = mk('vx-lab s2', card, 'left:' + f1(xm) + 'px;top:' + f1(r.y - fs * .5) + 'px;font-size:' + f1(fs * .5) + 'px', esc(lab));
+          X.show(tl, bk, i * 120 + 450); X.dur(bk, i * 120 + 1000);
+        });
+      }
+      if (r.ellipse) addEll(r.ellipse, [ri]);
       if (r.tags) {
         var yy = r.y - fs * .62;
         r.tags.forEach(function (t, i) {
@@ -275,9 +314,16 @@
       var lr = rows[cardAns.row == null ? rows.length - 1 : cardAns.row], ax = cardAns.x === 'center' ? cw / 2 : cardAns.x === 'q' || cardAns.x == null ? lr.cell[lr.qi].cx : cardAns.x;
       X.answer(card, cardAns.t, ax, lr.y + fs * 1.26, fs * 1.0, cardAns.beat || 2, cardAns.delay || 0, 17);
     }
-    if (cardRule) X.plate(cardRule.t || cardRule, 'left:' + (L - 30) + 'px;top:' + f1(ch - 40) + 'px;font-size:44px;transform:rotate(-1.4deg)', cardRule.beat || 2, cardRule.delay != null ? cardRule.delay : 1050, null, card);
+    if (sp.ellipse) addEll(sp.ellipse, sp.ellipse.rows || rows.map(function (r, k) { return k; }));
+    if (cardRule) X.plate(cardRule.t || cardRule, 'left:' + (L - 30) + 'px;top:' + f1(ch - 40) + 'px;font-size:44px;transform:rotate(-1.4deg)', cardRule.beat || sp.ruleBeat || (cardAns && cardAns.beat) || 2, cardRule.delay != null ? cardRule.delay : 1050, null, card);
+    rows.forEach(function (r) { if (r.beat) { r.els.forEach(function (e) { X.show(e, r.beat, 0); }); X.dur(r.beat, 800); } });
+    if (sp.ask) { var ak = mk('vx-ask', X.g, 'left:' + f1(cx0) + 'px;top:36px;width:' + f1(cw) + 'px;transform:rotate(-.4deg)', esc(sp.ask)); }
+    annoL.forEach(function (a, i) {
+      var el = mk('vx-hand note', card, 'left:' + L + 'px;top:' + f1(annoY + i * aLH) + 'px;font-size:' + afs + 'px', esc(a.t));
+      X.write(el, a.beat, 0, 900); X.dur(a.beat, 1300);
+    });
     // annotations to the right of a table
-    (sp.annos || []).forEach(function (a, i) {
+    (table ? sp.annos || [] : []).forEach(function (a, i) {
       var r = rows[a.row], tx = tx0 + cols * colW + 50;
       var el = mk('vx-hand note', card, 'left:' + f1(tx) + 'px;top:' + f1(r.y + fs * .02) + 'px;font-size:' + f1(fs * .8) + 'px', esc(a.t));
       X.write(el, a.beat, 0, 900); X.dur(a.beat, 1300);
@@ -288,8 +334,15 @@
       X.photo(ph.src, ph.x != null ? ph.x : cx0 + cw - 90, ph.y != null ? ph.y : cy0 + 40, ph.w, ph.h, pr, ph.o);
     }
     if (sp.sticky) {   // class question appears on a click (hard cut)
-      var s = sp.sticky, el = mk('vx-sticky', X.g, 'left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.w + 'px;transform:rotate(' + (s.rot || 2) + 'deg)', '<b>' + esc(s.t) + '</b>');
+      var s = sp.sticky, el = mk('vx-sticky', X.g, 'left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.w + 'px;transform:rotate(' + (s.rot || 2) + 'deg)', '<b>' + esc(s.t) + '</b>'); el.setAttribute('data-cover', '1');
       X.show(el, s.beat, 0); X.dur(s.beat, 1400);
+    }
+    if (sp.opts) {
+      var ofs = 46, ow = sp.opts.map(function (t) { return t.length * .6 * ofs + 46; }), tot = ow.reduce(function (a, b) { return a + b; }, 0) + 26 * (ow.length - 1);
+      if (tot > 1840) { ofs = Math.floor(ofs * 1840 / tot); ow = sp.opts.map(function (t) { return t.length * .6 * ofs + 46; }); tot = ow.reduce(function (a, b) { return a + b; }, 0) + 26 * (ow.length - 1); }
+      var ox = clamp(cx0 + (cw - tot) / 2, 30, W - 30 - tot), oy = Math.min(cy0 + ch + 56 + (cardRule ? 46 : 0), H - ofs - 72);
+      if (sp.sticky) { var s0 = sp.sticky; if (s0.x < W / 2) ox = Math.max(ox, s0.x + s0.w + 40); else ox = Math.min(ox, s0.x - 40 - tot); }
+      sp.opts.forEach(function (t, i) { mk('vx-opt', X.g, 'left:' + f1(ox) + 'px;top:' + f1(oy) + 'px;font-size:' + ofs + 'px;transform:rotate(' + ((i % 2 ? 1 : -1) * .6) + 'deg)', esc(t)); ox += ow[i] + 26; });
     }
     if (sp.stampText) X.stamp(sp.stampText.t, sp.stampText.css, sp.stampText.rot || -8, sp.stampText.beat, 0);
     return card;
@@ -301,18 +354,19 @@
 
   TYPES.cover = function (X, sp) {
     X.photo('folder.webp', 110, 330, 780, 600, -3, { bare: true });
-    mk('vx-folder-label', X.g, 'left:250px;top:610px;transform:rotate(-3deg)', 'ДЕЛО № 6');
-    X.newsprint(780, 100, 1000, 270, 1.4, '<div class="h1">ЧИСЛОВАЯ<br>ПОСЛЕДОВАТЕЛЬНОСТЬ</div>', 5, 'big');
+    mk('vx-folder-label', X.g, 'left:250px;top:610px;transform:rotate(-3deg)', 'ДЕЛО № ' + esc(sp.caseNo || '6'));
+    X.newsprint(780, 100, 1000, 270, 1.4, '<div class="h1">' + nl(sp.coverTitle || 'ЧИСЛОВАЯ\nПОСЛЕДОВАТЕЛЬНОСТЬ') + '</div>', 5, 'big');
     X.photo('magnifier.webp', 1450, 500, 380, 380, 6, {});
-    buildRows(X, { rows: [{ seq: '1, 1, 2, 3, 5, 8, ?' }], w: 690, x: 740, y: 540, rot: -2, fsMax: 54, padL: 80, padR: 40, padT: 44 });
-    X.plate('6 класс · Математическая грамотность', 'left:600px;top:900px;font-size:44px;transform:rotate(-1.2deg)', 0, 1700);
+    buildRows(X, { rows: [{ seq: sp.coverSeq || '1, 1, 2, 3, 5, 8, ?' }], w: 690, x: 740, y: 540, rot: -2, fsMax: 54, padL: 80, padR: 40, padT: 44 });
+    X.plate(sp.coverTag || '6 класс · Математическая грамотность', 'left:600px;top:900px;font-size:44px;transform:rotate(-1.2deg)', 0, 1700);
     X.dur(0, 3200);
   };
 
   TYPES.board = function (X, sp) {
+    var cs = sp.cards || ['2, 4, 6, 8, ?', '3, 6, 12, 24, ?', '1, 4, 9, 16, ?', '1, 1, 2, 3, 5, 8, ?'];
     var cards = [
-      { seq: '2, 4, 6, 8, ?', x: 70, y: 110, r: -2 }, { seq: '3, 6, 12, 24, ?', x: 1090, y: 140, r: 1.6 },
-      { seq: '1, 4, 9, 16, ?', x: 110, y: 540, r: 1.8 }, { seq: '1, 1, 2, 3, 5, 8, ?', x: 1050, y: 560, r: -1.4 }];
+      { seq: cs[0], x: 70, y: 110, r: -2 }, { seq: cs[1], x: 1090, y: 140, r: 1.6 },
+      { seq: cs[2], x: 110, y: 540, r: 1.8 }, { seq: cs[3], x: 1050, y: 560, r: -1.4 }];
     var pins = [];
     cards.forEach(function (c, i) {
       var cd = buildRows(X, { rows: [{ seq: c.seq }], w: 760, x: c.x, y: c.y, rot: c.r, fsMax: 70, padL: 80, padR: 60, padT: 52, rowGap: 20, id: 'Улика ' + (i + 1) });
@@ -325,12 +379,12 @@
       X.draw(p, 1, i * 650, 500, 'inOut'); X.dur(1, i * 650 + 700);
     }
     pins.forEach(function (p) { X.pinAt(X.g, p.x, p.y); });
-    X.plate('В каждом ряду спрятано правило', 'left:470px;top:925px;font-size:60px;transform:rotate(-1deg)', 2, 0);
+    X.plate(sp.plate || 'В каждом ряду спрятано правило', 'left:' + (sp.plate ? 440 : 470) + 'px;top:925px;font-size:' + (sp.plate ? 56 : 60) + 'px;transform:rotate(-1deg)', 2, 0);
   };
 
   TYPES.sunflower = function (X, sp) {
     var PW = 1000, px = 70, py = 40;
-    X.photo('sunflower.webp', px, py, PW, PW * 1508 / 1497, 0, { bare: true }).classList.add('sf');
+    X.photo('sunflower.webp', px, py, PW, PW * 1508 / 1497, 0, { bare: true, still: true }).classList.add('sf');
     // spirals (image coords -> group coords)
     var S = global.VOX_SPIRALS, k = PW / 1497, sv = svgBox(X.g, '', '0 0 1920 1080'), sv34 = svgBox(X.g, '', '0 0 1920 1080');
     if (S) {
@@ -344,24 +398,27 @@
     X.on(function (c) { ss(clip, 'visibility', c.lt >= c.B[2] + 850 ? 'hidden' : 'visible'); });
     X.late.push(function () {
       var sp2 = clip.querySelector('.y1202'), tx = clip.querySelector('.vx-clip-tx');
-      X.marker(tx, 'left:' + (sp2.offsetLeft - 8) + 'px;top:' + (sp2.offsetTop + sp2.offsetHeight * .28) + 'px;width:' + (sp2.offsetWidth + 16) + 'px;height:' + sp2.offsetHeight * .62 + 'px', 1, 0, 1200);
+      var mkr = X.marker(tx, 'left:' + (sp2.offsetLeft - 8) + 'px;top:' + (sp2.offsetTop + sp2.offsetHeight * .28) + 'px;width:' + (sp2.offsetWidth + 16) + 'px;height:' + sp2.offsetHeight * .62 + 'px', 1, 0, 1200);
+      X.on(function (c) { ss(mkr, 'display', c.lt >= c.B[2] + 850 ? 'none' : ''); });   // hide the marker together with the clipping
     });
     X.dur(1, 1900);
     // camera shots belong to the slide spec; caption after the cut
     X.plate('34 и 55 спиралей — соседние числа Фибоначчи', 'left:' + (px + PW * .5 - 440) + 'px;top:' + (py + PW * .58 + 300) + 'px;font-size:40px;transform:rotate(-1deg)', 3, 500 + 55 * 35 + 450);
     X.dur(2, 1100 + 34 * 45 + 900); X.dur(3, 500 + 55 * 35 + 450 + 1400);
+    if (sp.ratio) { X.plate(sp.ratio, 'left:540px;top:190px;font-size:42px;transform:rotate(-1deg)', 4, 0); X.dur(4, 2200); }
   };
 
   TYPES.black = function (X, sp) {
     var card = X.card(160, 150, 1600, 780, -.8, 'black');
-    mk('vx-black-t', card, '', '<span class="k">ДЕЛО № 6</span><div class="t">ЧИСЛОВАЯ<br>ПОСЛЕДОВАТЕЛЬНОСТЬ</div><div class="g">Цель: найти правило ряда за 1 минуту</div>');
-    var stk = mk('vx-sticker', X.g, 'left:1330px;top:690px;transform:rotate(5deg)', 'В конце —<br>Kahoot');
-    X.stamp('KAHOOT', 'left:1180px;top:520px;font-size:84px', -9, 1, 0);
+    var bt = sp.blackTitle || (sp.caseNo || /\n|<br>/.test(sp.title || '') ? sp.title : 'ЧИСЛОВАЯ\nПОСЛЕДОВАТЕЛЬНОСТЬ');
+    mk('vx-black-t', card, '', '<span class="k">ДЕЛО № ' + esc(sp.caseNo || '6') + '</span><div class="t">' + nl(bt) + '</div><div class="g">' + nl(sp.goal || 'Цель: найти правило ряда за 1 минуту') + '</div>');
+    var stk = mk('vx-sticker', X.g, 'left:1330px;top:770px;transform:rotate(5deg)', nl(sp.sticker || 'В конце —\nKahoot')); stk.setAttribute('data-cover', '1');
+    X.stamp(sp.stampT || 'KAHOOT', 'left:1352px;top:828px;font-size:50px', -9, 1, 0);
     X.mainCard = card; X.pin = { x: 960, y: 160 };
   };
 
   TYPES.dossiers = function (X, sp) {
-    var D = [['ТИП 1', 'Постоянная разность'], ['ТИП 2', 'Растущая разность'], ['ТИП 3', 'Умножение / деление'], ['ТИП 4', 'Чередование шагов'], ['ТИП 5', 'Ряд через одно']];
+    var D = sp.dossiers || [['ТИП 1', 'Постоянная разность'], ['ТИП 2', 'Растущая разность'], ['ТИП 3', 'Умножение / деление'], ['ТИП 4', 'Чередование шагов'], ['ТИП 5', 'Ряд через одно']];
     var pos = [[150, 110, -2.5], [740, 150, 1.6], [1330, 100, -1], [420, 580, 2], [1030, 600, -2]];
     D.forEach(function (d, i) {
       var e = mk('vx-dossier', X.g, 'left:' + pos[i][0] + 'px;top:' + pos[i][1] + 'px;transform:rotate(' + pos[i][2] + 'deg)', '<i class="tabx"></i><span class="no">' + d[0] + '</span><b>' + esc(d[1]) + '</b><u></u><u></u><u></u>');
@@ -371,13 +428,21 @@
 
   TYPES.protocol = function (X, sp) {
     var card = X.card(250, 90, 1420, 900, -.8, 'proto');
-    mk('vx-proto-h', card, '', '<span>ПРОТОКОЛ ДЕТЕКТИВА</span><i>Дело № 6</i>');
-    var L = ['1) Найди разности между соседними числами.', '2) Не подходит — проверь умножение и деление.', '3) Не подходит — посмотри на числа через одно.', '4) Проверь правило на всех членах ряда.'];
+    mk('vx-proto-h', card, '', '<span>ПРОТОКОЛ ДЕТЕКТИВА</span><i>Дело № ' + esc(sp.caseNo || '6') + '</i>');
+    var L = sp.items || ['1) Найди разности между соседними числами.', '2) Не подходит — проверь умножение и деление.', '3) Не подходит — посмотри на числа через одно.', '4) Проверь правило на всех членах ряда.'];
+    var long = !!sp.items, yy = long ? 190 : 210, step = 125;
     L.forEach(function (t, i) {
-      var e = mk('vx-typed', card, 'left:90px;top:' + (210 + i * 125) + 'px');
-      X.typed(e, t, i + 1, 100, 22);
+      var e;
+      if (long) {
+        t = (/^\d/.test(t) ? '' : (i + 1) + ') ') + t;
+        var words = t.split(' '), lines = [], cur = '';
+        words.forEach(function (w) { if ((cur + ' ' + w).trim().length > 56) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
+        lines.push(cur); t = lines.join('\n');
+        e = mk('vx-typed w', card, 'left:90px;top:' + yy + 'px'); yy += lines.length * 44 + 18;
+        X.typed(e, t, i + 1, 100, 46);
+      } else { e = mk('vx-typed', card, 'left:90px;top:' + (210 + i * step) + 'px'); X.typed(e, t, i + 1, 100, 22); }
     });
-    X.stamp('ПРОВЕРЕНО', 'left:900px;top:770px;font-size:100px', -8, 5, 0);
+    X.stamp('ПРОВЕРЕНО', 'left:900px;top:' + (long ? Math.min(90 + yy + 10, 850) : 770) + 'px;font-size:100px', -8, L.length + 1, 0);
     X.mainCard = card; X.pin = { x: 960, y: 100 };
   };
 
@@ -396,12 +461,12 @@
   }
 
   TYPES.work = function (X, sp) {
-    var card = X.card(100, 120, 900, 820, -1.2, '');
+    var big = !!sp.tasks, card = big ? X.card(80, 50, 1000, 980, -1, '') : X.card(100, 120, 900, 820, -1.2, '');
     mk('vx-id', card, '', esc(sp.id || ''));
-    mk('vx-work-t', card, '', '<div class="k">' + esc(sp.kicker) + '</div><div class="n">' + esc(sp.task) + '</div>' + (sp.bonus ? '<div class="b">' + esc(sp.bonus) + '</div>' : '') + (sp.sub ? '<div class="s">' + esc(sp.sub) + '</div>' : ''));
+    mk('vx-work-t', card, '', '<div class="k">' + esc(sp.kicker) + '</div><div class="n' + (big ? ' tl' : '') + '">' + nl(sp.task || '') + '</div>' + (big ? '<div class="ts' + (sp.tasks.join('').length < 330 ? ' lg' : '') + '">' + sp.tasks.map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') + '</div>' : '') + (sp.bonus ? '<div class="b">' + esc(sp.bonus) + '</div>' : '') + (sp.sub ? '<div class="s">' + esc(sp.sub) + '</div>' : ''));
     timer(X, X.g, 1140, 100, 1, 600);
     if (sp.answers) {
-      var sheet = X.card(1040, 470, 820, 570, 1.4, 'old');
+      var shH = 115 + sp.answers.length * 74 + 30, sheet = big ? X.card(1110, 1040 - shH, 780, shH, 1.4, 'old') : X.card(1040, 470, 820, 570, 1.4, 'old');
       mk('vx-sheet-h', sheet, '', 'ОТВЕТЫ');
       sp.answers.forEach(function (t, i) {
         var e = mk('vx-typed xs', sheet, 'left:60px;top:' + (115 + i * 74) + 'px'); X.typed(e, t, 2, i * 520, 28);
@@ -409,8 +474,8 @@
       X.pin = { x: 960, y: 560 };
     }
     if (sp.hint) {
-      var hint = X.card(1080, 440, 780, 420, 1.5, 'old');
-      mk('vx-hint-c', hint, '', '<b>Подсказка</b><br>к №13 и №22:<br><i>' + esc(sp.hint) + '</i>');
+      var hint = big ? X.card(1140, 420, 740, 480, 1.5, 'old') : X.card(1080, 440, 780, 420, 1.5, 'old');
+      mk('vx-hint-c', hint, '', '<b>Подсказка</b><br>' + (sp.hintHead ? esc(sp.hintHead) + '<br>' : '') + '<i>' + esc(sp.hint) + '</i>');
       X.show(hint, 2, 0); X.dur(2, 1500);
     }
     X.mainCard = card; X.pin = { x: 550, y: 130 };
@@ -428,15 +493,68 @@
   };
 
   TYPES.phys = function (X, sp) {
-    X.plate('Чётное — встаём, нечётное — садимся', 'left:380px;top:70px;font-size:62px;transform:rotate(-1deg)', 0, 0);
-    var pos = [[120, 230, -1.8], [1000, 250, 1.4], [150, 610, 1.6], [1010, 640, -1.3]];
+    X.plate(sp.plateText || 'Чётное — встаём, нечётное — садимся', 'left:' + (sp.plateText ? 330 : 380) + 'px;top:70px;font-size:62px;transform:rotate(-1deg)', 0, 0);
+    var pos = [[120, 230, -1.8], [1000, 250, 1.4], [150, 670, 1.6], [1010, 690, -1.3]];
     sp.items.forEach(function (it, i) {
-      var cd = buildRows(X, { rows: [{ seq: it.seq }], w: 780, x: pos[i][0], y: pos[i][1], rot: pos[i][2], fsMax: 60, padL: 70, padR: 60, padT: 40, rowGap: 14 });
+      var cd = buildRows(X, { rows: [{ seq: it.seq }], w: 780, x: pos[i][0], y: pos[i][1], rot: pos[i][2], fsMax: 60, padL: 70, padR: 60, padT: it.f ? 100 : 40, rowGap: 14 });
+      if (it.f) mk('vx-num f', cd, 'left:70px;top:34px;font-size:46px', esc(it.f));
       var up = it.up, b = i + 1;
-      var res = mk('vx-phys', cd, '', '<span class="vx-hand">' + esc(it.ans) + '</span><em>' + (up ? '↑ встаём' : '↓ сидим') + '</em>');
-      X.write(res.firstChild, b, 0, 350); var em = res.querySelector('em'); X.show(em, b, 300);
+      var res = mk('vx-phys' + (it.ans ? '' : ' na'), cd, 'top:' + (parseFloat(cd.style.height) + 6) + 'px', (it.ans ? '<span class="vx-hand">' + esc(it.ans) + '</span>' : '') + '<em>' + (up ? '↑ встаём' : it.f ? '↓ садимся' : '↓ сидим') + '</em>');
+      if (it.ans) X.write(res.firstChild, b, 0, 350);
+      var em = res.querySelector('em'); X.show(em, b, it.ans ? 300 : 0);
       res.style.visibility = 'visible'; X.dur(b, 1500);
     });
+  };
+
+  /* slide 24: Pascal triangle from card cells */
+  TYPES.pascal = function (X, sp) {
+    var R = sp.rows, cw = 140, chh = 96, stx = 160, sty = 152, cx0 = 520, y0 = 125, cells = [];
+    R.forEach(function (row, r) {
+      cells[r] = [];
+      row.forEach(function (v, k) {
+        var x = cx0 + (k - (row.length - 1) / 2) * stx, y = y0 + r * sty;
+        cells[r][k] = { x: x, y: y, v: String(v) };
+        var c = X.card(x - cw / 2, y - chh / 2, cw, chh, (rnd(r * 9 + k + 1)() - .5) * 2.4, 'blank');
+        mk('vx-pnum' + (v === '?' ? ' q' : ''), c, '', esc(String(v)));
+        if (v === '?') mk('vx-qbox', c, 'left:5px;top:5px;right:5px;bottom:5px');
+      });
+    });
+    function find(a, b, c) {   // child whose left/right parents carry a and b
+      for (var r = 1; r < cells.length; r++) for (var k = 0; k < cells[r].length; k++) {
+        var L = cells[r - 1][k - 1], Rr = cells[r - 1][k]; if (!L || !Rr) continue;
+        if (L.v === a && Rr.v === b && cells[r][k].v === c) return [[r - 1, k - 1], [r - 1, k], [r, k]];
+      }
+      return null;
+    }
+    var ar = sp.arrows;
+    if (!ar) {
+      ar = ['1 + 2 = 3', '3 + 3 = 6']; var qr = -1, qk = -1;
+      cells.forEach(function (row, r) { row.forEach(function (c, k) { if (c.v === '?') { qr = r; qk = k; } }); });
+      if (qr > 0) ar.push(cells[qr - 1][qk - 1].v + ' + ' + cells[qr - 1][qk].v + ' = ?');
+    }
+    var ab = sp.arrowBeat || 1, sv = svgBox(X.g, '', '0 0 1920 1080'), lab = 0;
+    ar.forEach(function (a, i) {
+      var tr = a, txt = null;
+      if (typeof a === 'string') { var m = a.split(/\s*[+=]\s*/); tr = find(m[0], m[1], m[2]); txt = a; }
+      if (!tr) return;
+      [tr[0], tr[1]].forEach(function (pc, j) {
+        var P = cells[pc[0]][pc[1]], Cc = cells[tr[2][0]][tr[2][1]];
+        var x1 = P.x + (Cc.x - P.x) * .12, y1 = P.y + chh / 2 + 1, x2 = P.x + (Cc.x - P.x) * .62, y2 = Cc.y - chh / 2 - 2, ang = Math.atan2(y2 - y1, x2 - x1), hl = 17;
+        var d = 'M' + f1(x1) + ',' + f1(y1) + ' L' + f1(x2) + ',' + f1(y2) + ' M' + f1(x2 - Math.cos(ang - .5) * hl) + ',' + f1(y2 - Math.sin(ang - .5) * hl) + ' L' + f1(x2) + ',' + f1(y2) + ' L' + f1(x2 - Math.cos(ang + .5) * hl) + ',' + f1(y2 - Math.sin(ang + .5) * hl);
+        var path = mkS('path', { d: d, 'class': 'vx-arc' }, sv); X.draw(path, ab, i * 300 + j * 120, 260, 'outQuad');
+      });
+      if (txt) { var el = mk('vx-hand note chip', X.g, 'left:1060px;top:' + (130 + lab * 100) + 'px;font-size:64px', esc(txt)); X.write(el, ab, i * 300 + 300, 500); lab++; }
+      X.dur(ab, i * 300 + 900);
+    });
+    if (sp.ans) X.answer(X.g, sp.ans.t, 1260, y0 + 5 * sty - 62, 100, sp.ans.beat || 2, 0, 71);
+    if (sp.rule) {
+      var rb = sp.rule.beat || 3, rt = sp.rule.t || sp.rule, k2 = rt.indexOf(' — ');
+      if (k2 > 0) rt = rt.slice(0, k2) + '\n' + rt.slice(k2 + 1);
+      X.plate(rt, 'left:1060px;top:500px;font-size:40px;transform:rotate(-1deg)', rb, 0);
+      for (var q = 0; q < R.length; q++) { var sm = mk('vx-hand note sum chip', X.g, 'left:1690px;top:' + (y0 + q * sty - 40) + 'px;font-size:68px', '= ' + Math.pow(2, q)); X.show(sm, rb, 200 + q * 150); }
+      X.dur(rb, 1700);
+    }
+    X.mainCard = null; X.pin = { x: cx0, y: y0 - 70 };
   };
 
   TYPES.table2 = buildRows;
@@ -499,33 +617,41 @@
   };
 
   TYPES.hw = function (X, sp) {
-    var card = X.card(300, 170, 1320, 700, -1.2, '');
-    mk('vx-hw', card, '', '<div class="k">ДОМАШНЕЕ ЗАДАНИЕ</div><div class="n">Лист 1.2: № 18, 20, 25</div>');
-    X.stamp('ДЕЛО ЗАКРЫТО', 'left:700px;top:610px;font-size:110px', -8, 1, 0);
+    var tl = sp.tasks, card = tl ? X.card(300, 70, 1320, 880, -1.2, '') : X.card(300, 170, 1320, 700, -1.2, '');
+    if (sp.caseNo) mk('vx-id', card, '', 'Дело № ' + esc(sp.caseNo));
+    mk('vx-hw', card, '', '<div class="k">ДОМАШНЕЕ ЗАДАНИЕ</div>' + (tl ? '<div class="ts">' + tl.map(function (t, i) { return '<div><i>' + (i + 1) + '</i>' + esc(t) + '</div>'; }).join('') + '</div>' : '<div class="n">Лист 1.2: № 18, 20, 25</div>'));
+    X.stamp('ДЕЛО ЗАКРЫТО', tl ? 'left:620px;top:800px;font-size:104px' : 'left:700px;top:610px;font-size:110px', -8, 1, 0);
     X.mainCard = card; X.pin = { x: 960, y: 180 };
   };
 
   /* slide 33: 2x5 grid, keys 1..9,0 push into a card; answer + rule */
   TYPES.grid10 = function (X, sp) {
-    var cw = 900, chh = 180, gx = 20, gy = 22, x0 = 50, y0 = 46;
+    var cw = 900, chh = 180, gx = 20, gy = 22, x0 = 50, y0 = 46, fsAll = 46;
     X.focus = [];   // user events {at,k}
     X.cells = [];
+    var qlen = 0; sp.items.forEach(function (it) { if (it.q) qlen = Math.max(qlen, it.q.length); });
+    var fsq = qlen ? clamp(Math.floor(1450 / (qlen * .44)), 24, 34) : 34;
+    sp.items.forEach(function (it) { if (it.q) return; var sq = splitSeq(it.seq), ch0 = 0; sq.forEach(function (s, j) { ch0 += s.length + (j < sq.length - 1 ? 1.3 : 0); }); fsAll = Math.min(fsAll, (cw - 150 - 30) / (ch0 * .6)); });   // one font size for all cards
     sp.items.forEach(function (it, i) {
       var col = i % 2, row = Math.floor(i / 2), x = x0 + col * (cw + gx), y = y0 + row * (chh + gy);
       var c = X.card(x, y, cw, chh, [-.4, .5, .3, -.5, .4, -.3, .5, -.4, .3, -.5][i], 'mini');
-      var seq = splitSeq(it.seq), chars = 0; seq.forEach(function (s, j) { chars += s.length + (j < seq.length - 1 ? 2 : 0); });
-      var fs = Math.min(46, (cw - 150 - 30) / (chars * .6)), cur = 135 + ((cw - 165) - chars * .6 * fs) / 2;
+      var seq = it.q ? [] : splitSeq(it.seq), chars = 0, sl = 0; seq.forEach(function (s) { sl += s.length; });
+      var gg = seq.length > 1 ? clamp(((cw - 165 - 20) / (.6 * fsAll) - sl) / (seq.length - 1), 1.3, 2) : 2; chars = sl + gg * Math.max(0, seq.length - 1);
+      var fs = fsAll, cur = 135 + ((cw - 165) - chars * .6 * fs) / 2;
       mk('vx-badge', c, '', String(it.n));
+      if (it.q) mk('vx-gq', c, 'font-size:' + fsq + 'px', esc(it.q));
       var cells = [];
       seq.forEach(function (s, j) {
         mk('vx-num' + (s === '?' ? ' q' : ''), c, 'left:' + f1(cur) + 'px;top:18px;font-size:' + f1(fs) + 'px', esc(s) + (j < seq.length - 1 && s !== '?' ? ',' : ''));
         if (s === '?' && j < seq.length - 1) mk('vx-num', c, 'left:' + f1(cur + .6 * fs + fs * .3) + 'px;top:18px;font-size:' + f1(fs) + 'px', ',');
         if (s === '?') mk('vx-qbox', c, 'left:' + f1(cur - fs * .2) + 'px;top:' + f1(18 + fs * .02) + 'px;width:' + f1(s.length * .6 * fs + fs * .4) + 'px;height:' + f1(fs * .98) + 'px');
-        cur += (s.length + 2) * .6 * fs;
+        cur += (s.length + gg) * .6 * fs;
       });
-      var ans = X.answer(c, it.ans, 330, 92, 50, 0, 0, 30 + i), rule = X.plate(it.rule, 'left:470px;top:104px;font-size:30px;transform:rotate(-1deg)', 0, 0, 13, c);
+      var rt = it.rule, rl = 470;
+      if (rt.length * 12.5 + 52 + 470 > 880) { rl = 410; var mid = rt.length / 2, bi = -1; for (var z = 0; z < rt.length; z++) if (rt[z] === ' ' && (bi < 0 || Math.abs(z - mid) < Math.abs(bi - mid))) bi = z; if (bi > 0) rt = rt.slice(0, bi) + '\n' + rt.slice(bi + 1); }
+      var ans = X.answer(c, it.ans, it.q ? 250 : 330, 92, 50, 0, 0, 30 + i), rule = X.plate(rt, 'left:' + rl + 'px;top:' + (rt.indexOf('\n') > 0 ? 96 : 104) + 'px;font-size:' + (rt.indexOf('\n') > 0 ? 26 : 30) + 'px;transform:rotate(-1deg)', 0, 0, 13, c);
       // answer/rule reveal times are driven by focus events (see grid anim): neutralise per-beat anims by custom handler
-      X.cells.push({ x: x, y: y, c: c, ans: ans, rule: rule, rtxt: it.rule, k: i + 1 });
+      X.cells.push({ x: x, y: y, c: c, ans: ans, rule: rule, rtxt: rt, k: i + 1 });
     });
     // replace the beat-driven anims for ans/rule with focus-driven ones
     var reveal = function (cell) { return cell.at; };
@@ -546,14 +672,14 @@
     X.events = function (c) {   // all focus events: capture/beat ones + user ones
       var ev = [], seq = sp.focusSeq || [];
       for (var b = 1; b <= seq.length; b++) if (c.B[b] < INF) ev.push({ at: c.B[b], k: seq[b - 1] });
-      X.focus.forEach(function (e) { ev.push(e); });
+      X.focus.forEach(function (e) { ev.push({ at: e.at - (c.D || 0), k: e.k }); });
       ev.sort(function (a, b) { return a.at - b.at; }); return ev;
     };
     X.revealAt = function (c, k) { var ev = X.events(c); for (var i = 0; i < ev.length; i++) if (ev[i].k === k) return ev[i].at; return INF; };
     X.nb = (sp.focusSeq || []).length;
     for (var b = 1; b <= X.nb; b++) X.dur(b, 2800);
     // camera override
-    X.camFn = function (c) { var r = X.camFn0(c), p = sp.pos; return { x: r.x + p.cx, y: r.y + p.cy, w: r.w }; };
+    X.camFn = function (c) { var r = X.camFn0(c), p = sp.pos, o = rot2(r.x, r.y, sp.wrot || 0); return { x: o[0] + p.cx, y: o[1] + p.cy, w: r.w, r: -(sp.wrot || 0) }; };
     X.camFn0 = function (c) {
       var ev = X.events(c), cur = { x: 0, y: 0, w: 1920 }, prev = cur, at = -INF;
       ev.forEach(function (e) {
@@ -571,15 +697,18 @@
   /* offline Kahoot slide (36..45) */
   TYPES.quiz = function (X, sp) {
     var dk = mk('vx-dark', X.g, '');
-    mk('vx-qno', X.g, '', 'ВОПРОС <b>' + sp.q + '</b> / 10');
-    var cw = 1620, card = buildRows(X, { rows: [{ seq: sp.seq }], w: cw, x: 240, y: 90, rot: -.5, fsMax: 84, padL: 90, padR: 90, padT: 46, rowGap: 24, padB: -6 });
+    var qn = sp.qn != null ? sp.qn : sp.q, word = typeof sp.q === 'string';
+    mk('vx-qno', X.g, '', 'ВОПРОС <b>' + qn + '</b> / 10');
+    var cw = 1620, card;
+    if (word) { card = X.card(240, 90, cw, 270, -.5, 'blank'); mk('vx-qtext', card, '', esc(sp.q)); X.mainCard = card; }
+    else card = buildRows(X, { rows: [{ seq: sp.seq }], w: cw, x: 240, y: 90, rot: -.5, fsMax: 84, padL: 90, padR: 90, padT: 46, rowGap: 24, padB: -6 });
     var shapes = ['▲', '◆', '●', '■'], cols = ['red', 'blue', 'yellow', 'green'], tiles = [];
     sp.answers.forEach(function (a, i) {
       var col = i % 2, row = Math.floor(i / 2), x = 70 + col * 900, y = 560 + row * 240;
       var t = mk('vx-tile ' + cols[i], X.g, 'left:' + x + 'px;top:' + y + 'px;transform:rotate(' + [-.5, .4, .3, -.4][i] + 'deg)', '<i>' + shapes[i] + '</i><span>' + esc(a) + '</span>');
       tiles.push(t);
       if (i + 1 === sp.correct) {
-        var tw = a.length * .6 * 96, sv = svgBox(t, '', '0 0 780 200'), path = mkS('path', { d: ellipsePath(200 + tw / 2, 100, tw / 2 + 48, 80, 40 + sp.q), 'class': 'vx-ell' }, sv);
+        var tw = a.length * .6 * 96, sv = svgBox(t, '', '0 0 780 200'), path = mkS('path', { d: ellipsePath(200 + tw / 2, 100, tw / 2 + 48, 80, 40 + qn), 'class': 'vx-ell' }, sv);
         sv.style.width = '780px'; sv.style.height = '200px'; X.draw(path, 1, 200, 800);
         X.stamp('ВЕРНО', 'left:' + (x + 500) + 'px;top:' + (y + 62) + 'px;font-size:58px', -8, 1, 1000).classList.add('on-tile');
       } else { X.on(function (c) { ss(t, 'opacity', c.lt >= c.B[1] + 150 ? '.28' : '1'); }); }
@@ -604,62 +733,209 @@
     var sa = Math.log(W / a.w), sb = Math.log(W / b.w), s = Math.exp(lerp(sa, sb, e));
     return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), w: W / s, r: lerp(a.r || 0, b.r || 0, e) };
   }
+  var eS, eT, eIn, eExpo, eQ4, eQ4in;
+  function easings() {
+    eS = ez(SINE); eT = ez(TAIL); eIn = ez('cubic-bezier(.55,0,.8,.2)'); eExpo = ez('cubic-bezier(.87,0,.13,1)'); eQ4 = ez('outQuart'); eQ4in = ez('inQuart');
+  }
+  function bump(a, b, f, t) { return Math.pow(f * Math.max(a.w, b.w) / Math.sqrt(a.w * b.w), Math.sin(Math.PI * t)); }
+  function rot2(x, y, deg) { var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; }
+  /* camera of a transition at progress t (0..1): A = from camera, B = target camera */
+  function trCam(tr, sp, A, B, t) {
+    var type = tr.type, c;
+    switch (type) {
+      case 'glide': return lerpCam(A, B, eS(t));
+      case 'string': return lerpCam(A, B, eT(t));
+      case 'drop': if (tr.synth) return lerpCam(A, B, eT(t)); c = lerpCam(A, B, eT(t)); c.w *= bump(A, B, 2, t); return c;
+      case 'arc': c = lerpCam(A, B, eS(t)); c.w *= bump(A, B, 2, t); return c;
+      case 'pullout': c = lerpCam(A, B, eT(t)); c.w *= bump(A, B, 3, t); return c;
+      case 'push': {
+        var V = sp.viaW ? { x: sp.viaW[0], y: sp.viaW[1], w: 240, r: A.r || 0 } : { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, w: 240, r: A.r || 0 };
+        return t < .5 ? lerpCam(A, V, eIn(t / .5)) : lerpCam(V, B, eT((t - .5) / .5));
+      }
+      case 'lens': {
+        var Lc = { x: A.x, y: A.y, w: A.w / 6, r: A.r || 0 };
+        return t < .5 ? lerpCam(A, Lc, eExpo(t / .5)) : lerpCam(Lc, B, eExpo((t - .5) / .5));
+      }
+      case 'sheet': return t < .42 ? { x: A.x, y: A.y, w: A.w, r: A.r || 0 } : { x: B.x, y: B.y, w: B.w, r: B.r || 0 };
+      case 'whip': return lerpCam(A, B, eS(t));
+      case 'roll': c = lerpCam(A, B, eS(t)); c.r += (sp.deg || 12) * Math.sin(Math.PI * t) * (sp.n % 2 ? 1 : -1); return c;
+      case 'turn': return lerpCam(A, B, eS(t));
+      case 'along': {
+        var pts = [[A.x, A.y]].concat(sp.pathW || []).concat([[B.x, B.y]]), L = [0], k;
+        for (k = 1; k < pts.length; k++) L[k] = L[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+        var tot = L[L.length - 1] || 1, d = eS(t) * tot;
+        for (k = 1; k < pts.length - 1 && d > L[k]; k++);
+        var sg = (d - L[k - 1]) / ((L[k] - L[k - 1]) || 1), cz = lerpCam(A, B, d / tot);
+        cz.x = lerp(pts[k - 1][0], pts[k][0], clamp(sg, 0, 1)); cz.y = lerp(pts[k - 1][1], pts[k][1], clamp(sg, 0, 1)); return cz;
+      }
+    }
+    return lerpCam(A, B, eS(t));
+  }
 
   /* ------------------------------------------------------------------ deck */
-  var SECT = [{ from: 1, to: 22, tone: '#E4DDCF', cols: 8 }, { from: 23, to: 31, tone: '#DCD8CC', cols: 5 }, { from: 32, to: 35, tone: '#E2D9C6', cols: 4 }, { from: 36, to: 45, tone: '#2a2a28', cols: 5 }];
+  var SECT = [{ from: 1, to: 22, tone: '#E4DDCF', cols: 8 }, { from: 23, to: 31, tone: '#DCD8CC', cols: 5, wrot: -90 }, { from: 32, to: 35, tone: '#E2D9C6', cols: 4 }, { from: 36, to: 45, tone: '#2a2a28', cols: 5 }];
+
+  function layImg(src) { return IMG + (/\./.test(src) ? src : src + '.webp'); }
+  function mkLayEl(parent, layerName, src, left, top, wl, rot, o, cover) {
+    o = o || {};
+    var e = mk('vx-lay ' + layerName, parent, 'left:' + f1(left) + 'px;top:' + f1(top) + 'px;width:' + f1(wl) + 'px;transform:translate(-50%,-50%) rotate(' + f1(rot) + 'deg);' + (o.op != null ? 'opacity:' + o.op + ';' : '') + (o.blur && layerName !== 'under' ? 'filter:blur(' + o.blur + 'px);' : ''));
+    var im = mk('', e, '', null, 'img'); im.src = layImg(src); im.alt = ''; im.onerror = function () { e.style.display = 'none'; };
+    if (cover) e.setAttribute('data-cover', '1');
+    return e;
+  }
 
   function create(opts) {
-    var stage = document.getElementById('stage'), slides = opts.slides, byN = {}, order = [];
+    var stage = document.getElementById('stage'), slides = opts.slides, byN = {};
+    IMG = opts.img || 'assets/img/';
+    var seamless = !!opts.seamless, sections = opts.sections || SECT;
     var KAH = { url: 'https://kahoot.it', pin: '' };
-    var deck = { slides: slides, KAH: KAH };
-    // kahoot link
+    var deck = { slides: slides, KAH: KAH, seamless: seamless };
+    easings();
     var saved = null; try { saved = localStorage.getItem('seq.kahootUrl'); } catch (e) { saved = null; }
     KAH.url = qs.get('kahoot') || saved || opts.kahootUrl || KAH.url;
-    // positions
-    var y = 0, DX = 2400, DY = 1500, regions = [];
-    SECT.forEach(function (sc) {
-      var n = sc.to - sc.from + 1, rows = Math.ceil(n / sc.cols), minx = 1e9, maxx = -1e9;
+    // positions (a section may be rotated about its centre: wrot)
+    var y = 0, DX = 2400, DY = 1500, maxX = 0;
+    sections.forEach(function (sc) {
+      var n = sc.to - sc.from + 1, rows = Math.ceil(n / sc.cols), minx = 1e9, maxx = -1e9, pts = [], wr = sc.wrot || 0;
       for (var k = 0; k < n; k++) {
         var r = Math.floor(k / sc.cols), c = k % sc.cols; if (r % 2) c = sc.cols - 1 - c;
-        var s = byN[sc.from + k] = { cx: 1500 + c * DX, cy: y + 900 + r * DY };
-        minx = Math.min(minx, s.cx); maxx = Math.max(maxx, s.cx);
+        var lx = 1500 + c * DX, ly = y + 900 + r * DY; pts.push([lx, ly]); minx = Math.min(minx, lx); maxx = Math.max(maxx, lx);
       }
-      regions.push({ x: minx - 1500, y: y - 300, w: maxx - minx + 3000, h: rows * DY + 600, tone: sc.tone, dark: sc.tone === '#2a2a28' });
-      y += rows * DY + 900;
+      var ext = wr ? (maxx - minx) : (rows - 1) * DY, lcx = (minx + maxx) / 2, lcy = y + 900 + (rows - 1) * DY / 2, ncy = y + 900 + ext / 2;
+      for (k = 0; k < n; k++) {
+        var o = rot2(pts[k][0] - lcx, pts[k][1] - lcy, wr);
+        byN[sc.from + k] = { cx: lcx + o[0], cy: ncy + o[1], wrot: wr }; maxX = Math.max(maxX, lcx + o[0]);
+      }
+      y += ext + DY + 900;
     });
-    var worldW = 1500 + 8 * DX + 1500, worldH = y + 600;
-    // DOM
-    var rig = mk('vx-rig', stage, ''), desk = mk('vx-desk', rig, 'width:' + worldW + 'px;height:' + worldH + 'px');
-    regions.forEach(function (r) { mk('vx-region' + (r.dark ? ' dark' : ''), desk, 'left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;background-color:' + r.tone); });
+    var worldW = maxX + 3000, worldH = y + 1500;
+    // DOM: cam wrapper > under | main rig | props | front | screen fx
+    var cam = mk('vx-cam', stage, '');
+    var Lu = mk('vx-L', cam, ''), rig = mk('vx-rig', cam, ''), Lp = mk('vx-L', cam, ''), Lf = mk('vx-L', cam, '');
+    mk('vx-under', Lu, 'width:' + Math.round(.6 * worldW + 12000) + 'px;height:' + Math.round(.6 * worldH + 12000) + 'px');
+    var fxo = mk('vx-fxo', cam, ''), lensEl = mk('', fxo, 'display:none', null, 'img'), sheetEl = mk('', fxo, 'display:none', null, 'img');
+    lensEl.src = layImg('magnifier'); lensEl.style.webkitMaskImage = lensEl.style.maskImage = 'radial-gradient(ellipse 27% 27% at 34.5% 34.5%, transparent 98%, #000 100%)';
+    sheetEl.src = layImg('paper-sheet');
+    var svgf = document.createElementNS(NS, 'svg'); svgf.setAttribute('width', 0); svgf.setAttribute('height', 0); svgf.style.cssText = 'position:absolute;left:0;top:0';
+    svgf.innerHTML = '<filter id="vxWhip" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><feGaussianBlur stdDeviation="0 0"/></filter>'; cam.appendChild(svgf);
+    var whipBlur = svgf.querySelector('feGaussianBlur');
+    var desk = mk('vx-desk', rig, 'width:' + worldW + 'px;height:' + worldH + 'px');
     var X = [];
     slides.forEach(function (sp, i) {
-      var pos = byN[sp.n]; sp.pos = pos;
+      var pos = byN[sp.n]; sp.pos = pos; var wr = pos.wrot || 0; sp.wrot = wr;
       var x = new SlideX(deck, sp, i); X[i] = x; sp.X = x;
-      x.g = mk('vx-g', desk, 'left:' + (pos.cx - W / 2) + 'px;top:' + (pos.cy - H / 2) + 'px;visibility:hidden');
+      x.g = mk('vx-g', desk, 'left:' + (pos.cx - W / 2) + 'px;top:' + (pos.cy - H / 2) + 'px;visibility:hidden' + (wr ? ';transform:rotate(' + wr + 'deg)' : ''));
+      x.gu = mk('vx-LG', Lu, 'visibility:hidden'); x.gp = mk('vx-LG', Lp, 'visibility:hidden'); x.gf = mk('vx-LG', Lf, 'visibility:hidden');
       x.nb = sp.beats || 0;
       TYPES[sp.type](x, sp);
       x.nb = Math.max(x.nb, sp.beats || 0);
-      // cam shots (relative to slide centre)
       var shots = sp.cam ? sp.cam.slice() : [];
       if (!shots.length || shots[0].beat != null) shots.unshift({ x: 0, y: 0, w: W });
-      sp.shots = shots.map(function (s, j) { return { x: pos.cx + (s.x || 0), y: pos.cy + (s.y || 0), w: s.w || W, beat: s.beat || 0, delay: s.delay || 0, dur: s.dur == null ? 1000 : s.dur, ease: s.ease || SINE }; });
-      if (sp.shots.length > 0) sp.shots[0].beat = 0;
+      sp.shots = shots.map(function (s, j) {
+        var o = rot2(s.x || 0, s.y || 0, wr);
+        return { x: pos.cx + o[0], y: pos.cy + o[1], w: s.w || W, r: s.r != null ? s.r : -wr, beat: s.beat || 0, delay: s.delay || 0, dur: s.dur == null ? 1000 : s.dur, ease: s.ease || SINE };
+      });
+      sp.shots[0].beat = 0;
       sp.final = sp.shots[sp.shots.length - 1];
-      sp.enterMs = sp.enter === 'glide' ? 1100 : sp.enter === 'string' ? 1300 : 0;
+      var et = sp.enter || 'cut'; if (et === 'cut' && seamless) et = 'glide'; if (!(et in DUR)) et = 'glide';
+      if (i === 0 && et !== 'drop') et = 'cut';
+      sp.et = et; sp.enterMs = DUR[et]; sp.D = sp.enterMs ? sp.enterMs + 100 : 0;
       var e0 = 0; sp.shots.forEach(function (s, j) { if (j && s.beat === 0) e0 = Math.max(e0, s.delay + s.dur); });
-      sp.E = Math.max(sp.enterMs, e0);
+      sp.E = sp.D + e0;
+    });
+    // via / path in world coordinates
+    slides.forEach(function (sp, i) {
+      var prev = slides[i - 1], B = sp.shots[0];
+      if (sp.via && prev) {
+        var c = prev.final, o = rot2((sp.via[0] - 960) * c.w / W, (sp.via[1] - 540) * c.w / W, -(c.r || 0));
+        sp.viaW = [c.x + o[0], c.y + o[1]];
+      }
+      if (sp.path) sp.pathW = sp.path.map(function (q) { var o = rot2((q[0] - 960) * B.w / W, (q[1] - 540) * B.w / W, sp.wrot); return [sp.pos.cx + o[0], sp.pos.cy + o[1]]; });
     });
     // string threads between consecutive cards (enter:'string')
     slides.forEach(function (sp, i) {
       var x = X[i], prev = slides[i - 1];
-      if (sp.enter !== 'string' || !prev || !prev.X.pin || !x.pin) return;
+      if (sp.et !== 'string' || !prev || !prev.X.pin || !x.pin || prev.wrot || sp.wrot) return;
       var a = { x: prev.pos.cx - W / 2 + prev.X.pin.x, y: prev.pos.cy - H / 2 + prev.X.pin.y }, b = x.pin, gx = sp.pos.cx - W / 2, gy = sp.pos.cy - H / 2;
       var sv = svgBox(x.g, 'z-index:5', '0 0 1920 1080'), p = mkS('path', { d: sagPath(a.x - gx, a.y - gy, b.x, b.y, 140), 'class': 'vx-thread' }, sv);
-      x.draw(p, 0, 80, 1000, 'inOut'); x.pinAt(x.g, b.x, b.y).style.zIndex = 6;
+      p.setAttribute('pathLength', 1); p.style.strokeDasharray = '1 1.01'; p.style.strokeDashoffset = 1;
+      x.on(function (c) { var q = c.pr(80, 1000, 'cubic-bezier(.4,0,.3,1)'); ss(p, 'strokeDashoffset', q <= 0 ? '1' : String(f1(1 - q))); ss(p, 'visibility', c.lt + c.D >= 80 ? 'visible' : 'hidden'); });
+      x.pinAt(x.g, b.x, b.y).style.zIndex = 6;
       if (x.mainCard) {
         var rot = parseFloat(x.mainCard.style.transform.replace(/[^\d.\-]/g, ' ').trim().split(' ')[0]) || 0, mc = x.mainCard;
-        x.on(function (c) { var e = c.p(150, 550, 'outQuart'); ss(mc, 'transform', 'translate(' + f1(-760 * (1 - e)) + 'px,' + f1(-120 * (1 - e)) + 'px) rotate(' + f1(rot + 12 * (1 - e)) + 'deg)'); ss(mc, 'visibility', c.lt >= 150 ? 'visible' : 'hidden'); });
+        x.on(function (c) { var e = c.pr(150, 550, 'outQuart'); ss(mc, 'transform', 'translate(' + f1(-760 * (1 - e)) + 'px,' + f1(-120 * (1 - e)) + 'px) rotate(' + f1(rot + 12 * (1 - e)) + 'deg)'); ss(mc, 'visibility', c.lt + c.D >= 150 ? 'visible' : 'hidden'); });
       }
+    });
+    // ---- layers: X.lay items, slide bg/layers, automatic collage / props / front along every segment
+    function restToLayer(x, L) {
+      var c0 = x.sp.shots[0], p = PD[L.layer], zp = Math.pow(W / c0.w, p), r = c0.r || 0, o = rot2(L.sx - 960, L.sy - 540, -r);
+      return { X: p * c0.x + o[0] / zp, Y: p * c0.y + o[1] / zp, w: L.w / zp, rot: L.rot - r, zp: zp };
+    }
+    function layParent(x, layer) { return layer === 'under' ? x.gu : layer === 'props' ? x.gp : layer === 'front' ? x.gf : x.g; }
+    function realize(x, L) {
+      var o = L.o || {}, el, cover = L.layer !== 'under', tb;
+      if (L.layer === 'main') { el = mkLayEl(x.g, 'main', L.src, L.sx, L.sy, L.w, L.rot, o, true); tb = 'translate(-50%,-50%) rotate(' + f1(L.rot) + 'deg)'; }
+      else { var q = restToLayer(x, L); el = mkLayEl(layParent(x, L.layer), L.layer, L.src, q.X, q.Y, q.w, q.rot, o, cover); tb = 'translate(-50%,-50%) rotate(' + f1(q.rot) + 'deg)'; el._zp = q.zp; }
+      if (L.layer === 'under' && o.op == null) el.style.opacity = '.7';
+      if (L.layer === 'front' && !o.blur) el.style.filter = 'blur(8px)';
+      var zp = el._zp || 1, an = o.anim, bk = o.beat != null ? o.beat : 1;
+      if (an === 'drop') {
+        el.style.visibility = 'hidden';
+        x.on(function (c) {
+          var t = c.lt - c.B[bk]; if (!(t >= 0)) { ss(el, 'visibility', 'hidden'); return; }
+          t = Math.floor(t / Q + 1e-9) * Q; var yy = 0;
+          if (t < 500) yy = -(1 - ez('inQuad')(t / 500)) * 1100 / zp; else if (t < 760) yy = -Math.sin(Math.PI * (t - 500) / 260) * 70 / zp;
+          ss(el, 'visibility', 'visible'); ss(el, 'transform', 'translate(-50%,calc(-50% + ' + f1(yy) + 'px)) ' + tb.replace('translate(-50%,-50%) ', ''));
+        });
+        x.dur(bk, 1000);
+      } else if (an === 'bounce') {
+        var seg = [], tot = 0, k; for (k = 0; k < 5; k++) { seg[k] = Math.pow(.72, k); tot += seg[k]; }
+        x.on(function (c) {
+          var t0 = c.B[bk] < INF ? c.B[bk] : 0, t = c.settled ? 0 : Math.max(0, c.lt - t0); t = Math.floor(t / Q + 1e-9) * Q; t = (t % 2400) / 2400 * tot;
+          var yy = 0, acc = 0; for (var j = 0; j < 5; j++) { if (t < acc + seg[j]) { var u = (t - acc) / seg[j]; yy = -Math.pow(.55, j) * 4 * u * (1 - u) * 300 / zp; break; } acc += seg[j]; }
+          ss(el, 'transform', 'translate(-50%,calc(-50% + ' + f1(yy) + 'px)) ' + tb.replace('translate(-50%,-50%) ', ''));
+        });
+      } else if (an === 'topple') {
+        el.style.transformOrigin = '50% 100%';
+        x.on(function (c) {
+          var t = c.lt - c.B[bk], a = 0; if (t >= 0) { t = Math.floor(t / Q + 1e-9) * Q; a = 80 * ez('inQuad')(clamp(t / 700, 0, 1)); }
+          ss(el, 'transform', 'translate(-50%,-50%) rotate(' + f1(parseFloat(tb.match(/rotate\(([^d]+)deg/)[1]) + a) + 'deg)');
+        });
+        x.dur(bk, 1100);
+      }
+      return el;
+    }
+    var edgeSpots = [[70, 70], [1850, 70], [60, 1030], [1860, 1030]];
+    slides.forEach(function (sp, i) {
+      var x = X[i], r = rnd(7000 + sp.n * 61), k;
+      (sp.layers || []).forEach(function (l) { x.lay(l.layer, l.src, l.sx, l.sy, l.w, l.rot, { anim: l.anim, beat: l.beat, blur: l.blur, op: l.op }); });
+      // collage under the cards
+      var cells = [[300, 240], [960, 200], [1620, 240], [300, 840], [960, 880], [1620, 840], [140, 540], [1780, 540]], nloc = 6 + Math.floor(r() * 3);
+      for (k = 0; k < nloc; k++) {
+        var cc = cells[k], L = { layer: 'under', src: POOL[Math.floor(r() * POOL.length)], sx: cc[0] + (r() - .5) * 360, sy: cc[1] + (r() - .5) * 260, w: 950 + r() * 600, rot: (r() - .5) * 30, o: { op: f1(.6 + r() * .2) } };
+        realize(x, L);
+      }
+      (sp.bg || []).forEach(function (b) { realize(x, { layer: 'under', src: b.src, sx: b.sx, sy: b.sy, w: b.w, rot: b.rot || 0, o: { op: .85 } }); });
+      // gap items along the path to the next slide
+      var nx = slides[i + 1];
+      if (nx) {
+        var A = sp.final, Bc = nx.shots[0], dist = Math.hypot(Bc.x - A.x, Bc.y - A.y), n = clamp(Math.round(dist * .6 / 170), 8, 40);
+        for (k = 0; k < n; k++) {
+          var f = (k + .5) / n, cx = lerp(A.x, Bc.x, f), cy = lerp(A.y, Bc.y, f);
+          mkLayEl(x.gu, 'under', POOL[Math.floor(r() * POOL.length)], .6 * cx + (r() - .5) * 1500, .6 * cy + (r() - .5) * 1000, 1300 + r() * 600, (r() - .5) * 36, { op: f1(.6 + r() * .2) }, false);
+        }
+        var ff = .4 + r() * .2, fx0 = lerp(A.x, Bc.x, ff), fy0 = lerp(A.y, Bc.y, ff);
+        mkLayEl(x.gf, 'front', FRONTS[Math.floor(r() * 2)], 1.8 * fx0 + (r() - .5) * 500, 1.8 * fy0 + (r() - .5) * 500, 1000 + r() * 400, (r() - .5) * 50, { blur: 8 }, true);
+        for (k = 0; k < 2; k++) { var fp = .44 + r() * .12; mkLayEl(x.gp, 'props', PROPS[Math.floor(r() * 2)], 1.2 * lerp(A.x, Bc.x, fp) + (r() - .5) * 500, 1.2 * lerp(A.y, Bc.y, fp) + (r() - .5) * 400, 160 + r() * 120, (r() - .5) * 90, {}, true); }
+      }
+      // one prop at a frame corner of the rest frame
+      if (!sp.noProps) {
+        var e0 = Math.floor(r() * 4), eL = { layer: 'props', src: PROPS[Math.floor(r() * 2)], sx: 0, sy: 0, w: 120 + r() * 60, rot: (r() - .5) * 120, o: {} };
+        eL.sx = edgeSpots[e0][0]; eL.sy = edgeSpots[e0][1];
+        var eEl = realize(x, eL);
+        x.edge = { el: eEl, n: 4, first: e0, place: function (k) { var sp0 = edgeSpots[(e0 + k) % 4], q = restToLayer(x, { layer: 'props', sx: sp0[0], sy: sp0[1], w: eL.w, rot: eL.rot }); eEl.style.left = f1(q.X) + 'px'; eEl.style.top = f1(q.Y) + 'px'; eEl.style.display = ''; } };
+      }
+      x.lays.forEach(function (L) { realize(x, L); });
     });
     // schedule (capture timeline)
     var total = 0;
@@ -669,59 +945,109 @@
       if (!x.nb) t = sp.E;
       sp.hold = sp.hold || (x.nb ? 700 : 2600);
       sp.total = Math.round(t - (x.nb ? (sp.pause || 600) : 0) + sp.hold);
-      if (sp.quiz) { /* quiz: question shown 3 s before the answer */ }
       sp.S = total; total += sp.total;
     });
     deck.total = total; deck.X = X; deck.byN = {}; slides.forEach(function (s) { deck.byN[s.n] = s; });
-    return start(deck, stage, rig);
+    return start(deck, stage, { cam: cam, layers: [[Lu, .6], [rig, 1], [Lp, 1.2], [Lf, 1.8]], whipBlur: whipBlur, lens: lensEl, sheet: sheetEl });
   }
 
-  function start(deck, stage, rig) {
-    var slides = deck.slides, KAH = deck.KAH, ctx = { lt: 0, B: [0], now: 0, t0: 0, settled: false }, vis = -1, prevShown = -1;
-    ctx.p = function (s, d, e) {
-      var t = ctx.lt - s; if (!(t >= 0)) return 0; t = Math.floor(t / Q + 1e-9) * Q;
-      var p = d > 0 ? Math.min(1, t / d) : 1; return e ? ez(e)(p) : p;
-    };
-    var reel = MX.reel({ stage: '#stage', w: W, h: H, duration: Math.max(1000, deck.total), fps: 60, loop: false, ui: false, autoplay: false });
-    var world = reel.world;
-    // the rig was created inside #stage before reel moved children into .mx-world — fine.
-    function setCam(cam) {
-      var s = W / cam.w;
-      rig.style.transform = 'translate(960px,540px) rotate(' + f1(cam.r || 0) + 'deg) scale(' + (Math.round(s * 100000) / 100000) + ') translate(' + f1(-cam.x) + 'px,' + f1(-cam.y) + 'px)';
+  function start(deck, stage, R) {
+    var slides = deck.slides, KAH = deck.KAH, vis = '', INFB = 12;
+    function mkCtx() {
+      var c = { lt: 0, B: [0], now: 0, t0: 0, settled: false, D: 0 };
+      c.p = function (s, d, e) { var t = c.lt - s; if (!(t >= 0)) return 0; t = Math.floor(t / Q + 1e-9) * Q; var p = d > 0 ? Math.min(1, t / d) : 1; return e ? ez(e)(p) : p; };
+      c.pr = function (s, d, e) { var t = c.lt + c.D - s; if (!(t >= 0)) return 0; t = Math.floor(t / Q + 1e-9) * Q; var p = d > 0 ? Math.min(1, t / d) : 1; return e ? ez(e)(p) : p; };
+      return c;
     }
-    function camAt(sp, lt, B, prevFinal) {
-      var sh = sp.shots, cur = sh[0];
-      if (sp.enterMs && prevFinal && !ctx.settled) cur = lerpCam(prevFinal, sh[0], ez(sp.enter === 'string' ? TAIL : SINE)(clamp(lt / sp.enterMs, 0, 1)));
-      else cur = { x: sh[0].x, y: sh[0].y, w: sh[0].w };
+    var ctx = mkCtx(), cr = mkCtx(), scratch = [0];
+    var reel = MX.reel({ stage: '#stage', w: W, h: H, duration: Math.max(1000, deck.total), fps: 60, loop: false, ui: false, autoplay: false });
+    function setCam(c) {
+      var z = W / c.w, r = f1(c.r || 0);
+      for (var k = 0; k < R.layers.length; k++) {
+        var p = R.layers[k][1], zp = Math.round(Math.pow(z, p) * 100000) / 100000;
+        R.layers[k][0].style.transform = 'translate(960px,540px) rotate(' + r + 'deg) scale(' + zp + ') translate(' + f1(-p * c.x) + 'px,' + f1(-p * c.y) + 'px)';
+      }
+      deck.camNow = c;
+    }
+    function camAt(sp, lt, B, D) {
+      var sh = sp.shots, cur = { x: sh[0].x, y: sh[0].y, w: sh[0].w, r: sh[0].r };
       for (var i = 1; i < sh.length; i++) {
-        var s = B[sh[i].beat] + sh[i].delay; if (!(lt >= s)) break;
+        var s = (sh[i].beat === 0 ? D : B[sh[i].beat]) + sh[i].delay; if (!(lt >= s)) break;
         var p = sh[i].dur > 0 ? clamp((lt - s) / sh[i].dur, 0, 1) : 1;
         cur = lerpCam(sh[i - 1], sh[i], ez(sh[i].ease)(p));
       }
       return cur;
     }
-    function drawSlide(i, lt, B, prevI, settled, now, t0) {
-      var sp = slides[i], X = sp.X;
-      ctx.lt = lt; ctx.B = B; ctx.settled = settled; ctx.now = now; ctx.t0 = t0;
-      var showPrev = prevI >= 0 && sp.enterMs > 0 && lt < sp.enterMs + 60 && !settled;
-      if (vis !== i || prevShown !== (showPrev ? prevI : -1)) {
-        for (var k = 0; k < slides.length; k++) { var on = k === i || (showPrev && k === prevI); ss(slides[k].X.g, 'visibility', on ? 'visible' : 'hidden'); }
-        vis = i; prevShown = showPrev ? prevI : -1;
+    var sB = [0]; for (var q0 = 1; q0 < 30; q0++) sB[q0] = -5e5;
+    var sctx = mkCtx(); sctx.lt = 1e6; sctx.B = sB; sctx.settled = true;
+    function endCam(sp) {
+      var X = sp.X, c;
+      if (X.camFn) { var f = X.focus; c = X.camFn(sctx); return c; }
+      c = sp.final; return { x: c.x, y: c.y, w: c.w, r: c.r };
+    }
+    deck.endCam = endCam;
+    function synthDrop(sp) { var b = sp.shots[0]; return { x: b.x, y: b.y, w: b.w * 2.2, r: -6 }; }
+    var firstCam = function (sp) { var b = sp.shots[0]; return { x: b.x, y: b.y, w: b.w, r: b.r }; };
+    function groupsOn(k, on) { var x = slides[k].X, v = on ? 'visible' : 'hidden'; ss(x.g, 'visibility', v); ss(x.gu, 'visibility', v); ss(x.gp, 'visibility', v); ss(x.gf, 'visibility', v); }
+    var IMGW = 0;
+    function fx(tr, t, sp) {
+      var lens = R.lens, sheet = R.sheet, on = tr && t < 1 ? tr.type : '';
+      if (on === 'lens') {
+        var tq = Math.floor(t * tr.ms / Q) * Q / tr.ms;
+        var sz = 900 * Math.exp(Math.log(4.8) * eExpo(clamp((tq - .2) / .4, 0, 1))), ex = lerp(2400, 0, eQ4(clamp(tq / .28, 0, 1)));
+        ss(lens, 'display', tq < .62 ? 'block' : 'none'); ss(lens, 'width', f1(sz) + 'px');
+        ss(lens, 'left', f1(960 + ex - .345 * sz) + 'px'); ss(lens, 'top', f1(540 - .345 * sz) + 'px');
+      } else ss(lens, 'display', 'none');
+      if (on === 'sheet') {
+        var ts = Math.floor(t * tr.ms / Q) * Q / tr.ms, x;
+        if (ts < .3) x = lerp(3400, 0, eQ4(ts / .3)); else if (ts < .55) x = 0; else x = lerp(0, -3400, eQ4in(clamp((ts - .55) / .3, 0, 1)));
+        ss(sheet, 'display', ts < .88 ? 'block' : 'none'); ss(sheet, 'width', '3000px'); ss(sheet, 'left', f1(960 + x - 1500) + 'px'); ss(sheet, 'top', '-1470px');
+      } else ss(sheet, 'display', 'none');
+      var wb = 0; if (on === 'whip') wb = 28 * Math.sin(Math.PI * t);
+      if (wb > .4) { R.whipBlur.setAttribute('stdDeviation', f1(wb) + ' 0'); ss(R.cam, 'filter', 'url(#vxWhip)'); } else ss(R.cam, 'filter', '');
+    }
+    /* tr = {type, ms, t (elapsed), from, to, prevI, all, synth}; D = element delay after the transition */
+    function drawSlide(i, lt, B, tr, settled, now, t0, D) {
+      var sp = slides[i], X = sp.X, j, k;
+      var trOn = tr && tr.t < tr.ms + 60, key = i + '|' + (trOn ? (tr.all ? 'all' : tr.prevI) : -1);
+      if (vis !== key) {
+        for (k = 0; k < slides.length; k++) groupsOn(k, k === i || (trOn && (tr.all || k === tr.prevI)));
+        vis = key;
       }
-      var a = X.anims; for (var j = 0; j < a.length; j++) a[j](ctx);
-      if (showPrev) {   // previous slide frozen in its final state
-        var save = [ctx.lt, ctx.B, ctx.settled], pb = [0]; for (var q = 1; q <= slides[prevI].X.nb; q++) pb[q] = -5e5;
-        ctx.lt = 1e6; ctx.B = pb; ctx.settled = true; var pa = slides[prevI].X.anims; for (j = 0; j < pa.length; j++) pa[j](ctx);
-        ctx.lt = save[0]; ctx.B = save[1]; ctx.settled = save[2];
+      D = settled ? 0 : (D || 0);
+      cr.lt = lt; cr.B = B; cr.settled = settled; cr.D = 0; cr.now = now; cr.t0 = t0;
+      ctx.D = D; ctx.lt = settled ? lt : lt - D; ctx.settled = settled; ctx.now = now; ctx.t0 = t0 + D;
+      var sb = scratch; sb.length = Math.max(B.length, 14);
+      for (k = 0; k < sb.length; k++) { var bv = B[k]; sb[k] = bv === undefined ? INF : (bv > -1e5 && bv < 1e9 ? bv - D : bv); }
+      ctx.B = sb;
+      var a = X.anims; for (j = 0; j < a.length; j++) a[j](ctx);
+      if (trOn && tr.prevI >= 0 && !tr.all) {   // previous slide frozen in its final state
+        var pX = slides[tr.prevI].X, pb = [0]; for (k = 1; k <= pX.nb; k++) pb[k] = -5e5;
+        var sv = [ctx.lt, ctx.B, ctx.settled, ctx.D]; ctx.lt = 1e6; ctx.B = pb; ctx.settled = true; ctx.D = 0;
+        var pa = pX.anims; for (j = 0; j < pa.length; j++) pa[j](ctx);
+        ctx.lt = sv[0]; ctx.B = sv[1]; ctx.settled = sv[2]; ctx.D = sv[3];
       }
-      var cam = X.camFn ? X.camFn(ctx) : camAt(sp, lt, B, showPrev || prevI >= 0 ? slides[prevI] && slides[prevI].final : null);
-      setCam(cam);
+      var c;
+      if (tr && tr.ms > 0 && tr.t < tr.ms) {
+        var t = clamp(tr.t / tr.ms, 0, 1), Bc = tr.to || firstCam(sp);
+        c = trCam(tr, sp, tr.from, Bc, t); fx(tr, t, sp);
+      } else {
+        fx(null, 1, sp);
+        c = settled ? (X.camFn ? X.camFn(sctx) : endCam(sp)) : (X.camFn ? X.camFn(cr) : camAt(sp, lt, B, D));
+      }
+      setCam(c);
+    }
+    function trFor(i, ms, t, prevI) {   // capture transition descriptor
+      var sp = slides[i];
+      if (!(sp.enterMs > 0)) return null;
+      var prev = i > 0 ? slides[i - 1] : null;
+      return { type: sp.et, ms: sp.enterMs, t: t, from: prev ? endCam(prev) : synthDrop(sp), prevI: prev ? i - 1 : -1, synth: !prev };
     }
     /* ---------- capture timeline: pure in ms */
     function drawCapture(ms) {
       var i = 0; while (i < slides.length - 1 && ms >= slides[i].S + slides[i].total) i++;
-      var sp = slides[i], prevI = i > 0 && sp.enter !== 'cut' ? i - 1 : -1;
-      drawSlide(i, ms - sp.S, sp.capB, prevI, false, 0, 0);
+      var sp = slides[i];
+      drawSlide(i, ms - sp.S, sp.capB, trFor(i, 0, ms - sp.S), false, 0, 0, sp.D);
       updateUI(i);
     }
     var seekMode = CAP;
@@ -731,7 +1057,7 @@
     if (CAP) { MX.ready.then(function () { runLate(); drawCapture(0); }); return deck; }
 
     /* ---------- interactive */
-    var S = { i: 0, enterAt: 0, B: [0], fired: 0, prev: -1, settled: false, last: 0 };
+    var S = { i: 0, enterAt: 0, B: [0], fired: 0, prev: -1, settled: false, last: 0, tr: null, D: 0 };
     var ui = mk('vx-ui', document.body, ''), notes = mk('vx-notes', document.body, ''), hint = mk('vx-hintbar', document.body, '', '→ далее · ← назад · N заметки · F экран · R заново');
     setTimeout(function () { hint.style.opacity = 0; }, 5000);
     function idxOf(n) { for (var i = 0; i < slides.length; i++) if (slides[i].n === n) return i; return 0; }
@@ -743,13 +1069,19 @@
       notes.innerHTML = '<b>' + sp.n + ' · ' + esc(sp.title || '') + '</b>' + (sp.say ? '<p class="say">' + esc(sp.say) + '</p>' : '') + (sp.notes ? '<p>' + esc(sp.notes).replace(/\n/g, '<br>') + '</p>' : '');
       if (history.replaceState) history.replaceState(null, '', '#' + sp.n);
     }
-    function go(n, settled, from) {
-      var i = idxOf(n), sp = slides[i], now = performance.now(), nb = sp.X.nb;
+    /* how: 'fwd' = the slide's own enter, 'back' = 0.6 s glide to the final state, 'jump' = arc, null = no transition */
+    function go(n, settled, from, how) {
+      var i = idxOf(n), sp = slides[i], now = performance.now(), nb = sp.X.nb, oldI = S.i, cam0 = deck.camNow;
       S.i = i; S.settled = !!settled; S.prev = settled ? -1 : (from != null ? idxOf(from) : -1);
-      S.enterAt = settled ? now - 1e6 : now; S.B = [0]; S.fired = settled ? nb : 0;
+      S.enterAt = settled ? now - 1e6 : now; S.B = [0]; S.fired = settled ? nb : 0; S.tr = null; S.D = 0;
       for (var k = 1; k <= Math.max(nb, 12); k++) S.B[k] = settled && k <= nb ? -5e5 : INF;
       if (sp.X.focus) sp.X.focus.length = 0;
       if (sp.X.kahoot) refreshKahoot(sp.X);
+      if (cam0 && how) {
+        if (how === 'back') S.tr = { type: 'glide', ms: 600, t0: now, t: 0, from: cam0, to: endCam(sp), prevI: oldI };
+        else if (how === 'jump') S.tr = { type: 'arc', ms: DUR.arc, t0: now, t: 0, from: cam0, to: settled ? endCam(sp) : null, prevI: oldI, all: true };
+        else if (how === 'fwd' && sp.enterMs > 0) { S.tr = { type: sp.et, ms: sp.enterMs, t0: now, t: 0, from: cam0, prevI: oldI }; S.D = sp.D; }
+      } else if (!cam0 && !settled && sp.enterMs > 0 && i === 0) { S.tr = { type: sp.et, ms: sp.enterMs, t0: now, t: 0, from: synthDrop(sp), prevI: -1, synth: true }; S.D = sp.D; }
       label(); S.dirty = now;
     }
     function nextN(n) { return n === 31 ? 32 : n === 35 ? 0 : n === 45 ? 32 : n + 1; }
@@ -757,12 +1089,12 @@
     function next() {
       var sp = slides[S.i], now = performance.now(), lt = now - S.enterAt;
       if (S.fired < sp.X.nb) { S.fired++; S.B[S.fired] = lt; label(); return; }
-      var n = nextN(sp.n); if (n) go(n, false, sp.n);
+      var n = nextN(sp.n); if (n) go(n, false, sp.n, 'fwd');
     }
-    function prev() { go(prevN(slides[S.i].n), true); }
+    function prev() { go(prevN(slides[S.i].n), true, null, 'back'); }
     function frame(now) {
-      var sp = slides[S.i];
-      drawSlide(S.i, now - S.enterAt, S.B, S.prev, S.settled, now, S.enterAt);
+      if (S.tr) { S.tr.t = now - S.tr.t0; if (S.tr.t > S.tr.ms + 80) S.tr = null; }
+      drawSlide(S.i, now - S.enterAt, S.B, S.tr, S.settled, now, S.enterAt, S.D);
       requestAnimationFrame(frame);
     }
     /* kahoot link / PIN */
@@ -778,7 +1110,24 @@
       } catch (e) { k.host.textContent = 'QR?'; }
     }
     deck.refreshKahoot = function () { refreshKahoot(slides[idxOf(31)].X); };
-    function runLate() { slides.forEach(function (sp) { sp.X.late.forEach(function (f) { f(); }); }); refreshKahoot(slides[idxOf(31)].X); }
+    function fixProps() {   // edge props go to the frame corner that keeps >= 40 px away from every text / cover of the rest frame
+      slides.forEach(function (sp, i) {
+        var x = sp.X; if (!x.edge) return;
+        var Bf = [0]; for (var k = 1; k <= Math.max(x.nb, 1); k++) Bf[k] = -5e5;
+        drawSlide(i, 1e6, Bf, null, true, 0, 0, 0); setCam(firstCam(sp));
+        var rects = [], rg = document.createRange(), wk = document.createTreeWalker(x.g, NodeFilter.SHOW_TEXT);
+        for (var n; (n = wk.nextNode());) { if (!n.nodeValue.trim()) continue; rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if (r.width > 1) rects.push(r); }
+        x.g.querySelectorAll('[data-cover]').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width > 1) rects.push(r); });
+        var ok = false;
+        for (k = 0; k < 4 && !ok; k++) {
+          x.edge.place(k); var pr = x.edge.el.getBoundingClientRect(); ok = true;
+          rects.forEach(function (r) { if (!(pr.left > r.right + 40 || pr.right < r.left - 40 || pr.top > r.bottom + 40 || pr.bottom < r.top - 40)) ok = false; });
+        }
+        if (!ok) x.edge.el.style.display = 'none';
+      });
+      vis = '';
+    }
+    function runLate() { slides.forEach(function (sp) { sp.X.late.forEach(function (f) { f(); }); }); refreshKahoot(slides[idxOf(31)].X); fixProps(); }
     function setKahootUrl(u) { KAH.url = u; try { localStorage.setItem('seq.kahootUrl', u); } catch (e) { } refreshKahoot(slides[idxOf(31)].X); }
     /* in-page dialog (prompt() is refused in sandboxed iframes) */
     var dlgOpen = false;
@@ -799,14 +1148,14 @@
       var K = e.key, used = true, sp = slides[S.i], on31 = sp.n === 31, on33 = sp.n === 33;
       if (K === 'ArrowRight' || K === ' ' || K === 'PageDown' || K === 'Enter' || K === 'ArrowDown') next();
       else if (K === 'ArrowLeft' || K === 'PageUp' || K === 'Backspace' || K === 'ArrowUp') prev();
-      else if (K === 'Home') go(1, false);
-      else if (K === 'End') go(35, true);
+      else if (K === 'Home') go(1, false, null, 'jump');
+      else if (K === 'End') go(35, true, null, 'jump');
       else if (K === 'f' || K === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
       else if (K === 'n' || K === 'N') notes.classList.toggle('on');
-      else if (K === 'r' || K === 'R') go(sp.n, false, null);
+      else if (K === 'r' || K === 'R') go(sp.n, false, null, null);
       else if ((K === 'k' || K === 'K') && on31) { askText('Ссылка на игру Kahoot', KAH.url, function (u) { if (u && u.trim()) setKahootUrl(u.trim()); }); }
       else if ((K === 'p' || K === 'P') && on31) { askText('PIN игры Kahoot', KAH.pin, function (p) { KAH.pin = (p || '').trim(); refreshKahoot(sp.X); }); }
-      else if ((K === 'o' || K === 'O') && on31) go(36, false, null);
+      else if ((K === 'o' || K === 'O') && on31) go(36, false, null, 'fwd');
       else if (on33 && /^[0-9]$/.test(K)) { sp.X.focus.push({ at: performance.now() - S.enterAt, k: K === '0' ? 10 : +K }); }
       else if (on33 && K === 'Escape') { sp.X.focus.push({ at: performance.now() - S.enterAt, k: 0 }); }
       else used = false;
@@ -816,7 +1165,7 @@
     window.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     window.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) (dx < 0 ? next : prev)(); });
     window.addEventListener('click', function (e) { if (e.target === document.documentElement || e.target === document.body || stage.contains(e.target)) next(); });
-    window.addEventListener('hashchange', function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0 && h !== slides[S.i].n && deck.byN[h]) go(h, false); });
+    window.addEventListener('hashchange', function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0 && h !== slides[S.i].n && deck.byN[h]) go(h, false, null, 'jump'); });
     MX.ready.then(function () {
       runLate();
       var h = parseInt(location.hash.slice(1), 10); go(h > 0 && deck.byN[h] ? h : 1, false);
