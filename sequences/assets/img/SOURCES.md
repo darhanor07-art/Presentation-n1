@@ -22,3 +22,30 @@ shared helper `sequences/tools/drawkit.py` (alpha export, paper fibres, halftone
 
 sunflower-spirals.json: `{width,height,cx,cy,seeds,spirals34[34],spirals55[55]}`, polylines in image pixel coords,
 centre outwards (seeds n, n+34, ... and n, n+55, ...). Verified by overlaying the 34 and 55 families on the image.
+
+## Grade 10 set (scripts: tools/draw_g10_objects.py, tools/draw_g10_pool.py, kit tools/g10kit.py; all halftone via newscollage.halftone, procedural, no letters)
+| file | what | style / lib functions | seed | script |
+|---|---|---|---|---|
+| coins.webp | coin stacks + coin on edge | halftone + red layer, cut-out | 201 | draw_g10_objects.py |
+| bank.webp | columned bank facade | halftone cut-out | 202 | draw_g10_objects.py |
+| amphitheatre.webp | top view of amphitheatre rows | halftone, polar bands | 203 | draw_g10_objects.py |
+| ball-bounce.webp | ball + dotted decaying bounces | halftone cut-out | 204 | draw_g10_objects.py |
+| bacteria.webp | Petri dish with dividing cells | halftone cut-out | 205 | draw_g10_objects.py |
+| chessboard.webp | perspective board with 1,2,4,8.. grains | halftone cut-out | 206 | draw_g10_objects.py |
+| dominoes.webp | chain of falling dominoes | halftone cut-out | 207 | draw_g10_objects.py |
+| nautilus.webp | nautilus shell section (log spiral) | halftone cut-out | 208 | draw_g10_objects.py |
+| pinecone.webp | pine cone (golden-angle scales) | halftone cut-out | 209 | draw_g10_objects.py |
+| pisa.webp | leaning tower (sheared warp) | halftone cut-out | 210 | draw_g10_objects.py |
+| abacus.webp | abacus | halftone cut-out | 211 | draw_g10_objects.py |
+| pocket-watch.webp | pocket watch with chain | halftone cut-out, digits via cv2 Hershey | 212 | draw_g10_objects.py |
+| calculator.webp | calculator showing 121000 (7-seg) | halftone cut-out | 213 | draw_g10_objects.py |
+| newsprint-1..4.webp | newspaper scraps: halftone photo blocks, text-bars, red box, torn edge | halftone + torn_mask | 311/322/333/344 | draw_g10_pool.py |
+| graph-paper.webp | millimetre paper, 2^n curve + line | torn_mask | 301 | draw_g10_pool.py |
+| map.webp | old map scrap, route, compass | noise coastlines, torn | 302 | draw_g10_pool.py |
+| ledger.webp | ledger sheet with digits (Hershey script) | torn | 303 | draw_g10_pool.py |
+| coffee-ring.webp | coffee stain (soft alpha) | noise ring | 304 | draw_g10_pool.py |
+| kraft-strip.webp | kraft strips + tape + halftone band | halftone, jag_mask | 305 | draw_g10_pool.py |
+| pascal-paper.webp | empty Pascal triangle cells on old paper | torn | 306 | draw_g10_pool.py |
+| pencil.webp / paperclip.webp | foreground props | halftone cut-out | 307 / 310 | draw_g10_pool.py |
+| ruler.webp | ruler with numeric scale | torn-free cut-out | 308 | draw_g10_pool.py |
+| paper-sheet.webp / sticky-blank.webp | blank sheet / blank sticky note | paper_fibres | 309 / 311 | draw_g10_pool.py |
