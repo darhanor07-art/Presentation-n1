@@ -228,7 +228,7 @@
   /* generic card: rows of numbers (+ arcs / tags / markers / answers / rule plates); also tables & double rows */
   function buildRows(X, sp) {
     var rows = sp.rows.map(function (r) { return Object.assign({ pre: '', arcBeat: 1, ansBeat: 2 }, r, { seq: splitSeq(r.seq) }); });
-    var table = !!sp.table, L = sp.padL || 156, R = sp.padR || 100, cw = sp.w || 1500, maxC = 0;
+    var table = !!sp.table, L = sp.padL || 156, R = sp.padR || 100, cw = sp.w || 1500, maxC = 0, SEP = sp.sep || ',';
     var GAP = 1.5;
     function calc(g) {
       maxC = 0;
@@ -295,8 +295,8 @@
         else { ccx = cur + w / 2; cur += (s.length + GAP) * ADV * fs; }
         r.cell.push({ cx: ccx, w: w, comma: (table || i === r.seq.length - 1 || s === '?') ? 0 : fs * .27 });
         var q = s === '?', last = i === r.seq.length - 1;
-        mkc('vx-num' + (q ? ' q' : ''), card, 'left:' + f1(ccx - w / 2) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px' + (q ? ';width:' + f1(w) + 'px;text-align:center' : ''), esc(s) + (table || last || q ? '' : ','));
-        if (q && !table && !last) mkc('vx-num', card, 'left:' + f1(ccx + w / 2 + fs * .3) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px', ',');
+        mkc('vx-num' + (q ? ' q' : ''), card, 'left:' + f1(ccx - w / 2) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px' + (q ? ';width:' + f1(w) + 'px;text-align:center' : ''), esc(s) + (table || last || q ? '' : SEP));
+        if (q && !table && !last) mkc('vx-num', card, 'left:' + f1(ccx + w / 2 + fs * .3) + 'px;top:' + f1(r.y) + 'px;font-size:' + f1(fs) + 'px',SEP);
         if (q) {
           r.qi = i; var qb = mkc('vx-qbox', card, 'left:' + f1(ccx - w / 2 - fs * .22) + 'px;top:' + f1(r.y + fs * .02) + 'px;width:' + f1(w + fs * .44) + 'px;height:' + f1(fs * .98) + 'px;transform:rotate(' + ((r.qi % 2 ? 1 : -1) * 1.4) + 'deg)');
         }
@@ -515,18 +515,25 @@
 
   TYPES.task = function (X, sp) {
     var b = sp.item, hdr = b.sheet === 'T' ? 'Тест № 1 · № ' + b.n : 'Лист ' + b.sheet + ' · № ' + b.n, LET = 'ABCDE', i, j;
-    var unit = b.opts.reduce(function (a, o) { return a + (o.length + 3) * ADV + 1; }, 0), cfs0 = Math.min(64, Math.floor(1700 / unit)), longO = cfs0 < 44, y0 = 120, card, ch, cx0 = 100, cw = 1720;
+    var CW = 1780, CX = 70, TABH = 54, G1 = 58, G2 = 52, MARG = 64;   // card x/width; tab above the card; gaps card→options→rule; top/bottom margin
+    // ---- geometry of the lower part first (options row or two-column list, rule plate), then the card gets what is left of the 1080 frame
+    var unit = b.opts.reduce(function (a, o) { return a + (o.length + 3) * ADV + 1; }, 0), cfs0 = Math.min(60, Math.floor(1500 / unit)), longO = cfs0 < 44;
+    var cfs = longO ? 40 : cfs0, pitch = Math.round(cfs * 1.5 + 18), chipH = Math.round(cfs * 1.5), optH = longO ? 2 * pitch + chipH : chipH + 8;
+    var fp = 44, plH = fp + 28, maxR = b.key ? CX + CW - 440 : CX + CW - 30;
+    if (b.key) plH = Math.max(plH, 126);
+    var cardMax = H - 2 * MARG - TABH - G1 - optH - G2 - plH, card, ch;
     if (b.kind === 'seq') {
-      y0 = 210; card = buildRows(X, { rows: [{ seq: b.seq }], w: cw, x: cx0, y: y0, rot: -.5, fsMax: 124, padL: 156, padR: 60, padT: 90, padB: 40, rowGap: 20, tab: hdr });
+      var seqA = b.seq, sep = ',';
+      if (typeof seqA === 'string' && seqA.indexOf(';') >= 0) { seqA = seqA.split(/;\s+/); sep = ';'; }
+      card = buildRows(X, { rows: [{ seq: seqA }], w: CW, x: CX, y: 0, rot: -.5, fsMax: 161, padL: 156, padR: 60, padT: 150, padB: 100, rowGap: 20, tab: hdr, sep: sep });
       ch = parseFloat(card.style.height);
     } else if (b.kind === 'grid') {
-      var rows = b.rows, nr = rows.length, nc = rows[0].length, labW = b.lab ? 120 : 0, maxL = 1, ask = !!b.ask;
+      var rows = b.rows, nr = rows.length, nc = rows[0].length, labW = b.lab ? 130 : 0, maxL = 1, ask = !!b.ask;
       rows.forEach(function (r) { r.forEach(function (s) { maxL = Math.max(maxL, s.length); }); });
-      cw = longO ? 1250 : 1720;
-      var colW = (cw - 156 - 50 - labW) / nc, maxH = longO ? 470 : 580;
-      var fs = Math.min(96, Math.floor((colW - 20) / (maxL * ADV + .1)), Math.floor((maxH - 110 - (ask ? 90 : 0)) / (nr * 1.3)));
+      var colW = (CW - 156 - 50 - labW) / nc;
+      var fs = Math.min(112, Math.floor((colW - 20) / (maxL * ADV + .1)), Math.floor((cardMax - 94 - (ask ? 30 : 0)) / (nr * 1.3 + (ask ? .9 : 0))));
       var rh = fs * 1.3; ch = Math.round(70 + nr * rh + (ask ? fs * .9 + 30 : 0) + 24);
-      card = X.card(cx0, y0, cw, ch, -.5, ''); mk('vx-tab', card, '', esc(hdr)); X.mainCard = card; X.pin = { x: cx0 + cw / 2, y: y0 };
+      card = X.card(CX, 0, CW, ch, -.5, ''); mk('vx-tab', card, '', esc(hdr)); X.mainCard = card;
       rows.forEach(function (r, ri) {
         var ty = 50 + ri * rh;
         if (b.lab) mk('vx-num pre', card, 'left:156px;top:' + f1(ty) + 'px;font-size:' + f1(fs * .8) + 'px', esc(b.lab[ri]));
@@ -538,21 +545,26 @@
       });
       if (ask) mk('vx-num f', card, 'left:' + (156 + labW) + 'px;top:' + f1(50 + nr * rh + 10) + 'px;font-size:' + f1(fs * .9) + 'px', esc(b.ask));
     } else {   // ops: stacked lines with inline SVG signs, the last line is the question (bold)
-      var L = b.lines, mx = 0; L.forEach(function (l) { mx = Math.max(mx, l.replace(/\{[a-z0-9:]+\}/g, '#').length); });
-      var fo = Math.min(84, Math.floor(1500 / (mx * ADV)), Math.floor((longO ? 440 : 540) / (L.length * 1.45)));
-      ch = Math.round(80 + L.length * fo * 1.45 + 20); card = X.card(cx0, y0, cw, ch, -.5, ''); mk('vx-tab', card, '', esc(hdr)); X.mainCard = card; X.pin = { x: cx0 + cw / 2, y: y0 };
+      var L = b.lines, mx = 0; L.forEach(function (l) { mx = Math.max(mx, l.replace(/\{[a-z0-9:]+\}/g, '##').length); });
+      var fo = Math.min(112, Math.floor((CW - 156 - 90) / (mx * ADV)), Math.floor((cardMax - 100) / (L.length * 1.45)));
+      ch = Math.round(80 + L.length * fo * 1.45 + 20); card = X.card(CX, 0, CW, ch, -.5, ''); mk('vx-tab', card, '', esc(hdr)); X.mainCard = card;
       L.forEach(function (l, li) { mk('vx-opline' + (li === L.length - 1 ? ' q' : ''), card, 'left:156px;top:' + f1(56 + li * fo * 1.45) + 'px;font-size:' + fo + 'px', opHtml(b.sheet === 'T' && b.n === 17 ? l.replace(/\{star\}/g, '{star:o}') : l)); });
     }
-    // ---- options A..E: chips in a row (short) or a vertical list under the card (long)
-    var bot = y0 + ch, chips = [], cfs = cfs0, top0, pitch;
+    // ---- vertical placement: tab + card + options + rule are one group centred in the frame
+    var GH = TABH + ch + G1 + optH + G2 + plH, y0 = Math.max(MARG - 20, Math.round((H - GH) / 2 + TABH));
+    card.style.top = y0 + 'px'; X.pin = { x: CX + CW / 2, y: y0 };
+    // ---- options A..E: five chips spread evenly over the card width, or a two-column list when they do not fit one row
+    var chips = [], top0 = y0 + ch + G1;
+    function chip(k, left, top, wpx, pad, rot) {
+      return mk('vx-chip', X.g, 'left:' + f1(left) + 'px;top:' + f1(top) + 'px;width:' + f1(wpx) + 'px;font-size:' + cfs + 'px;padding:' + pad + ';transform:rotate(' + rot + 'deg)', '<span class="tx">' + LET[k] + ') ' + esc(b.opts[k]) + '</span>');
+    }
+    var padc = f1(cfs * .19) + 'px ' + f1(cfs * .5) + 'px ' + f1(cfs * .25) + 'px';
     if (!longO) {
-      var wd = b.opts.map(function (o) { return ((o.length + 3) * ADV + 1) * cfs; }), sum = wd.reduce(function (a, c) { return a + c; }, 0), gap = clamp((1760 - sum) / 4, 50, 110), ox = (W - sum - 4 * gap) / 2;
-      top0 = bot + 56;
-      b.opts.forEach(function (o, k) { chips.push(mk('vx-chip', X.g, 'left:' + f1(ox) + 'px;top:' + f1(top0) + 'px;width:' + f1(wd[k]) + 'px;font-size:' + cfs + 'px;padding:' + f1(cfs * .19) + 'px ' + f1(cfs * .5) + 'px ' + f1(cfs * .25) + 'px;transform:rotate(' + ((k % 2 ? 1 : -1) * .5) + 'deg)', '<span class="tx">' + LET[k] + ') ' + esc(o) + '</span>')); ox += wd[k] + gap; });
-      pitch = cfs * 1.05 + 30;
+      var wd = b.opts.map(function (o) { return ((o.length + 3) * ADV + 1) * cfs; }), sum = wd.reduce(function (a, c) { return a + c; }, 0), m = 70, gap = (CW - 2 * m - sum) / 4, ox = CX + m;
+      b.opts.forEach(function (o, k) { chips.push(chip(k, ox, top0, wd[k], padc, (k % 2 ? 1 : -1) * .5)); ox += wd[k] + gap; });
     } else {
-      cfs = 46; top0 = bot + 40; pitch = 70;
-      b.opts.forEach(function (o, k) { chips.push(mk('vx-chip', X.g, 'left:156px;top:' + f1(top0 + k * pitch) + 'px;font-size:' + cfs + 'px;padding:6px 26px 8px;transform:rotate(' + ((k % 2 ? 1 : -1) * .3) + 'deg)', '<span class="tx">' + LET[k] + ') ' + esc(o) + '</span>')); });
+      var wmax = Math.max.apply(null, b.opts.map(function (o) { return ((o.length + 3) * ADV + 1) * cfs; }));
+      b.opts.forEach(function (o, k) { chips.push(chip(k, k < 3 ? CX + 100 : CX + CW / 2 + 30, top0 + (k % 3) * pitch, wmax, padc, (k % 2 ? 1 : -1) * .3)); });
     }
     // click 1: the correct option gets the red hand-drawn ellipse (sized from its measured text box) + a soft highlight
     var okc = chips[b.ok], tx = okc.firstChild, sv = svgBox(okc, '', '0 0 10 10'), path = mkS('path', { d: '', 'class': 'vx-ell' }, sv);
@@ -560,11 +572,10 @@
     X.draw(path, 1, 150, 800); X.dur(1, 1250);
     X.on(function (c) { ss(okc, 'background', c.lt >= c.B[1] ? '#E9E0AE' : ''); });
     // click 2: the rule as a black label plate (+ a sticky note when the worksheet key disagrees)
-    var plTop = longO ? top0 : top0 + pitch + 38, plLeft = longO ? 1010 : 156, maxR = b.key ? 1330 : 1890;
-    var pl = X.plate(b.rule, 'left:' + plLeft + 'px;top:' + f1(plTop) + 'px;font-size:44px;transform:rotate(-1deg)', 2, 0);
+    var plTop = top0 + optH + G2, plLeft = CX + 30;
+    var pl = X.plate(b.rule, 'left:' + plLeft + 'px;top:' + f1(plTop) + 'px;font-size:' + fp + 'px;transform:rotate(-1deg)', 2, 0);
     pl.setAttribute('data-maxr', maxR);
-    if (b.key) { var st = mk('vx-sticky', X.g, 'left:1400px;top:' + f1(Math.min(plTop - 10, 800)) + 'px;width:430px;padding:20px 28px;font-size:34px;transform:rotate(2deg)', '<b>В ключе листа другой ответ — см. заметки (N)</b>'); st.setAttribute('data-cover', '1'); X.show(st, 2, 250); X.dur(2, 1600); }
-    X.pin = X.pin || { x: 960, y: y0 };
+    if (b.key) { var st = mk('vx-sticky', X.g, 'left:' + (CX + CW - 430) + 'px;top:' + f1(plTop - 6) + 'px;width:430px;padding:16px 22px;font-size:28px;line-height:1.2;transform:rotate(2deg)', '<b>В ключе листа другой ответ — см. заметки (N)</b>'); st.setAttribute('data-cover', '1'); X.show(st, 2, 250); X.dur(2, 1600); }
   };
 
   TYPES.dossiers = function (X, sp) {

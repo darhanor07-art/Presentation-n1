@@ -26,14 +26,20 @@ const res = await p.evaluate(async () => {
     const need = [];
     if (b.kind === 'seq') (Array.isArray(b.seq) ? b.seq : b.seq.split(/\s*,\s*/)).forEach(t => t && need.push(t.replace(/[,\s]+$/, '')));
     if (b.kind === 'grid') b.rows.forEach(r => r.forEach(c => c && need.push(c)));
-    need.forEach(t => { if (!flat.includes(t)) bad.push([j.n, 'missing text', t]); });
+    const chips = [...g.querySelectorAll('.vx-chip')];
+    const nsp = x => x.replace(/\s+/g, ''), flatN = nsp(flat);
+    need.forEach(t => { if (!flatN.includes(nsp(t))) bad.push([j.n, 'missing text', t]); });
+    const fz = el => el ? parseFloat(getComputedStyle(el).fontSize) : 0;
+    if (fz(g.querySelector('.vx-tab')) < 24) bad.push([j.n, 'tab font', fz(g.querySelector('.vx-tab'))]);
+    chips.forEach(c => { if (fz(c) < 38) bad.push([j.n, 'option font', fz(c)]); });
+    const plE = g.querySelector('.vx-plate'); if (fz(plE) < 34) bad.push([j.n, 'rule plate font', fz(plE)]);
+    const stE = g.querySelector('.vx-sticky'); if (stE && fz(stE) < 26) bad.push([j.n, 'sticky font', fz(stE)]);
     if (b.kind === 'ops') {
       const lines = g.querySelectorAll('.vx-opline');
       if (lines.length !== b.lines.length) bad.push([j.n, 'ops lines', lines.length]);
       b.lines.forEach((l, i) => { const ns = x => x.replace(/\s+/g, ''); if (!lines[i] || ns(lines[i].textContent) !== ns(l.replace(/\{[a-z0-9:]+\}/g, ''))) bad.push([j.n, 'line text ' + i, lines[i] && lines[i].textContent]); const want = (l.match(/\{[a-z0-9:]+\}/g) || []).length, have = lines[i] ? lines[i].querySelectorAll('svg.vx-sg').length : -1; if (want !== have) bad.push([j.n, 'symbols line ' + i, want, have]); });
       if (!g.querySelector('.vx-opline.q')) bad.push([j.n, 'question line']);
     }
-    const chips = [...g.querySelectorAll('.vx-chip')];
     if (chips.length !== 5) bad.push([j.n, 'chips', chips.length]);
     chips.forEach((c, i) => { if (clean(c.textContent) !== LET[i] + ') ' + b.opts[i]) bad.push([j.n, 'option ' + LET[i], clean(c.textContent)]); });
     const withE = chips.map((c, i) => c.querySelector('svg path') ? i : -1).filter(i => i >= 0);
