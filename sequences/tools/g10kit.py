@@ -78,7 +78,7 @@ class Cv:
     def sph(self, cx, cy, r, lo=0.15, hi=1.0, light=(-0.45, -0.55)):
         dx = (self.X - cx) / r; dy = (self.Y - cy) / r
         nz = np.sqrt(np.clip(1 - dx * dx - dy * dy, 0, 1))
-        l = np.clip(dx * light[0] * -1 * -1 * 0 + (-dx * light[0] - dy * light[1]) * 0.6 + nz * 0.7, 0, 1)
+        l = np.clip(0.45 * nz + 0.9 * (dx * light[0] + dy * light[1]) + 0.25, 0, 1)
         return lo + (hi - lo) * np.clip(l, 0, 1) ** 1.2
 
     def finish(self, name, long=1400, cell=7.0, rim_px=6, paper=PAPER, q=80, margin=10, solid=True, mask=None):
