@@ -5,7 +5,7 @@
 <title>Дело № 10 · Числовые последовательности (10 класс) — Vox</title>
 <!-- 45 slides on one detective desk (Vox style), seamless camera. Slides = DATA below; builders live in ../lib/vox-deck.js, materials in ../lib/vox.css.
      Keys: Right/Space/Enter = next click, Left = back, Home/End, F = fullscreen, N = notes, R = replay slide.
-     Slide 31: K = Kahoot link, P = PIN.  Slide 33: 1..9,0 = zoom to question, Esc = back.
+     Slide 31: K = Kahoot link, P = PIN.  B = jump to the task bank (slide 36: worksheets 1.1, 1.2 and test № 1, 82 tasks, slides 36-120; data in bank.js).  Slide 33: 1..9,0 = zoom to question, Esc = back.
      ?capture=1 = deterministic timeline for frame capture; ?kahoot=<url> sets the QR target. -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../../marvix/lib/mx.css">
@@ -17,6 +17,7 @@
 <script src="../lib/qrcode.js"></script>
 <script src="../lib/sunflower-spirals.js"></script>
 <script src="../lib/vox-deck.js"></script>
+<script src="bank.js"></script>
 <script>
 (function () {
   var EXACT = 'cubic-bezier(.55,0,.8,.2)';
@@ -190,6 +191,19 @@
     say: 'Спасибо, детективы!', clicks: '1 — штамп «ДЕЛО ЗАКРЫТО»',
     extra: 'Ответы к ДЗ: 1) 728 (14 + 21 + … + 98, 13 членов); 2) 1023 (2¹⁰ − 1); на всех 64 клетках — 2⁶⁴ − 1 ≈ 1,8 · 10¹⁹; 3) aₙ = n² − 1, a₂₀ = 399.', clock: '17:50' });
 
+  /* ---------------- TASK BANK 36-120 (bank.js: worksheets 1.1, 1.2, test № 1) ---------------- */
+  (function () {
+    var BK = window.BANK || [], n = 36, LET = 'ABCDE';
+    [['1.1', 'ЛИСТ 1.1 · ЧИСЛОВАЯ\nПОСЛЕДОВАТЕЛЬНОСТЬ', 'Лист 1.1 · Числовая последовательность'], ['1.2', 'ЛИСТ 1.2 · ЧИСЛОВАЯ\nПОСЛЕДОВАТЕЛЬНОСТЬ', 'Лист 1.2 · Числовая последовательность'], ['T', 'ТЕСТ № 1 ·\nДЕЙСТВИЯ С ЧИСЛАМИ', 'Тест № 1 · Действия с числами']].forEach(function (sh) {
+      var items = BK.filter(function (b) { return b.sheet === sh[0]; }).sort(function (a, b) { return a.n - b.n; });
+      add({ n: n++, type: 'black', enter: 'pullout', maxlay: 8, title: sh[2], blackTitle: sh[1], kText: 'БАНК ЗАДАЧ', goal: items.length + ' задач: щелчок — следующая задача. Клавиша B — вернуться к началу банка.', sticker: false,
+        say: 'Дальше — задачи с листа «' + sh[2] + '».', clicks: '—', clock: '—' });
+      items.forEach(function (b) {
+        add({ n: n++, type: 'task', enter: 'glide', maxlay: 8, item: b, title: (b.sheet === 'T' ? 'Тест № 1' : 'Лист ' + b.sheet) + ' · № ' + b.n, say: b.say,
+          clicks: '1 — верный ответ ' + LET[b.ok] + ') ' + b.opts[b.ok] + ' в эллипсе; 2 — правило «' + b.rule + '»', clock: '1–2 мин', extra: b.key || '' });
+      });
+    });
+  })();
   VoxDeck.create({ slides: S, seamless: true, img: '../assets/img/' });
 })();
 </script>

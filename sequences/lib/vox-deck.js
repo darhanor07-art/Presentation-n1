@@ -126,7 +126,7 @@
   var mctx = null;
   function fitPlate(e, text, par) {   // a plate never sticks out of its card (or the frame): shrink the font to the measured width
     mctx = mctx || document.createElement('canvas').getContext('2d');
-    var fz = parseFloat(e.style.fontSize), left = parseFloat(e.style.left), maxR = par.classList && par.classList.contains('vx-card') ? par.offsetWidth - 16 : W - 30;
+    var fz = parseFloat(e.style.fontSize), left = parseFloat(e.style.left), maxR = par.classList && par.classList.contains('vx-card') ? par.offsetWidth - 16 : (+e.getAttribute('data-maxr') || W - 30);
     if (!(fz > 0) || isNaN(left) || !par.offsetWidth && par.classList) return;
     mctx.font = '700 ' + fz + 'px "Roboto Condensed"';
     var w = Math.max.apply(null, text.split('\n').map(function (l) { return mctx.measureText(l).width + l.length * fz * .02; })) + 52;
@@ -469,10 +469,102 @@
   TYPES.black = function (X, sp) {
     var card = X.card(160, 150, 1600, 780, -.8, 'black');
     var bt = sp.blackTitle || (sp.caseNo || /\n|<br>/.test(sp.title || '') ? sp.title : 'ЧИСЛОВАЯ\nПОСЛЕДОВАТЕЛЬНОСТЬ');
-    mk('vx-black-t', card, '', '<span class="k">ДЕЛО № ' + esc(sp.caseNo || '6') + '</span><div class="t">' + nl(bt) + '</div><div class="g">' + nl(sp.goal || 'Цель: найти правило ряда за 1 минуту') + '</div>');
-    var stk = mk('vx-sticker', X.g, 'left:1290px;top:765px;transform:rotate(3deg);padding-bottom:78px', nl(sp.sticker || 'В конце — Kahoot').replace(/<br>/g, ' ')); stk.style.width = '440px'; stk.setAttribute('data-cover', '1');
-    X.stamp(sp.stampT || 'KAHOOT', 'left:1345px;top:845px;font-size:46px', -9, 1, 0);
+    mk('vx-black-t', card, '', '<span class="k">' + (sp.kText != null ? esc(sp.kText) : 'ДЕЛО № ' + esc(sp.caseNo || '6')) + '</span><div class="t">' + nl(bt) + '</div><div class="g">' + nl(sp.goal || 'Цель: найти правило ряда за 1 минуту') + '</div>');
+    if (sp.sticker !== false) {
+      var stk = mk('vx-sticker', X.g, 'left:1290px;top:765px;transform:rotate(3deg);padding-bottom:78px', nl(sp.sticker || 'В конце — Kahoot').replace(/<br>/g, ' ')); stk.style.width = '440px'; stk.setAttribute('data-cover', '1');
+      X.stamp(sp.stampT || 'KAHOOT', 'left:1345px;top:845px;font-size:46px', -9, 1, 0);
+    }
     X.mainCard = card; X.pin = { x: 960, y: 150 };
+  };
+
+  /* ------------------------------------------------------------------ task bank (slides 36..): one worksheet task per slide */
+  var SYMC = { tri: '#2D5DA8', trio: '#2D5DA8', club: '#3E8E41', vee: '#E08A1E', cat: '#7EC3E6', cat2: '#D9B48A', mouse: '#8FA3B8', dog: '#8B5A2B', sun: '#F0A020', dot: '#C2307F', ring: '#C2307F', gear: '#3E8E41', star: '#1F2F6B', diamo: '#8B1F2A', rhomb: '#A06A9C', burst: '#F28A1E', penta: '#E8C21E', heart: '#7B3FA0', hex: '#2D6DB8', square: '#3E8E41', squareo: '#8a8a88', key: '#1F3A6B', phones: '#E08A1E', camera: '#6B3FA0' };
+  function polyStar(n, ro, ri, rot) { var d = '', i; for (i = 0; i < n * 2; i++) { var a = rot + Math.PI * i / n, r = i % 2 ? ri : ro; d += (i ? 'L' : 'M') + f1(12 + Math.cos(a) * r) + ',' + f1(12 + Math.sin(a) * r); } return d + 'Z'; }
+  function symSvg(name) {   // never a font glyph: every operator sign is an inline SVG (Kazakh-capable fonts lack them)
+    var o = name.split(':'), k = o[0], c = o[1] === 'o' ? '#E08A1E' : SYMC[k] || '#171716', ln = '#171716', b;
+    function face(fill, ears) { return ears + '<ellipse cx="12" cy="14" rx="9" ry="7.6" fill="' + fill + '" stroke="' + ln + '" stroke-width="1.1"/><circle cx="8.6" cy="13" r="1.2" fill="' + ln + '"/><circle cx="15.4" cy="13" r="1.2" fill="' + ln + '"/>'; }
+    switch (k) {
+      case 'tri': b = '<path d="M12 3L22 21H2Z" fill="' + c + '"/>'; break;
+      case 'trio': b = '<path d="M12 3.5L21.5 20.5H2.5Z" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/>'; break;
+      case 'club': b = '<g fill="' + c + '"><circle cx="12" cy="7.5" r="4.6"/><circle cx="6.8" cy="14" r="4.6"/><circle cx="17.2" cy="14" r="4.6"/><path d="M12 12L9 22H15Z"/></g>'; break;
+      case 'vee': b = '<path d="M3.5 4L12 20.5L20.5 4" fill="none" stroke="' + c + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'; break;
+      case 'cat': case 'cat2': b = face(c, '<path d="M3.5 11L4.5 2.5L10.5 6.5ZM20.5 11L19.5 2.5L13.5 6.5Z" fill="' + c + '" stroke="' + ln + '" stroke-width="1.1" stroke-linejoin="round"/>') + '<path d="M11 16.2L13 16.2L12 17.4Z" fill="#B65255"/><path d="M2 14.5L7 15.5M2 18L7 17M22 14.5L17 15.5M22 18L17 17" stroke="' + ln + '" stroke-width=".8"/>'; break;
+      case 'mouse': b = face(c, '<circle cx="5.5" cy="6.5" r="4" fill="' + c + '" stroke="' + ln + '" stroke-width="1.1"/><circle cx="18.5" cy="6.5" r="4" fill="' + c + '" stroke="' + ln + '" stroke-width="1.1"/>') + '<circle cx="12" cy="17.2" r="1.3" fill="#B65255"/>'; break;
+      case 'dog': b = '<ellipse cx="4.5" cy="12" rx="3.2" ry="6.4" fill="#5b3a1c" stroke="' + ln + '" stroke-width="1"/><ellipse cx="19.5" cy="12" rx="3.2" ry="6.4" fill="#5b3a1c" stroke="' + ln + '" stroke-width="1"/>' + face(c, '') + '<ellipse cx="12" cy="17" rx="4" ry="3" fill="#D9B48A"/><ellipse cx="12" cy="15.8" rx="1.6" ry="1.1" fill="' + ln + '"/>'; break;
+      case 'sun': b = '<circle cx="12" cy="12" r="5" fill="' + c + '"/><path d="M12 1.5V5M12 19V22.5M1.5 12H5M19 12H22.5M4.6 4.6L7 7M17 17L19.4 19.4M19.4 4.6L17 7M7 17L4.6 19.4" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>'; break;
+      case 'dot': b = '<circle cx="12" cy="12" r="9" fill="' + c + '"/>'; break;
+      case 'ring': b = '<circle cx="12" cy="12" r="8" fill="none" stroke="' + c + '" stroke-width="2.6"/>'; break;
+      case 'gear': b = '<path fill-rule="evenodd" fill="' + c + '" d="' + polyStar(8, 11.5, 8, -Math.PI / 16).replace(/Z$/, 'Z') + 'M12 8.2a3.8 3.8 0 1 0 .01 0Z"/>'; break;
+      case 'star': b = '<path d="' + polyStar(5, 11.5, 4.7, -Math.PI / 2) + '" fill="' + c + '"/>'; break;
+      case 'diamo': b = '<path d="M12 2.5L21.5 12L12 21.5L2.5 12Z" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/>'; break;
+      case 'rhomb': b = '<path d="M12 2L22 12L12 22L2 12Z" fill="' + c + '"/>'; break;
+      case 'burst': b = '<path d="' + polyStar(12, 11.5, 8.4, 0) + '" fill="' + c + '"/>'; break;
+      case 'penta': b = '<path d="M12 2.2L21.6 9.2L17.9 20.5H6.1L2.4 9.2Z" fill="' + c + '" stroke="#B8960F" stroke-width="1.2" stroke-linejoin="round"/>'; break;
+      case 'heart': b = '<path d="M12 21C4 15 2 11 2 7.6C2 4.6 4.3 3 6.7 3C9 3 11 4.4 12 6.4C13 4.4 15 3 17.3 3C19.7 3 22 4.6 22 7.6C22 11 20 15 12 21Z" fill="' + c + '"/>'; break;
+      case 'hex': b = '<path d="M12 2L20.7 7V17L12 22L3.3 17V7Z" fill="' + c + '"/>'; break;
+      case 'square': b = '<rect x="3" y="3" width="18" height="18" rx="1.5" fill="' + c + '"/>'; break;
+      case 'squareo': b = '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5" fill="#FAFAF8" stroke="' + c + '" stroke-width="2"/>'; break;
+      case 'key': b = '<rect x="2" y="6.5" width="17.5" height="11" rx="2.6" fill="' + c + '"/><rect x="19.5" y="10" width="2.8" height="4" rx="1" fill="' + c + '"/><circle cx="8" cy="12" r="2.2" fill="#EEEDED"/>'; break;
+      case 'phones': b = '<path d="M4.5 15V12A7.5 7.5 0 0 1 19.5 12V15" fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round"/><rect x="2.5" y="13.5" width="5" height="8" rx="2" fill="' + c + '"/><rect x="16.5" y="13.5" width="5" height="8" rx="2" fill="' + c + '"/>'; break;
+      case 'camera': b = '<rect x="2" y="7" width="20" height="13" rx="2.4" fill="' + c + '"/><rect x="8" y="4" width="8" height="4" rx="1.2" fill="' + c + '"/><circle cx="12" cy="13.5" r="4.2" fill="#EEEDED"/><circle cx="12" cy="13.5" r="2.4" fill="' + c + '"/>'; break;
+      default: b = '<circle cx="12" cy="12" r="8" fill="none" stroke="#171716" stroke-width="2"/>';
+    }
+    return '<svg class="vx-sg" viewBox="0 0 24 24" aria-hidden="true">' + b + '</svg>';
+  }
+  function opHtml(line) { return line.split(/(\{[a-z0-9:]+\})/).map(function (p) { return /^\{[a-z0-9:]+\}$/.test(p) ? symSvg(p.slice(1, -1)) : esc(p); }).join(''); }
+
+  TYPES.task = function (X, sp) {
+    var b = sp.item, hdr = b.sheet === 'T' ? 'Тест № 1 · № ' + b.n : 'Лист ' + b.sheet + ' · № ' + b.n, LET = 'ABCDE', i, j;
+    var unit = b.opts.reduce(function (a, o) { return a + (o.length + 3) * ADV + 1; }, 0), cfs0 = Math.min(64, Math.floor(1700 / unit)), longO = cfs0 < 44, y0 = 120, card, ch, cx0 = 100, cw = 1720;
+    if (b.kind === 'seq') {
+      y0 = 210; card = buildRows(X, { rows: [{ seq: b.seq }], w: cw, x: cx0, y: y0, rot: -.5, fsMax: 124, padL: 156, padR: 60, padT: 90, padB: 40, rowGap: 20, tab: hdr });
+      ch = parseFloat(card.style.height);
+    } else if (b.kind === 'grid') {
+      var rows = b.rows, nr = rows.length, nc = rows[0].length, labW = b.lab ? 120 : 0, maxL = 1, ask = !!b.ask;
+      rows.forEach(function (r) { r.forEach(function (s) { maxL = Math.max(maxL, s.length); }); });
+      cw = longO ? 1250 : 1720;
+      var colW = (cw - 156 - 50 - labW) / nc, maxH = longO ? 470 : 580;
+      var fs = Math.min(96, Math.floor((colW - 20) / (maxL * ADV + .1)), Math.floor((maxH - 110 - (ask ? 90 : 0)) / (nr * 1.3)));
+      var rh = fs * 1.3; ch = Math.round(70 + nr * rh + (ask ? fs * .9 + 30 : 0) + 24);
+      card = X.card(cx0, y0, cw, ch, -.5, ''); mk('vx-tab', card, '', esc(hdr)); X.mainCard = card; X.pin = { x: cx0 + cw / 2, y: y0 };
+      rows.forEach(function (r, ri) {
+        var ty = 50 + ri * rh;
+        if (b.lab) mk('vx-num pre', card, 'left:156px;top:' + f1(ty) + 'px;font-size:' + f1(fs * .8) + 'px', esc(b.lab[ri]));
+        r.forEach(function (s, ci) {
+          var q = s === '?', L0 = 156 + labW + ci * colW, letter = /^[A-Za-z]$/.test(s);
+          mk('vx-num' + (q ? ' q' : letter ? ' f' : ''), card, 'left:' + f1(L0) + 'px;width:' + f1(colW) + 'px;text-align:center;top:' + f1(ty) + 'px;font-size:' + f1(fs) + 'px', esc(s));
+          if (q) mk('vx-qbox', card, 'left:' + f1(L0 + colW / 2 - fs * .42) + 'px;top:' + f1(ty + fs * .02) + 'px;width:' + f1(fs * .84) + 'px;height:' + f1(fs * .98) + 'px;transform:rotate(' + ((ci % 2 ? 1 : -1) * 1.2) + 'deg)');
+        });
+      });
+      if (ask) mk('vx-num f', card, 'left:' + (156 + labW) + 'px;top:' + f1(50 + nr * rh + 10) + 'px;font-size:' + f1(fs * .9) + 'px', esc(b.ask));
+    } else {   // ops: stacked lines with inline SVG signs, the last line is the question (bold)
+      var L = b.lines, mx = 0; L.forEach(function (l) { mx = Math.max(mx, l.replace(/\{[a-z0-9:]+\}/g, '#').length); });
+      var fo = Math.min(84, Math.floor(1500 / (mx * ADV)), Math.floor((longO ? 440 : 540) / (L.length * 1.45)));
+      ch = Math.round(80 + L.length * fo * 1.45 + 20); card = X.card(cx0, y0, cw, ch, -.5, ''); mk('vx-tab', card, '', esc(hdr)); X.mainCard = card; X.pin = { x: cx0 + cw / 2, y: y0 };
+      L.forEach(function (l, li) { mk('vx-opline' + (li === L.length - 1 ? ' q' : ''), card, 'left:156px;top:' + f1(56 + li * fo * 1.45) + 'px;font-size:' + fo + 'px', opHtml(b.sheet === 'T' && b.n === 17 ? l.replace(/\{star\}/g, '{star:o}') : l)); });
+    }
+    // ---- options A..E: chips in a row (short) or a vertical list under the card (long)
+    var bot = y0 + ch, chips = [], cfs = cfs0, top0, pitch;
+    if (!longO) {
+      var wd = b.opts.map(function (o) { return ((o.length + 3) * ADV + 1) * cfs; }), sum = wd.reduce(function (a, c) { return a + c; }, 0), gap = clamp((1760 - sum) / 4, 50, 110), ox = (W - sum - 4 * gap) / 2;
+      top0 = bot + 56;
+      b.opts.forEach(function (o, k) { chips.push(mk('vx-chip', X.g, 'left:' + f1(ox) + 'px;top:' + f1(top0) + 'px;width:' + f1(wd[k]) + 'px;font-size:' + cfs + 'px;padding:' + f1(cfs * .19) + 'px ' + f1(cfs * .5) + 'px ' + f1(cfs * .25) + 'px;transform:rotate(' + ((k % 2 ? 1 : -1) * .5) + 'deg)', '<span class="tx">' + LET[k] + ') ' + esc(o) + '</span>')); ox += wd[k] + gap; });
+      pitch = cfs * 1.05 + 30;
+    } else {
+      cfs = 46; top0 = bot + 40; pitch = 70;
+      b.opts.forEach(function (o, k) { chips.push(mk('vx-chip', X.g, 'left:156px;top:' + f1(top0 + k * pitch) + 'px;font-size:' + cfs + 'px;padding:6px 26px 8px;transform:rotate(' + ((k % 2 ? 1 : -1) * .3) + 'deg)', '<span class="tx">' + LET[k] + ') ' + esc(o) + '</span>')); });
+    }
+    // click 1: the correct option gets the red hand-drawn ellipse (sized from its measured text box) + a soft highlight
+    var okc = chips[b.ok], tx = okc.firstChild, sv = svgBox(okc, '', '0 0 10 10'), path = mkS('path', { d: '', 'class': 'vx-ell' }, sv);
+    X.late.push(function () { ellFit(tx, sv, path, 50 + b.n); sv.style.left = f1(parseFloat(sv.style.left) + tx.offsetLeft) + 'px'; sv.style.top = f1(parseFloat(sv.style.top) + tx.offsetTop) + 'px'; });
+    X.draw(path, 1, 150, 800); X.dur(1, 1250);
+    X.on(function (c) { ss(okc, 'background', c.lt >= c.B[1] ? '#E9E0AE' : ''); });
+    // click 2: the rule as a black label plate (+ a sticky note when the worksheet key disagrees)
+    var plTop = longO ? top0 : top0 + pitch + 38, plLeft = longO ? 1010 : 156, maxR = b.key ? 1330 : 1890;
+    var pl = X.plate(b.rule, 'left:' + plLeft + 'px;top:' + f1(plTop) + 'px;font-size:44px;transform:rotate(-1deg)', 2, 0);
+    pl.setAttribute('data-maxr', maxR);
+    if (b.key) { var st = mk('vx-sticky', X.g, 'left:1400px;top:' + f1(Math.min(plTop - 10, 800)) + 'px;width:430px;padding:20px 28px;font-size:34px;transform:rotate(2deg)', '<b>В ключе листа другой ответ — см. заметки (N)</b>'); st.setAttribute('data-cover', '1'); X.show(st, 2, 250); X.dur(2, 1600); }
+    X.pin = X.pin || { x: 960, y: y0 };
   };
 
   TYPES.dossiers = function (X, sp) {
@@ -817,7 +909,7 @@
   }
 
   /* ------------------------------------------------------------------ deck */
-  var SECT = [{ from: 1, to: 22, tone: '#E4DDCF', cols: 8 }, { from: 23, to: 31, tone: '#DCD8CC', cols: 5, wrot: -90 }, { from: 32, to: 35, tone: '#E2D9C6', cols: 4 }];
+  var SECT = [{ from: 1, to: 22, tone: '#E4DDCF', cols: 8 }, { from: 23, to: 31, tone: '#DCD8CC', cols: 5, wrot: -90 }, { from: 32, to: 35, tone: '#E2D9C6', cols: 4 }, { from: 36, to: 120, tone: '#E4DDCF', cols: 10 }];
 
   function layImg(src) { return IMG + (/\./.test(src) ? src : src + '.webp'); }
   function mkLayEl(parent, layerName, src, left, top, wl, rot, o, cover) {
@@ -955,7 +1047,7 @@
       var x = X[i], r = rnd(7000 + sp.n * 61), k;
       (sp.layers || []).forEach(function (l) { x.lay(l.layer, l.src, l.sx, l.sy, l.w, l.rot, { anim: l.anim, beat: l.beat, blur: l.blur, op: l.op }); });
       // collage under the cards: <= MAXLAY under + front pieces in total (fewer, larger pieces), deterministic
-      var budget = MAXLAY - 1 - (sp.bg || []).length - (sp.layers || []).filter(function (l) { return l.layer === 'under' || l.layer === 'front'; }).length;
+      var budget = (sp.maxlay || MAXLAY) - 1 - (sp.bg || []).length - (sp.layers || []).filter(function (l) { return l.layer === 'under' || l.layer === 'front'; }).length;
       var cells = [[300, 240], [1620, 240], [960, 540], [300, 840], [1620, 840], [960, 200], [960, 880]], nloc = Math.min(4 + Math.floor(r() * 2), Math.max(2, budget - 3));
       for (k = 0; k < nloc; k++) {
         var cc = cells[k], L = { layer: 'under', src: POOL[Math.floor(r() * POOL.length)], sx: cc[0] + (r() - .5) * 360, sy: cc[1] + (r() - .5) * 260, w: 1150 + r() * 650, rot: (r() - .5) * 30, o: { op: f1(.6 + r() * .2) } };
@@ -1127,12 +1219,12 @@
       if (sp.X.kahoot) refreshKahoot(sp.X);
       if (cam0 && how) {
         if (how === 'back') S.tr = { type: 'glide', ms: 600, t0: now, t: 0, from: cam0, to: endCam(sp), prevI: oldI };
-        else if (how === 'jump') S.tr = { type: 'arc', ms: DUR.arc, t0: now, t: 0, from: cam0, to: settled ? endCam(sp) : null, prevI: oldI, all: true };
+        else if (how === 'jump') S.tr = { type: 'arc', ms: DUR.arc, t0: now, t: 0, from: cam0, to: settled ? endCam(sp) : null, prevI: oldI, all: Math.abs(i - oldI) <= 36 && i !== oldI };   // long jumps (End / B over the 85-slide bank) mount only the two end slides, not the whole desk
         else if (how === 'fwd' && sp.enterMs > 0) { S.tr = { type: sp.et, ms: sp.enterMs, t0: now, t: 0, from: cam0, prevI: oldI }; S.D = sp.D; }
       } else if (!cam0 && !settled && sp.enterMs > 0 && i === 0) { S.tr = { type: sp.et, ms: sp.enterMs, t0: now, t: 0, from: synthDrop(sp), prevI: -1, synth: true }; S.D = sp.D; }
       label(); S.dirty = now; S.act = now;
     }
-    function nextN(n) { return n === 31 ? 32 : n === 35 ? 0 : n + 1; }
+    function nextN(n) { return n >= slides[slides.length - 1].n ? 0 : n + 1; }
     function prevN(n) { return n === 32 ? 31 : n <= 1 ? 1 : n - 1; }
     function next() {
       var sp = slides[S.i], now = performance.now(), lt = now - S.enterAt;
@@ -1214,7 +1306,8 @@
       if (K === 'ArrowRight' || K === ' ' || K === 'PageDown' || K === 'Enter' || K === 'ArrowDown') next();
       else if (K === 'ArrowLeft' || K === 'PageUp' || K === 'Backspace' || K === 'ArrowUp') prev();
       else if (K === 'Home') go(1, false, null, 'jump');
-      else if (K === 'End') go(35, true, null, 'jump');
+      else if (K === 'End') go(slides[slides.length - 1].n, true, null, 'jump');
+      else if ((K === 'b' || K === 'B') && deck.byN[36]) go(36, false, null, 'jump');   // task bank
       else if (K === 'f' || K === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
       else if (K === 'n' || K === 'N') notes.classList.toggle('on');
       else if (K === 'r' || K === 'R') go(sp.n, false, null, null);

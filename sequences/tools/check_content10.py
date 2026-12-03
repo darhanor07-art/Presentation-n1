@@ -8,11 +8,12 @@ html = (root / 'index.html').read_text(encoding='utf-8')
 script = re.search(r'<script>\n(.*?)</script>', html, re.S).group(1)
 runner = r"""
 const vm=require('vm'),fs=require('fs');let out=null;
-const ctx={VoxDeck:{create:o=>{out=o}},console};vm.createContext(ctx);
+const ctx={VoxDeck:{create:o=>{out=o}},console};ctx.window=ctx;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(process.argv[2],'utf8'),ctx);
 vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),ctx);
 console.log(JSON.stringify(out));"""
 tmp = pathlib.Path(__import__('tempfile').mkdtemp()) / 'deck.js'; tmp.write_text(script, encoding='utf-8')
-res = subprocess.run(['node', '-e', runner, str(tmp)], capture_output=True, text=True)
+res = subprocess.run(['node', '-e', runner, str(tmp), str(root / 'bank.js')], capture_output=True, text=True)
 if not res.stdout: print(res.stderr[:800]); sys.exit(2)
 opts = json.loads(res.stdout); slides = opts['slides']
 sc = (root / 'SCENARIO.md').read_text(encoding='utf-8')
@@ -29,12 +30,13 @@ def ser(seq): return seq if isinstance(seq, str) else ', '.join(seq)
 by = {s['n']: s for s in slides}
 
 # ---- structure
-chk([s['n'] for s in slides] == list(range(1, 36)), 0, '35 слайдов подряд')
+chk([s['n'] for s in slides] == list(range(1, 121)), 0, '120 слайдов подряд (1–35 сюжет, 36–120 банк задач)')
 chk(opts.get('seamless') is True and opts.get('img') == '../assets/img/', 0, 'seamless + img')
 chk('<title>Дело № 10 · Числовые последовательности (10 класс) — Vox</title>' in html, 0, 'title')
 ALLOWED = {'drop', 'arc', 'push', 'string', 'lens', 'pullout', 'along', 'whip', 'roll', 'turn', 'sheet', 'glide'}
 for s in slides:
     chk(s.get('enter') in ALLOWED, s['n'], 'enter', s.get('enter'))
+    if s['n'] > 35: continue
     chk(bool(s.get('notes')) and 'Говорит:' in s['notes'] and 'Время:' in s['notes'], s['n'], 'notes')
 # ---- transitions from the SCENARIO table «Как устроена презентация»
 KIND = {'Опускание': 'drop', 'Перелёт': 'arc', 'Наезд в «?»': 'push', 'По красной нити': 'string', 'Сквозь лупу': 'lens', 'Отъезд': 'pullout',
@@ -138,6 +140,27 @@ for i, (num, q, ans, t, rule) in enumerate(krows):
     chk(csv_rows[i + 1] == [str(x) for x in row], 33, 'csv строка', csv_rows[i + 1])
 chk(sorted(k for k in (int(r[3]) for r in krows)) == [20] * 5 + [30] * 5, 0, 'время 5x20 + 5x30')
 chk(sorted(int(r[2].split(' · ').index([a for a in r[2].split(' · ') if a.startswith('**')][0])) for r in krows).count(0) >= 1, 0, 'верные ответы на разных плитках')
+# ---- task bank 36..120 (bank.js → slides; the rendered DOM is checked by tools/check_bank_dom.mjs)
+BK = json.loads(subprocess.run(['node', '-e', "const vm=require('vm'),fs=require('fs');const c={};c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),c);console.log(JSON.stringify(c.BANK))", str(root / 'bank.js')], capture_output=True, text=True).stdout)
+chk(len(BK) == 82, 0, '82 задачи в bank.js', len(BK))
+chk([sum(1 for b in BK if b['sheet'] == k) for k in ('1.1', '1.2', 'T')] == [25, 25, 32], 0, '25 + 25 + 32')
+chk(all(len(b['opts']) == 5 and 0 <= b['ok'] < 5 and b['rule'] and b['say'] for b in BK), 0, 'варианты A–E, ok, rule, say')
+chk(sorted((b['n'] for b in BK if 'key' in b)) == [20, 21, 22, 23] and all(b['sheet'] == '1.1' for b in BK if 'key' in b), 0, 'key только у 1.1 №20–23')
+nn = 36
+for sh, nm in (('1.1', 'Лист 1.1 · Числовая последовательность'), ('1.2', 'Лист 1.2 · Числовая последовательность'), ('T', 'Тест № 1 · Действия с числами')):
+    its = [b for b in BK if b['sheet'] == sh]
+    chk(by[nn]['type'] == 'black' and by[nn]['title'] == nm and str(len(its)) in by[nn]['goal'], nn, 'разделитель ' + nm)
+    nn += 1
+    for b in its:
+        s = by[nn]
+        chk(s['type'] == 'task' and s['item'] == b and s['enter'] in ('glide', 'pullout') and s['say'] == b['say'], nn, 'слайд задачи %s №%d' % (sh, b['n']))
+        chk(b['say'] in s['notes'] and (b.get('key', '') in s['notes']), nn, 'notes: say + key')
+        nn += 1
+chk(nn == 121, 0, 'банк занимает 36–120', nn)
+r = subprocess.run(['node', str(pathlib.Path(__file__).parent / 'check_bank_dom.mjs')], capture_output=True, text=True, env={**__import__('os').environ, 'NODE_PATH': __import__('os').environ.get('NODE_PATH', '/opt/node-tools/node_modules')})
+try: dom = json.loads(r.stdout.strip().splitlines()[-1])
+except Exception: dom = {'checked': 0, 'bad': [['check_bank_dom.mjs не отработал', (r.stderr or r.stdout)[:300]]]}
+chk(dom['checked'] == 82 and not dom['bad'], 0, 'DOM банка: 82 слайда (текст, 5 вариантов, эллипс на opts[ok], правило)', dom['bad'][:5])
 print('OK checks:', n_ok, ' mismatches:', len(bad))
 for b in bad: print('  MISMATCH', b)
 sys.exit(1 if bad else 0)

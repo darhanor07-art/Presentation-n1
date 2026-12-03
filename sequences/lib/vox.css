@@ -206,3 +206,11 @@ html.mx, html.mx body { background: #171716; }
 .vx-phys.na em { font-size: 60px; line-height: 1; }
 
 .vx-chipbg { position: absolute; z-index: -1; background: var(--paper); border-radius: 18px; box-shadow: var(--shadow); }
+
+/* task bank */
+.vx-chip { position: absolute; background: var(--paper); box-shadow: var(--shadow); padding: 12px 32px 16px; font: 700 64px/1.05 var(--num); color: var(--ink); white-space: nowrap; z-index: 3; text-align: center; box-sizing: border-box; }
+.vx-chip .tx { display: inline-block; }
+.vx-opline { font-family: var(--sans); font-weight: 600; line-height: 1.45; color: #3a3a38; white-space: pre; }
+.vx-opline.q { font-family: var(--num); font-weight: 700; color: var(--ink); }
+.vx-sg { width: .82em; height: .82em; vertical-align: -.1em; margin: 0 .1em; display: inline-block; }
+.vx-g svg.vx-sg { position: static; }
