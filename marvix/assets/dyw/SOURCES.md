@@ -1,10 +1,15 @@
-# Stand-in props for the DYwdnn0iFG- clone
+# Props for the DYwdnn0iFG- clone
 
-All props in this folder are hand-written SVG stand-ins (no photographs, no reference frames):
-`compass.svg`, `pen.svg`, `watch.svg`, `branch.svg`, `statue.svg`, `hourglass.svg`, `star.svg`, `puzzle-black.svg` (#262525), `puzzle-orange.svg` (#fc5c00).
+Photo props (all CC0 / public domain, fetched and cut out with `marvix/tools/props.py`, Wikimedia Commons; Openverse was unavailable: anonymous API answered 401/429):
 
-Dark props keep a dark bezel/tip (verification mask `dark`: luma < 60), the hourglass sand stays gold (mask `gold`), puzzle pieces keep
-#262525 / #fc5c00. The statue is warm-tinted marble with a dark lower half (matches the reference's `white` area measurement).
+- `statue.webp` - "Socrates Louvre.jpg", copy of Lysippos (?), public domain, https://commons.wikimedia.org/wiki/File:Socrates_Louvre.jpg (`--cut grabcut`, mouth hole filled, shadow patch erased)
+- `compass.webp` - "Plastic-compass.jpg", by Evan-Amos, public domain, https://commons.wikimedia.org/wiki/File:Plastic-compass.jpg, `--cut white`
+- `pen.webp` - "Sheaffer No. 89C Ebony Lifetime fountain pen.png", public domain, `--cut auto` (alpha); gold nib darkened with `props.py tone --dark-right 0.11` so the dark-mask rows still see the tip
+- `hourglass.webp` - "Half-hour sand glass MET ES268.jpg", Metropolitan Museum of Art, CC0, `--cut grabcut`
+
+Hand-written SVG stand-ins kept (no usable CC0/PDM photo found: watch search only gave white-dial prints / chained gold watches, Commons rate-limited the fetch; branch search gave wallpaper/botanical plates):
+`watch.svg`, `branch.svg`, `star.svg`, `puzzle-black.svg` (#262525), `puzzle-orange.svg` (#fc5c00). The old SVG `compass.svg`, `pen.svg`, `statue.svg`, `hourglass.svg` remain as fallbacks (not referenced).
+Dark props keep a dark bezel/tip (mask `dark`: luma < 60), the hourglass keeps gold (mask `gold`).
 
 ## AI attempt (rejected)
 `marvix/tools/gen_props.py` fetches `https://image.pollinations.ai/prompt/<prompt>?width=768&height=1024&nologo=true&seed=<n>&model=flux`

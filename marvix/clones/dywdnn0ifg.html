@@ -16,7 +16,7 @@
   .sc { position: absolute; inset: 0; }
 
   /* ---- A ---- */
-  #A { background: #f8e0c6; }
+  #A { background: #fce4c9; }
   #A .grid { left: 0; top: 0; width: 1080px; height: 1920px; background: repeating-linear-gradient(90deg, rgba(150,100,50,.07) 0 1px, transparent 1px 108px); }
   .ring { border-radius: 50%; box-sizing: border-box; }
   .pg { font: 600 17px/1 var(--mx-sans); color: #2a211a; }
@@ -35,11 +35,11 @@
   #watch { left: 753px; top: 1452px; width: 300px; height: 420px; }
 
   /* ---- B ---- */
-  #B { background: #f9e2c8; }
+  #B { background: #fce4c9; }
   .bl { background: rgba(110,70,30,.12); filter: blur(40px); width: 120px; height: 2800px; top: -500px; transform: rotate(-35deg); }
   .line1 { height: 1.5px; background: rgba(150,100,60,.45); left: 0; width: 1080px; }
-  #card { left: 281px; top: 370px; width: 474px; height: 552px; background: #fa8640; }
-  #statue { left: 286px; top: 346px; width: 740px; height: 1171px; }
+  #card { left: 330px; top: 370px; width: 450px; height: 552px; background: #fa8640; }
+  #statue { left: 400px; top: 400px; width: 520px; height: 823px; -webkit-mask-image: linear-gradient(#000 82%, transparent 98%); mask-image: linear-gradient(#000 82%, transparent 98%); }
   #statue img { filter: drop-shadow(14px 18px 26px rgba(70,50,40,.35)); }
   #dof { right: 441px; top: 1565px; font: 800 330px/1 var(--mx-sans); color: #f6a46a; opacity: .7; filter: blur(7px); }
   #b1 { left: 194px; top: 1011px; font: 800 74px/1 var(--mx-sans); color: #f7f5ef; text-shadow: 0 4px 14px rgba(0,0,0,.45); }
@@ -112,10 +112,11 @@
     <div class="abs" id="bands">
       <div class="bl abs" style="left:120px"></div><div class="bl abs" style="left:380px"></div><div class="bl abs" style="left:640px"></div><div class="bl abs" style="left:900px"></div>
     </div>
-    <div class="abs ring" style="left:20px;top:-120px;width:1040px;height:1520px;border:1.5px solid rgba(150,100,60,.45);border-radius:520px"></div>
-    <div class="abs" style="left:216px;top:269px;width:734px;height:845px;border:1.5px solid rgba(150,100,60,.45);box-sizing:border-box"></div>
-    <div class="abs ring" style="left:120px;top:1410px;width:840px;height:840px;border:1.5px solid rgba(150,100,60,.45)"></div>
-    <div class="abs line1" style="top:1000px"></div><div class="abs line1" style="top:1012px"></div>
+    <div class="abs ring" style="left:80px;top:200px;width:940px;height:1520px;border:1.5px solid rgba(150,100,60,.45);border-radius:470px"></div>
+    <div class="abs ring" style="left:120px;top:-624px;width:840px;height:840px;border:1.5px solid rgba(150,100,60,.45)"></div>
+    <div class="abs" style="left:270px;top:300px;width:560px;height:814px;border:1.5px solid rgba(150,100,60,.45);box-sizing:border-box"></div>
+    <div class="abs ring" style="left:80px;top:1400px;width:920px;height:920px;border:1.5px solid rgba(150,100,60,.45)"></div>
+    <div class="abs line1" style="top:962px"></div><div class="abs line1" style="top:988px"></div>
     <div class="abs" id="card"></div>
     <div class="prop" id="statue"><img src="../assets/dyw/statue.webp" alt=""></div>
     <div class="prop sh" id="branch" style="left:0;top:0;width:216px;height:210px"><img src="../assets/dyw/branch.svg" alt=""></div>
@@ -165,7 +166,7 @@ const INK = '#151107', GREY = '#c8b9a8';
 // Keyframes marked (m) are sampled from the reference curves (meas/DYw) rather than a single named easing.
 const A = reel.scene('#A', { start: 0, end: 2033 });
 A.anim('#compass', {
-  x: [[0, -89], [100, -53], [200, -37], [300, -28], [400, -21], [500, -17], [600, -7], [700, -5], [800, -3], [900, -1], [1000, 0], [1100, 0], [1200, -5], [1300, -24], [1400, -52], [1500, -73], [1600, -90, 'linear'], [2033, -170, 'inQuad']],   // (m)
+  x: [[0, -89], [100, -53], [200, -37], [300, -28], [400, -21], [500, -17], [600, -7], [700, -5], [800, -3], [900, -1], [1000, 0], [1100, 0], [1200, -5], [1300, -24], [1400, -52], [1500, -82], [1600, -95, 'linear'], [2033, -170, 'inQuad']],   // (m)
   y: [[0, -152], [100, -103], [200, -80], [300, -63], [400, -49], [500, -37], [600, -27], [700, -19], [800, -12], [900, -7], [1000, -3], [1100, 0], [1200, -4], [1300, -22], [1400, -49], [1500, -68], [1600, -82, 'linear'], [2033, -150, 'inQuad']] });   // (m)
 A.anim('#pen', { x: [[67, -345], [100, -322], [200, -231], [300, -172], [400, -131], [500, -99], [600, -73], [700, -52], [800, -35], [900, -20], [1000, -10], [1100, -1], [1150, 0],
   [1300, -11], [1400, -31], [1500, -44], [1600, -53], [1700, -66], [1800, -85], [1900, -126], [2033, -170]], opacity: [[0, 0], [67, 1, 'step']] });   // (m)
@@ -207,7 +208,7 @@ C.anim('#ccol', { scale: [[0, 1.08], [1300, 1, 'outExpo']] });
 C.anim('#csubw', { scale: [[0, 1.08], [1300, 1, 'outExpo']] });
 C.anim('#csub', { opacity: [[0, 0], [120, 1]], y: [[0, 60], [500, 0, 'outCubic']] });
 C.decode('#ret', { at: 75, dur: 320 });
-C.anim('#inc', { opacity: [[50, 0], [150, 1, 'linear']], color: [[83, '#5c5c5c'], [383, '#fdfbfc', 'linear']], blur: [[50, 2], [200, 0.8, 'linear']], ls: [[183, 0.038], [650, 0, 'outQuad']] });
+C.anim('#inc', { opacity: [[50, 0], [150, 1, 'linear']], color: [[83, '#5c5c5c'], [383, '#fdfbfc', 'linear']], blur: [[50, 2], [200, 0.3, 'linear']], ls: [[183, 0.038], [650, 0, 'outQuad']] });
 C.anim('#wat', { opacity: [[740, 0], [840, 1]], blur: [[740, 8], [840, 0]], sx: [[0, .80]] }, { origin: '0% 50%' });
 
 /* ---------------- D ---------------- */
