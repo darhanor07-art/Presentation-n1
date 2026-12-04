@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Ауырлық күші және үйкеліс күші · 7 сынып · Ашық сабақ — Vox</title>
+<!-- 27 slides on one detective desk (Vox style), seamless camera. Slides = DATA below; text comes from scenario.js (generated from SCENARIO.md);
+     builders: ../sequences/lib/vox-deck.js + phys-types.js + phys-vis.js, materials: ../sequences/lib/vox.css + phys7.css.
+     Keys: Right/Space/Enter = next click, Left = back, Home/End, F = fullscreen, N = notes (who speaks + speech), R = replay slide.
+     Every numbered "Экранда" line of SCENARIO.md is one click. ?capture=1 = deterministic timeline for frame capture. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../marvix/lib/mx.css">
+<link rel="stylesheet" href="../sequences/lib/vox.css">
+<link rel="stylesheet" href="phys7.css">
+</head>
+<body>
+<div id="stage"></div>
+<script src="../marvix/lib/mx.js"></script>
+<script src="../sequences/lib/vox-deck.js"></script>
+<script src="scenario.js"></script>
+<script src="phys-types.js"></script>
+<script src="phys-vis.js"></script>
+<script>
+(function () {
+  var SC = window.P7_SC, S = [];
+  var AN = { words: 'сөздер бойынша шығады', type: 'теріліп шығады', write: 'қолмен жазылады', slam: 'плитка соғылып түседі', slide: 'сырғып келеді', drop: 'жоғарыдан түседі', pop: 'шыға келеді', rise: 'көтеріліп шығады' };
+  function defs(n, spec) { return SC[n].lines.map(function (t, i) { return Object.assign({ t: t }, spec[i] || {}); }); }
+  function add(sp, clicks) {
+    var d = SC[sp.n], say = d.say.map(function (s) { return s.who + ': ' + s.t; }).join('\n');
+    sp.title = d.title; sp.role = d.role;
+    sp.notes = 'Кім: ' + d.roleFull + '\nСөз:\n' + say + '\nЩелчоктар: ' + (clicks || d.lines.map(function (t, i) { return (i + 1) + ' — ' + t; }).join(' · ')) + '\nУақыт: ' + d.clock + (d.note ? '\n' + d.note : '');
+    sp.maxlay = sp.maxlay || 9;
+    S.push(sp);
+  }
+  function ck(n, spec) {   // clicks list with the animation of every line
+    return SC[n].lines.map(function (t, i) { var a = (spec[i] || {}).an || 'words'; return (i + 1) + ' — ' + AN[a] + ': «' + t + '»'; }).join(' · ');
+  }
+  function row(n, i, o) { var p = SC[n].lines[i].split(' → '); return Object.assign({ kind: 'row', a: p[0], b: p[1] }, o); }
+  var T1 = SC[1].lines[0].split(' / ');
+
+  /* 1 · cover */
+  add({ n: 1, type: 'cover7', enter: 'drop', title1: T1[0], title2: T1[1], tag: SC[1].lines[1], hold: 3000 }, 'щелчок жоқ: алма құлайды, тақырып пен плитка шығады');
+
+  /* 2 · groups */
+  var s2 = [{ an: 'drop', kt: [['Алма тобы', 'u']] }, { an: 'slide', kt: [['Шана тобы', 'u']] }, { an: 'pop', kt: [['Доңғалақ тобы', 'u']] }, { an: 'slam', st: 'plate', at: [330, 890], fs: 54, rot: -1, kt: [['бір жұлдыз', 'u']] }];
+  add({ n: 2, type: 'cards3', enter: 'arc',
+    cards: [
+      { x: 110, y: 190, w: 520, h: 640, rot: -2, img: 'apple', iw: 340, iy: 50, t: SC[2].lines[0], kt: s2[0].kt, ty: 440, fs: 54, an: 'drop' },
+      { x: 700, y: 215, w: 520, h: 640, rot: 1.5, img: 'sled', iw: 460, iy: 120, t: SC[2].lines[1], kt: s2[1].kt, ty: 440, fs: 54, an: 'slide' },
+      { x: 1290, y: 190, w: 520, h: 640, rot: -1, img: 'wheel', iw: 360, iy: 40, t: SC[2].lines[2], kt: s2[2].kt, ty: 440, fs: 54, an: 'pop' }],
+    foot: Object.assign({ t: SC[2].lines[3] }, s2[3]) }, ck(2, s2));
+
+  /* 3 · problem 1 */
+  var s3 = [{ an: 'type' }, { an: 'words', kt: [['қайтып құлайды', 'u']] }];
+  add({ n: 3, type: 'ideas', enter: 'string', card: { x: 90, y: 160, w: 1000, fs: 64, pitch: 90, tab: 'Проблемалық сұрақ 1' }, defs: defs(3, s3), vis: 'throw' }, ck(3, s3));
+
+  /* 4 · problem 2 */
+  var s4 = [{ an: 'words' }, { an: 'slide', from: 'r' }, { an: 'words', kt: [['кедергі', 'm']] }];
+  add({ n: 4, type: 'ideas', enter: 'string', card: { x: 90, y: 150, w: 1000, fs: 60, pitch: 84, tab: 'Проблемалық сұрақ 2' }, defs: defs(4, s4), vis: 'puck' }, ck(4, s4));
+
+  /* 5 · topic and goals (black board) */
+  var s5 = [{ an: 'type', st: 'dk', kt: [['Ауырлық күші', 'u'], ['Үйкеліс күші', 'u']] }, { an: 'type', st: 'dk', kt: [['F = mg', 'u']] }, { an: 'type', st: 'dk', kt: [['Үйкеліс түрлерін', 'u']] }, { an: 'type', st: 'dk', kt: [['пайдасы мен зиянын', 'u']] }];
+  add({ n: 5, type: 'ideas', enter: 'pullout', card: { x: 160, y: 150, w: 1600, h: 780, cls: 'black', fs: 64, pitch: 124, ml: 66 }, defs: defs(5, s5) }, ck(5, s5));
+
+  /* 6 · blitz */
+  var q6 = [{ akt: [['өлшемі', 'u']] }, { akt: [['Ньютон (Н)', 'u']] }, { akt: [['Динамометрмен', 'u']] }, { akt: [['жылдамдығын, пішінін өзгертеді', 'u']] }];
+  add({ n: 6, type: 'qa7', enter: 'glide', card: { x: 90, y: 160, w: 1330, tab: 'Блиц: еске түсірейік' }, qf: 56, afs: 66, lh: 76, alh: 74,
+    items: SC[6].lines.map(function (t, i) { return Object.assign({ t: t, pb: 36 }, q6[i]); }),
+    props: [{ src: 'dynamometer', x: 1650, y: 520, w: 118, rot: 3, beat: 1, an: 'drop', h: 500 }] }, SC[6].lines.map(function (t, i) { return (i + 1) + ' — сұрақ теріліп шығады, жауап бірнеше секундтан соң қолмен жазылады: «' + t + '»'; }).join(' · '));
+
+  /* 7 · what is gravity */
+  var s7 = [{ an: 'words', kt: [['Жер', 'm']] }, { an: 'words', kt: [['ауырлық күші', 'u']] }, { an: 'slam', st: 'tag', kt: [['F_ауыр', 'm']] }, { an: 'slide', st: 'tag', kt: [['ньютон (Н)', 'u']] }];
+  add({ n: 7, type: 'ideas', enter: 'lens', card: { x: 90, y: 150, w: 880, tab: 'Ауырлық күші дегеніміз не?' }, defs: defs(7, s7), vis: 'earth' }, ck(7, s7));
+
+  /* 8 · Newton and the apple */
+  var s8 = [{ an: 'write', kt: [['1666 жыл', 'u']] }, { an: 'words', kt: [['төмен құлайды', 'u'], ['Ай неге құламайды', 'u']] }, { an: 'slide', kt: [['бүкіләлемдік тартылыс', 'u']] }];
+  add({ n: 8, type: 'ideas', enter: 'roll', card: { x: 90, y: 160, w: 960, tab: 'Ньютон және алма' }, defs: defs(8, s8), vis: 'newton' }, ck(8, s8));
+
+  /* 9 · direction */
+  var s9 = [{ an: 'words', kt: [['тік төмен', 'u']] }, { an: 'words', kt: [['ауырлық центрі', 'u']] }, { an: 'rise', kt: [['Жердің центріне', 'u']] }];
+  add({ n: 9, type: 'ideas', enter: 'along', card: { x: 90, y: 160, w: 800, tab: 'Ауырлық күшінің бағыты' }, defs: defs(9, s9), vis: 'earthpeople' }, ck(9, s9));
+
+  /* 10 · formula F = mg */
+  var s10 = [{ an: 'slam', st: 'plate', at: [150, 175], fs: 190, ring: true, rot: -1.5 }, { an: 'slide', kt: [['m', 'm']] }, { an: 'words', kt: [['9,8 Н/кг ≈ 10 Н/кг', 'u']] }, { an: 'words', kt: [['неғұрлым көп', 'u'], ['соғұрлым көп', 'u']] }];
+  var d10 = defs(10, s10);
+  add({ n: 10, type: 'ideas', enter: 'push', card: { x: 90, y: 520, w: 1040, tab: 'Формула' }, defs: d10,
+    props: [{ src: 'weight', x: 1530, y: 480, w: 250, rot: 3, beat: 1, an: 'drop', h: 500 }], vis: 'weight10' }, ck(10, s10));
+
+  /* 11 · experiment: dynamometer */
+  var s11 = [{ an: 'words', kt: [['100 г = 0,1 кг', 'u']] }, { an: 'type', kt: [['F = 0,1 кг · 10 Н/кг = 1 Н', 'm']] }, { an: 'words', kt: [['1 Н', 'u']] }];
+  add({ n: 11, type: 'ideas', enter: 'glide', card: { x: 90, y: 160, w: 1250, fs: 58, pitch: 80, tab: 'Тәжірибе: динамометр' }, defs: defs(11, s11), vis: 'dyn' }, ck(11, s11));
+
+  /* 12 · other planets (table) */
+  var items12 = [
+    row(12, 0, { icon: { src: 'earth', w: 130, mr: 6 }, bkt: [['490 Н', 'u']], an: 'slide' }),
+    row(12, 1, { icon: { src: 'moon', w: 130, mr: 6 }, bkt: [['80 Н', 'u']], an: 'rise' }),
+    row(12, 2, { icon: { src: 'jupiter', w: 130, mr: 6 }, bkt: [['1250 Н', 'u']], an: 'slide' }),
+    { kind: 'foot', t: SC[12].lines[3], an: 'slam', st: 'plate', fs: 52, kt: [['өзгермейді', 'u'], ['өзгереді', 'u']], x: 50, h: 100 }];
+  add({ n: 12, type: 'table7', enter: 'whip', card: { x: 90, y: 160, w: 1640, tab: 'Басқа планеталарда', pad: 36 }, items: items12, rfs: 54, rbf: 66 }, ck(12, [{ an: 'slide' }, { an: 'rise' }, { an: 'slide' }, { an: 'slam' }]));
+
+  /* 13 · solve */
+  var s13 = [{ an: 'type', st: 'tag', at: [150, 170], w: 1180, fs: 56, kt: [['Есеп:', 'u']] }, { an: 'words', st: 'note', at: [150, 450], w: 1300, fs: 54, rot: -1, kt: [['Берілгені:', 'u']] }, { an: 'slam', st: 'plate', at: [150, 660], fs: 80, rot: -1, kt: [['F = mg', 'none']] }, { an: 'pop', at: [150, 860], fs: 90, st: 'ans', kt: [['2 Н', 'o']] }];
+  add({ n: 13, type: 'ideas', enter: 'string', defs: defs(13, s13), props: [{ src: 'apple', x: 1620, y: 560, w: 380, rot: 8, beat: 1, an: 'drop', h: 560 }] }, ck(13, s13));
+
+  /* 14 · what is friction */
+  var s14 = [{ an: 'words' }, { an: 'words', kt: [['үйкеліс күші', 'u'], ['F_үйк', 'm']] }, { an: 'slide', kt: [['қарама-қарсы', 'u']] }];
+  add({ n: 14, type: 'ideas', enter: 'pullout', card: { x: 90, y: 160, w: 960, tab: 'Үйкеліс күші дегеніміз не?' }, defs: defs(14, s14), vis: 'pull' }, ck(14, s14));
+
+  /* 15 · why friction appears */
+  var s15 = [{ an: 'words', kt: [['кедір-бұдырлығы', 'u']] }, { an: 'words', kt: [['молекулалар', 'u']] }, { an: 'rise', kt: [['бұдырлары', 'u']] }];
+  add({ n: 15, type: 'ideas', enter: 'lens', card: { x: 90, y: 160, w: 900, tab: 'Үйкеліс неге пайда болады?' }, defs: defs(15, s15), vis: 'lens' }, ck(15, s15));
+
+  /* 16 · kinds of friction */
+  var k16 = [[['Тыныштық үйкелісі', 'u']], [['Сырғанау үйкелісі', 'u']], [['Домалау үйкелісі', 'u']]];
+  var s16foot = { an: 'slam', st: 'plate', at: [360, 905], fs: 58, rot: -1, kt: [['Домалау үйкелісі', 'u'], ['сырғанау үйкелісі', 'u']] };
+  add({ n: 16, type: 'cards3', enter: 'roll',
+    cards: [
+      { x: 90, y: 140, w: 560, h: 730, rot: -1.2, img: 'wardrobe', iw: 220, iy: 30, t: SC[16].lines[0], kt: k16[0], ty: 380, fs: 46, an: 'drop' },
+      { x: 680, y: 160, w: 560, h: 730, rot: 1, img: 'sled', iw: 450, iy: 90, t: SC[16].lines[1], kt: k16[1], ty: 380, fs: 46, an: 'slide' },
+      { x: 1270, y: 140, w: 560, h: 730, rot: -.8, img: 'wheel', iw: 320, iy: 30, t: SC[16].lines[2], kt: k16[2], ty: 380, fs: 46, an: 'pop' }],
+    foot: Object.assign({ t: SC[16].lines[3] }, s16foot) }, ck(16, [{ an: 'drop' }, { an: 'slide' }, { an: 'pop' }, { an: 'slam' }]));
+
+  /* 17 · experiment: block (table) */
+  var items17 = [
+    { kind: 'head', t: SC[17].lines[0], an: 'words', kt: [['бірқалыпты', 'u']], fs: 46, w: 1300, h: 150 },
+    row(17, 1, { icon: { src: 'block', w: 180 }, bar: { x: 1300, w: 130 }, bkt: [['≈ 0,6 Н', 'u']], aw: 0, awid: 800 }),
+    row(17, 2, { icon: { src: 'sandpaper', w: 180 }, bar: { x: 1300, w: 260 }, bkt: [['≈ 1,2 Н', 'u']], aw: 0, awid: 800 }),
+    row(17, 3, { icon: { src: 'pencils', w: 180 }, bar: { x: 1300, w: 22, g: true }, bkt: [['≈ 0,1 Н', 'u']], aw: 0, awid: 800, an: 'rise' }),
+    { kind: 'foot', t: SC[17].lines[4], an: 'slam', st: 'plate', fs: 40, kt: [['ең аз', 'u']], x: 50, h: 100 }];
+  // rows 2-4 are "A: B" (no arrow): split at the colon
+  items17.forEach(function (it) { if (it.kind === 'row') { var m = SC[17].lines[items17.indexOf(it)].split(': '); it.a = m[0] + ':'; it.b = m[1]; } });
+  add({ n: 17, type: 'table7', enter: 'glide', maxlay: 6, card: { x: 90, y: 150, w: 1620, tab: 'Тәжірибе: брусок', pad: 30 }, items: items17, rfs: 46, rbf: 60,
+    props: [{ src: 'block', x: 1790, y: 330, w: 230, rot: -3, beat: 1, an: 'slide', from: 'r', dist: 200 }, { src: 'dynamometer', x: 1800, y: 780, w: 80, rot: 90, beat: 1, an: 'rise' }] }, ck(17, [{ an: 'words' }, { an: 'slide' }, { an: 'slide' }, { an: 'rise' }, { an: 'slam' }]));
+
+  /* 18 · what friction depends on */
+  var s18 = [{ an: 'words', kt: [['Беттердің түріне', 'u']] }, { an: 'words', kt: [['Қысым күшіне N', 'u'], ['соғұрлым көп', 'u']] }, { an: 'slam', st: 'plate', at: [150, 640], fs: 120, ring: true, rot: -1 }, { an: 'slide', st: 'tag', at: [90, 880], w: 1700, fs: 42, kt: [['μ — үйкеліс коэффициенті', 'u']] }];
+  add({ n: 18, type: 'ideas', enter: 'along', card: { x: 90, y: 160, w: 1040, tab: 'Үйкеліс неге тәуелді?' }, defs: defs(18, s18), vis: 'blocks' }, ck(18, s18));
+
+  /* 19 · benefit */
+  var s19 = [{ an: 'words', kt: [['аяқ киім', 'u']] }, { an: 'words', kt: [['Шеге', 'u']] }, { an: 'slide', kt: [['тежегішпен', 'u']] }, { an: 'rise', kt: [['қарындашты', 'u']] }];
+  add({ n: 19, type: 'ideas', enter: 'glide', card: { x: 90, y: 160, w: 1000, tab: 'Үйкелістің пайдасы' }, defs: defs(19, s19),
+    props: [{ src: 'sole', x: 1280, y: 400, w: 190, rot: -4, beat: 1, an: 'drop', h: 500 }, { src: 'nail', x: 1490, y: 400, w: 100, rot: 4, beat: 2, an: 'slide', from: 'r' }, { src: 'brake', x: 1700, y: 400, w: 240, rot: 0, beat: 3, an: 'pop' }, { src: 'pencils', x: 1530, y: 820, w: 560, rot: -6, beat: 4, an: 'slide', from: 'r', dist: 300 }] }, ck(19, s19));
+
+  /* 20 · harm */
+  var s20 = [{ an: 'words', kt: [['тозады', 'u']] }, { an: 'words', kt: [['қызады', 'u']] }, { an: 'slide', kt: [['сүйреу қиын', 'u']] }];
+  add({ n: 20, type: 'ideas', enter: 'whip', card: { x: 90, y: 160, w: 1000, tab: 'Үйкелістің зияны' }, defs: defs(20, s20),
+    props: [{ src: 'sole-worn', x: 1260, y: 420, w: 190, rot: 4, beat: 1, an: 'drop', h: 500 }, { src: 'gear-hot', x: 1580, y: 390, w: 300, rot: 0, beat: 2, an: 'pop' }, { src: 'wardrobe', x: 1590, y: 830, w: 190, rot: 0, beat: 3, an: 'slide', from: 'r' }] }, ck(20, s20));
+
+  /* 21 · changing friction */
+  add({ n: 21, type: 'cards3', enter: 'sheet',
+    cards: [
+      { x: 90, y: 150, w: 830, h: 860, rot: -1, img: 'ice-sand', iw: 640, iy: 520, t: SC[21].lines[0], kt: [['Арттыру:', 'u']], ty: 50, fs: 62, an: 'slide' },
+      { x: 1000, y: 170, w: 830, h: 840, rot: 1, img: 'bearing', iw: 360, iy: 520, t: SC[21].lines[1], kt: [['Азайту:', 'u']], ty: 50, fs: 62, an: 'slide' }] }, ck(21, [{ an: 'slide' }, { an: 'slide' }]));
+
+  /* 22 · group work + timer */
+  add({ n: 22, type: 'cards3', enter: 'pullout',
+    cards: [
+      { x: 90, y: 150, w: 560, h: 640, rot: -1, img: 'apple', iw: 260, iy: 30, t: SC[22].lines[0], kt: [['Алма тобы:', 'u']], ty: 330, fs: 42, an: 'drop' },
+      { x: 680, y: 170, w: 560, h: 640, rot: 1, img: 'sled', iw: 430, iy: 60, t: SC[22].lines[1], kt: [['Шана тобы:', 'u']], ty: 330, fs: 42, an: 'slide' },
+      { x: 1270, y: 150, w: 560, h: 640, rot: -.8, img: 'wheel', iw: 270, iy: 30, t: SC[22].lines[2], kt: [['Доңғалақ тобы:', 'u']], ty: 330, fs: 42, an: 'pop' }],
+    foot: { t: SC[22].lines[3], an: 'slam', st: 'plate', at: [130, 900], fs: 50, rot: -1, kt: [['6 минут', 'u']] }, timer: { x: 1450, y: 840, sec: 360 } }, ck(22, [{ an: 'drop' }, { an: 'slide' }, { an: 'pop' }, { an: 'slam' }]) + ' · 1-щелчок таймерді (6:00) іске қосады');
+
+  /* 23 · defence */
+  var s23 = [{ an: 'slide', st: 'tag', at: [250, 170], w: 1250, fs: 52, kt: [['Алма тобы', 'u']] }, { an: 'slide', st: 'tag', at: [250, 340], w: 1250, fs: 52, kt: [['Шана тобы', 'u']] }, { an: 'slide', st: 'tag', at: [250, 510], w: 1250, fs: 52, kt: [['Доңғалақ тобы', 'u']] }, { an: 'words', st: 'note', at: [250, 720], w: 1420, fs: 44, rot: -.6, kt: [['Дескриптор:', 'u']] }];
+  add({ n: 23, type: 'ideas', enter: 'push', defs: defs(23, s23),
+    props: [{ src: 'apple', x: 140, y: 230, w: 130, rot: -8, beat: 1, an: 'pop' }, { src: 'sled', x: 160, y: 400, w: 200, rot: 0, beat: 2, an: 'pop' }, { src: 'wheel', x: 150, y: 575, w: 130, rot: 0, beat: 3, an: 'pop' }] }, ck(23, s23));
+
+  /* 24 · yes / no */
+  var yn = SC[24].lines.map(function (t) { var p = t.split(' → '), m = /^(ИӘ|ЖОҚ)(?: (\(.+\)))?$/.exec(p[1]); return { s: p[0], yes: m[1] === 'ИӘ', note: m[2] || '' }; });
+  var kt24 = [[['тік төмен', 'u']], [['әсер етпейді', 'u']], [['Домалау үйкелісі', 'u']], [['Майлау', 'u']], [['10 Н', 'u']]];
+  yn.forEach(function (it, i) { it.kt = kt24[i]; });
+  add({ n: 24, type: 'yesno7', enter: 'push', card: { x: 110, y: 150, w: 1700, h: 800, rot: -.4, tab: 'Бекіту: «Иә — Жоқ»' }, items: yn, rh: 152, sw: 1090, sx: 1190, nw: 300 },
+    SC[24].lines.map(function (t, i) { return (i + 1) + ' — тұжырым сөздер бойынша шығады, 3 секундтан соң ИӘ / ЖОҚ штампы басылады: «' + t + '»'; }).join(' · '));
+
+  /* 25 · problems */
+  var q25 = [{ akt: [['500 Н', 'u']] }, { akt: [['3 Н', 'u']] }, { akt: [['10 Н', 'u']] }];
+  add({ n: 25, type: 'qa7', enter: 'glide', card: { x: 90, y: 170, w: 1740, tab: 'Есептер' }, wait: 4200, qf: 50, afs: 60, af: 'var(--num)', lh: 68, alh: 72,
+    items: SC[25].lines.map(function (t, i) { return Object.assign({ t: t, pb: 56 }, q25[i]); }) },
+    SC[25].lines.map(function (t, i) { return (i + 1) + ' — есеп теріліп шығады, жауап бірнеше секундтан соң жазылады: «' + t + '»'; }).join(' · '));
+
+  /* 26 · reflection: apple tree */
+  var s26 = [{ an: 'slide', st: 'tag', at: [90, 170], w: 900, fs: 48, kt: [['Ағаш басында', 'u']] }, { an: 'slide', st: 'tag', at: [90, 380], w: 900, fs: 48, kt: [['Бұтақта', 'u']] }, { an: 'slide', st: 'tag', at: [90, 590], w: 900, fs: 48, kt: [['Жерге түсті', 'u']] }, { an: 'slam', st: 'plate', at: [90, 840], fs: 56, rot: -1, kt: [['жұлдыздары', 'u']] }];
+  add({ n: 26, type: 'ideas', enter: 'arc', defs: defs(26, s26), vis: 'tree' }, ck(26, s26));
+
+  /* 27 · homework */
+  var s27 = [{ an: 'words' }, { an: 'words', kt: [['Айда', 'u']] }, { an: 'words', kt: [['3 мысалдан', 'u']] }, { an: 'slam', st: 'plate', fs: 60, rot: -1, css: 'margin-top:28px' }];
+  add({ n: 27, type: 'ideas', enter: 'pullout', card: { x: 150, y: 150, w: 1180, tab: 'Үй тапсырмасы' }, defs: defs(27, s27),
+    props: [{ src: 'pencils', x: 1560, y: 760, w: 520, rot: -8, beat: 3, an: 'slide', from: 'r', dist: 250 }, { src: 'apple', x: 1600, y: 330, w: 280, rot: 10, beat: 1, an: 'drop', h: 450 }] }, ck(27, s27));
+
+  VoxDeck.create({ slides: S, seamless: true, img: '../sequences/assets/img/', hint: '→ келесі · ← артқа · N ескертпелер · F экран · R қайта',
+    sections: [{ from: 1, to: 5, tone: '#E4DDCF', cols: 5 }, { from: 6, to: 13, tone: '#E4DDCF', cols: 4 }, { from: 14, to: 21, tone: '#E2D9C6', cols: 4 }, { from: 22, to: 27, tone: '#DCD8CC', cols: 3 }] });
+})();
+</script>
+</body>
+</html>

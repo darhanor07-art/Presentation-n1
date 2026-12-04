@@ -3,7 +3,7 @@
                    canvas padded by PAD_SH on every side (fraction of width / height), long side <= 1000 px (bare photos <= 1500 px)
   <name>-bl.webp : pre-blurred (look of filter: blur(8px)), long side <= 480 px, padded by PAD_BL; upscaled by CSS
 The padding is proportional per axis, so the engine only has to draw the img at width 100% and scale it by (1 + 2*PAD) about its centre
-(.vx-lay img.sh / .bl in vox.css). Originals are never touched.   Usage: python3 sequences/tools/bake_variants.py"""
+(.vx-lay img.sh / .bl in vox.css). Originals are never touched.   Usage: python3 sequences/tools/bake_variants.py [name ...]"""
 import os, sys
 from PIL import Image, ImageFilter, ImageChops
 
@@ -48,10 +48,10 @@ def shadow(im, k):
 
 
 def main():
-    os.makedirs(DST, exist_ok=True); n = 0
+    os.makedirs(DST, exist_ok=True); n = 0; only = set(sys.argv[1:])   # optional: bake only the named images
     for fn in sorted(os.listdir(SRC)):
         name, ext = os.path.splitext(fn)
-        if ext != '.webp' or name in SKIP: continue
+        if ext != '.webp' or name in SKIP or (only and name not in only): continue
         im = Image.open(os.path.join(SRC, fn)).convert('RGBA')
         a = pad(fit(im, BARE_LONG if name in BARE else SH_LONG), PAD_SH)
         k = a.width / (1.0 + 2 * PAD_SH) / (1000 if name in BARE else 1300)

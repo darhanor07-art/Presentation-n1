@@ -57,7 +57,7 @@
     return im;
   }
   function wake(x) {
-    [x.gu, x.gp, x.gf].forEach(function (g) { var l = g.querySelectorAll('img[data-s]'); for (var i = 0; i < l.length; i++) { var im = l[i]; im.src = im.getAttribute('data-s'); im.removeAttribute('data-s'); if (im.decode) im.decode().catch(function () { }); } });   // decode off-screen: no first-paint hitch
+    [x.g, x.gu, x.gp, x.gf].forEach(function (g) { var l = g.querySelectorAll('img[data-s]'); for (var i = 0; i < l.length; i++) { var im = l[i]; im.src = im.getAttribute('data-s'); im.removeAttribute('data-s'); if (im.decode) im.decode().catch(function () { }); } });   // decode off-screen: no first-paint hitch
   }
   var hn = function (t) { return /[0-9]/.test(t) ? ' hnum' : ''; };   // handwriting font is never used for numbers
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
@@ -940,7 +940,7 @@
     IMG = opts.img || 'assets/img/';
     var seamless = !!opts.seamless, sections = opts.sections || SECT;
     var KAH = { url: 'https://kahoot.it', pin: '' };
-    var deck = { slides: slides, KAH: KAH, seamless: seamless };
+    var deck = { slides: slides, KAH: KAH, seamless: seamless, hint: opts.hint };
     easings();
     var saved = null; try { saved = localStorage.getItem('seq.kahootUrl'); } catch (e) { saved = null; }
     KAH.url = qs.get('kahoot') || saved || opts.kahootUrl || KAH.url;
@@ -1209,7 +1209,7 @@
 
     /* ---------- interactive */
     var S = { i: 0, enterAt: 0, B: [0], fired: 0, prev: -1, settled: false, last: 0, tr: null, D: 0, act: 0 };
-    var ui = mk('vx-ui', document.body, ''), notes = mk('vx-notes', document.body, ''), hint = mk('vx-hintbar', document.body, '', '→ далее · ← назад · N заметки · F экран · R заново');
+    var ui = mk('vx-ui', document.body, ''), notes = mk('vx-notes', document.body, ''), hint = mk('vx-hintbar', document.body, '', deck.hint || '→ далее · ← назад · N заметки · F экран · R заново');
     setTimeout(function () { hint.style.opacity = 0; }, 5000);
     function idxOf(n) { for (var i = 0; i < slides.length; i++) if (slides[i].n === n) return i; return 0; }
     function updateUI(i) {
@@ -1252,7 +1252,8 @@
     /* kahoot link / PIN */
     function shortUrl(u) { return u.replace(/^https?:\/\//, '').replace(/\/$/, '').replace(/^www\./, ''); }
     function refreshKahoot(X) {
-      var k = X.kahoot, u = KAH.url, s = shortUrl(u); k.addr.textContent = s.length > 25 ? s.slice(0, 24) + '…' : s;
+      var k = X.kahoot; if (!k) return;   // decks without the Kahoot slide (physics7)
+      var u = KAH.url, s = shortUrl(u); k.addr.textContent = s.length > 25 ? s.slice(0, 24) + '…' : s;
       k.pin.textContent = KAH.pin || '';
       k.pin.parentNode.classList.toggle('set', !!KAH.pin);
       try {
@@ -1343,5 +1344,6 @@
     return deck;
   }
 
-  global.VoxDeck = { create: create, TYPES: TYPES, C: C };
+  /* helpers for slide types that live outside this file (physics7/phys-types.js) */
+  global.VoxDeck = { create: create, TYPES: TYPES, C: C, H: { mk: mk, mkS: mkS, svgBox: svgBox, ss: ss, st: st, f1: f1, clamp: clamp, lerp: lerp, esc: esc, nl: nl, mkImg: mkImg, rnd: rnd, ellipsePath: ellipsePath, ellFit: ellFit, sagPath: sagPath, torn: torn, timer: timer, buildRows: buildRows, XP: XP, Q: Q, W: W, H: H, ADV: ADV, INF: INF, ez: ez, LAZY: LAZY } };
 })(window);

@@ -49,3 +49,15 @@ centre outwards (seeds n, n+34, ... and n, n+55, ...). Verified by overlaying th
 | pencil.webp / paperclip.webp | foreground props | halftone cut-out | 307 / 310 | draw_g10_pool.py |
 | ruler.webp | ruler with numeric scale | torn-free cut-out | 308 | draw_g10_pool.py |
 | paper-sheet.webp / sticky-blank.webp | blank sheet / blank sticky note | paper_fibres | 309 / 311 | draw_g10_pool.py |
+
+## physics7 props (grade 7 physics, `physics7/index.html`)
+
+Drawn procedurally with `sequences/tools/draw_phys7.py` (halftone cut-outs via `g10kit`, no letters, no image model; Wikimedia was not used).
+Run: `PYTHONDONTWRITEBYTECODE=1 python3 sequences/tools/draw_phys7.py [names...]`, then
+`python3 sequences/tools/bake_variants.py apple earth ...` bakes the `v/<name>-sh|bl.webp` variants (no CSS filters at run time).
+
+| file | object | style | seed | script |
+|---|---|---|---|---|
+| apple, earth, moon, jupiter, newton | apple, Earth, Moon, Jupiter, Newton portrait (silhouette in an oval) | halftone cut-out | 301-305 (script order) | draw_phys7.py |
+| dynamometer, weight, block, puck, sled, wheel, wardrobe | spring dynamometer, 100 g weight, wooden block, puck, sled, wheel, wardrobe | halftone cut-out, wood grain | 306-312 | draw_phys7.py |
+| sole, sole-worn, nail, bearing, sandpaper, pencils, tree, plumb, brake, gear-hot, ball, ice-sand | shoe sole (new / worn), nail, ball bearing, sandpaper, pencils, apple tree, plumb line, brake pad, hot gear, ball, ice + sand strips | halftone cut-out | 313-325 | draw_phys7.py |
