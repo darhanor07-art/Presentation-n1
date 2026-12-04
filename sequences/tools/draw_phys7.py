@@ -347,13 +347,13 @@ def tree():
         a = rng.random() * 6.28; d = math.sqrt(rng.random()) * 360
         x = 700 + d * math.cos(a) * 1.15; y = 420 + d * math.sin(a) * 0.82; r = rng.uniform(120, 200)
         crown = np.maximum(crown, mell(W, H, x, y, r, r))
-    leafy = 0.58 + 0.22 * (noise2d(H, W, 60, 3, 320) - 0.5) * 2
-    shade = np.clip(0.55 + 0.45 * (c.Y - 80) / 700, 0.45, 1)
+    leafy = 0.80 + 0.10 * (noise2d(H, W, 60, 3, 320) - 0.5) * 2
+    shade = np.clip(0.80 + 0.20 * (c.Y - 80) / 700, 0.8, 1)
     c.put(crown, np.clip(leafy * shade * 0.9, 0, 1), red=0.9, ol=5)
     for k in range(40):
         a = rng.random() * 6.28; d = math.sqrt(rng.random()) * 330
         x = 700 + d * math.cos(a) * 1.1; y = 420 + d * math.sin(a) * 0.78
-        c.put(mell(W, H, x, y, 46, 30, rng.uniform(-40, 40)), 0.36, cover=False)
+        c.put(mell(W, H, x, y, 46, 30, rng.uniform(-40, 40)), 0.60, cover=False)
     # ground
     c.put(mell(W, H, 700, 1530, 640, 48), 0.5, cover=False)
     for k in range(60):

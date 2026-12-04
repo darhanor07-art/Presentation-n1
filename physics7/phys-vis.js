@@ -23,7 +23,7 @@
 
   /* slide 3: the ball is thrown up, flies along a dotted arc and comes back; a big red ? */
   VIS.throw = function (X) {
-    var sv = layer(X), P0 = [1230, 900], P1 = [1505, -160], P2 = [1780, 900];
+    var sv = layer(X), P0 = [1250, 900], P1 = [1505, -160], P2 = [1780, 900];
     var B = function (u) { return [(1 - u) * (1 - u) * P0[0] + 2 * (1 - u) * u * P1[0] + u * u * P2[0], (1 - u) * (1 - u) * P0[1] + 2 * (1 - u) * u * P1[1] + u * u * P2[1]]; };
     mk('', X.g, 'left:1130px;top:936px;width:760px;height:12px;background:repeating-linear-gradient(135deg,#3a3a38 0 6px,transparent 6px 14px);opacity:.7');
     var N = 26, FL = 2000;
@@ -31,7 +31,7 @@
       var p = B(i / N), cc = mkS('circle', { cx: f1(p[0]), cy: f1(p[1]), r: 8, fill: RED_ }, sv);
       svgFade(X, cc, 1, FL * i / N + 60, 120);
     }
-    var ball = prop(X, 'ball', P0[0], P0[1] - 66, 124, 0);
+    var ball = prop(X, 'ball', P0[0], P0[1] - 75, 150, 0);
     move(X, ball, function (u) { var p = B(u); return [p[0] - P0[0], p[1] - P0[1], u * 540]; }, 1, 0, FL);
     var q = mk('p7-q', X.g, 'left:1415px;top:470px', '?'); boxAnim(X, q, 2, 'slam', { rot: -6, d: 200 }); q.style.transform = 'rotate(-6deg)';
   };
@@ -53,42 +53,42 @@
 
   /* slide 7: Earth pulls every body: red arrows run in from all sides; F label */
   VIS.earth = function (X) {
-    var cx = 1440, cy = 540, sv = layer(X);
-    prop(X, 'earth', cx, cy, 600, 0);
+    var cx = 1500, cy = 540, sv = layer(X);
+    prop(X, 'earth', cx, cy, 580, 0);
     for (var i = 0; i < 8; i++) {
       var a = i * Math.PI / 4 + .2, c = Math.cos(a), s = Math.sin(a);
-      arrow(X, sv, cx + 470 * c, cy + 470 * s, cx + 335 * c, cy + 335 * s, 1, i * 120, 380, 12);
+      arrow(X, sv, cx + 392 * c, cy + 392 * s, cx + 312 * c, cy + 312 * s, 1, i * 120, 380, 12);
     }
-    var l = lab(X, 'F<sub>ауыр</sub>', 1710, 150, 3, 0, 'red', 'slam');
+    var l = lab(X, 'F<sub>ауыр</sub>', 1650, 90, 3, 0, 'red', 'slam');
   };
 
   /* slide 8: Newton, the apple falls, the Moon does not */
   VIS.newton = function (X) {
-    prop(X, 'newton', 1230, 360, 340, 3, { beat: 1, an: 'slide', from: 'r', dist: 200 });
+    prop(X, 'newton', 1330, 330, 400, 3, { beat: 1, an: 'slide', from: 'r', dist: 200 });
     var sv = layer(X);
-    prop(X, 'earth', 1450, 1330, 1150, 0);
-    var str = mkS('path', { d: 'M1450,90 L1450,238', stroke: INK, 'stroke-width': 4, fill: 'none' }, sv);
+    prop(X, 'earth', 1560, 1330, 1150, 0);
+    var str = mkS('path', { d: 'M1590,60 L1590,225', stroke: INK, 'stroke-width': 4, fill: 'none' }, sv);
     X.on(function (c) { var t = qt(c, c.B[2]); ss(str, 'opacity', t < 0 ? '1' : '0'); });
-    var ap = prop(X, 'apple', 1450, 300, 110, 8);
+    var ap = prop(X, 'apple', 1590, 290, 130, 8);
     move(X, ap, function (u) { var e = u < .62 ? ez('inQuad')(u / .62) : 1, y = 340 * e; if (u > .62) y -= Math.sin(Math.PI * (u - .62) / .38) * 40 * (1 - (u - .62)); return [0, y, 8 * (1 - e)]; }, 2, 0, 1300);
-    prop(X, 'moon', 1740, 330, 150, 0, { beat: 2, an: 'pop', d: 300 });
-    arrow(X, sv, 1700, 430, 1560, 700, 3, 0, 600, 12);
-    arrow(X, sv, 1450, 660, 1450, 740, 3, 300, 400, 12);
+    prop(X, 'moon', 1790, 330, 180, 0, { beat: 2, an: 'pop', d: 300 });
+    arrow(X, sv, 1770, 450, 1680, 690, 3, 0, 600, 12);
+    arrow(X, sv, 1590, 650, 1590, 740, 3, 300, 400, 12);
   };
 
   /* slide 9: the pull always points to the centre: plumb line, centre of gravity, people all around the Earth */
   VIS.earthpeople = function (X) {
-    var cx = 1450, cy = 560, R = 270, sv = layer(X);
-    prop(X, 'earth', cx, cy, 560, 0);
-    prop(X, 'plumb', 1010, 520, 130, 0, { beat: 1, an: 'drop', h: 500 });
-    arrow(X, sv, 1135, 230, 1135, 780, 1, 500, 700, 14);
+    var cx = 1500, cy = 560, R = 245, sv = layer(X);
+    prop(X, 'earth', cx, cy, 490, 0);
+    prop(X, 'plumb', 1060, 520, 150, 0, { beat: 1, an: 'drop', h: 500 });
+    arrow(X, sv, 1175, 230, 1175, 780, 1, 500, 700, 14);
     var dot = mkS('g', {}, sv);
-    mkS('circle', { cx: 1010, cy: 819, r: 20, fill: RED_, stroke: '#fff', 'stroke-width': 3 }, dot);
-    mkS('path', { d: 'M978,819 L1042,819 M1010,787 L1010,851', stroke: INK, 'stroke-width': 4 }, dot);
+    mkS('circle', { cx: 1060, cy: 819, r: 20, fill: RED_, stroke: '#fff', 'stroke-width': 3 }, dot);
+    mkS('path', { d: 'M1028,819 L1092,819 M1060,787 L1060,851', stroke: INK, 'stroke-width': 4 }, dot);
     svgFade(X, dot, 2, 0, 250);
     for (var i = 0; i < 4; i++) {
       var th = -Math.PI / 2 + i * Math.PI / 2, px = cx + R * Math.cos(th), py = cy + R * Math.sin(th);
-      var g = mkS('g', { transform: 'translate(' + f1(px) + ',' + f1(py) + ') rotate(' + (th * 180 / Math.PI + 90) + ') scale(1.15)' }, sv);
+      var g = mkS('g', { transform: 'translate(' + f1(px) + ',' + f1(py) + ') rotate(' + (th * 180 / Math.PI + 90) + ') scale(1.05)' }, sv);
       mkS('circle', { cx: 0, cy: -112, r: 21, fill: '#EEEDED', stroke: INK, 'stroke-width': 8 }, g);
       mkS('path', { d: 'M0,-90 L0,-40 M0,-40 L-20,2 M0,-40 L20,2 M0,-80 L-28,-52 M0,-80 L28,-52', stroke: INK, 'stroke-width': 8, 'stroke-linecap': 'round', fill: 'none' }, g);
       svgFade(X, g, 3, i * 150, 250);
@@ -98,27 +98,27 @@
 
   /* slide 11: dynamometer, the 100 g weight drops onto the hook, 1 N */
   VIS.dyn = function (X) {
-    prop(X, 'dynamometer', 1560, 400, 96, 0);
-    prop(X, 'weight', 1560, 872, 120, 0, { beat: 3, an: 'drop', h: 380 });
-    lab(X, '1 Н', 1690, 205, 3, 900, 'red', 'slam');
+    prop(X, 'dynamometer', 1600, 400, 100, 0);
+    prop(X, 'weight', 1600, 880, 125, 0, { beat: 3, an: 'drop', h: 380 });
+    lab(X, '1 Н', 1730, 205, 3, 900, 'red', 'slam');
   };
 
   /* slide 14: pulling force to the right, friction to the left, against the motion */
   VIS.pull = function (X) {
     var sv = layer(X);
-    mk('', X.g, 'left:1090px;top:800px;width:790px;height:44px;background:#CFC3AC;box-shadow:var(--shadow);background-image:repeating-linear-gradient(135deg,rgba(60,50,30,.35) 0 4px,transparent 4px 16px)');
-    var blk = prop(X, 'block', 1450, 665, 470, 0, { beat: 1, an: 'slide', dist: 260 });
-    arrow(X, sv, 1700, 635, 1860, 635, 1, 500, 500, 14);
-    lab(X, 'F<sub>тарт</sub>', 1690, 530, 1, 900, '', 'pop');
-    arrow(X, sv, 1215, 725, 1070, 725, 2, 0, 500, 14);
-    lab(X, 'F<sub>үйк</sub>', 1090, 790 - 150, 2, 500, 'red', 'pop');
-    var mv = mkS('path', { d: 'M1300,560 L1620,560 M1590,540 L1620,560 L1590,580', stroke: '#3a3a38', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': '2 16' }, sv);
+    mk('', X.g, 'left:1180px;top:800px;width:700px;height:44px;background:#CFC3AC;box-shadow:var(--shadow);background-image:repeating-linear-gradient(135deg,rgba(60,50,30,.35) 0 4px,transparent 4px 16px)');
+    var blk = prop(X, 'block', 1500, 680, 420, 0, { beat: 1, an: 'slide', dist: 260 });
+    arrow(X, sv, 1730, 650, 1870, 650, 1, 500, 500, 14);
+    lab(X, 'F<sub>тарт</sub>', 1700, 520, 1, 900, '', 'pop');
+    arrow(X, sv, 1310, 740, 1190, 740, 2, 0, 500, 14);
+    lab(X, 'F<sub>үйк</sub>', 1150, 780 - 160, 2, 500, 'red', 'pop');
+    var mv = mkS('path', { d: 'M1320,540 L1640,540 M1610,520 L1640,540 L1610,560', stroke: '#3a3a38', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': '2 16' }, sv);
     svgFade(X, mv, 3, 0, 400);
   };
 
   /* slide 15: a lens shows two rough surfaces with interlocking bumps, then molecules attract each other */
   VIS.lens = function (X) {
-    var cx = 1330, cy = 560, R = 300, sv = layer(X);
+    var cx = 1520, cy = 580, R = 300, sv = layer(X);
     var defs = mkS('defs', {}, sv), cp = mkS('clipPath', { id: 'p7lc' }, defs); mkS('circle', { cx: cx, cy: cy, r: R - 8 }, cp);
     var r = rnd(15), tp = [], bt = [], i, N = 11, x0 = cx - 330, dx = 66;
     for (i = 0; i <= N; i++) { var x = x0 + i * dx; tp.push([x, 440 + (i % 2) * 74 + (r() - .5) * 12]); bt.push([x, (i % 2 ? 556 : 470) + (r() - .5) * 12]); }
@@ -132,7 +132,7 @@
     [g, ringC, handle].forEach(function (e) { svgFade(X, e, 1, 0, 350); });
     for (i = 1; i < N; i += 2) { var c1 = mkS('circle', { cx: f1(tp[i][0]), cy: f1(tp[i][1] + 12), r: 15, fill: 'none', stroke: RED_, 'stroke-width': 7 }, sv); svgFade(X, c1, 1, 500 + i * 70, 200); }
     // molecules (second, smaller lens)
-    var mx = 1735, my = 215, mr = 125, g2 = mkS('g', {}, sv), cp2 = mkS('clipPath', { id: 'p7lm' }, defs); mkS('circle', { cx: mx, cy: my, r: mr - 6 }, cp2);
+    var mx = 1760, my = 150, mr = 125, g2 = mkS('g', {}, sv), cp2 = mkS('clipPath', { id: 'p7lm' }, defs); mkS('circle', { cx: mx, cy: my, r: mr - 6 }, cp2);
     var gm = mkS('g', { 'clip-path': 'url(#p7lm)' }, g2);
     mkS('rect', { x: mx - mr, y: my - mr, width: 2 * mr, height: mr - 14, fill: '#CFC8BC' }, gm); mkS('rect', { x: mx - mr, y: my + 14, width: 2 * mr, height: mr, fill: '#B3A893' }, gm);
     for (i = 0; i < 5; i++) {
@@ -142,32 +142,32 @@
     mkS('circle', { cx: mx, cy: my, r: mr, fill: 'none', stroke: INK, 'stroke-width': 12 }, g2);
     svgFade(X, g2, 2, 0, 400);
     // beat 3: a table that looks smooth, the magnifier slides over it, zoom arrow to the big lens
-    box(X, 'left:1380px;top:945px;width:420px;height:46px;background:#CFC3AC;box-shadow:var(--shadow)', 3, 'rise');
-    prop(X, 'magnifier', 1650, 880, 230, 0, { beat: 3, an: 'slide', from: 'r', dist: 260, d: 300 });
-    arrow(X, sv, 1450, 930, 1420, 880, 3, 600, 300, 10);
+    box(X, 'left:1480px;top:955px;width:400px;height:46px;background:#CFC3AC;box-shadow:var(--shadow)', 3, 'rise');
+    prop(X, 'magnifier', 1700, 890, 230, 0, { beat: 3, an: 'slide', from: 'r', dist: 260, d: 300 });
+    arrow(X, sv, 1570, 940, 1540, 890, 3, 600, 300, 10);
   };
 
   /* slide 18: a second block lands on the first one, N grows */
   VIS.blocks = function (X) {
     var sv = layer(X);
-    mk('', X.g, 'left:1120px;top:800px;width:760px;height:44px;background:#CFC3AC;box-shadow:var(--shadow);background-image:repeating-linear-gradient(135deg,rgba(60,50,30,.35) 0 4px,transparent 4px 16px)');
-    prop(X, 'block', 1500, 720, 380, 0);
-    prop(X, 'block', 1500, 585, 380, 0, { beat: 2, an: 'drop', h: 520 });
-    arrow(X, sv, 1500, 330, 1500, 470, 2, 600, 450, 14);
-    lab(X, 'N', 1545, 360, 2, 1000, 'red', 'pop');
+    mk('', X.g, 'left:1200px;top:800px;width:680px;height:44px;background:#CFC3AC;box-shadow:var(--shadow);background-image:repeating-linear-gradient(135deg,rgba(60,50,30,.35) 0 4px,transparent 4px 16px)');
+    prop(X, 'block', 1540, 695, 440, 0);
+    prop(X, 'block', 1540, 500, 440, 0, { beat: 2, an: 'drop', h: 520 });
+    arrow(X, sv, 1540, 250, 1540, 395, 2, 600, 450, 14);
+    lab(X, 'N', 1590, 250, 2, 1000, 'red', 'pop');
   };
 
   /* slide 10: 1 kg weight -> about 10 N */
   VIS.weight10 = function (X) {
-    var e = mk('p7-ln plate nob', X.g, 'left:1270px;top:870px;font-size:54px;position:absolute', '1 кг <svg viewBox="0 0 70 30" width="64" height="28" style="position:static;vertical-align:middle"><path d="M2,15 L58,15 M44,3 L60,15 L44,27" fill="none" stroke="#EEEDED" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg> ≈ 10 Н');
+    var e = mk('p7-ln plate nob', X.g, 'left:1300px;top:880px;font-size:64px;position:absolute', '1 кг <svg viewBox="0 0 70 30" width="64" height="28" style="position:static;vertical-align:middle"><path d="M2,15 L58,15 M44,3 L60,15 L44,27" fill="none" stroke="#EEEDED" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg> ≈ 10 Н');
     boxAnim(X, e, 4, 'slam', { rot: -1, d: 150 });
   };
 
   /* slide 26: three apple stickers on the apple tree */
   VIS.tree = function (X) {
-    prop(X, 'tree', 1400, 540, 640, 0);
-    prop(X, 'apple', 1400, 235, 105, -8, { beat: 1, an: 'drop', h: 300 });
-    prop(X, 'apple', 1580, 520, 105, 10, { beat: 2, an: 'drop', h: 300 });
-    prop(X, 'apple', 1190, 930, 105, -20, { beat: 3, an: 'drop', h: 300 });
+    prop(X, 'tree', 1480, 540, 780, 0);
+    prop(X, 'apple', 1480, 205, 150, -8, { beat: 1, an: 'drop', h: 300 });
+    prop(X, 'apple', 1720, 470, 150, 10, { beat: 2, an: 'drop', h: 300 });
+    prop(X, 'apple', 1250, 950, 150, -20, { beat: 3, an: 'drop', h: 300 });
   };
 })(window);

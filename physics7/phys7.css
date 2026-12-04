@@ -39,12 +39,12 @@
 .vx-clip-tx .p7-h1 { font-family: var(--kk-head); }
 
 .p7-fig { position: absolute; }
-.p7-lab { position: absolute; font: 700 44px/1 var(--num); color: var(--ink); white-space: nowrap; background: var(--paper); padding: 6px 16px 8px; box-shadow: var(--shadow); }
+.p7-lab { position: absolute; font: 700 58px/1 var(--num); color: var(--ink); white-space: nowrap; background: var(--paper); padding: 6px 16px 8px; box-shadow: var(--shadow); }
 .p7-lab.red { color: var(--redd); }
 .p7-lab sub { font-size: .62em; line-height: 0; vertical-align: sub; }
 .p7-cap { position: absolute; font: 700 40px/1.1 var(--kk-head); letter-spacing: .04em; color: #3a3a38; text-transform: uppercase; }
 .p7-hand { font-family: var(--kk-hand); font-weight: 700; color: var(--redd); line-height: 1.05; white-space: nowrap; position: absolute; }
-.p7-q { position: absolute; font: 700 300px/1 var(--num); color: var(--red); }
+.p7-q { position: absolute; font: 700 340px/1 var(--num); color: var(--red); }
 
 /* group cards (slides 2, 16, 22) */
 .p7-gc { position: absolute; background: var(--paper); box-shadow: var(--shadow); border-radius: 4px; box-sizing: border-box; padding: 0; }
@@ -64,7 +64,7 @@
 /* yes / no */
 .p7-yn { position: absolute; left: 0; right: 0; }
 .p7-yn .s { position: absolute; left: 0; font: 600 44px/1.22 var(--kk-body); color: #22211f; }
-.p7-ynstamp { position: absolute; font: 700 80px/1 var(--kk-head); letter-spacing: .08em; padding: 6px 26px 10px; border: 8px solid; border-radius: 10px; white-space: nowrap; mix-blend-mode: multiply; opacity: .94; z-index: 6; }
+.p7-ynstamp { position: absolute; font: 700 104px/1 var(--kk-head); letter-spacing: .08em; padding: 6px 28px 10px; border: 9px solid; border-radius: 10px; white-space: nowrap; mix-blend-mode: multiply; opacity: .94; z-index: 6; }
 .p7-ynstamp.yes { color: #2E7D32; border-color: #2E7D32; }
 .p7-ynstamp.no { color: var(--red); border-color: var(--red); }
 .p7-yn .nt { position: absolute; font: 700 42px/1.05 var(--kk-hand); color: var(--redd); }
@@ -78,7 +78,7 @@
 .p7-ans { position: absolute; font: 700 var(--afs, 70px)/1.05 var(--num); color: var(--redd); white-space: nowrap; }
 
 /* timer */
-.p7-tm { position: absolute; transform-origin: 0 0; transform: scale(.52); }
+.p7-tm { position: absolute; transform-origin: 0 0; transform: scale(.6); }
 
 /* checks */
 .p7-chk { position: absolute; }

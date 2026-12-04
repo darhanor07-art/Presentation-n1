@@ -200,7 +200,7 @@
     var t = X.newsprint(110, 130, 1130, 400, -1.3, '<div class="p7-h1" style="font-size:96px">' + esc(sp.title1) + ' <br>' + esc(sp.title2) + '</div>', 5, 'big');
     boxAnim(X, t, 0, 'slide', { rot: -1.3, d: 150, dist: 90 });
     var pl = X.plate(sp.tag, 'left:150px;top:600px;font-size:56px;transform:rotate(-1deg)', 0, 1400); X.dur(0, 3300); t.setAttribute('data-sc', 0); pl.setAttribute('data-sc', 0);
-    prop(X, 'block', 1180, 880, 620, -2, { beat: 0, an: 'slide', from: 'r', d: 300, dist: 120 });
+    prop(X, 'block', 1180, 880, 640, -2, { beat: 0, an: 'slide', from: 'r', d: 300, dist: 120 });
     prop(X, 'dynamometer', 1700, 480, 120, 3, { beat: 0, an: 'rise', d: 700 });
     var ap = prop(X, 'apple', 1180, 640, 250, 8);
     ap.style.visibility = 'hidden';
@@ -294,9 +294,9 @@
     var c = pcard(X, sp.card); c.el.classList.add('clean'); X.mainCard = c.el;
     var rh = sp.rh || 150;
     sp.items.forEach(function (it, i) {
-      var k = i + 1, y = 36 + i * rh;
+      var k = i + 1, y = 30 + i * rh;
       var r = rich(it.s, it.kt, 'words'), s = mk('s', c.el, 'top:' + y + 'px;left:70px;width:' + (sp.sw || 1050) + 'px', r.html);
-      s.className = 's p7-ln nob'; s.setAttribute('data-sc', k); s.style.cssText += ';position:absolute;font:600 48px/1.2 var(--kk-body);isolation:isolate';
+      s.className = 's p7-ln nob'; s.setAttribute('data-sc', k); s.style.cssText += ';position:absolute;font:600 52px/1.2 var(--kk-body);isolation:isolate';
       var land = reveal(X, s, k, 'words', r.n, { stag: 70 });
       decorate(X, s, k, land, false);
       var yes = it.yes, d = land + (sp.wait || 3200);
@@ -309,8 +309,8 @@
       });
       var tot = d + 700;
       if (it.note) {
-        var nt = mk('nt', c.el, 'left:' + ((sp.sx || 1170) + (yes ? 0 : 270)) + 'px;top:' + (y + 14) + 'px;width:' + (sp.nw || 330) + 'px', esc(it.note)); nt.style.visibility = 'hidden'; nt.setAttribute('data-sc', k);
-        nt.style.cssText += ';font:700 42px/1.05 var(--kk-hand);color:var(--redd)';
+        var nt = mk('nt', c.el, 'left:' + ((sp.sx || 1170) + (yes ? 0 : 330)) + 'px;top:' + (y + 14) + 'px;width:' + (sp.nw || 330) + 'px', esc(it.note)); nt.style.visibility = 'hidden'; nt.setAttribute('data-sc', k);
+        nt.style.cssText += ';font:700 48px/1.05 var(--kk-hand);color:var(--redd)';
         boxAnim(X, nt, k, 'write', { d: d + 500, dur: 600 }); tot = d + 1300;
       }
       X.dur(k, tot);
