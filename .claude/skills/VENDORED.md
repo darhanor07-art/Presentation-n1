@@ -14,6 +14,7 @@ scripts, engines, fonts, code examples) is included. To get the full upstream re
 | `vox-director/` | [Alisa0808/vox-director](https://github.com/Alisa0808/vox-director) | 6a85a7c | MIT | `assets/showcase-*.mp4`, `vox-director.skill` (zip of the same files) | — |
 | `huashu-art-motion/` | [alchaincyf/huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) | 9febcec | MIT | `assets/showcase/`, `assets/新风格v2_证据/`, two overview JPGs, all `*.gif`/`*.mp4` | — |
 | `claude-drawing/` | [cloveric/claude-drawing-skill](https://github.com/cloveric/claude-drawing-skill) | 6af36dc | MIT | rendered example images (`examples/*.jpg/png/gif`), `docs/thumbs/`, `docs/hero.jpg` | frontmatter `name: claude绘图` → `claude-drawing` (skill names must be lowercase ASCII with hyphens) |
+| `threejs-*/` (13 skills: animation, asset-pipeline, fundamentals, geometry, interaction, lighting, loaders, materials, performance, postprocessing, react-three-fiber, shaders, textures) | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | 0e18186 | MIT | — | — |
 
 The last four are the skills shown in the reel instagram.com/reel/DgUnmmtBb8I ("Bang Motion, Vox Director,
 Huashu Art Motion, Claude Drawing"). Vox Director calls paid models (Atlas Cloud API key); the other three
