@@ -69,7 +69,7 @@ var CLOTH = (function () {
   /* advance to frame index fi; handsFn(frameIndex) -> {a:[x,y,z], b:[x,y,z], release:bool, settle:bool}; cols: collider list; t0f = frame index of the start */
   var shade = function (c) {
     var nr = c.geo.attributes.normal.array, i, d, a;
-    for (i = 0; i < N; i++) { d = Math.abs(nr[i * 3] * -0.35 + nr[i * 3 + 1] * 0.8 + nr[i * 3 + 2] * 0.5); a = 0.55 + 0.42 * Math.min(1, d); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
+    for (i = 0; i < N; i++) { d = Math.abs(nr[i * 3] * -0.35 + nr[i * 3 + 1] * 0.8 + nr[i * 3 + 2] * 0.5); a = 0.42 + 0.55 * Math.min(1, d); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
     c.geo.attributes.color.needsUpdate = true;
   };
   var update = function (c, fi, handsFn, cols, wind) {

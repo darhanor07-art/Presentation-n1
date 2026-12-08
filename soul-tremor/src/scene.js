@@ -1,7 +1,7 @@
 /* WebGL scene: plates (ortho pass), 3D stick-figure cast (perspective pass), front fog (ortho pass). render(t) is a pure function of t. */
 var SCN = (function () {
   var T = THREE, U = UT, R = RIG, E = U.EASE, K = U.K, ramp = U.ramp, W = 1080, H = 1920;
-  var renderer, plateScene, plateCam, scene, cam, frontScene, plates = {}, voidG, cast = {}, death, lights = {}, fogF = [], dust = [], smoke = [], parapet, pov, cloth, phone;
+  var renderer, plateScene, plateCam, scene, cam, frontScene, plates = {}, voidG, cast = {}, death, lights = {}, fogF = [], dust = [], smoke = [], parapet, pov, cloth, phone, ripples;
   var VH = { street: 0.62, police: 0.52, corridor: 0.4, st_main: 0.595, st_side: 0.58, st_right: 0.58, st_low: 0.17, st_high: 0.70, st_close: 0.60, st_facade: 0.60, st_close_b: 0.60, st_facade_b: 0.60, st_low_b: 0.17, st_side_b: 0.58 };   /* horizon row (fraction of image height) of each plate */
   var PW = 2.0316, PH = 3.5556;
   var tmp = new T.Vector3(), tmp2 = new T.Vector3();
@@ -91,7 +91,7 @@ var SCN = (function () {
     mkc('C1', 'woman', 6); mkc('C2', 'oldman', 7, 1.03); mkc('C3', 'caller', 8, 0.97); mkc('D', 'deceased', 9); mkc('J', 'passer', 10);
     cast.J.mTorso.color.set('#59616b');
     /* shroud cloth + phone */
-    cloth = CLOTH.make(scene); cloth.mesh.visible = false; phone = PHONE.make(); phone.g.visible = false; scene.add(phone.g);
+    ripples = null; cloth = CLOTH.make(scene); cloth.mesh.visible = false; phone = PHONE.make(); phone.g.visible = false; scene.add(phone.g);
     /* death + smoke */
     death = R.makeDeath(); scene.add(death.group);
     var st = document.createElement('canvas'); st.width = st.height = 64; var sx2 = st.getContext('2d'), sg = sx2.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -148,7 +148,7 @@ var SCN = (function () {
     var inT = function (k) { return t >= Tm[k][0] && t < Tm[k][1]; }, loc = function (k) { return t - Tm[k][0]; }, prog = function (k) { return U.clamp((t - Tm[k][0]) / (Tm[k][1] - Tm[k][0]), 0, 1); };
     var ids = ['W', 'P1', 'P2', 'M1', 'M2', 'C1', 'C2', 'C3', 'D', 'J'];
     ids.forEach(function (id) { var g = cast[id]; show(g, false); g.soul.visible = false; g.soulCol = null; g.lg = g.rg = null; g.fs = FACE.state(ROLE_FACE[id]); if (g.lodHi) { g.face.setLOD(false); g.lodHi = false; } });
-    death.group.visible = false; phone.g.visible = false; cloth.mesh.visible = false;
+    ids.forEach(function (id) { cast[id].arm.l.wr.scale.setScalar(1); cast[id].arm.r.wr.scale.setScalar(1); }); death.group.visible = false; phone.g.visible = false; phone.g.scale.setScalar(1); cloth.mesh.visible = false; if (ripples) ripples.forEach(function (r) { r.visible = false; });
     cast.J.spine.visible = true; cast.J.hips.children[0].visible = true; cast.J.root.rotation.set(0, 0, 0);
     var hi = function (f) { if (!f.lodHi) { f.face.setLOD(true); f.lodHi = true; } };
     var shot = ''; for (var sk in Tm) if (inT(sk)) shot = sk; if (!shot) shot = 'end';
@@ -265,15 +265,19 @@ var SCN = (function () {
       var C3 = cast.C3; show(C3, 1); place(C3, 0, -1.15, 0.0); p = idle(C3, t, { hx: 0.28, lean: 0.04, rsz: 0.1, lsz: 0.1, lgrip: 0.55 });
       upd(C3, p); var chest = wp(C3.chest, -0.02, 0.1, 0.26), pulse = 0;
       PT.taps.concat([PT.call]).forEach(function (tp) { var d = t - tp; if (d > -0.12 && d < 0.2) pulse = Math.max(pulse, d < 0 ? (d + 0.12) / 0.12 : 1 - d / 0.2); });
-      var ppos = chest.clone(); ppos.x += 0.012 * Math.sin(t * 1.7); ppos.y += 0.006 * Math.sin(t * 2.3) - 0.004 * pulse;
-      var campos = new T.Vector3(ppos.x + 0.035, ppos.y + 0.012, ppos.z + 0.44);
-      cd = { pos: [campos.x + 0.004 * Math.sin(t * 1.1), campos.y, campos.z], tgt: [ppos.x, ppos.y - 0.004, ppos.z], fov: 32, hy: 0.5, roll: 0.02 * Math.sin(t * 0.8) };
+      var ppos = chest.clone(); ppos.x += 0.012 * Math.sin(t * 1.7); ppos.y += 0.006 * Math.sin(t * 2.3) - 0.004 * pulse - 0.06;
+      var PS = 1.4, campos = new T.Vector3(ppos.x + 0.02, ppos.y - 0.07, ppos.z + 0.66);
+      cd = { pos: [campos.x + 0.004 * Math.sin(t * 1.1), campos.y, campos.z], tgt: [ppos.x, ppos.y - 0.06, ppos.z], fov: 32, hy: 0.5, roll: 0.02 * Math.sin(t * 0.8) };
       plateList.push(['st_close_b', fitPlate('st_close_b', 0.6, 1.5, -40 * Math.sin(t * 0.4)), 1, 0.8, 0.6]);
-      /* hands: right holds the phone from behind, left index taps */
-      R.reach(C3, 'r', p, new T.Vector3(ppos.x - 0.012, ppos.y - 0.06, ppos.z - 0.045)); R.reach(C3, 'l', p, new T.Vector3(ppos.x + 0.05, ppos.y - 0.085, ppos.z + 0.075 - 0.04 * pulse)); p.lgrip = 0.75; p.rgrip = 0.6;
-      finish(C3, p, 0, t); setF(C3, 'worried', { lookY: -0.3 });
-      var idx = C3.hand.l; idx.f1[0].rotation.z = -0.15; idx.f2[0].rotation.z = -0.1;
-      phone.g.visible = true; phone.g.parent && phone.g.parent.remove(phone.g); scene.add(phone.g); phone.g.position.copy(ppos); phone.g.lookAt(campos.x, campos.y, campos.z); phone.g.rotation.z += 0.04;
+      phone.g.visible = true; phone.g.parent && phone.g.parent.remove(phone.g); scene.add(phone.g); phone.g.scale.setScalar(PS); phone.g.position.copy(ppos); phone.g.lookAt(campos.x, campos.y, campos.z); phone.g.rotation.z += 0.04; phone.g.updateMatrixWorld(true);
+      /* left hand cradles from below/behind with fingers along the sides, right thumb/index taps the keys */
+      var KP = { 1: [70, 230], 0: [180, 530], 3: [290, 230] }, tapK = [1, 0, 3], tgtL = null, tipW = 0.074 - 0.007, tipH = 0.152 - 0.01;
+      var kl = function (k, lift) { return phone.g.localToWorld(new T.Vector3((KP[k][0] / 360 - 0.5) * tipW, (0.5 - KP[k][1] / 740) * tipH, 0.012 + lift)); };
+      var tipPos = kl(1, 0.05), ti; for (ti = 0; ti < 3; ti++) { var a0 = ti ? PT.taps[ti - 1] + 0.2 : PT.taps[0] - 0.7, a1 = PT.taps[ti], dd = t - a1;
+        if (t > a0 - 0.0 && t <= a1 + 0.2) { var lf = dd < 0 ? 0.05 * (1 - ramp(t, a1 - 0.2, a1, E.softInOut)) : 0.05 * ramp(t, a1, a1 + 0.2, E.softInOut); var k0 = ti ? kl(tapK[ti - 1], 0.05) : kl(1, 0.09), k1 = kl(tapK[ti], lf), mv = ramp(t, a0, a1 - 0.2, E.softInOut); tipPos = dd > -0.2 ? k1 : k0.lerp(kl(tapK[ti], 0.05), mv); } }
+      if (t > PT.taps[2] + 0.2) tipPos = kl(3, 0.05 + 0.06 * ramp(t, PT.taps[2] + 0.2, PT.taps[2] + 0.6, E.softInOut)); if (t > PT.call - 0.1) tipPos = phone.g.localToWorld(new T.Vector3(0, -0.062, 0.05)).lerp(tipPos, 0.0);
+      R.reach(C3, 'r', p, tipPos.clone().add(new T.Vector3(-0.015, -0.085, 0.04))); R.reach(C3, 'l', p, phone.g.localToWorld(new T.Vector3(0.062, -0.078, -0.045))); p.lgrip = 0.55; p.rgrip = 0.9;
+      finish(C3, p, 0, t); setF(C3, 'worried', { lookY: -0.3 }); C3.arm.r.wr.scale.setScalar(0.72); var hr = C3.hand.r; hr.f1[0].rotation.z = -hr.s * 0.12; hr.f2[0].rotation.z = -hr.s * 0.1; hr.th.rotation.y = -hr.s * 0.2;
       PHONE.draw(phone, t); phone.glow.material.opacity = 0.15;
     }
     /* ================================ 2e-2 EAR (st_side, medium) ================================ */
@@ -323,29 +327,32 @@ var SCN = (function () {
     }
     /* ================================ 2h-1 LEGS (st_low) ================================ */
     else if (shot === 'legs') {
-      var pl = prog('legs'); cd = { pos: [0.1 + 0.01 * Math.sin(t * 9), 0.42 + 0.006 * Math.sin(t * 11), 0.0], tgt: [0.0, 0.52, -1.5], fov: 46, hy: 0.62, roll: 0.01 * Math.sin(t * 7) };
+      var pl = prog('legs'); cd = { pos: [0.12 + 0.006 * Math.sin(t * 9), 0.34 + 0.004 * Math.sin(t * 11), -0.15], tgt: [0.0, 0.34, -1.5], fov: 44, hy: 0.62, roll: 0.01 * Math.sin(t * 7) };
       plateList.push(['st_low_b', fitPlate('st_low_b', 0.17, 1.4, 0), 1, 0.8, 0.55]);
       f = cast.W; show(f, 1); place(f, 0.0, -1.5, 0.35); p = idle(f, t, R.pose({ lean: 0.06, hx: 0.2, lsx: 0.15, lel: 0.3, rsx: 0.15, rel: 0.3, lgrip: 0.85, rgrip: 0.85, lkn: 0.25, rkn: 0.22 }));
       var kw = Math.sin(t * 52), kw2 = Math.sin(t * 52 + 2.4), kn = 0.5 + 0.5 * Math.sin(t * 17);
       p.lhz = 0.0 - 0.07 * (0.5 + 0.5 * kw); p.rhz = 0.0 - 0.07 * (0.5 + 0.5 * kw2); p.lkn = 0.3 + 0.16 * kw2 + 0.06 * Math.sin(t * 31); p.rkn = 0.26 + 0.16 * kw + 0.06 * Math.sin(t * 29); p.lhx = 0.06 * Math.sin(t * 23); p.rhx = 0.06 * Math.sin(t * 27 + 1);
       finish(f, p, 1.4, t); setF(f, 'fear');
+      if (!ripples) { ripples = []; for (var rq = 0; rq < 4; rq++) { var rm = new T.Mesh(new T.TorusGeometry(1, 0.035, 4, 40), new T.MeshBasicMaterial({ color: 0xbfd6ea, transparent: true, opacity: 0, depthWrite: false })); rm.rotation.x = Math.PI / 2; scene.add(rm); ripples.push(rm); } }
+      var shoeW = wp(f.leg.l.kn, 0, -0.411, 0); shoeW.y = 0.008;
+      ripples.forEach(function (rm, rq) { var ph = ((t * 2.2 + rq / 4) % 1); rm.visible = true; rm.position.set(shoeW.x, 0.008, shoeW.z + 0.03); rm.scale.set(0.05 + 0.26 * ph, 0.05 + 0.26 * ph, 0.05 + 0.26 * ph); rm.material.opacity = 0.5 * (1 - ph) * (1 - ph) * (ph < 0.08 ? ph / 0.08 : 1); });
     }
     /* ================================ 2h-2 FIST (st_side) ================================ */
     else if (shot === 'fist') {
-      cd = { pos: [0.3, 0.9, 0.0], tgt: [0.0, 0.78, -1.55], fov: 42, hy: 0.5, roll: 0.0 };
-      f = cast.W; show(f, 1); place(f, 0.0, -1.55, -0.55);
+      cd = { pos: [-1.1, 0.8, -0.75], tgt: [-0.02, 0.72, -1.55], fov: 46, hy: 0.5, roll: 0.0 };
+      f = cast.W; show(f, 1); place(f, 0.0, -1.55, 0.0);
       var hits = PT.hits, hitP = 0, i2; for (i2 = 0; i2 < hits.length; i2++) { var dh = t - hits[i2]; if (dh >= 0) hitP = Math.max(hitP, Math.exp(-dh * 16)); }
-      p = idle(f, t, R.pose({ lean: 0.18, hx: 0.25, rsx: 0.1, rel: 0.3, lsx: 0.1, lel: 0.3, lkn: 0.2, rkn: 0.2, rgrip: 0.8 }));
-      var grip = U.lerp(0.35, 1.0, ramp(t, 33.55, 33.9, E.softLand)); p.lgrip = grip;
-      /* left fist: raise -> strike the thigh -> recoil -> raise -> strike -> hold */
-      var up = new T.Vector3(0.2, 0.2, 0.3), hitT = new T.Vector3(0.13, -0.1, 0.07), rest = new T.Vector3(0.22, -0.28, 0.05), tg;
+      p = idle(f, t, R.pose({ lean: 0.2, hx: 0.25, lsx: 0.1, lel: 0.3, lkn: 0.2, rkn: 0.2, lgrip: 0.8 }));
+      var grip = U.lerp(0.35, 1.0, ramp(t, 33.55, 33.9, E.softLand)); p.rgrip = grip;
+      /* right fist: raise -> strike the front of the thigh -> recoil -> raise -> strike -> hold */
+      var up = new T.Vector3(-0.2, 0.15, 0.3), hitT = new T.Vector3(-0.115, -0.27, 0.12), rest = new T.Vector3(-0.22, -0.28, 0.05), tg;
       var seg = function (a, b, u) { return a.clone().lerp(b, u); };
       var h1 = hits[0], h2 = hits[1];
       if (t < h1 - 0.5) tg = rest; else if (t < h1 - 0.14) tg = seg(rest, up, E.softInOut((t - (h1 - 0.5)) / 0.36)); else if (t < h1) { var us = (t - (h1 - 0.14)) / 0.14; tg = seg(up, hitT, us * us); }
       else if (t < h1 + 0.2) tg = seg(hitT, up, E.softLand((t - h1) / 0.2)); else if (t < h2 - 0.14) tg = up.clone().add(new T.Vector3(0, 0.02 * Math.sin(t * 20), 0.0));
-      else if (t < h2) { var us2 = (t - (h2 - 0.14)) / 0.14; tg = seg(up, hitT, us2 * us2); } else if (t < h2 + 0.45) tg = seg(hitT, new T.Vector3(0.16, -0.14, 0.09), E.softLand((t - h2) / 0.45)); else tg = seg(new T.Vector3(0.16, -0.14, 0.09), rest, ramp(t, h2 + 0.45, h2 + 1.3, E.softInOut));
-      p.ry -= 0.025 * hitP; p.lkn += 0.28 * hitP; p.lean += 0.12 * hitP; p.hx += 0.1 * hitP;
-      upd(f, p); var tw = f.hips.localToWorld(tg.clone()); R.reach(f, 'l', p, tw);
+      else if (t < h2) { var us2 = (t - (h2 - 0.14)) / 0.14; tg = seg(up, hitT, us2 * us2); } else if (t < h2 + 0.45) tg = seg(hitT, new T.Vector3(-0.16, -0.2, 0.11), E.softLand((t - h2) / 0.45)); else tg = seg(new T.Vector3(-0.16, -0.2, 0.11), rest, ramp(t, h2 + 0.45, h2 + 1.3, E.softInOut));
+      p.rkn += 0.28 * hitP; p.rhx = (p.rhx || 0) + 0.18 * hitP; p.lean += 0.1 * hitP; p.hx += 0.1 * hitP;
+      upd(f, p); var tw = f.hips.localToWorld(tg.clone()); R.reach(f, 'r', p, tw);
       finish(f, p, 1.1, t); setF(f, 'fear', { quiver: 0.5, lookY: -0.2 }); info.shake = 0.012 * hitP; cd.pos[1] += U.wob(t, 2, 6) * info.shake; cd.pos[0] += U.wob(t, 5, 6) * info.shake;
       plateList.push(['st_side_b', fitPlate('st_side_b', 0.58, 1.4, 0), 1, 0.8, 0.6]);
     }
@@ -410,8 +417,8 @@ var SCN = (function () {
         var zm, yh, zh, lean, walk = 0, tg, relx = ts > tRel;
         if (ts < tCarry) { zm = U.lerp(-10.8, -6.9, ramp(ts, R0, tCarry, E.cruise)); yh = 1.15; zh = zm + 0.3; walk = 0.85; }
         else if (ts < tLift) { zm = -6.9; yh = U.lerp(1.15, 1.8, E.softInOut((ts - tCarry) / (tLift - tCarry))); zh = zm + 0.2; }
-        else if (ts < tRel) { var us = E.softInOut((ts - tLift) / (tRel - tLift)); zm = U.lerp(-6.9, -5.5, us); yh = U.lerp(1.8, 1.1, us * us); zh = U.lerp(-6.9, -5.55, us); walk = 0.5 * (1 - Math.abs(2 * us - 1)); }
-        else { var ur = ramp(ts, tRel, tRel + 1.6, E.softInOut); zm = -5.5; yh = U.lerp(1.1, 0.78, ur); zh = U.lerp(-5.55, -5.45, ur); }
+        else if (ts < tRel) { var us = E.softInOut((ts - tLift) / (tRel - tLift)); zm = U.lerp(-6.9, -5.5, us); yh = U.lerp(1.8, 1.1, us * us); zh = U.lerp(-6.9, -5.95, us); walk = 0.5 * (1 - Math.abs(2 * us - 1)); }
+        else { var ur = ramp(ts, tRel, tRel + 1.6, E.softInOut); zm = -5.5; yh = U.lerp(1.1, 0.78, ur); zh = U.lerp(-5.95, -5.9, ur); }
         lean = ts > tLift && ts < tRel + 0.4 ? 0.28 * Math.sin(U.clamp((ts - tLift) / (tRel - tLift), 0, 1) * 1.6) : 0.05;
         var ms = [[cast.M1, -1.4, 'l', hx1], [cast.M2, 1.45, 'r', hx2]], hp = [];
         ms.forEach(function (m, i) {
@@ -424,17 +431,17 @@ var SCN = (function () {
       };
       /* colliders from the lying body */
       var cols = [], hc = wp(D.head, 0, 0.13, 0), nk = wp(D.chest, 0, 0.2, 0), hb = wp(D.hips, 0, 0, 0);
-      cols.push({ a: [hc.x, hc.y, hc.z], r: 0.18 }); cols.push({ a: [nk.x, nk.y, nk.z], b: [hb.x, hb.y, hb.z], r: 0.19 });
+      cols.push({ a: [hc.x, hc.y, hc.z], r: 0.2 }); cols.push({ a: [nk.x, nk.y, nk.z], b: [hb.x, hb.y, hb.z], r: 0.22 });
       var shl = wp(D.chest, 0.19, 0.12, 0), shr = wp(D.chest, -0.19, 0.12, 0); cols.push({ a: [shl.x, shl.y, shl.z], b: [shr.x, shr.y, shr.z], r: 0.075 });
       ['l', 'r'].forEach(function (s) {
-        var a1 = wp(D.leg[s].hp, 0, 0, 0), a2 = wp(D.leg[s].kn, 0, 0, 0), a3 = wp(D.leg[s].kn, 0, -0.411, 0); cols.push({ a: [a1.x, a1.y, a1.z], b: [a2.x, a2.y, a2.z], r: 0.105 }); cols.push({ a: [a2.x, a2.y, a2.z], b: [a3.x, a3.y, a3.z], r: 0.09 });
+        var a1 = wp(D.leg[s].hp, 0, 0, 0), a2 = wp(D.leg[s].kn, 0, 0, 0), a3 = wp(D.leg[s].kn, 0, -0.411, 0); cols.push({ a: [a1.x, a1.y, a1.z], b: [a2.x, a2.y, a2.z], r: 0.125 }); cols.push({ a: [a2.x, a2.y, a2.z], b: [a3.x, a3.y, a3.z], r: 0.1 });
         var s1 = wp(D.arm[s].sh, 0, 0, 0), s2 = wp(D.arm[s].el, 0, 0, 0), s3 = wp(D.arm[s].wr, 0, 0, 0); cols.push({ a: [s1.x, s1.y, s1.z], b: [s2.x, s2.y, s2.z], r: 0.065 }); cols.push({ a: [s2.x, s2.y, s2.z], b: [s3.x, s3.y, s3.z], r: 0.06 });
       });
       var fi = Math.round((t - R0) * 30);
       CLOTH.update(cloth, fi, function (k) { return medicSet(R0 + k / 30, false); }, cols, t < tRel ? 0.9 : 0.12);
       medicSet(t, true); cloth.mesh.visible = true;
       /* censor fades once covered; a little blood stays at the edge */
-      info.censorA = 1 - ramp(t, tRel - 0.1, tRel + 0.6); var cv = ramp(t, tRel + 0.3, tRel + 2.0, E.softInOut); if (cv > 0) info.poolMod = { k: U.lerp(1, 0.5, cv), dx: -0.35 * cv, dy: 0.85 * cv, a: U.lerp(1, 0.3, cv) };
+      info.censorA = 1 - ramp(t, tRel - 0.1, tRel + 0.6); var cv = ramp(t, tRel, tRel + 0.9, E.softInOut); if (cv > 0) info.poolMod = { k: U.lerp(1, 0.5, cv), dx: -0.35 * cv, dy: 0.85 * cv, a: U.lerp(1, 0.3, cv) };
     }
     /* ================================ END ================================ */
     else { }
