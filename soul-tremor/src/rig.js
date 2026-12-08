@@ -2,7 +2,7 @@
 var RIG = (function () {
   var T = THREE, U = UT;
   var POSE0 = { lean: 0, twist: 0, hx: 0, hy: 0, hz: 0, lsx: 0, lsz: 0.08, lel: 0.15, rsx: 0, rsz: 0.08, rel: 0.15,
-    lhx: 0, lhz: 0.02, lkn: 0.03, rhx: 0, rhz: 0.02, rkn: 0.03, ry: 0, lgrip: 0.18, rgrip: 0.18 };
+    lhx: 0, lhz: 0.02, lkn: 0.03, rhx: 0, rhz: 0.02, rkn: 0.03, ry: 0, lgrip: 0.18, rgrip: 0.18, lwz: 0, rwz: 0, fan: 0 };
   var KEYS = Object.keys(POSE0);
   var pose = function (o) { var p = {}; for (var i = 0; i < KEYS.length; i++) p[KEYS[i]] = o && o[KEYS[i]] !== undefined ? o[KEYS[i]] : POSE0[KEYS[i]]; return p; };
   var mix = function (a, b, k) { var p = {}; for (var i = 0; i < KEYS.length; i++) p[KEYS[i]] = a[KEYS[i]] + (b[KEYS[i]] - a[KEYS[i]]) * k; return p; };
@@ -216,6 +216,11 @@ var RIG = (function () {
   /* deterministic tremor: amp 0..1.2 -> radians-ish noise on arms, legs, head, jaw */
   var tremble = function (p, t, amp, seed) {
     if (!amp) return p; var q = {}; for (var k in p) q[k] = p[k]; var w = U.wob, s = seed * 3.7;
+    if (p.hf) {   /* high-frequency fear vibration (8-12 Hz), tiny: forearms, thighs (through the pinned-foot hip micro motion) and fingers only; torso/head still */
+      var hf = function (n) { return (Math.sin(6.2832 * 9.1 * t + s * 3.1 + n * 2.3) * 0.6 + Math.sin(6.2832 * 11.3 * t + s * 1.7 + n * 4.1) * 0.4); };
+      q.lel += hf(1) * 0.05 * amp; q.rel += hf(2) * 0.05 * amp; q.lsx += hf(3) * 0.012 * amp; q.rsx += hf(4) * 0.012 * amp;
+      q.lwz += hf(5) * 0.05 * amp; q.rwz += hf(6) * 0.05 * amp; q.pwy = hf(7) * 0.003 * amp; q.pwz = hf(8) * 0.004 * amp; q.fj = amp; q.ft = t; return q;
+    }
     var a = amp * 0.2;
     q.lsx += w(t, s + 1, 1.6) * a; q.rsx += w(t, s + 2, 1.6) * a; q.lel += w(t, s + 3, 1.7) * a * 1.3; q.rel += w(t, s + 4, 1.7) * a * 1.3;
     q.lsz += w(t, s + 5, 1.5) * a * 0.6; q.rsz += w(t, s + 6, 1.5) * a * 0.6;
@@ -225,16 +230,14 @@ var RIG = (function () {
     q.ry += w(t, s + 14, 1.9) * 0.012 * amp;
     return q;
   };
-  /* foot pinning: lower the hips and solve each thigh angle so both soles stay exactly on the ground whatever the knee angles are */
+  /* foot pinning: both ankles are fixed in root space (so, with the root pinned, soles never move, slide, lift or rotate). The hips only micro-translate (p.pwy / p.pwz); a 2-bone sagittal IK
+     bends the knees to keep each ankle exactly on its target and the foot flat. */
   var plantFeet = function (f, p) {
-    var L = f.leg, ks = [p.lkn, p.rkn], hyMax = 0.95 + p.ry, m = 2, i;
-    for (i = 0; i < 2; i++) m = Math.min(m, 2 * Math.cos(ks[i] / 2));
-    var hy = Math.min(hyMax, 0.128 + 0.411 * m); f.hips.position.y = hy;
-    var C = (hy - 0.128) / 0.411;
-    ['l', 'r'].forEach(function (k, j) {
-      var r2 = ks[j], hi = -r2 / 2, lo = hi - 1.5, a;
-      if (2 * Math.cos(r2 / 2) <= C + 1e-6) a = hi; else { for (var it = 0; it < 26; it++) { a = (lo + hi) / 2; if (Math.cos(a) + Math.cos(a + r2) < C) lo = a; else hi = a; } a = (lo + hi) / 2; }
-      L[k].hp.rotation.x = a; L[k].kn.rotation.x = r2; L[k].an.rotation.x = -(a + r2);
+    var L = f.leg, Lk = 0.411, k0 = p.pk !== undefined ? p.pk : (p.lkn + p.rkn) / 2, hy = 0.128 + 2 * Lk * Math.cos(k0 / 2) + (p.pwy || 0), hz = p.pwz || 0, zf = { l: 0.03, r: -0.03 };
+    f.hips.position.y = hy; f.hips.position.z = hz;
+    ['l', 'r'].forEach(function (k) {
+      var vy = hy - 0.02 - 0.108, vz = zf[k] - hz, D = Math.min(Math.hypot(vy, vz), 2 * Lk - 1e-5), kk = 2 * Math.acos(D / (2 * Lk)), phi = Math.atan2(vz, vy), r1 = -(phi + kk / 2);
+      L[k].hp.rotation.set(r1, 0, L[k].s * p[k === 'l' ? 'lhz' : 'rhz']); L[k].kn.rotation.x = kk; L[k].an.rotation.x = -(r1 + kk);
     });
   };
   var apply = function (f, p, t) {
@@ -245,8 +248,10 @@ var RIG = (function () {
     A.r.sh.rotation.set(-p.rsx, 0, A.r.s * p.rsz); A.r.el.rotation.set(-p.rel, 0, 0);
     L.l.hp.rotation.set(-p.lhx, 0, L.l.s * p.lhz); L.l.kn.rotation.set(p.lkn, 0, 0); L.l.an.rotation.x = 0;
     L.r.hp.rotation.set(-p.rhx, 0, L.r.s * p.rhz); L.r.kn.rotation.set(p.rkn, 0, 0); L.r.an.rotation.x = 0;
-    if (f.plant) plantFeet(f, p, true);
+    if (f.plant) plantFeet(f, p); else f.hips.position.z = 0;
+    A.l.wr.rotation.set(0, 0, A.l.s * (p.lwz || 0)); A.r.wr.rotation.set(0, 0, A.r.s * (p.rwz || 0));
     if (f.hand) { if (p.lgrip !== f.lg) { f.lg = p.lgrip; setGrip(f, 'l', p.lgrip); } if (p.rgrip !== f.rg) { f.rg = p.rgrip; setGrip(f, 'r', p.rgrip); } }
+    if (f.hand) { var fn = p.fan || 0, fj = p.fj || 0, ft = p.ft || 0; ['l', 'r'].forEach(function (sd, si) { var h = f.hand[sd]; for (var i = 0; i < 4; i++) { h.f1[i].rotation.x = -(1.5 - i) * 0.2 * fn + fj * 0.05 * Math.sin(6.2832 * (9.7 + i * 0.9) * ft + i * 2.1 + si * 5.3); h.f2[i].rotation.x = fj * 0.035 * Math.sin(6.2832 * (10.9 + i * 0.7) * ft + i * 1.3 + si * 2.9); } h.th.rotation.x = fn * 0.25 * (si ? -1 : 1) * 0 + fj * 0.04 * Math.sin(6.2832 * 10.3 * ft + si); }); }
     if (t !== undefined && f.face) FACE.apply(f, f.fs, t);
   };
   /* analytic two-bone IK: set the shoulder/elbow entries of pose p so the wrist of arm `side` reaches the world point `target`. Applies p first (spine/root transforms). */
