@@ -16,7 +16,7 @@ var FACE = (function () {
     bored: { lidUp: 0.5, lidLow: 0.1, browUp: -0.12, smile: -0.12, pupil: 0.6, lookY: -0.08 },
     focused: { lidUp: 0.22, lidLow: 0.15, browUp: -0.22, browIn: -0.55, smile: -0.05, pupil: 0.6 },
     shock: { lidUp: 0, lidLow: 0, pupil: 0.42, browUp: 1, browIn: 0.15, open: 0.55, round: 0.8, smile: 0, wide: 0.85 },
-    fear: { lidUp: 0, lidLow: 0, pupil: 0.4, browUp: 0.5, browIn: 1, open: 0.32, smile: -0.5, wide: 1.1, teeth: 0.6, quiver: 0.8, sweat: 1 },
+    fear: { lidUp: 0, lidLow: 0, pupil: 0.3, browUp: 0.7, browIn: 1, open: 0.42, smile: -0.5, wide: 1.15, teeth: 0.6, quiver: 0.2, sweat: 1 },
     plead: { lidUp: 0, lidLow: 0.1, pupil: 0.55, browUp: 0.3, browIn: 0.8, open: 0.9, wide: 1.2, teeth: 0.7, smile: -0.25, sweat: 0.6 },
     sad: { lidUp: 0.42, lidLow: 0.05, pupil: 0.85, browUp: -0.05, browIn: 0.9, smile: -0.7, tear: 0.8, quiver: 0.3 },
     worried: { lidUp: 0.05, lidLow: 0.04, pupil: 0.6, browUp: 0.28, browIn: 0.6, open: 0.12, smile: -0.3 },

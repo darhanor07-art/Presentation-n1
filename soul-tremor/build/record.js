@@ -3,7 +3,7 @@
 // Env: PW_PATH (default /opt/node-tools/node_modules/playwright), FRAMES_DIR (scratch for shard frames), STILL_T=comma list of times
 const { chromium } = require(process.env.PW_PATH || '/opt/node-tools/node_modules/playwright'); const { spawn, spawnSync } = require('child_process');
 const path = require('path'), fs = require('fs');
-const ROOT = path.join(__dirname, '..'), URL = 'file://' + path.join(ROOT, 'index.html') + '?capture=1', TL = require('../src/timeline.js');
+const ROOT = path.join(__dirname, '..'), URL = 'file://' + path.join(ROOT, 'index.html') + '?capture=1' + (process.env.TOPDBG ? '&top=1' : ''), TL = require('../src/timeline.js');
 const has = k => process.argv.includes('--' + k), arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
 async function open(b) {

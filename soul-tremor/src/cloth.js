@@ -1,7 +1,7 @@
 /* Verlet cloth for the shroud (кебін): NX x NY particles, structural + shear + bend constraints, spheres/capsules + ground collision.
    Deterministic: state is a pure function of the frame index (steps forward from a cached state, restarts from frame 0 when asked for an earlier frame). */
 var CLOTH = (function () {
-  var T = THREE, NX = 28, NY = 20, SX = 2.1, SY = 1.4, SUB = 4, ITER = 12, GRAV = -9.8, ground = 0.012;
+  var T = THREE, NX = 40, NY = 28, SX = 2.1, SY = 1.4, SUB = 4, ITER = 12, GRAV = -9.8, ground = 0.012;
   var N = NX * NY;
   var make = function (parent) {
     var c = { p: new Float32Array(N * 3), q: new Float32Array(N * 3), f: -1, pins: [0, NX - 1], rest: [], released: false };
@@ -69,7 +69,11 @@ var CLOTH = (function () {
   /* advance to frame index fi; handsFn(frameIndex) -> {a:[x,y,z], b:[x,y,z], release:bool, settle:bool}; cols: collider list; t0f = frame index of the start */
   var shade = function (c) {
     var nr = c.geo.attributes.normal.array, i, d, a;
-    for (i = 0; i < N; i++) { d = Math.abs(nr[i * 3] * -0.35 + nr[i * 3 + 1] * 0.8 + nr[i * 3 + 2] * 0.5); a = 0.42 + 0.55 * Math.min(1, d); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
+    for (i = 0; i < N; i++) {
+      var ny = nr[i * 3 + 1], sg = ny < 0 ? -1 : 1, nx = nr[i * 3] * sg, nz = nr[i * 3 + 2] * sg; ny *= sg;
+      d = Math.max(0, nx * -0.5 + ny * 0.7 + nz * 0.5);                       /* key light, from the camera side and above */
+      var ao = Math.min(1, 0.42 + c.p[i * 3 + 1] / 0.2);                       /* darker in the creases close to the ground */
+      a = (0.34 + 0.68 * d) * (0.62 + 0.38 * ao); a = Math.min(1, a); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
     c.geo.attributes.color.needsUpdate = true;
   };
   var update = function (c, fi, handsFn, cols, wind) {

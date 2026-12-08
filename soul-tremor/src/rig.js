@@ -184,7 +184,7 @@ var RIG = (function () {
       var an = new T.Group(); an.position.y = -0.411; kn.add(an);
       if (R.boots) mesh(cyl(0.058, 0.064, 0.16, 14), mBoot, an, 0, -0.03, 0, 1);
       var shoe = mesh(sphG(1, 16, 12), mBoot, an, 0, -0.072, 0.036, 0.06, 0.045, 0.112); mesh(sphG(1, 16, 8), mSole, an, 0, -0.108, 0.036, 0.063, 0.012, 0.116);
-      f.leg[key] = { hp: hp, kn: kn, s: s };
+      f.leg[key] = { hp: hp, kn: kn, an: an, s: s };
     });
     if (R.notepad) {
       var np = new T.Group(); np.position.set(0.0, -0.045, 0.045); f.arm.l.wr.add(np); np.rotation.set(0.0, 0.0, 0);
@@ -221,9 +221,21 @@ var RIG = (function () {
     q.lsz += w(t, s + 5, 1.5) * a * 0.6; q.rsz += w(t, s + 6, 1.5) * a * 0.6;
     q.lkn += Math.abs(w(t, s + 7, 1.9)) * a * 1.1; q.rkn += Math.abs(w(t, s + 8, 1.9)) * a * 1.1;
     q.lhx += w(t, s + 9, 1.4) * a * 0.4; q.rhx += w(t, s + 10, 1.4) * a * 0.4;
-    q.hx += w(t, s + 11, 1.8) * a * 0.5; q.hy += w(t, s + 12, 1.8) * a * 0.6; q.lean += w(t, s + 13, 1.2) * a * 0.25;
+    var hk = p.hk === undefined ? 1 : p.hk; q.hx += w(t, s + 11, 1.8) * a * 0.5 * hk; q.hy += w(t, s + 12, 1.8) * a * 0.6 * hk; q.lean += w(t, s + 13, 1.2) * a * 0.25 * hk;
     q.ry += w(t, s + 14, 1.9) * 0.012 * amp;
     return q;
+  };
+  /* foot pinning: lower the hips and solve each thigh angle so both soles stay exactly on the ground whatever the knee angles are */
+  var plantFeet = function (f, p) {
+    var L = f.leg, ks = [p.lkn, p.rkn], hyMax = 0.95 + p.ry, m = 2, i;
+    for (i = 0; i < 2; i++) m = Math.min(m, 2 * Math.cos(ks[i] / 2));
+    var hy = Math.min(hyMax, 0.128 + 0.411 * m); f.hips.position.y = hy;
+    var C = (hy - 0.128) / 0.411;
+    ['l', 'r'].forEach(function (k, j) {
+      var r2 = ks[j], hi = -r2 / 2, lo = hi - 1.5, a;
+      if (2 * Math.cos(r2 / 2) <= C + 1e-6) a = hi; else { for (var it = 0; it < 26; it++) { a = (lo + hi) / 2; if (Math.cos(a) + Math.cos(a + r2) < C) lo = a; else hi = a; } a = (lo + hi) / 2; }
+      L[k].hp.rotation.x = a; L[k].kn.rotation.x = r2; L[k].an.rotation.x = -(a + r2);
+    });
   };
   var apply = function (f, p, t) {
     f.hips.position.y = 0.95 + p.ry; f.spine.rotation.set(p.lean, p.twist, 0);
@@ -231,8 +243,9 @@ var RIG = (function () {
     var A = f.arm, L = f.leg;
     A.l.sh.rotation.set(-p.lsx, 0, A.l.s * p.lsz); A.l.el.rotation.set(-p.lel, 0, 0);
     A.r.sh.rotation.set(-p.rsx, 0, A.r.s * p.rsz); A.r.el.rotation.set(-p.rel, 0, 0);
-    L.l.hp.rotation.set(-p.lhx, 0, L.l.s * p.lhz); L.l.kn.rotation.set(p.lkn, 0, 0);
-    L.r.hp.rotation.set(-p.rhx, 0, L.r.s * p.rhz); L.r.kn.rotation.set(p.rkn, 0, 0);
+    L.l.hp.rotation.set(-p.lhx, 0, L.l.s * p.lhz); L.l.kn.rotation.set(p.lkn, 0, 0); L.l.an.rotation.x = 0;
+    L.r.hp.rotation.set(-p.rhx, 0, L.r.s * p.rhz); L.r.kn.rotation.set(p.rkn, 0, 0); L.r.an.rotation.x = 0;
+    if (f.plant) plantFeet(f, p, true);
     if (f.hand) { if (p.lgrip !== f.lg) { f.lg = p.lgrip; setGrip(f, 'l', p.lgrip); } if (p.rgrip !== f.rg) { f.rg = p.rgrip; setGrip(f, 'r', p.rgrip); } }
     if (t !== undefined && f.face) FACE.apply(f, f.fs, t);
   };

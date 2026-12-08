@@ -89,7 +89,7 @@ var SCN = (function () {
     var mkc = function (id, role, seed, scale, o) { o = o || {}; o.seed = seed; o.scale = scale; var f = R.make(role, o); f.id = id; scene.add(f.group); cast[id] = f; return f; };
     mkc('W', 'witness', 1); mkc('P1', 'police', 2, 1, { radio: true, skin: '#d2a37e' }); mkc('P2', 'police', 3, 1, { notepad: true, skin: '#e0b896', hairCol: '#14100d' }); mkc('M1', 'medic', 4, 1, { skin: '#c08c66' }); mkc('M2', 'medic', 5, 0.97, { skin: '#e6bd9c', female: true, hair: 'ponytail', hairCol: '#3a2418', lip: '#c45a60' });
     mkc('C1', 'woman', 6); mkc('C2', 'oldman', 7, 1.03); mkc('C3', 'caller', 8, 0.97); mkc('D', 'deceased', 9); mkc('J', 'passer', 10);
-    cast.J.mTorso.color.set('#59616b');
+    cast.J.mTorso.color.set('#59616b'); cast.W.plant = true;
     /* shroud cloth + phone */
     ripples = null; cloth = CLOTH.make(scene); cloth.mesh.visible = false; phone = PHONE.make(); phone.g.visible = false; scene.add(phone.g);
     /* death + smoke */
@@ -161,7 +161,7 @@ var SCN = (function () {
 
     /* ---- helpers ---- */
     var breath = function (f, tt) { return Math.sin(tt * 1.9 + f.seed) * 0.012; };
-    var finish = function (f, p, tr, tt) { var q = R.tremble(p, tt, tr || 0, f.seed); R.apply(f, q, tt); R.setTone(f, sil); };
+    var finish = function (f, p, tr, tt) { if (f === cast.W) p.hk = 0.06; var q = R.tremble(p, tt, tr || 0, f.seed); R.apply(f, q, tt); R.setTone(f, sil); };
     var idle = function (f, tt, extra) { var p = R.pose(extra || {}); p.ry += breath(f, tt); p.lean += Math.sin(tt * 1.9 + f.seed) * 0.01; return p; };
     var setF = function (f, name, over) { f.fs = FACE.state(name, over); };
     var talkF = function (f, name, text, t0, rate, ps, over) { f.fs = FACE.talk(FACE.state(name, over), t, text, t0, rate, ps); };
@@ -230,8 +230,8 @@ var SCN = (function () {
       plateList.push(['st_close_b', fitPlate('st_close_b', 0.6, 1.3 + 0.1 * h, 20 * Math.sin(t * 0.3)), 1, 0.85, 0.7]);
       f = cast.W; show(f, 1); hi(f); place(f, 0.0, -U.lerp(1.9, 1.22, E.softInOut(h)), 0.14 * Math.sin(t * 0.55));
       p = idle(f, t, R.mix(witnessHands, R.pose({ lean: 0.05, hx: 0.04 }), 0.7)); p.hx += 0.04 * Math.sin(t * 0.9); finish(f, p, 1.1 + 0.2 * Math.sin(t * 1.3), t);
-      var gz = gaze(t, 3.3, 0.5, 0.8); setF(f, 'fear', { quiver: 0.7 + 0.3 * Math.sin(t * 2.1), lookX: gz.lookX, lookY: gz.lookY, sweat: 0.4 + 0.6 * h, tear: 0 });
-      R.apply(f, R.tremble(p, t, 1.1 + 0.2 * Math.sin(t * 1.3), f.seed), t);
+      var gz = gaze(t, 3.3, 0.5, 0.8); setF(f, 'fear', { quiver: 0.12 + 0.08 * Math.sin(t * 2.1), lookX: gz.lookX, lookY: gz.lookY, sweat: 0.4 + 0.6 * h, tear: 0 });
+      p.hk = 0.06; R.apply(f, R.tremble(p, t, 1.1 + 0.2 * Math.sin(t * 1.3), f.seed), t);
     }
     /* ================================ 2a roof POV ================================ */
     else if (shot === 'roof') {
@@ -257,7 +257,7 @@ var SCN = (function () {
     else if (shot === 'wide') {
       var pw = prog('wide'); cd = camMid(); cd.pos = [0.1 + 0.03 * Math.sin(t * 0.7), 1.35, 0.1]; plateList.push(['st_main', fitPlate('st_main', HY, 1.0), 1, 1, 0.95]);
       putBody();
-      f = standW(); p = idle(f, t, witnessLow); finish(f, p, K(t, [[11.5, 0.3], [15, 0.9]], E.cruise), t); setF(f, 'fear', { quiver: 0.5, lookX: -0.3, lookY: -0.2, sweat: 0.5 });
+      f = standW(); p = idle(f, t, witnessLow); finish(f, p, K(t, [[11.5, 0.3], [15, 0.9]], E.cruise), t); setF(f, 'fear', { quiver: 0.2, lookX: -0.3, lookY: -0.2, sweat: 0.5 });
       bystanders('phone');
     }
     /* ================================ 2e-1 PHONE screen insert ================================ */
@@ -265,18 +265,18 @@ var SCN = (function () {
       var C3 = cast.C3; show(C3, 1); place(C3, 0, -1.15, 0.0); p = idle(C3, t, { hx: 0.28, lean: 0.04, rsz: 0.1, lsz: 0.1, lgrip: 0.55 });
       upd(C3, p); var chest = wp(C3.chest, -0.02, 0.1, 0.26), pulse = 0;
       PT.taps.concat([PT.call]).forEach(function (tp) { var d = t - tp; if (d > -0.12 && d < 0.2) pulse = Math.max(pulse, d < 0 ? (d + 0.12) / 0.12 : 1 - d / 0.2); });
-      var ppos = chest.clone(); ppos.x += 0.012 * Math.sin(t * 1.7); ppos.y += 0.006 * Math.sin(t * 2.3) - 0.004 * pulse - 0.06;
-      var PS = 1.4, campos = new T.Vector3(ppos.x + 0.02, ppos.y - 0.07, ppos.z + 0.66);
-      cd = { pos: [campos.x + 0.004 * Math.sin(t * 1.1), campos.y, campos.z], tgt: [ppos.x, ppos.y - 0.06, ppos.z], fov: 32, hy: 0.5, roll: 0.02 * Math.sin(t * 0.8) };
+      var ppos = chest.clone(); ppos.x += 0.012 * Math.sin(t * 1.7); ppos.y += 0.006 * Math.sin(t * 2.3) - 0.004 * pulse - 0.02;
+      var PS = 1.4, campos = new T.Vector3(ppos.x - 0.62, ppos.y + 0.52, ppos.z - 0.62);
+      cd = { pos: [campos.x + 0.004 * Math.sin(t * 1.1), campos.y, campos.z], tgt: [ppos.x - 0.02, ppos.y - 0.015, ppos.z], fov: 24, hy: 0.5, roll: 0.02 * Math.sin(t * 0.8) };
       plateList.push(['st_close_b', fitPlate('st_close_b', 0.6, 1.5, -40 * Math.sin(t * 0.4)), 1, 0.8, 0.6]);
-      phone.g.visible = true; phone.g.parent && phone.g.parent.remove(phone.g); scene.add(phone.g); phone.g.scale.setScalar(PS); phone.g.position.copy(ppos); phone.g.lookAt(campos.x, campos.y, campos.z); phone.g.rotation.z += 0.04; phone.g.updateMatrixWorld(true);
+      phone.g.visible = true; phone.g.parent && phone.g.parent.remove(phone.g); scene.add(phone.g); phone.g.scale.setScalar(PS); phone.g.position.copy(ppos); phone.g.lookAt(campos.x, campos.y, campos.z); phone.g.rotation.z += 0.04; phone.g.updateMatrixWorld(true); var pn = phone.g.localToWorld(new T.Vector3(0, 0, 1)).sub(phone.g.localToWorld(new T.Vector3(0, 0, 0))).normalize();
       /* left hand cradles from below/behind with fingers along the sides, right thumb/index taps the keys */
       var KP = { 1: [70, 230], 0: [180, 530], 3: [290, 230] }, tapK = [1, 0, 3], tgtL = null, tipW = 0.074 - 0.007, tipH = 0.152 - 0.01;
       var kl = function (k, lift) { return phone.g.localToWorld(new T.Vector3((KP[k][0] / 360 - 0.5) * tipW, (0.5 - KP[k][1] / 740) * tipH, 0.012 + lift)); };
       var tipPos = kl(1, 0.05), ti; for (ti = 0; ti < 3; ti++) { var a0 = ti ? PT.taps[ti - 1] + 0.2 : PT.taps[0] - 0.7, a1 = PT.taps[ti], dd = t - a1;
         if (t > a0 - 0.0 && t <= a1 + 0.2) { var lf = dd < 0 ? 0.05 * (1 - ramp(t, a1 - 0.2, a1, E.softInOut)) : 0.05 * ramp(t, a1, a1 + 0.2, E.softInOut); var k0 = ti ? kl(tapK[ti - 1], 0.05) : kl(1, 0.09), k1 = kl(tapK[ti], lf), mv = ramp(t, a0, a1 - 0.2, E.softInOut); tipPos = dd > -0.2 ? k1 : k0.lerp(kl(tapK[ti], 0.05), mv); } }
       if (t > PT.taps[2] + 0.2) tipPos = kl(3, 0.05 + 0.06 * ramp(t, PT.taps[2] + 0.2, PT.taps[2] + 0.6, E.softInOut)); if (t > PT.call - 0.1) tipPos = phone.g.localToWorld(new T.Vector3(0, -0.062, 0.05)).lerp(tipPos, 0.0);
-      R.reach(C3, 'r', p, tipPos.clone().add(new T.Vector3(-0.015, -0.085, 0.04))); R.reach(C3, 'l', p, phone.g.localToWorld(new T.Vector3(0.062, -0.078, -0.045))); p.lgrip = 0.55; p.rgrip = 0.9;
+      R.reach(C3, 'r', p, tipPos.clone().add(new T.Vector3(-0.015, -0.085, 0).addScaledVector(pn, 0.045))); R.reach(C3, 'l', p, phone.g.localToWorld(new T.Vector3(-0.062, -0.078, -0.045))); p.lgrip = 0.55; p.rgrip = 0.9;
       finish(C3, p, 0, t); setF(C3, 'worried', { lookY: -0.3 }); C3.arm.r.wr.scale.setScalar(0.72); var hr = C3.hand.r; hr.f1[0].rotation.z = -hr.s * 0.12; hr.f2[0].rotation.z = -hr.s * 0.1; hr.th.rotation.y = -hr.s * 0.2;
       PHONE.draw(phone, t); phone.glow.material.opacity = 0.15;
     }
@@ -300,7 +300,7 @@ var SCN = (function () {
     /* ================================ 2f ARRIVE (st_high) ================================ */
     else if (shot === 'arrive') {
       var pa = prog('arrive'); cd = { pos: [0.1, 1.95, 0.5 - 0.15 * pa], tgt: [0.1, 1.95, -8], fov: 55, hy: 0.6, zoom: 1.0 }; plateList.push(['st_high', fitPlate('st_high', 0.6, 1.02 + 0.03 * pa), 1, 1, 0.95]);
-      putBody(); f = standW(); finish(f, idle(f, t, witnessHands), 1.0, t); setF(f, 'fear', { quiver: 0.5, lookX: 0.3 });
+      putBody(); f = standW(); finish(f, idle(f, t, witnessHands), 1.0, t); setF(f, 'fear', { quiver: 0.2, lookX: 0.3 });
       bystanders('idle');
       var u1 = ramp(t, Tm.arrive[0], Tm.arrive[1] - 0.3, E.softInOut), u2 = ramp(t, Tm.arrive[0] + 0.3, Tm.arrive[1], E.softInOut), wk = function (u) { return 0.85 * Math.min(1, (1 - u) * 6); };
       f = cast.P1; show(f, 1); place(f, U.lerp(-0.3, LAY.P1[0], u1), U.lerp(-12.5, LAY.P1[1], u1), U.lerp(0.0, LAY.P1[2], u1)); p = idle(f, t, { lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }); if (u1 < 1) p = R.walk(p, t * 1.7, wk(u1)); finish(f, p, 0, t);
@@ -322,7 +322,7 @@ var SCN = (function () {
       finish(f, p, 0, t);
       if (tk2) talkF(f, 'calm', tk2.text, tk2.t0 + 0.05, 8.2, 0.6, { browUp: 0.1 }); else setF(f, 'focused', { lookY: -0.3, lidUp: 0.3 });
       /* the witness, out of focus, trembling behind */
-      f = cast.W; show(f, 1); place(f, 0.05, -6.2, 0.1); finish(f, idle(f, t, witnessHands), 1.1, t); setF(f, 'fear', { quiver: 0.6 });
+      f = cast.W; show(f, 1); place(f, 0.05, -6.2, 0.1); finish(f, idle(f, t, witnessHands), 1.1, t); setF(f, 'fear', { quiver: 0.2 });
       f.chest.getWorldPosition(tmp2); var wsc = project(tmp2); info.blurs.push({ x: wsc[0], y: wsc[1] + 40, rx: 150, ry: 330, blur: 9 });
     }
     /* ================================ 2h-1 LEGS (st_low) ================================ */
@@ -353,7 +353,7 @@ var SCN = (function () {
       else if (t < h2) { var us2 = (t - (h2 - 0.14)) / 0.14; tg = seg(up, hitT, us2 * us2); } else if (t < h2 + 0.45) tg = seg(hitT, new T.Vector3(-0.16, -0.2, 0.11), E.softLand((t - h2) / 0.45)); else tg = seg(new T.Vector3(-0.16, -0.2, 0.11), rest, ramp(t, h2 + 0.45, h2 + 1.3, E.softInOut));
       p.rkn += 0.28 * hitP; p.rhx = (p.rhx || 0) + 0.18 * hitP; p.lean += 0.1 * hitP; p.hx += 0.1 * hitP;
       upd(f, p); var tw = f.hips.localToWorld(tg.clone()); R.reach(f, 'r', p, tw);
-      finish(f, p, 1.1, t); setF(f, 'fear', { quiver: 0.5, lookY: -0.2 }); info.shake = 0.012 * hitP; cd.pos[1] += U.wob(t, 2, 6) * info.shake; cd.pos[0] += U.wob(t, 5, 6) * info.shake;
+      finish(f, p, 1.1, t); setF(f, 'fear', { quiver: 0.2, lookY: -0.2 }); info.shake = 0.012 * hitP; cd.pos[1] += U.wob(t, 2, 6) * info.shake; cd.pos[0] += U.wob(t, 5, 6) * info.shake;
       plateList.push(['st_side_b', fitPlate('st_side_b', 0.58, 1.4, 0), 1, 0.8, 0.6]);
     }
     /* ================================ 2h-3 FACE (st_facade) ================================ */
@@ -363,9 +363,9 @@ var SCN = (function () {
       f = cast.W; show(f, 1); hi(f); place(f, 0.0, -U.lerp(1.28, 1.15, pf), 0.0);
       var turn = ramp(t, 37.2, 37.8, E.softInOut), shout = ramp(t, 37.8, 38.1, E.softLand), look = ramp(t, 36.8, 37.1, E.softLand);
       p = idle(f, t, R.mix(witnessHands, R.pose({ lean: 0.06, hx: 0.05 }), 0.6)); p.hy = 0.5 * turn; p.hx += -0.08 * shout; p.lean += 0.05 * shout; finish(f, p, 1.0 + 0.4 * shout, t);
-      var gz3 = gaze(t, 1.7, 0.45, 0.6), st3 = FACE.mix('fear', 'plead', shout); st3.lookX = U.lerp(gz3.lookX, 0.42, look) * (1 - 0.6 * turn); st3.lookY = U.lerp(gz3.lookY, -0.02, look); st3.sweat = 1; st3.quiver = U.lerp(0.8, 0.5, shout); st3.tear = 0.5 * shout;
+      var gz3 = gaze(t, 1.7, 0.45, 0.6), st3 = FACE.mix('fear', 'plead', shout); st3.lookX = U.lerp(gz3.lookX, 0.42, look) * (1 - 0.6 * turn); st3.lookY = U.lerp(gz3.lookY, -0.02, look); st3.sweat = 1; st3.quiver = 0.2; st3.tear = 0.5 * shout;
       f.fs = FACE.talk(st3, t, TL.big[2].text, 38.15, 6.2, 0.7);
-      R.apply(f, R.tremble(p, t, 1.0 + 0.4 * shout, f.seed), t);
+      p.hk = 0.06; R.apply(f, R.tremble(p, t, 1.0 + 0.4 * shout, f.seed), t);
     }
     /* ================================ 2i MIDDLE FRAME ================================ */
     else if (shot === 'mid') {
@@ -387,7 +387,7 @@ var SCN = (function () {
       layout.forEach(function (id) {
         f = cast[id]; show(f, 1); place(f, LAY[id][0], LAY[id][1], LAY[id][2]); p = idle(f, t, { hx: 0.1, lsx: 0.15, lel: 0.4, rsx: 0.15, rel: 0.4 }); if (id === 'W') p = idle(f, t, witnessStand);
         finish(f, p, id === 'W' ? 0.7 : 0, t); f.shadow.visible = true;
-        if (id === 'W') setF(f, 'fear', { quiver: 0.5 }); else if (id === 'P1' || id === 'P2' || id === 'M1' || id === 'M2') setF(f, 'calm');
+        if (id === 'W') setF(f, 'fear', { quiver: 0.2 }); else if (id === 'P1' || id === 'P2' || id === 'M1' || id === 'M2') setF(f, 'calm');
         if (expl > 0.35) soulFX(f, t, TL.S.civ[id] !== undefined ? id : null);
       });
       var va = 0; /* plates: the street fades into the fog */
@@ -407,7 +407,7 @@ var SCN = (function () {
     /* ================================ 4 RETURN: the shroud ================================ */
     else if (shot === 'ret') {
       cd = camMid(); var b4 = ramp(t, Tm.ret[0], Tm.ret[0] + 1.4, E.softInOut); plateList.push(['st_main', fitPlate('st_main', HY, 1.0), 1, U.lerp(0.35, 1, b4), U.lerp(0.55, 1, b4)]);
-      putBody(); f = standW(); finish(f, idle(f, t, witnessStand), 0.9 * (1 - ramp(t, 76, 78)) + 0.3, t); setF(f, FACE.mix('fear', 'sad', ramp(t, 70, 74)), { quiver: 0.4 });
+      putBody(); f = standW(); finish(f, idle(f, t, witnessStand), 0.9 * (1 - ramp(t, 76, 78)) + 0.3, t); setF(f, FACE.mix('fear', 'sad', ramp(t, 70, 74)), { quiver: 0.2 });
       bystanders('idle'); cast.C1.fs = FACE.state('sad', { tear: 0.5, lookY: -0.2 });
       f = cast.P1; show(f, 1); place(f, LAY.P1[0] + 0.5, LAY.P1[1] + 0.3, -0.4); finish(f, idle(f, t, { hx: 0.12, lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }), 0, t); setF(f, 'sad', { tear: 0, smile: -0.2 });
       f = cast.P2; show(f, 1); place(f, LAY.P2[0] + 0.5, LAY.P2[1] + 0.3, -0.55); finish(f, idle(f, t, { hx: 0.25, lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }), 0, t); setF(f, 'sad', { tear: 0, smile: -0.1, lookY: -0.3 });
