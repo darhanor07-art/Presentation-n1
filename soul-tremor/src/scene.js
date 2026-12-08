@@ -339,13 +339,13 @@ var SCN = (function () {
     }
     /* ================================ 2h-2 FIST (st_side) ================================ */
     else if (shot === 'fist') {
-      cd = { pos: [-1.1, 0.8, -0.75], tgt: [-0.02, 0.72, -1.55], fov: 46, hy: 0.5, roll: 0.0 };
+      cd = { pos: [-1.35, 0.95, -0.6], tgt: [-0.02, 0.92, -1.55], fov: 50, hy: 0.5, roll: 0.0 };
       f = cast.W; show(f, 1); place(f, 0.0, -1.55, 0.0);
       var hits = PT.hits, hitP = 0, i2; for (i2 = 0; i2 < hits.length; i2++) { var dh = t - hits[i2]; if (dh >= 0) hitP = Math.max(hitP, Math.exp(-dh * 16)); }
       p = idle(f, t, R.pose({ lean: 0.2, hx: 0.25, lsx: 0.1, lel: 0.3, lkn: 0.2, rkn: 0.2, lgrip: 0.8 }));
       var grip = U.lerp(0.35, 1.0, ramp(t, 33.55, 33.9, E.softLand)); p.rgrip = grip;
       /* right fist: raise -> strike the front of the thigh -> recoil -> raise -> strike -> hold */
-      var up = new T.Vector3(-0.2, 0.15, 0.3), hitT = new T.Vector3(-0.115, -0.27, 0.12), rest = new T.Vector3(-0.22, -0.28, 0.05), tg;
+      var up = new T.Vector3(-0.17, 0.3, 0.28), hitT = new T.Vector3(-0.115, -0.15, 0.12), rest = new T.Vector3(-0.22, -0.28, 0.05), tg;
       var seg = function (a, b, u) { return a.clone().lerp(b, u); };
       var h1 = hits[0], h2 = hits[1];
       if (t < h1 - 0.5) tg = rest; else if (t < h1 - 0.14) tg = seg(rest, up, E.softInOut((t - (h1 - 0.5)) / 0.36)); else if (t < h1) { var us = (t - (h1 - 0.14)) / 0.14; tg = seg(up, hitT, us * us); }
@@ -412,17 +412,17 @@ var SCN = (function () {
       f = cast.P1; show(f, 1); place(f, LAY.P1[0] + 0.5, LAY.P1[1] + 0.3, -0.4); finish(f, idle(f, t, { hx: 0.12, lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }), 0, t); setF(f, 'sad', { tear: 0, smile: -0.2 });
       f = cast.P2; show(f, 1); place(f, LAY.P2[0] + 0.5, LAY.P2[1] + 0.3, -0.55); finish(f, idle(f, t, { hx: 0.25, lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }), 0, t); setF(f, 'sad', { tear: 0, smile: -0.1, lookY: -0.3 });
       /* medics carry the sheet */
-      var CX = [-0.1, BODY.z], hx1 = -1.0, hx2 = 1.1, R0 = Tm.ret[0], tCarry = 69.3, tLift = 70.0, tRel = PT.release;
+      D.group.updateMatrixWorld(true); var bh = wp(D.head, 0, 0.13, 0), bf1 = wp(D.leg.l.kn, 0, -0.411, 0), bf2 = wp(D.leg.r.kn, 0, -0.411, 0), bcx = (bh.x + (bf1.x + bf2.x) / 2) / 2, bcz = (bh.z + (bf1.z + bf2.z) / 2) / 2, hx1 = bcx - 0.95, hx2 = bcx + 0.95, R0 = Tm.ret[0], tCarry = 69.3, tLift = 70.0, tRel = PT.release;
       var medicSet = function (ts, finalPass) {
         var zm, yh, zh, lean, walk = 0, tg, relx = ts > tRel;
-        if (ts < tCarry) { zm = U.lerp(-10.8, -6.9, ramp(ts, R0, tCarry, E.cruise)); yh = 1.15; zh = zm + 0.3; walk = 0.85; }
-        else if (ts < tLift) { zm = -6.9; yh = U.lerp(1.15, 1.8, E.softInOut((ts - tCarry) / (tLift - tCarry))); zh = zm + 0.2; }
-        else if (ts < tRel) { var us = E.softInOut((ts - tLift) / (tRel - tLift)); zm = U.lerp(-6.9, -5.5, us); yh = U.lerp(1.8, 1.1, us * us); zh = U.lerp(-6.9, -5.95, us); walk = 0.5 * (1 - Math.abs(2 * us - 1)); }
-        else { var ur = ramp(ts, tRel, tRel + 1.6, E.softInOut); zm = -5.5; yh = U.lerp(1.1, 0.78, ur); zh = U.lerp(-5.95, -5.9, ur); }
+        if (ts < tCarry) { zm = U.lerp(-10.8, bcz - 1.6, ramp(ts, R0, tCarry, E.cruise)); yh = 1.15; zh = zm + 0.3; walk = 0.85; }
+        else if (ts < tLift) { zm = bcz - 1.6; yh = U.lerp(1.15, 1.8, E.softInOut((ts - tCarry) / (tLift - tCarry))); zh = zm + 0.2; }
+        else if (ts < tRel) { var us = E.softInOut((ts - tLift) / (tRel - tLift)); zm = U.lerp(bcz - 1.6, bcz - 0.95, us); yh = U.lerp(1.8, 1.1, us * us); zh = U.lerp(bcz - 1.4, bcz - 0.62, us); walk = 0.5 * (1 - Math.abs(2 * us - 1)); }
+        else { var ur = ramp(ts, tRel, tRel + 1.6, E.softInOut); zm = bcz - 0.95; yh = U.lerp(1.1, 0.78, ur); zh = bcz - 0.62; }
         lean = ts > tLift && ts < tRel + 0.4 ? 0.28 * Math.sin(U.clamp((ts - tLift) / (tRel - tLift), 0, 1) * 1.6) : 0.05;
-        var ms = [[cast.M1, -1.4, 'l', hx1], [cast.M2, 1.45, 'r', hx2]], hp = [];
+        var ms = [[cast.M1, hx1 - 0.2, 'l', hx1], [cast.M2, hx2 + 0.2, 'r', hx2]], hp = [];
         ms.forEach(function (m, i) {
-          var mf = m[0]; show(mf, 1); place(mf, m[1], zm + (i ? 0.2 : 0), 0.05 * (i ? -1 : 1)); var pp = idle(mf, ts, { lean: lean, hx: -0.1 + 0.2 * (lean / 0.28) }); if (walk) pp = R.walk(pp, ts * 1.7 + i * 0.4, walk);
+          var mf = m[0]; show(mf, 1); place(mf, m[1], zm, 0.05 * (i ? -1 : 1)); var pp = idle(mf, ts, { lean: lean, hx: -0.1 + 0.2 * (lean / 0.28) }); if (walk) pp = R.walk(pp, ts * 1.7 + i * 0.4, walk);
           R.reach(mf, m[2], pp, new T.Vector3(m[3], yh, zh)); mf.fs = FACE.state('focused', { lidUp: 0.25 });
           if (finalPass) finish(mf, pp, 0, ts); else { R.apply(mf, pp); }
           mf.root.updateWorldMatrix(true, true); var w = new T.Vector3(); mf.arm[m[2]].wr.getWorldPosition(w); w.y -= 0.0; hp.push([w.x, w.y, w.z]);
@@ -439,9 +439,9 @@ var SCN = (function () {
       });
       var fi = Math.round((t - R0) * 30);
       CLOTH.update(cloth, fi, function (k) { return medicSet(R0 + k / 30, false); }, cols, t < tRel ? 0.9 : 0.12);
-      medicSet(t, true); cloth.mesh.visible = true;
+      medicSet(t, true); cloth.mesh.visible = true; if (window.__DBG) { var hh = wp(D.hips, 0, 0, 0); console.error('DBG2 hips=' + hh.x.toFixed(2) + ',' + hh.y.toFixed(2) + ',' + hh.z.toFixed(2) + ' proj head=' + project(bh).map(Math.round) + ' hips=' + project(hh).map(Math.round) + ' feet=' + project(bf1).map(Math.round) + ' cam=' + cd.pos); var pa = cloth.p, cx = 0, cy = 0, cz = 0, q; for (q = 0; q < pa.length; q += 3) { cx += pa[q]; cy += pa[q + 1]; cz += pa[q + 2]; } var nn = pa.length / 3; console.error('DBG t=' + t.toFixed(1) + ' body c=' + bcx.toFixed(2) + ',' + bcz.toFixed(2) + ' head=' + bh.x.toFixed(2) + ',' + bh.y.toFixed(2) + ',' + bh.z.toFixed(2) + ' feet=' + bf1.x.toFixed(2) + ',' + bf1.z.toFixed(2) + ' sheet c=' + (cx / nn).toFixed(2) + ',' + (cy / nn).toFixed(2) + ',' + (cz / nn).toFixed(2)); }
       /* censor fades once covered; a little blood stays at the edge */
-      info.censorA = 1 - ramp(t, tRel - 0.1, tRel + 0.6); var cv = ramp(t, tRel, tRel + 0.9, E.softInOut); if (cv > 0) info.poolMod = { k: U.lerp(1, 0.5, cv), dx: -0.35 * cv, dy: 0.85 * cv, a: U.lerp(1, 0.3, cv) };
+      info.censorA = 1 - ramp(t, tRel + 0.6, tRel + 1.4); var cv = ramp(t, tRel, tRel + 0.9, E.softInOut); if (cv > 0) info.poolMod = { k: U.lerp(1, 0.5, cv), dx: -0.35 * cv, dy: 0.85 * cv, a: U.lerp(1, 0.3, cv) };
     }
     /* ================================ END ================================ */
     else { }
