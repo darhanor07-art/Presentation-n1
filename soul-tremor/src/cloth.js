@@ -45,7 +45,7 @@ var CLOTH = (function () {
       for (i = 0; i < N; i++) {
         k = i * 3; var vx = (p[k] - q[k]) * damp, vy = (p[k + 1] - q[k + 1]) * damp, vz = (p[k + 2] - q[k + 2]) * damp;
         q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2];
-        var wv = wind * (0.5 + 0.5 * Math.sin(tt * 1.7 + (i % NX) * 0.35)) * (i / NX) / NY;
+        var wv = (hands.wind !== undefined ? hands.wind : wind) * (0.5 + 0.5 * Math.sin(tt * 1.7 + (i % NX) * 0.35)) * (i / NX) / NY;
         p[k] += vx + wv * 0.4 * dt * dt * 60; p[k + 1] += vy + GRAV * dt * dt; p[k + 2] += vz + wv * dt * dt * 60;
       }
       if (!c.released) {   /* pinned corners follow the hands (linear within the frame) */
@@ -71,9 +71,9 @@ var CLOTH = (function () {
     var nr = c.geo.attributes.normal.array, i, d, a;
     for (i = 0; i < N; i++) {
       var ny = nr[i * 3 + 1], sg = ny < 0 ? -1 : 1, nx = nr[i * 3] * sg, nz = nr[i * 3 + 2] * sg; ny *= sg;
-      d = Math.max(0, nx * -0.5 + ny * 0.7 + nz * 0.5);                       /* key light, from the camera side and above */
-      var ao = Math.min(1, 0.42 + c.p[i * 3 + 1] / 0.2);                       /* darker in the creases close to the ground */
-      a = (0.34 + 0.68 * d) * (0.62 + 0.38 * ao); a = Math.min(1, a); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
+      d = Math.max(0, nx * -0.75 + ny * 0.5 + nz * 0.4);                       /* key light, from the camera side and above */
+      var ao = Math.min(1, 0.28 + c.p[i * 3 + 1] / 0.13);                       /* darker in the creases close to the ground */
+      a = (0.24 + 0.82 * d) * (0.5 + 0.5 * ao); a = Math.min(1, a); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
     c.geo.attributes.color.needsUpdate = true;
   };
   var update = function (c, fi, handsFn, cols, wind) {

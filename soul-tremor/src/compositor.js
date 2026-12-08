@@ -113,6 +113,7 @@ var CMP = (function () {
       glow(glowR, W * 0.15, H * 0.12, 900, 0.18 * L * pr); glow(glowB, W * 0.88, H * 0.1, 900, 0.18 * L * pb);
       var am = U.ramp(t, TL.T.arrive[0], TL.T.arrive[0] + 3.3, E.softLand) * (t < TL.T.talk[1] ? 1 : 0); if (am > 0.01) glow(glowW, W * 0.82, H * 0.44, 320 + 380 * am, 0.5 * am * (0.85 + 0.15 * Math.sin(t * 8))); }
     ctx.restore();
+    if (info.dvig) { var dv = info.dvig, sc = 2.6 - 1.6 * dv.v; ctx.save(); ctx.translate(dv.x, dv.y); ctx.scale(dv.rx * sc, dv.ry * sc); var dg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(0.45, 'rgba(0,0,0,' + (0.0).toFixed(2) + ')'); dg.addColorStop(0.75, 'rgba(0,0,0,' + (0.62 * dv.v).toFixed(3) + ')'); dg.addColorStop(1, 'rgba(0,0,0,' + (0.96 * dv.v).toFixed(3) + ')'); ctx.fillStyle = dg; ctx.fillRect(-W, -H, 2 * W, 2 * H); ctx.restore(); }
     ctx.save(); ctx.globalAlpha = 1; ctx.drawImage(vig, 0, 0); var gi = Math.floor(t * 24) % 4; ctx.fillStyle = ctx.createPattern(grainTiles[gi], 'repeat'); ctx.save(); ctx.translate((gi * 97) % 256, (gi * 53) % 256); ctx.fillRect(-256, -256, W + 512, H + 512); ctx.restore(); ctx.restore();
     /* text */
     TL.captions.forEach(function (c) { drawCaption(t, c); }); TL.bubbles.forEach(function (b) { drawBubble(t, b, info); }); TL.counters.forEach(function (c) { drawCounter(t, c); });

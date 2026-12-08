@@ -4770,7 +4770,7 @@ var LAB = (function () {
 /* Verlet cloth for the shroud (кебін): NX x NY particles, structural + shear + bend constraints, spheres/capsules + ground collision.
    Deterministic: state is a pure function of the frame index (steps forward from a cached state, restarts from frame 0 when asked for an earlier frame). */
 var CLOTH = (function () {
-  var T = THREE, NX = 28, NY = 20, SX = 2.1, SY = 1.4, SUB = 4, ITER = 12, GRAV = -9.8, ground = 0.012;
+  var T = THREE, NX = 40, NY = 28, SX = 2.1, SY = 1.4, SUB = 4, ITER = 12, GRAV = -9.8, ground = 0.012;
   var N = NX * NY;
   var make = function (parent) {
     var c = { p: new Float32Array(N * 3), q: new Float32Array(N * 3), f: -1, pins: [0, NX - 1], rest: [], released: false };
@@ -4814,7 +4814,7 @@ var CLOTH = (function () {
       for (i = 0; i < N; i++) {
         k = i * 3; var vx = (p[k] - q[k]) * damp, vy = (p[k + 1] - q[k + 1]) * damp, vz = (p[k + 2] - q[k + 2]) * damp;
         q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2];
-        var wv = wind * (0.5 + 0.5 * Math.sin(tt * 1.7 + (i % NX) * 0.35)) * (i / NX) / NY;
+        var wv = (hands.wind !== undefined ? hands.wind : wind) * (0.5 + 0.5 * Math.sin(tt * 1.7 + (i % NX) * 0.35)) * (i / NX) / NY;
         p[k] += vx + wv * 0.4 * dt * dt * 60; p[k + 1] += vy + GRAV * dt * dt; p[k + 2] += vz + wv * dt * dt * 60;
       }
       if (!c.released) {   /* pinned corners follow the hands (linear within the frame) */
@@ -4838,7 +4838,11 @@ var CLOTH = (function () {
   /* advance to frame index fi; handsFn(frameIndex) -> {a:[x,y,z], b:[x,y,z], release:bool, settle:bool}; cols: collider list; t0f = frame index of the start */
   var shade = function (c) {
     var nr = c.geo.attributes.normal.array, i, d, a;
-    for (i = 0; i < N; i++) { d = Math.abs(nr[i * 3] * -0.35 + nr[i * 3 + 1] * 0.8 + nr[i * 3 + 2] * 0.5); a = 0.42 + 0.55 * Math.min(1, d); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
+    for (i = 0; i < N; i++) {
+      var ny = nr[i * 3 + 1], sg = ny < 0 ? -1 : 1, nx = nr[i * 3] * sg, nz = nr[i * 3 + 2] * sg; ny *= sg;
+      d = Math.max(0, nx * -0.75 + ny * 0.5 + nz * 0.4);                       /* key light, from the camera side and above */
+      var ao = Math.min(1, 0.28 + c.p[i * 3 + 1] / 0.13);                       /* darker in the creases close to the ground */
+      a = (0.24 + 0.82 * d) * (0.5 + 0.5 * ao); a = Math.min(1, a); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
     c.geo.attributes.color.needsUpdate = true;
   };
   var update = function (c, fi, handsFn, cols, wind) {
@@ -4904,7 +4908,7 @@ var PHONE = (function () {
 /* WebGL scene: plates (ortho pass), 3D stick-figure cast (perspective pass), front fog (ortho pass). render(t) is a pure function of t. */
 var SCN = (function () {
   var T = THREE, U = UT, R = RIG, E = U.EASE, K = U.K, ramp = U.ramp, W = 1080, H = 1920;
-  var renderer, plateScene, plateCam, scene, cam, frontScene, plates = {}, voidG, cast = {}, death, lights = {}, fogF = [], dust = [], smoke = [], parapet, pov, cloth, phone, ripples;
+  var renderer, plateScene, plateCam, scene, cam, frontScene, plates = {}, voidG, cast = {}, death, lights = {}, fogF = [], dust = [], smoke = [], parapet, pov, cloth, phone, ripples, venom, VN_T = 7, VN_K = 72;
   var VH = { street: 0.62, police: 0.52, corridor: 0.4, st_main: 0.595, st_side: 0.58, st_right: 0.58, st_low: 0.17, st_high: 0.70, st_close: 0.60, st_facade: 0.60, st_close_b: 0.60, st_facade_b: 0.60, st_low_b: 0.17, st_side_b: 0.58 };   /* horizon row (fraction of image height) of each plate */
   var PW = 2.0316, PH = 3.5556;
   var tmp = new T.Vector3(), tmp2 = new T.Vector3();
@@ -4997,6 +5001,11 @@ var SCN = (function () {
     ripples = null; cloth = CLOTH.make(scene); cloth.mesh.visible = false; phone = PHONE.make(); phone.g.visible = false; scene.add(phone.g);
     /* death + smoke */
     death = R.makeDeath(); scene.add(death.group);
+    venom = { g: new T.Group(), sp: [], st: [] }; scene.add(venom.g);
+    var vgeo = new T.SphereGeometry(1, 10, 8), vmat = new T.MeshStandardMaterial({ color: 0x07030c, roughness: 0.14, metalness: 0.45, emissive: new T.Color(0x2a0c55), emissiveIntensity: 0.38 });
+    for (var vj = 0; vj < VN_T; vj++) for (var vk = 0; vk < VN_K; vk++) { var vm = new T.Mesh(vgeo, vmat); vm.visible = false; venom.g.add(vm); venom.sp.push(vm); }
+    var sgeo = new T.CircleGeometry(1, 16);
+    for (var vs = 0; vs < 26; vs++) { var sm2 = new T.Mesh(sgeo, new T.MeshBasicMaterial({ color: 0x030105, transparent: true, opacity: 0, depthWrite: false })); sm2.rotation.x = -Math.PI / 2; sm2.position.y = 0.007; sm2.visible = false; venom.g.add(sm2); venom.st.push(sm2); }
     var st = document.createElement('canvas'); st.width = st.height = 64; var sx2 = st.getContext('2d'), sg = sx2.createRadialGradient(32, 32, 0, 32, 32, 32);
     sg.addColorStop(0, 'rgba(255,255,255,.9)'); sg.addColorStop(0.5, 'rgba(255,255,255,.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); sx2.fillStyle = sg; sx2.fillRect(0, 0, 64, 64);
     var stex = new T.CanvasTexture(st);
@@ -5043,7 +5052,7 @@ var SCN = (function () {
 
   /* ---------- shared layout of the street world (2d, 2f, 2i, void, 4): x, z, heading ---------- */
   var LAY = { W: [-1.0, -4.4, 1.0], C1: [-1.6, -5.4, 0.5], C3: [1.15, -4.3, -0.55], C2: [1.95, -7.4, -0.6], P1: [0.1, -6.2, -0.3], P2: [0.9, -6.5, -0.5], M1: [-0.7, -7.4, 0.1], M2: [-0.05, -7.7, 0.0] };
-  var BODY = { x: 0.75, z: -5.5 };
+  var BODY = { x: 0.75, z: -5.5 }, TOPV = /top=1/.test(location.search);
 
   /* ---------- the layout of everything at time t ---------- */
   var render = function (t) {
@@ -5179,8 +5188,8 @@ var SCN = (function () {
       var tipPos = kl(1, 0.05), ti; for (ti = 0; ti < 3; ti++) { var a0 = ti ? PT.taps[ti - 1] + 0.2 : PT.taps[0] - 0.7, a1 = PT.taps[ti], dd = t - a1;
         if (t > a0 - 0.0 && t <= a1 + 0.2) { var lf = dd < 0 ? 0.05 * (1 - ramp(t, a1 - 0.2, a1, E.softInOut)) : 0.05 * ramp(t, a1, a1 + 0.2, E.softInOut); var k0 = ti ? kl(tapK[ti - 1], 0.05) : kl(1, 0.09), k1 = kl(tapK[ti], lf), mv = ramp(t, a0, a1 - 0.2, E.softInOut); tipPos = dd > -0.2 ? k1 : k0.lerp(kl(tapK[ti], 0.05), mv); } }
       if (t > PT.taps[2] + 0.2) tipPos = kl(3, 0.05 + 0.06 * ramp(t, PT.taps[2] + 0.2, PT.taps[2] + 0.6, E.softInOut)); if (t > PT.call - 0.1) tipPos = phone.g.localToWorld(new T.Vector3(0, -0.062, 0.05)).lerp(tipPos, 0.0);
-      R.reach(C3, 'r', p, tipPos.clone().add(new T.Vector3(-0.015, -0.085, 0).addScaledVector(pn, 0.045))); R.reach(C3, 'l', p, phone.g.localToWorld(new T.Vector3(-0.062, -0.078, -0.045))); p.lgrip = 0.55; p.rgrip = 0.9;
-      finish(C3, p, 0, t); setF(C3, 'worried', { lookY: -0.3 }); C3.arm.r.wr.scale.setScalar(0.72); var hr = C3.hand.r; hr.f1[0].rotation.z = -hr.s * 0.12; hr.f2[0].rotation.z = -hr.s * 0.1; hr.th.rotation.y = -hr.s * 0.2;
+      R.reach(C3, 'r', p, tipPos.clone().add(new T.Vector3(0.005, -0.05, 0).addScaledVector(pn, 0.045))); R.reach(C3, 'l', p, phone.g.localToWorld(new T.Vector3(-0.062, -0.078, -0.045))); p.lgrip = 0.55; p.rgrip = 0.9;
+      finish(C3, p, 0, t); setF(C3, 'worried', { lookY: -0.3 }); C3.arm.r.wr.scale.setScalar(0.72); var hr = C3.hand.r; hr.f1[0].rotation.z = -hr.s * 0.12; hr.f2[0].rotation.z = -hr.s * 0.1; 
       PHONE.draw(phone, t); phone.glow.material.opacity = 0.15;
     }
     /* ================================ 2e-2 EAR (st_side, medium) ================================ */
@@ -5309,19 +5318,19 @@ var SCN = (function () {
     }
     /* ================================ 4 RETURN: the shroud ================================ */
     else if (shot === 'ret') {
-      cd = camMid(); var b4 = ramp(t, Tm.ret[0], Tm.ret[0] + 1.4, E.softInOut); plateList.push(['st_main', fitPlate('st_main', HY, 1.0), 1, U.lerp(0.35, 1, b4), U.lerp(0.55, 1, b4)]);
+      cd = camMid(); var b4 = ramp(t, Tm.ret[0], Tm.ret[0] + 1.4, E.softInOut); if (TOPV) cd = { pos: [-0.1, 4.6, -5.0], tgt: [-0.1, 0, -5.5], fov: 40, hy: HY }; plateList.push(['st_main', fitPlate('st_main', HY, 1.0), 1, U.lerp(0.35, 1, b4), U.lerp(0.55, 1, b4)]);
       putBody(); f = standW(); finish(f, idle(f, t, witnessStand), 0.9 * (1 - ramp(t, 76, 78)) + 0.3, t); setF(f, FACE.mix('fear', 'sad', ramp(t, 70, 74)), { quiver: 0.2 });
       bystanders('idle'); cast.C1.fs = FACE.state('sad', { tear: 0.5, lookY: -0.2 });
-      f = cast.P1; show(f, 1); place(f, LAY.P1[0] + 0.5, LAY.P1[1] + 0.3, -0.4); finish(f, idle(f, t, { hx: 0.12, lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }), 0, t); setF(f, 'sad', { tear: 0, smile: -0.2 });
-      f = cast.P2; show(f, 1); place(f, LAY.P2[0] + 0.5, LAY.P2[1] + 0.3, -0.55); finish(f, idle(f, t, { hx: 0.25, lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }), 0, t); setF(f, 'sad', { tear: 0, smile: -0.1, lookY: -0.3 });
+      f = cast.P1; show(f, 1); place(f, -1.8, -6.3, 0.5); finish(f, idle(f, t, { hx: 0.12, lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }), 0, t); setF(f, 'sad', { tear: 0, smile: -0.2 });
+      f = cast.P2; show(f, 1); place(f, 1.95, -6.4, -0.55); finish(f, idle(f, t, { hx: 0.25, lsx: 0.1, lel: 0.3, rsx: 0.1, rel: 0.3 }), 0, t); setF(f, 'sad', { tear: 0, smile: -0.1, lookY: -0.3 });
       /* medics carry the sheet */
       D.group.updateMatrixWorld(true); var bh = wp(D.head, 0, 0.13, 0), bf1 = wp(D.leg.l.kn, 0, -0.411, 0), bf2 = wp(D.leg.r.kn, 0, -0.411, 0), bcx = (bh.x + (bf1.x + bf2.x) / 2) / 2, bcz = (bh.z + (bf1.z + bf2.z) / 2) / 2, hx1 = bcx - 0.95, hx2 = bcx + 0.95, R0 = Tm.ret[0], tCarry = 69.3, tLift = 70.0, tRel = PT.release;
       var medicSet = function (ts, finalPass) {
         var zm, yh, zh, lean, walk = 0, tg, relx = ts > tRel;
         if (ts < tCarry) { zm = U.lerp(-10.8, bcz - 1.6, ramp(ts, R0, tCarry, E.cruise)); yh = 1.15; zh = zm + 0.3; walk = 0.85; }
         else if (ts < tLift) { zm = bcz - 1.6; yh = U.lerp(1.15, 1.8, E.softInOut((ts - tCarry) / (tLift - tCarry))); zh = zm + 0.2; }
-        else if (ts < tRel) { var us = E.softInOut((ts - tLift) / (tRel - tLift)); zm = U.lerp(bcz - 1.6, bcz - 0.95, us); yh = U.lerp(1.8, 1.1, us * us); zh = U.lerp(bcz - 1.4, bcz - 0.62, us); walk = 0.5 * (1 - Math.abs(2 * us - 1)); }
-        else { var ur = ramp(ts, tRel, tRel + 1.6, E.softInOut); zm = bcz - 0.95; yh = U.lerp(1.1, 0.78, ur); zh = bcz - 0.62; }
+        else if (ts < tRel) { var us = E.softInOut((ts - tLift) / (tRel - tLift)); zm = U.lerp(bcz - 1.6, bcz - 1.1, us); yh = U.lerp(1.8, 1.1, us * us); zh = U.lerp(bcz - 1.4, bcz - 0.8, us); walk = 0.5 * (1 - Math.abs(2 * us - 1)); }
+        else { var ur = ramp(ts, tRel, tRel + 1.6, E.softInOut); zm = bcz - 1.1; yh = U.lerp(1.1, 0.78, ur); zh = bcz - 0.8; }
         lean = ts > tLift && ts < tRel + 0.4 ? 0.28 * Math.sin(U.clamp((ts - tLift) / (tRel - tLift), 0, 1) * 1.6) : 0.05;
         var ms = [[cast.M1, hx1 - 0.2, 'l', hx1], [cast.M2, hx2 + 0.2, 'r', hx2]], hp = [];
         ms.forEach(function (m, i) {
@@ -5330,16 +5339,24 @@ var SCN = (function () {
           if (finalPass) finish(mf, pp, 0, ts); else { R.apply(mf, pp); }
           mf.root.updateWorldMatrix(true, true); var w = new T.Vector3(); mf.arm[m[2]].wr.getWorldPosition(w); w.y -= 0.0; hp.push([w.x, w.y, w.z]);
         });
-        return { a: hp[0], b: hp[1], release: relx, settle: ts > tRel + 2.4 };
+        return { a: hp[0], b: hp[1], release: relx, settle: ts > tRel + 2.4, wind: ts < tRel ? 0.9 : 0.12 };
       };
-      /* colliders from the lying body */
-      var cols = [], hc = wp(D.head, 0, 0.13, 0), nk = wp(D.chest, 0, 0.2, 0), hb = wp(D.hips, 0, 0, 0);
-      cols.push({ a: [hc.x, hc.y, hc.z], r: 0.2 }); cols.push({ a: [nk.x, nk.y, nk.z], b: [hb.x, hb.y, hb.z], r: 0.22 });
-      var shl = wp(D.chest, 0.19, 0.12, 0), shr = wp(D.chest, -0.19, 0.12, 0); cols.push({ a: [shl.x, shl.y, shl.z], b: [shr.x, shr.y, shr.z], r: 0.075 });
-      ['l', 'r'].forEach(function (s) {
-        var a1 = wp(D.leg[s].hp, 0, 0, 0), a2 = wp(D.leg[s].kn, 0, 0, 0), a3 = wp(D.leg[s].kn, 0, -0.411, 0); cols.push({ a: [a1.x, a1.y, a1.z], b: [a2.x, a2.y, a2.z], r: 0.125 }); cols.push({ a: [a2.x, a2.y, a2.z], b: [a3.x, a3.y, a3.z], r: 0.1 });
-        var s1 = wp(D.arm[s].sh, 0, 0, 0), s2 = wp(D.arm[s].el, 0, 0, 0), s3 = wp(D.arm[s].wr, 0, 0, 0); cols.push({ a: [s1.x, s1.y, s1.z], b: [s2.x, s2.y, s2.z], r: 0.065 }); cols.push({ a: [s2.x, s2.y, s2.z], b: [s3.x, s3.y, s3.z], r: 0.06 });
+      /* colliders: the lying body (head, neck/torso, shoulders, pelvis, arms, both legs + feet) and every standing figure near the drop */
+      var cols = [], V = function (v) { return [v.x, v.y, v.z]; }, th = 0.014, cp = function (a, b, r) { cols.push({ a: V(a), b: V(b), r: r + th }); };
+      D.root.updateWorldMatrix(true, true);
+      cols.push({ a: V(wp(D.head, 0, 0.12, 0)), r: 0.145 + th });
+      cp(wp(D.chest, 0, 0.2, 0), wp(D.hips, 0, 0.0, 0), 0.125); cp(wp(D.chest, 0.17, 0.12, 0), wp(D.chest, -0.17, 0.12, 0), 0.09); cp(wp(D.hips, 0.075, 0, 0), wp(D.hips, -0.075, 0, 0), 0.11);
+      ['l', 'r'].forEach(function (sd) {
+        cp(wp(D.leg[sd].hp, 0, 0, 0), wp(D.leg[sd].kn, 0, 0, 0), 0.085); cp(wp(D.leg[sd].kn, 0, 0, 0), wp(D.leg[sd].kn, 0, -0.411, 0), 0.075); cp(wp(D.leg[sd].kn, 0, -0.441, 0), wp(D.leg[sd].kn, 0, -0.49, 0.13), 0.062);
+        cp(wp(D.arm[sd].sh, 0, 0, 0), wp(D.arm[sd].el, 0, 0, 0), 0.06); cp(wp(D.arm[sd].el, 0, 0, 0), wp(D.arm[sd].wr, 0, -0.04, 0), 0.055);
       });
+      ['W', 'P1', 'P2', 'C1', 'C2', 'C3'].forEach(function (id) {
+        var g = cast[id]; if (!g.group.visible) return; g.root.updateWorldMatrix(true, true);
+        cp(wp(g.hips, 0, 0, 0), wp(g.chest, 0, 0.15, 0), 0.21); cols.push({ a: V(wp(g.head, 0, 0.12, 0)), r: 0.17 });
+        ['l', 'r'].forEach(function (sd) { cp(wp(g.leg[sd].hp, 0, 0, 0), wp(g.leg[sd].kn, 0, 0, 0), 0.12); cp(wp(g.leg[sd].kn, 0, 0, 0), wp(g.leg[sd].kn, 0, -0.45, 0), 0.11); cp(wp(g.leg[sd].kn, 0, -0.5, 0.0), wp(g.leg[sd].kn, 0, -0.5, 0.13), 0.09); });
+      });
+      if (TOPV) { if (!window.__dbgM) { window.__dbgM = []; for (var qd = 0; qd < 200; qd++) { var dm = new T.Mesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color: 0xff3366, wireframe: true })); scene.add(dm); window.__dbgM.push(dm); } }
+        var qi = 0; window.__dbgM.forEach(function (m) { m.visible = false; }); cols.forEach(function (c) { var n = c.b ? 5 : 1, u; for (u = 0; u < n; u++) { var m = window.__dbgM[qi++]; if (!m) return; var w = n > 1 ? u / (n - 1) : 0; m.visible = true; m.position.set(c.a[0] + (c.b ? (c.b[0] - c.a[0]) * w : 0), c.a[1] + (c.b ? (c.b[1] - c.a[1]) * w : 0), c.a[2] + (c.b ? (c.b[2] - c.a[2]) * w : 0)); m.scale.setScalar(c.r); } }); }
       var fi = Math.round((t - R0) * 30);
       CLOTH.update(cloth, fi, function (k) { return medicSet(R0 + k / 30, false); }, cols, t < tRel ? 0.9 : 0.12);
       medicSet(t, true); cloth.mesh.visible = true; if (window.__DBG) { var hh = wp(D.hips, 0, 0, 0); console.error('DBG2 hips=' + hh.x.toFixed(2) + ',' + hh.y.toFixed(2) + ',' + hh.z.toFixed(2) + ' proj head=' + project(bh).map(Math.round) + ' hips=' + project(hh).map(Math.round) + ' feet=' + project(bf1).map(Math.round) + ' cam=' + cd.pos); var pa = cloth.p, cx = 0, cy = 0, cz = 0, q; for (q = 0; q < pa.length; q += 3) { cx += pa[q]; cy += pa[q + 1]; cz += pa[q + 2]; } var nn = pa.length / 3; console.error('DBG t=' + t.toFixed(1) + ' body c=' + bcx.toFixed(2) + ',' + bcz.toFixed(2) + ' head=' + bh.x.toFixed(2) + ',' + bh.y.toFixed(2) + ',' + bh.z.toFixed(2) + ' feet=' + bf1.x.toFixed(2) + ',' + bf1.z.toFixed(2) + ' sheet c=' + (cx / nn).toFixed(2) + ',' + (cy / nn).toFixed(2) + ',' + (cz / nn).toFixed(2)); }
@@ -5367,6 +5384,25 @@ var SCN = (function () {
     if (dp && dp.vis) {
       var d = death; d.group.visible = true; d.group.position.set(dp.x, 0, dp.z); d.body.rotation.set(0, dp.dir, Math.sin(t * 1.3) * 0.025); d.body.position.y = Math.sin(t * 2.1) * 0.03;
       d.scythe.rotation.x = Math.sin(t * 1.7) * 0.05; d.group.scale.setScalar(1.0 * (dp.sc || 1)); R.setDeathOpacity(d, dp.a);
+    }
+    /* ---- venom trail: black glossy goo tendrils streaming from the robe hem along the path, tapering and dissolving over ~1.6 s ---- */
+    {
+      var TRL = 1.6, vi = 0, anyV = false, VH = [0.04, 0.1, 0.26, 0.5, 0.78, 1.05, 0.18], VZ = [0, 0.1, -0.1, 0.14, -0.14, 0.06, -0.05];
+      venom.sp.forEach(function (m) { m.visible = false; }); venom.st.forEach(function (m) { m.visible = false; m.material.opacity = 0; });
+      if (shot === 'voidA' || shot === 'voidB' || shot === 'pass' || shot === 'ret') {
+        for (var tj = 0; tj < VN_T; tj++) for (var tk = 0; tk < VN_K; tk++) {
+          var ag = tk / (VN_K - 1) * TRL + 0.02, u = ag / TRL, tsv = t - ag, ps2 = deathPath(tsv), m = venom.sp[tj * VN_K + tk];
+          if (!ps2 || !ps2.vis || (ps2.a !== undefined && ps2.a < 0.05)) continue;
+          var wob = Math.sin(tsv * (2.3 + tj * 0.7) + tj * 1.9) * (0.04 + 0.16 * u), wob2 = Math.sin(tsv * (1.7 + tj * 0.4) + tj) * 0.1 * u;
+          var yy = Math.max(0.025, VH[tj] * (1 - 0.65 * u) * (0.85 + 0.15 * Math.sin(tsv * 3 + tj)) + 0.08 * u * Math.sin(tsv * 4.1 + tj * 2.2) - 0.18 * u * u * (tj > 1 ? 1 : 0));
+          var nxt = deathPath(tsv + 0.03), spd = (nxt && nxt.vis && ps2.x !== undefined) ? Math.hypot(nxt.x - ps2.x, nxt.z - ps2.z) / 0.03 : 0, gap = spd * TRL / (VN_K - 1), r0 = (tj === 0 ? 0.15 : 0.065 + 0.03 * (tj % 3));
+          var r = Math.max(r0, Math.min(0.5 * gap, 0.12)) * Math.pow(Math.max(0, 1 - u), 0.85) * Math.min(1, ag / 0.1 + 0.3) * (1 + 0.2 * Math.sin(tsv * 9 + tk * 0.7 + tj));
+          if (r < 0.004) continue; anyV = true;
+          m.visible = true; m.position.set(ps2.x + wob2 + 0.06 * (tj - 3) * 0.3 * u, yy, ps2.z + VZ[tj] * (0.5 + u) + wob); var rr = Math.pow(Math.max(0, 1 - u), 0.85) * Math.min(1, ag / 0.1 + 0.3) * r0; m.rotation.y = spd > 0.01 ? Math.atan2(nxt.x - ps2.x, nxt.z - ps2.z) : 0; m.scale.set(Math.min(r, rr * 1.2 + 0.004) * 1.15, Math.min(r, rr * 1.2 + 0.004) * (tj === 0 ? 0.55 : 1), Math.max(r * 1.25, 0.62 * gap));
+        }
+        for (var qs = 0; qs < venom.st.length; qs++) { var ag2 = qs / (venom.st.length - 1) * 2.0 + 0.03, u2 = ag2 / 2.0, ps3 = deathPath(t - ag2); if (!ps3 || !ps3.vis || (ps3.a !== undefined && ps3.a < 0.05)) continue; var st = venom.st[qs]; st.visible = true; st.position.x = ps3.x + 0.05 * Math.sin(qs * 2.3); st.position.z = ps3.z + 0.12 * Math.sin(qs * 1.7); var sr = 0.18 + 0.1 * Math.sin(qs * 3.1) + 0.12 * u2; st.scale.set(sr, sr * 0.8, 1); st.material.opacity = 0.55 * Math.pow(1 - u2, 1.4) * Math.min(1, ag2 / 0.15); }
+      }
+      venom.g.visible = anyV || venom.st.some(function (m) { return m.visible; });
     }
     smoke.forEach(function (s) {
       var age = 0.22 * (s.k + 1), ts = t - age, ps = deathPath(ts), o = 0;
@@ -5399,6 +5435,18 @@ var SCN = (function () {
     /* flash / black around the impact */
     if (t >= PT.impact && t < PT.impact + 0.1) info.flash = 1;
     if (t >= PT.impact + 0.1 && t < Tm.wide[0]) info.black = 1; else if (t >= Tm.wide[0] && t < Tm.wide[0] + 0.35) info.black = 1 - ramp(t, Tm.wide[0], Tm.wide[0] + 0.35, E.softInOut);
+    /* Death-presence vignette: closes to a narrow ellipse around Death (+ the witness) and breathes, ~0.8 s ease in/out */
+    {
+      var vw = [[44.9, 50.3], [50.5, 57.6], [DT.passes[0] - 1.0, DT.passes[0] + 1.0], [DT.passes[1] - 1.0, DT.passes[1] + 1.0], [DT.passes[2] - 1.0, DT.passes[2] + 1.0]], vv = 0;
+      vw.forEach(function (w) { vv = Math.max(vv, E.softInOut(ramp(t, w[0], w[0] + 0.8)) * (1 - E.softInOut(ramp(t, w[1] - 0.8, w[1])))); });
+      vv = Math.max(vv, 0.55 * E.softInOut(ramp(t, DT.ghost[0], DT.ghost[0] + 0.8)) * (1 - E.softInOut(ramp(t, DT.ghost[1] - 1.4, DT.ghost[1]))));
+      if (vv > 0.003) {
+        var dpv = deathPath(t), dsx = W / 2, dsy = H * 0.5, ex = 0.3 * W, ey = 0.34 * H;
+        if (dpv && dpv.vis) { var dpr = project(new T.Vector3(dpv.x, 1.0, dpv.z)); dsx = dpr[0]; dsy = dpr[1]; }
+        if ((shot === 'voidA' || shot === 'voidB') && cast.W.group.visible) { var wpv = wp(cast.W.chest, 0, 0.1, 0), wpr = project(wpv); var mx = (dsx + wpr[0]) / 2, my = (dsy + wpr[1]) / 2; ex = 0.26 * W + 0.5 * Math.abs(dsx - wpr[0]); ey = 0.3 * H + 0.5 * Math.abs(dsy - wpr[1]); dsx = mx; dsy = my; }
+        info.dvig = { v: vv, x: dsx, y: dsy, rx: ex * (1 + 0.035 * Math.sin(t * 2.3)), ry: ey * (1 + 0.035 * Math.sin(t * 2.3 + 1.2)) };
+      }
+    }
     info.expl = expl;
     /* ---- draw ---- */
     renderer.clear(); renderer.render(plateScene, plateCam); renderer.clearDepth(); renderer.render(scene, cam); renderer.clearDepth(); renderer.render(frontScene, plateCam);
@@ -5525,6 +5573,7 @@ var CMP = (function () {
       glow(glowR, W * 0.15, H * 0.12, 900, 0.18 * L * pr); glow(glowB, W * 0.88, H * 0.1, 900, 0.18 * L * pb);
       var am = U.ramp(t, TL.T.arrive[0], TL.T.arrive[0] + 3.3, E.softLand) * (t < TL.T.talk[1] ? 1 : 0); if (am > 0.01) glow(glowW, W * 0.82, H * 0.44, 320 + 380 * am, 0.5 * am * (0.85 + 0.15 * Math.sin(t * 8))); }
     ctx.restore();
+    if (info.dvig) { var dv = info.dvig, sc = 2.6 - 1.6 * dv.v; ctx.save(); ctx.translate(dv.x, dv.y); ctx.scale(dv.rx * sc, dv.ry * sc); var dg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(0.45, 'rgba(0,0,0,' + (0.0).toFixed(2) + ')'); dg.addColorStop(0.75, 'rgba(0,0,0,' + (0.62 * dv.v).toFixed(3) + ')'); dg.addColorStop(1, 'rgba(0,0,0,' + (0.96 * dv.v).toFixed(3) + ')'); ctx.fillStyle = dg; ctx.fillRect(-W, -H, 2 * W, 2 * H); ctx.restore(); }
     ctx.save(); ctx.globalAlpha = 1; ctx.drawImage(vig, 0, 0); var gi = Math.floor(t * 24) % 4; ctx.fillStyle = ctx.createPattern(grainTiles[gi], 'repeat'); ctx.save(); ctx.translate((gi * 97) % 256, (gi * 53) % 256); ctx.fillRect(-256, -256, W + 512, H + 512); ctx.restore(); ctx.restore();
     /* text */
     TL.captions.forEach(function (c) { drawCaption(t, c); }); TL.bubbles.forEach(function (b) { drawBubble(t, b, info); }); TL.counters.forEach(function (c) { drawCounter(t, c); });
