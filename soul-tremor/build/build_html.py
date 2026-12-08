@@ -13,9 +13,10 @@ for w in (400, 700, 900):
     for sub, rng in RANGES.items():
         css += "@font-face{font-family:RC;font-style:normal;font-weight:%d;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}\n" % (w, b64('fonts', 'roboto-condensed-%s-%d-normal.woff2' % (sub, w)), rng)
 assets = {n: 'data:image/webp;base64,' + b64('assets', 'bg_%s.webp' % n) for n in ['street', 'roof', 'building', 'police', 'corridor']}
+assets.update({'st_' + n: 'data:image/webp;base64,' + b64('assets', 'st_%s.webp' % n) for n in ['main', 'side', 'right', 'low', 'high', 'close', 'facade']})
 import json
 js = ['<script>/* three.js 0.181.2 (MIT) */\n%s\n</script>' % rd('vendor', 'three.min.js'), '<script>window.__ASSETS=%s;</script>' % json.dumps(assets)]
-for f in ['timeline.js', 'util.js', 'rig.js', 'scene.js', 'compositor.js', 'main.js']:
+for f in ['timeline.js', 'util.js', 'face.js', 'rig.js', 'lab.js', 'scene.js', 'compositor.js', 'main.js']:
     js.append('<script>/* %s */\n%s\n</script>' % (f, rd('src', f).replace('</script', '<\\/script')))
 html = rd('src', 'index.html').replace('/*FONTS*/', css).replace('<!--SCRIPTS-->', '\n'.join(js))
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(html)

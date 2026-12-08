@@ -80,9 +80,9 @@ var SCN = (function () {
     lights.red = new T.PointLight(0xff2a2a, 0, 14, 2); lights.red.position.set(-3, 2, -3); scene.add(lights.red);
     lights.blue = new T.PointLight(0x2a5aff, 0, 14, 2); lights.blue.position.set(3, 2, -3); scene.add(lights.blue);
     /* cast */
-    var mkc = function (id, role, seed, scale) { var f = R.make(role, { seed: seed, scale: scale }); f.id = id; scene.add(f.group); cast[id] = f; return f; };
-    mkc('W', 'witness', 1); mkc('P1', 'police', 2); mkc('P2', 'police', 3); mkc('M1', 'medic', 4); mkc('M2', 'medic', 5);
-    mkc('C1', 'passer', 6); mkc('C2', 'passer2', 7, 1.03); mkc('C3', 'passer', 8, 0.97); mkc('D', 'deceased', 9); mkc('J', 'passer', 10);
+    var mkc = function (id, role, seed, scale, o) { o = o || {}; o.seed = seed; o.scale = scale; var f = R.make(role, o); f.id = id; scene.add(f.group); cast[id] = f; return f; };
+    mkc('W', 'witness', 1); mkc('P1', 'police', 2, 1, { radio: true, skin: '#d2a37e' }); mkc('P2', 'police', 3, 1, { notepad: true, skin: '#e0b896', hairCol: '#14100d' }); mkc('M1', 'medic', 4, 1, { skin: '#c08c66' }); mkc('M2', 'medic', 5, 0.97, { skin: '#e6bd9c', female: true, hair: 'ponytail', hairCol: '#3a2418', lip: '#c45a60' });
+    mkc('C1', 'woman', 6); mkc('C2', 'oldman', 7, 1.03); mkc('C3', 'caller', 8, 0.97); mkc('D', 'deceased', 9); mkc('J', 'passer', 10);
     cast.J.mTorso.color.set('#59616b');
     /* phone glow on C2 */
     var ph = new T.Sprite(new T.SpriteMaterial({ map: gt, color: 0x9fd8ff, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.9 }));
@@ -216,10 +216,10 @@ var SCN = (function () {
       var j = amp * 0.12, sd = f.seed * 5;
       f.soul.position.set(U.wob(tt, sd + 1, 2.4) * j, 0.12 + U.wob(tt, sd + 2, 2.4) * j, 0.06 + U.wob(tt, sd + 3, 2.4) * j * 0.5);
       var fl = 1 + amp * 0.6 * U.wob(tt, sd + 4, 3.0), g = 0.4 * fl;
-      f.glow.scale.set(g, g, 1); f.glow.material.color.setRGB(1, 0.78 + (1 - amp) * 0.17, 0.5 + (1 - amp) * 0.4); f.orb.scale.setScalar(0.8 + 0.3 * fl * 0.5);
+      f.glow.scale.set(g, g, 1); if (!f.soulCol) f.glow.material.color.setRGB(1, 0.78 + (1 - amp) * 0.17, 0.5 + (1 - amp) * 0.4); f.orb.scale.setScalar(0.8 + 0.3 * fl * 0.5);
       var ph = (tt * 1.7 + f.seed * 0.37) % 1, ra = prox * (1 - ph) * 0.6; f.ring.material.opacity = ra; f.ring.scale.setScalar(0.12 + ph * 0.75); f.ring.visible = ra > 0.01;
     };
-    var finish = function (f, p, tr, tt) { var q = R.tremble(p, tt, tr || 0, f.seed); R.apply(f, q); R.setTone(f, sil); };
+    var finish = function (f, p, tr, tt) { var q = R.tremble(p, tt, tr || 0, f.seed); R.apply(f, q, tt); R.setTone(f, sil); };
     var idle = function (f, tt, extra) { var p = R.pose(extra || {}); p.ry += breath(f, tt); p.lean += Math.sin(tt * 1.9 + f.seed) * 0.01; return p; };
     var dist = function (f, dp) { if (!dp || !dp.vis) return 99; return Math.hypot(f.group.position.x - dp.x, f.group.position.z - dp.z); };
     var dp = deathPath(t);
@@ -288,7 +288,7 @@ var SCN = (function () {
           if (jt > 59.3) { p4.lsx = 0.8; p4.rsx = 0.8; p4.lean = 0.2; p4.hx = 0.35; }
           var walkAmt = (jt > 57.6 && jt < 59.3) ? 0.7 : 0; if (walkAmt) p4 = R.walk(p4, (jt - 57.6) * 1.7, walkAmt);
           finish(f, p4, 0, t);
-          if (off > 0.5) { var shirt = new T.Color('#aeb7c6'); f.mTorso.color.copy(shirt); f.mats[1].color.copy(shirt); }
+          if (off > 0.5) { var shirt = new T.Color('#aeb7c6'); f.mTorso.color.copy(shirt); }
           /* jacket cloth */
           if (jt > 56.9) {
             jacketM.visible = true;
@@ -374,7 +374,7 @@ var SCN = (function () {
     /* the street at 12-16 is dark: keep key light lower */
     lights.key.intensity = U.lerp(1.3, 0.6, expl);
     /* hooks for the compositor */
-    ['P1', 'P2'].forEach(function (id) { var fgr = cast[id]; fgr.head.getWorldPosition(tmp2); tmp2.y += 0.32; info.heads[id] = project(tmp2); });
+    ['P1', 'P2'].forEach(function (id) { var fgr = cast[id]; fgr.head.getWorldPosition(tmp2); tmp2.y += 0.4; info.heads[id] = project(tmp2); });
     if (info.pool) { var pp2 = info.pool; var pr = pp2.r, c = [project(new T.Vector3(pp2.cx + pr, 0, pp2.cz)), project(new T.Vector3(pp2.cx - pr, 0, pp2.cz)), project(new T.Vector3(pp2.cx, 0, pp2.cz + pr * 0.7)), project(new T.Vector3(pp2.cx, 0, pp2.cz - pr * 0.7)), project(new T.Vector3(pp2.cx, 0, pp2.cz))];
       info.poolScr = { x: c[4][0], y: c[4][1], rx: Math.abs(c[0][0] - c[1][0]) / 2, ry: Math.abs(c[2][1] - c[3][1]) / 2 }; }
     if (info.bodyW) { var bx0 = info.bodyW[0], bz0 = info.bodyW[2], e1 = project(new T.Vector3(bx0 + 0.95 - 1.75, 0.1, bz0)), e2 = project(new T.Vector3(bx0 + 0.95 + 0.1, 0.1, bz0)); var rxb = Math.abs(e2[0] - e1[0]) / 2 + 28; info.bodyBox = { x: (e1[0] + e2[0]) / 2, y: (e1[1] + e2[1]) / 2 - 8, rx: rxb, ry: rxb * 0.32 + 34 }; }

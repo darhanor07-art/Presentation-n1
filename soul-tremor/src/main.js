@@ -8,6 +8,7 @@
   Promise.all(Object.keys(A).map(function (k) { return loadImg(k, A[k]); }).concat([fits()])).then(function () {
     SCN.init(imgs, glc); window.__glcanvas = glc; CMP.init(glc, out);
     window.__render = function (t) { var info = SCN.render(t); CMP.draw(t, info); return true; };
+    if (/[?&]lab=1/.test(location.search)) LAB.init();
     window.__dur = TL.DUR; window.__render(0); document.body.dataset.ready = '1';
     if (!capture) {
       var fit = function () { var s = Math.min(innerWidth / 1080, innerHeight / 1920); out.style.width = 1080 * s + 'px'; out.style.height = 1920 * s + 'px'; }; fit(); addEventListener('resize', fit);
