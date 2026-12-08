@@ -424,7 +424,7 @@ var SCN = (function () {
       };
       /* colliders from the lying body */
       var cols = [], hc = wp(D.head, 0, 0.13, 0), nk = wp(D.chest, 0, 0.2, 0), hb = wp(D.hips, 0, 0, 0);
-      cols.push({ a: [hc.x, hc.y, hc.z], r: 0.165 }); cols.push({ a: [nk.x, nk.y, nk.z], b: [hb.x, hb.y, hb.z], r: 0.17 });
+      cols.push({ a: [hc.x, hc.y, hc.z], r: 0.18 }); cols.push({ a: [nk.x, nk.y, nk.z], b: [hb.x, hb.y, hb.z], r: 0.19 });
       var shl = wp(D.chest, 0.19, 0.12, 0), shr = wp(D.chest, -0.19, 0.12, 0); cols.push({ a: [shl.x, shl.y, shl.z], b: [shr.x, shr.y, shr.z], r: 0.075 });
       ['l', 'r'].forEach(function (s) {
         var a1 = wp(D.leg[s].hp, 0, 0, 0), a2 = wp(D.leg[s].kn, 0, 0, 0), a3 = wp(D.leg[s].kn, 0, -0.411, 0); cols.push({ a: [a1.x, a1.y, a1.z], b: [a2.x, a2.y, a2.z], r: 0.105 }); cols.push({ a: [a2.x, a2.y, a2.z], b: [a3.x, a3.y, a3.z], r: 0.09 });
@@ -434,7 +434,7 @@ var SCN = (function () {
       CLOTH.update(cloth, fi, function (k) { return medicSet(R0 + k / 30, false); }, cols, t < tRel ? 0.9 : 0.12);
       medicSet(t, true); cloth.mesh.visible = true;
       /* censor fades once covered; a little blood stays at the edge */
-      info.censorA = 1 - ramp(t, 73.4, 74.6); var cv = ramp(t, tRel + 1.6, PT.covered, E.softInOut); if (cv > 0) info.poolMod = { k: U.lerp(1, 0.5, cv), dx: -0.35 * cv, dy: 0.85 * cv, a: U.lerp(1, 0.8, cv) };
+      info.censorA = 1 - ramp(t, tRel - 0.1, tRel + 0.6); var cv = ramp(t, tRel + 0.3, tRel + 2.0, E.softInOut); if (cv > 0) info.poolMod = { k: U.lerp(1, 0.5, cv), dx: -0.35 * cv, dy: 0.85 * cv, a: U.lerp(1, 0.3, cv) };
     }
     /* ================================ END ================================ */
     else { }
@@ -487,8 +487,8 @@ var SCN = (function () {
       info.poolScr = { x: c[4][0], y: c[4][1], rx: Math.abs(c[0][0] - c[1][0]) / 2, ry: Math.abs(c[2][1] - c[3][1]) / 2 }; }
     if (info.bodyW) { var bx0 = info.bodyW[0], bz0 = info.bodyW[2], e1 = project(new T.Vector3(bx0 + 0.95 - 1.75, 0.1, bz0)), e2 = project(new T.Vector3(bx0 + 0.95 + 0.1, 0.1, bz0)); var rxb = Math.abs(e2[0] - e1[0]) / 2 + 28; info.bodyBox = { x: (e1[0] + e2[0]) / 2, y: (e1[1] + e2[1]) / 2 - 8, rx: rxb, ry: rxb * 0.32 + 34 }; }
     /* flash / black around the impact */
-    if (t >= PT.impact && t < PT.impact + 0.3) info.flash = 1 - ramp(t, PT.impact, PT.impact + 0.26, E.accelExit || E.cruise);
-    if (t >= PT.impact + 0.2 && t < Tm.wide[0]) info.black = 1; else if (t >= Tm.wide[0] && t < Tm.wide[0] + 0.35) info.black = 1 - ramp(t, Tm.wide[0], Tm.wide[0] + 0.35, E.softInOut);
+    if (t >= PT.impact && t < PT.impact + 0.1) info.flash = 1;
+    if (t >= PT.impact + 0.1 && t < Tm.wide[0]) info.black = 1; else if (t >= Tm.wide[0] && t < Tm.wide[0] + 0.35) info.black = 1 - ramp(t, Tm.wide[0], Tm.wide[0] + 0.35, E.softInOut);
     info.expl = expl;
     /* ---- draw ---- */
     renderer.clear(); renderer.render(plateScene, plateCam); renderer.clearDepth(); renderer.render(scene, cam); renderer.clearDepth(); renderer.render(frontScene, plateCam);

@@ -9,12 +9,12 @@ var CLOTH = (function () {
     for (j = 0; j < NY; j++) for (i = 0; i < NX; i++) { uv[(j * NX + i) * 2] = i / (NX - 1); uv[(j * NX + i) * 2 + 1] = 1 - j / (NY - 1); }
     for (j = 0; j < NY - 1; j++) for (i = 0; i < NX - 1; i++) { var a = j * NX + i, b = a + 1, d = a + NX, e = d + 1; idx.push(a, d, b, b, d, e); }
     geo.setAttribute('position', new T.BufferAttribute(c.p, 3)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setIndex(idx);
-    c.geo = geo; c.mat = new T.MeshStandardMaterial({ color: new T.Color('#efeee8'), roughness: 0.95, metalness: 0, side: T.DoubleSide, emissive: new T.Color('#efeee8'), emissiveIntensity: 0.24 });
+    c.geo = geo; c.col = new Float32Array(N * 3); geo.setAttribute('color', new T.BufferAttribute(c.col, 3)); c.mat = new T.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: T.DoubleSide });
     c.mesh = new T.Mesh(geo, c.mat); c.mesh.frustumCulled = false; parent.add(c.mesh);
     /* constraints: [a, b, restLength] */
     var dx = SX / (NX - 1), dy = SY / (NY - 1), cons = [];
     var add = function (i0, j0, i1, j1, k) { if (i1 < 0 || i1 >= NX || j1 < 0 || j1 >= NY) return; var ddx = (i1 - i0) * dx, ddy = (j1 - j0) * dy; cons.push([j0 * NX + i0, j1 * NX + i1, Math.hypot(ddx, ddy), k]); };
-    for (j = 0; j < NY; j++) for (i = 0; i < NX; i++) { add(i, j, i + 1, j, 1); add(i, j, i, j + 1, 1); add(i, j, i + 1, j + 1, 0.8); add(i, j, i - 1, j + 1, 0.8); add(i, j, i + 2, j, 0.35); add(i, j, i, j + 2, 0.35); }
+    for (j = 0; j < NY; j++) for (i = 0; i < NX; i++) { add(i, j, i + 1, j, 1); add(i, j, i, j + 1, 1); add(i, j, i + 1, j + 1, 0.55); add(i, j, i - 1, j + 1, 0.55); add(i, j, i + 2, j, 0.06); add(i, j, i, j + 2, 0.06); }
     c.cons = cons; return c;
   };
   /* hanging start from the two corner hands */
@@ -67,10 +67,15 @@ var CLOTH = (function () {
     c.prevHands = { a: pa.slice(), b: pb.slice() };
   };
   /* advance to frame index fi; handsFn(frameIndex) -> {a:[x,y,z], b:[x,y,z], release:bool, settle:bool}; cols: collider list; t0f = frame index of the start */
+  var shade = function (c) {
+    var nr = c.geo.attributes.normal.array, i, d, a;
+    for (i = 0; i < N; i++) { d = Math.abs(nr[i * 3] * -0.35 + nr[i * 3 + 1] * 0.8 + nr[i * 3 + 2] * 0.5); a = 0.55 + 0.42 * Math.min(1, d); c.col[i * 3] = a * 0.98; c.col[i * 3 + 1] = a * 0.985; c.col[i * 3 + 2] = a; }
+    c.geo.attributes.color.needsUpdate = true;
+  };
   var update = function (c, fi, handsFn, cols, wind) {
     if (fi < c.f || c.f < 0) { var h0 = handsFn(0); reset(c, h0.a, h0.b); c.prevHands = { a: h0.a.slice(), b: h0.b.slice() }; }
     while (c.f < fi) { c.f++; var h = handsFn(c.f); if (h.release && !c.released) c.released = true; step(c, c.f / 30, h, cols, wind); }
-    c.geo.attributes.position.needsUpdate = true; c.geo.computeVertexNormals(); c.geo.computeBoundingSphere();
+    c.geo.attributes.position.needsUpdate = true; c.geo.computeVertexNormals(); shade(c); c.geo.computeBoundingSphere();
   };
   return { make: make, update: update, NX: NX, NY: NY, SX: SX, SY: SY };
 })();
