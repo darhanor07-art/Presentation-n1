@@ -236,6 +236,17 @@ var RIG = (function () {
     if (f.hand) { if (p.lgrip !== f.lg) { f.lg = p.lgrip; setGrip(f, 'l', p.lgrip); } if (p.rgrip !== f.rg) { f.rg = p.rgrip; setGrip(f, 'r', p.rgrip); } }
     if (t !== undefined && f.face) FACE.apply(f, f.fs, t);
   };
+  /* analytic two-bone IK: set the shoulder/elbow entries of pose p so the wrist of arm `side` reaches the world point `target`. Applies p first (spine/root transforms). */
+  var reach = function (f, side, p, target) {
+    apply(f, p); f.root.updateWorldMatrix(true, true);
+    var A = f.arm[side], s = A.s, v = f.chest.worldToLocal(target.clone()); v.x -= A.sh.position.x; v.y -= A.sh.position.y; v.z -= A.sh.position.z;
+    var sc = f.body.scale.x, d0 = Math.hypot(v.x, v.y, v.z), d = U.clamp(d0, 0.07, 0.536), k = d / (d0 || 1), Tx = v.x * k, Ty = v.y * k, Tz = v.z * k;
+    var el = Math.acos(U.clamp((d * d - 0.146) / 0.1456, -1, 1)), a = -(0.28 + 0.26 * Math.cos(el)), b = 0.26 * Math.sin(el);
+    var phi = Math.asin(U.clamp(Tx / Math.abs(a), -1, 1)), al = Math.atan2(b, a * Math.cos(phi)), sx = al - Math.atan2(Tz, Ty);
+    var K = side;
+    p[K + 'sx'] = sx; p[K + 'sz'] = phi * s; p[K + 'el'] = el; return p;
+  };
+
   /* walk cycle: ph in cycles; amt 0..1 */
   var walk = function (base, ph, amt) {
     var s = Math.sin(ph * 6.2832), c = Math.cos(ph * 6.2832), q = {}; for (var k in base) q[k] = base[k];
@@ -279,5 +290,5 @@ var RIG = (function () {
   };
   var setDeathOpacity = function (d, a) { for (var i = 0; i < d.mats.length; i++) d.mats[i].opacity = a; d.rimM.opacity = 0.6 * a; d.aura.material.opacity = 0.42 * a; d.shadow.material.opacity = 0.9 * a; d.aura.material.opacity = 0.42 * a; };
 
-  return { POSE0: POSE0, pose: pose, mix: mix, add: add, make: make, apply: apply, tremble: tremble, walk: walk, setTone: setTone, makeDeath: makeDeath, setDeathOpacity: setDeathOpacity, setSoulColor: setSoulColor, setFace: setFace, setLOD: setLOD, setGrip: setGrip, face: FACE, getGlow: getGlow, getRing: getRing, ROLES: ROLES };
+  return { POSE0: POSE0, pose: pose, mix: mix, add: add, make: make, apply: apply, tremble: tremble, walk: walk, setTone: setTone, makeDeath: makeDeath, setDeathOpacity: setDeathOpacity, setSoulColor: setSoulColor, setFace: setFace, setLOD: setLOD, setGrip: setGrip, reach: reach, face: FACE, getGlow: getGlow, getRing: getRing, ROLES: ROLES };
 })();

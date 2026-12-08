@@ -14,14 +14,14 @@ var FACE = (function () {
     neutral: {},
     calm: { lidUp: 0.3, lidLow: 0.08, browUp: 0.05, smile: 0.2, pupil: 0.65 },
     bored: { lidUp: 0.5, lidLow: 0.1, browUp: -0.12, smile: -0.12, pupil: 0.6, lookY: -0.08 },
-    focused: { lidUp: 0.22, lidLow: 0.2, browUp: -0.22, browIn: -0.55, smile: -0.05, pupil: 0.6 },
+    focused: { lidUp: 0.22, lidLow: 0.15, browUp: -0.22, browIn: -0.55, smile: -0.05, pupil: 0.6 },
     shock: { lidUp: 0, lidLow: 0, pupil: 0.42, browUp: 1, browIn: 0.15, open: 0.55, round: 0.8, smile: 0, wide: 0.85 },
     fear: { lidUp: 0, lidLow: 0, pupil: 0.4, browUp: 0.5, browIn: 1, open: 0.32, smile: -0.5, wide: 1.1, teeth: 0.6, quiver: 0.8, sweat: 1 },
     plead: { lidUp: 0, lidLow: 0.1, pupil: 0.55, browUp: 0.3, browIn: 0.8, open: 0.9, wide: 1.2, teeth: 0.7, smile: -0.25, sweat: 0.6 },
     sad: { lidUp: 0.42, lidLow: 0.05, pupil: 0.85, browUp: -0.05, browIn: 0.9, smile: -0.7, tear: 0.8, quiver: 0.3 },
     worried: { lidUp: 0.05, lidLow: 0.04, pupil: 0.6, browUp: 0.28, browIn: 0.6, open: 0.12, smile: -0.3 },
     angry: { lidUp: 0.15, lidLow: 0.25, pupil: 0.55, browUp: -0.3, browIn: -1, open: 0.3, smile: -0.5, teeth: 0.8, wide: 1.1 },
-    happy: { lidUp: 0.3, lidLow: 0.32, pupil: 0.8, browUp: 0.25, open: 0.3, smile: 0.95, teeth: 0.6, blush: 0.5, wide: 1.1 },
+    happy: { lidUp: 0.3, lidLow: 0.22, pupil: 0.8, browUp: 0.25, open: 0.3, smile: 0.95, teeth: 0.6, blush: 0.5, wide: 1.1 },
     closed: { lidUp: 1, lidLow: 0.2, smile: -0.05, pupil: 0.7 }
   };
   PRE.shout = PRE.plead; PRE.worriedTalk = PRE.worried; PRE['worried-talk'] = PRE.worried;
@@ -37,22 +37,22 @@ var FACE = (function () {
     'ю': [0.4, 0.7, 0.85], 'е': [0.55, 0, 1.15], 'э': [0.5, 0, 1.15], 'и': [0.35, 0, 1.2], 'і': [0.3, 0, 1.2], 'ы': [0.4, 0, 1.1], 'ё': [0.5, 0.5, 0.9],
     'a': [0.85, 0, 1], 'e': [0.55, 0, 1.15], 'i': [0.35, 0, 1.2], 'o': [0.55, 0.85, 0.75], 'u': [0.35, 0.85, 0.75] };
   var talkCache = {};
-  var parse = function (text, rate) {
-    var key = rate + '|' + text; if (talkCache[key]) return talkCache[key];
+  var parse = function (text, rate, ps) {
+    ps = ps || 1; var key = rate + '|' + ps + '|' + text; if (talkCache[key]) return talkCache[key];
     var syl = [], low = text.toLowerCase(), i, c, dur = 1 / rate;
     for (i = 0; i < low.length; i++) {
       c = low[i];
       if (VOW[c]) syl.push({ v: VOW[c], pause: 0 });
-      else if (syl.length && /[.!?…]/.test(c)) syl[syl.length - 1].pause = 0.34;
-      else if (syl.length && /[,;:—–]/.test(c)) syl[syl.length - 1].pause = Math.max(syl[syl.length - 1].pause, 0.16);
-      else if (syl.length && c === ' ') syl[syl.length - 1].pause = Math.max(syl[syl.length - 1].pause, 0.03);
+      else if (syl.length && /[.!?…]/.test(c)) syl[syl.length - 1].pause = 0.34 * ps;
+      else if (syl.length && /[,;:—–]/.test(c)) syl[syl.length - 1].pause = Math.max(syl[syl.length - 1].pause, 0.16 * ps);
+      else if (syl.length && c === ' ') syl[syl.length - 1].pause = Math.max(syl[syl.length - 1].pause, 0.03 * ps);
     }
     var tt = 0; for (i = 0; i < syl.length; i++) { syl[i].t0 = tt; syl[i].d = dur * (0.85 + 0.3 * U.hash(i * 3.1 + text.length)); tt += syl[i].d + syl[i].pause; }
     return (talkCache[key] = { syl: syl, total: tt });
   };
   /* returns a copy of face state `st` with the mouth driven by the spoken line `text` starting at time t0 (rate = syllables/s) */
-  var talk = function (st, t, text, t0, rate) {
-    st = state(st); var P = parse(text, rate || 7.5), u = t - (t0 || 0), o = Object.assign({}, st);
+  var talk = function (st, t, text, t0, rate, ps) {
+    st = state(st); var P = parse(text, rate || 7.5, ps), u = t - (t0 || 0), o = Object.assign({}, st);
     if (u < 0 || u > P.total) return o;
     var lo = 0, hi = P.syl.length - 1, m;
     while (lo < hi) { m = (lo + hi + 1) >> 1; if (P.syl[m].t0 <= u) lo = m; else hi = m - 1; }
@@ -273,7 +273,7 @@ var FACE = (function () {
     var sx = U.wob(t, f.seed * 1.7, 0.45) * 0.02, sy = U.wob(t, f.seed * 2.9, 0.4) * 0.012;
     var lx = clamp(st.lookX, -0.5, 0.5) + sx, ly = clamp(st.lookY, -0.4, 0.4) + sy, pu = clamp(st.pupil, 0.2, 1.1);
     for (i = 0; i < F.eyes.length; i++) {
-      var e = F.eyes[i]; e.lidU.rotation.x = -eU; e.lidL.rotation.x = -eL; e.lidL.visible = eL > -0.5; e.eye.rotation.set(-ly, lx, 0); e.pup.scale.set(ER * 1.019 * pu, ER * 1.019 * pu, ER * 1.019);
+      var e = F.eyes[i]; e.lidU.rotation.x = -eU; e.lidL.rotation.x = -eL; e.lidL.visible = eL > -0.12; e.eye.rotation.set(-ly, lx, 0); e.pup.scale.set(ER * 1.019 * pu, ER * 1.019 * pu, ER * 1.019);
     }
     var bu = st.browUp, bi = st.browIn;
     for (i = 0; i < F.brows.length; i++) {
