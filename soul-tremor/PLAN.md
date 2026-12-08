@@ -103,7 +103,9 @@ Once covered, the cloth itself is not blurred; a little blood stays visible at t
 Main incident street = bg_street, re-rendered with HF Qwen-Image-Edit-Angles (camera edit of the SAME
 image): `assets/st_main` (clean 768×1344 of the original view → the MIDDLE FRAME), `st_side` (+45°),
 `st_right` (−45°), `st_low` (worm's-eye, closer), `st_high` (bird's-eye), `st_close` (close-up),
-`st_facade` (90°, shop windows). Keep bg_building, bg_roof, bg_police, bg_corridor; void stays procedural.
+`st_facade` (90°, shop windows). NOTE: HF ZeroGPU quota ran out after 2 camera edits, so only
+`st_main` and `st_side` are true Qwen angle edits; `st_right` = mirrored st_side, `st_low`/`st_high`/
+`st_close`/`st_facade` = crops of those two (all 768×1344 in assets/). Close-ups blur them anyway. Keep bg_building, bg_roof, bg_police, bg_corridor; void stays procedural.
 Match each shot's camera horizon/ground to its plate (tune by eye with stills).
 
 ## 8. Timeline v3 (≈ 82 s)
