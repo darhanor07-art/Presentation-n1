@@ -12,7 +12,7 @@ var CMP = (function () {
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.62)'); vx.fillStyle = g; vx.fillRect(0, 0, W, H);
     glowR = radial(255, 40, 40); glowB = radial(50, 100, 255); glowW = radial(255, 245, 225);
     var rnd = U.rng(77); for (var k = 0; k < 4; k++) { var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'), id = x.createImageData(256, 256);
-      for (var i = 0; i < 65536; i++) { var v = rnd() > 0.5 ? 255 : 0; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = Math.floor(rnd() * 22); } x.putImageData(id, 0, 0); grainTiles.push(c); }
+      for (var i = 0; i < 65536; i++) { var v = rnd() > 0.5 ? 255 : 0; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = Math.floor(rnd() * 13); } x.putImageData(id, 0, 0); grainTiles.push(c); }
     inited = true;
   };
   /* ---- text helpers ---- */
@@ -24,7 +24,7 @@ var CMP = (function () {
   var bigPres = function (t, b) { var i = U.ramp(t, b.t0 - 0.3, b.t0 + 0.25, E.softInOut); return b.last ? i : i * (1 - U.ramp(t, b.t1, b.t1 + 0.4, E.softInOut)); };
   var drawBig = function (t, b) {
     if (t < b.t0 || t > b.t1 + 0.45) return;
-    var size = 104, font = '900 ' + size + 'px ' + FONT, lines = wrap(b.text, font, W * 0.86), lh = size * 1.08, total = lines.length * lh, y0 = H * 0.44 - total / 2 + lh * 0.8, n = 0, ex = b.last ? 0 : E.accelExit((t - b.t1) / 0.4);
+    var size = b.size || 104, font = '900 ' + size + 'px ' + FONT, lines = wrap(b.text, font, W * 0.86), lh = size * 1.08, total = lines.length * lh, y0 = H * (b.yc || 0.44) - total / 2 + lh * 0.8, n = 0, ex = b.last ? 0 : E.accelExit((t - b.t1) / 0.4);
     var cnt = lines.reduce(function (s, l) { return s + l.length; }, 0), stag = Math.min(0.13, 1.1 / cnt);
     ctx.save(); ctx.font = font; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 4;
     lines.forEach(function (ln, li) {
@@ -44,7 +44,7 @@ var CMP = (function () {
     if (t < c.t0 || t > c.t1 + 0.4) return;
     var a = E.softLand((t - c.t0) / 0.5) * (1 - E.accelExit((t - c.t1) / 0.35)); if (a <= 0.002) return;
     var font = '700 46px ' + FONT, lines = wrap(c.text, font, W * 0.8).map(function (l) { return l.join(' '); }); ctx.save(); ctx.font = font; ctx.textAlign = 'center'; ctx.globalAlpha = a;
-    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })) + 56, h = lines.length * 58 + 28, y = 1440 + (1 - a) * 16;
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })) + 56, h = lines.length * 58 + 28, y = 1500 + (1 - a) * 16;
     ctx.fillStyle = 'rgba(0,0,0,.5)'; rrect((W - w) / 2, y - 44, w, h, 22); ctx.fill(); ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8;
     lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y + i * 58); }); ctx.restore();
   };
@@ -84,7 +84,7 @@ var CMP = (function () {
   };
   var drawCensor = function (info) {
     var b = info.bodyBox; if (!b) return; var pad = 70, x0 = Math.max(0, Math.floor(b.x - b.rx - pad)), y0 = Math.max(0, Math.floor(b.y - b.ry - pad)), x1 = Math.min(W, Math.ceil(b.x + b.rx + pad)), y1 = Math.min(H, Math.ceil(b.y + b.ry + pad));
-    var w = x1 - x0, h = y1 - y0; if (w < 4 || h < 4) return; patch.width = w; patch.height = h; pctx.filter = 'blur(26px)'; pctx.drawImage(gl, -x0, -y0); pctx.filter = 'none';
+    var w = x1 - x0, h = y1 - y0; if (w < 4 || h < 4) return; patch.width = w; patch.height = h; pctx.filter = 'blur(13px)'; pctx.drawImage(gl, -x0, -y0); pctx.filter = 'none';
     pctx.globalCompositeOperation = 'destination-in'; pctx.save(); pctx.translate(b.x - x0, b.y - y0); pctx.scale(b.rx, b.ry); var g = pctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.6, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); pctx.fillStyle = g; pctx.fillRect(-1.2, -1.2, 2.4, 2.4); pctx.restore(); pctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(patch, x0, y0);
@@ -92,12 +92,14 @@ var CMP = (function () {
   var glow = function (img, x, y, s, a) { ctx.globalAlpha = a; ctx.drawImage(img, x - s / 2, y - s / 2, s, s); };
 
   var draw = function (t, info) {
-    var bl = 0, pres = 0; TL.big.forEach(function (b) { var p = bigPres(t, b); if (p * b.blur > bl) bl = p * b.blur; if (p > pres) pres = p; });
+    var bl = 0, pres = 0, dk = 0.28; TL.big.forEach(function (b) { var p = bigPres(t, b); if (p * b.blur > bl) bl = p * b.blur; if (p > pres) { pres = p; dk = b.dk === undefined ? 0.28 : b.dk; } });
     ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
     if (bl > 0.4) { hctx.filter = 'blur(' + (bl / 2).toFixed(2) + 'px)'; hctx.drawImage(gl, 0, 0, W / 2, H / 2); hctx.filter = 'none'; ctx.drawImage(half, 0, 0, W, H); } else ctx.drawImage(gl, 0, 0, W, H);
     ctx.restore();
-    if (pres > 0.01) { ctx.fillStyle = 'rgba(0,0,0,' + (0.28 * pres).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+    if (pres > 0.01) { ctx.fillStyle = 'rgba(0,0,0,' + (dk * pres).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
     drawCensor(info); drawBlood(t, info);
+    if (info.fall) { var fa = info.fall, gr = ctx.createLinearGradient(fa.x, fa.y - fa.len, fa.x, fa.y); gr.addColorStop(0, 'rgba(235,240,245,0)'); gr.addColorStop(1, 'rgba(235,240,245,.55)'); ctx.save(); ctx.strokeStyle = gr; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(fa.x + 4, fa.y - fa.len); ctx.lineTo(fa.x, fa.y - 20); ctx.stroke(); ctx.restore(); }
+    if (info.shoes) { var sh = info.shoes; ctx.save(); [[-1, 0], [1, 0.5]].forEach(function (L) { var stp = Math.max(0, Math.sin((sh.step * 2 + L[1]) * 3.1416)), x = W / 2 + L[0] * 190, y = 1830 - 70 * sh.step - 30 * stp + 12 * Math.sin(sh.q * 8), g = ctx.createRadialGradient(x, y - 10, 5, x, y, 110); g.addColorStop(0, '#2a2c32'); g.addColorStop(1, '#07080a'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 90 - 24 * sh.step, 80 - 24 * sh.step, 0, 0, 6.2832); ctx.fill(); }); ctx.restore(); }
     /* police lights + ambulance headlight bloom */
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (info.lights > 0.01) { var L = info.lights, ph = Math.sin(t * 1.3), pr = 0.5 + 0.5 * Math.sin(t * 3.4), pb = 1 - pr;

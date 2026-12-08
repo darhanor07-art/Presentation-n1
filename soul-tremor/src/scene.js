@@ -49,17 +49,17 @@ var SCN = (function () {
     voidG = new T.Group(); voidG.visible = false; plateScene.add(voidG);
     var bgM = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { alpha: { value: 1 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: 'uniform float alpha; varying vec2 vUv; void main(){ vec3 top=vec3(.105,.15,.19), mid=vec3(.045,.065,.09), bot=vec3(.015,.02,.03); vec3 c=mix(bot,mid,smoothstep(0.,.5,vUv.y)); c=mix(c,top,smoothstep(.45,1.,vUv.y)); float v=distance(vUv,vec2(.5,.45)); c*=1.15-v*.9; gl_FragColor=vec4(c,alpha); }' });
+      fragmentShader: 'uniform float alpha; varying vec2 vUv; void main(){ vec3 top=vec3(.22,.29,.36), mid=vec3(.15,.2,.26), bot=vec3(.05,.07,.1); vec3 c=mix(bot,mid,smoothstep(0.,.5,vUv.y)); c=mix(c,top,smoothstep(.45,1.,vUv.y)); float v=distance(vUv,vec2(.5,.45)); c*=1.2-v*.7; c+=vec3(.05,.07,.09)*smoothstep(.15,.4,vUv.y)*(1.-smoothstep(.4,.62,vUv.y)); gl_FragColor=vec4(c,alpha); }' });
     voidG.bg = new T.Mesh(new T.PlaneGeometry(2.6, 4.2), bgM); voidG.add(voidG.bg);
     var sc = document.createElement('canvas'); sc.width = 128; sc.height = 256; var sx = sc.getContext('2d'), g = sx.createLinearGradient(0, 0, 0, 256);
     g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.6, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     sx.fillStyle = g; sx.beginPath(); sx.moveTo(40, 0); sx.lineTo(88, 0); sx.lineTo(128, 256); sx.lineTo(0, 256); sx.fill();
     var gh = sx.createLinearGradient(0, 0, 128, 0); gh.addColorStop(0, 'rgba(0,0,0,1)'); gh.addColorStop(0.3, 'rgba(0,0,0,0)'); gh.addColorStop(0.7, 'rgba(0,0,0,0)'); gh.addColorStop(1, 'rgba(0,0,0,1)');
     sx.globalCompositeOperation = 'destination-out'; sx.fillStyle = gh; sx.fillRect(0, 0, 128, 256);
-    voidG.shaft = new T.Mesh(new T.PlaneGeometry(1.5, 3.8), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), color: 0x9fb8cc, transparent: true, opacity: 0.25, blending: T.AdditiveBlending, depthWrite: false, depthTest: false }));
+    voidG.shaft = new T.Mesh(new T.PlaneGeometry(1.5, 3.8), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), color: 0xb4cce0, transparent: true, opacity: 0.3, blending: T.AdditiveBlending, depthWrite: false, depthTest: false }));
     voidG.shaft.position.set(0.35, 0.5, 0); voidG.shaft.rotation.z = -0.12; voidG.add(voidG.shaft);
     voidG.fogL = [];
-    [[1, 0.2, '#6d8296', 0.26, 2.2, 1.0], [2, 0.12, '#3d4f60', 0.34, 3.0, 1.5], [3, -0.08, '#8aa0b4', 0.14, 1.6, 2.1], [4, 0.05, '#26323f', 0.42, 3.4, 2.6]].forEach(function (c, i) {
+    [[1, 0.2, '#93aabd', 0.26, 2.2, 1.0], [2, 0.12, '#5d7184', 0.3, 3.0, 1.5], [3, -0.08, '#b0c4d6', 0.14, 1.6, 2.1], [4, 0.05, '#3d4b5a', 0.3, 3.4, 2.6]].forEach(function (c, i) {
       var tex = mkFogTex(c[0] * 17, 0); tex.repeat.set(c[4] * 0.8, c[4] * 1.4);
       var m = new T.Mesh(new T.PlaneGeometry(2.8, 4.6), new T.MeshBasicMaterial({ map: tex, color: new T.Color(c[2]), transparent: true, opacity: c[3], depthWrite: false, depthTest: false }));
       m.position.z = 0.01 * i; voidG.add(m); voidG.fogL.push({ m: m, tex: tex, sp: c[1], base: c[3], i: i, ph: c[5] });
@@ -71,7 +71,7 @@ var SCN = (function () {
     }
     /* front fog (after the figures) */
     var ft = mkFogTex(91, 0); ft.repeat.set(2.4, 0.7);
-    var fm = new T.Mesh(new T.PlaneGeometry(2.8, 1.5), new T.MeshBasicMaterial({ map: ft, color: new T.Color('#46586a'), transparent: true, opacity: 0.0, depthWrite: false, depthTest: false }));
+    var fm = new T.Mesh(new T.PlaneGeometry(2.8, 1.5), new T.MeshBasicMaterial({ map: ft, color: new T.Color('#5a6e82'), transparent: true, opacity: 0.0, depthWrite: false, depthTest: false }));
     fm.position.set(0, -1.15, 0); frontScene.add(fm); frontScene.fm = fm; frontScene.ft = ft;
     /* lights */
     lights.hemi = new T.HemisphereLight(0x9fc0d8, 0x2a2a30, 1.0); scene.add(lights.hemi);
@@ -120,7 +120,7 @@ var SCN = (function () {
   var camMid = function (p) { return { pos: [0.1, 1.35, 0.1 - 0.35 * p], tgt: [0.1, 1.35, -8], fov: 60, hy: HY, zoom: 1.0 + 0.04 * p }; };
   var camAt = function (t) {
     if (t < 7) { var z = K(t, [[0, 1.2], [7, 0.55]], E.glide); return { pos: [0.0, 1.42, z], tgt: [0, 1.38, -2.4], fov: 38, hy: 0.5, zoom: 1.12 + 0.12 * t / 7 }; }
-    if (t < 9.5) { var q = (t - 7) / 2.5, jz = U.lerp(-0.95, -1.5, ramp(t, 7.2, 9.3, E.cruise)); return { pos: [0, 1.85, jz + 0.8], tgt: [0, 0.05, jz - 1.0], fov: U.lerp(64, 50, E.softInOut(q)), hy: 0.5, roll: 0.05 * Math.sin(q * 6.5) + 0.03 * q, zoom: 1.0 + 0.25 * q }; }
+    if (t < 9.5) { var q = (t - 7) / 2.5, jz = U.lerp(-0.95, -1.5, ramp(t, 7.2, 9.3, E.cruise)); return { pos: [0, 1.85, jz + 0.8], tgt: [0, 0.05, jz - 1.0], fov: U.lerp(64, 50, E.softInOut(q)), hy: 0.5, roll: 0.07 * Math.sin(q * 6.5) + 0.06 * q, zoom: 1.0 + 0.25 * q }; }
     if (t < 12) return { pos: [0, 1.6, 0], tgt: [0, 1.6, -10], fov: 40, hy: 0.5 };
     if (t < 16) { var p1 = (t - 12) / 4; return { pos: [0.0 + 0.05 * Math.sin(t * 0.7), 1.35, 0.5 - 0.3 * p1], tgt: [0, 1.35, -8], fov: 60, hy: HY, zoom: 1.0 + 0.03 * p1 }; }
     if (t < 22) { var p2 = (t - 16) / 6; return { pos: [0.1 * p2, 1.35, 0.2 - 0.1 * p2], tgt: [0, 1.35, -8], fov: 60, hy: HY, zoom: 1.03 + 0.01 * p2 }; }
@@ -148,8 +148,8 @@ var SCN = (function () {
     }
     if (t >= 40 && t < 48) {
       var P = [41.4, 44.2, 46.8], best = 9; for (var i = 0; i < 3; i++) if (Math.abs(t - P[i]) < Math.abs(best)) best = t - P[i];
-      if (Math.abs(best) > 1.2) return { vis: 0 };
-      return { x: best * 4.2, z: -3.0, vis: 1, a: 1, dir: Math.PI / 2 - 0.2, sc: 1 };
+      if (Math.abs(best) > 1.7) return { vis: 0 };
+      return { x: best * 3.0, z: -6.2, vis: 1, a: 1, dir: Math.PI / 2 - 0.2, sc: 1 };
     }
     if (t >= 48.0 && t < 57) { var q3 = ramp(t, 48.4, 56.5, E.glide); return { x: U.lerp(1.0, 4.0, q3), z: U.lerp(-3.4, -30, q3), vis: 1, a: 0.55 * (1 - ramp(t, 52, 56.5)) * ramp(t, 48.2, 49.4), dir: Math.PI + 0.3, sc: 1 }; }
     return { vis: 0 };
@@ -177,7 +177,7 @@ var SCN = (function () {
     var plateList = [];
     var street = fitPlate('street', camD.hy, zoomOf(camD)), police = fitPlate('police', camD.hy, zoomOf(camD)), corr = fitPlate('corridor', camD.hy, zoomOf(camD));
     if (t < 7) { var hxf = fitPlate('street', 0.5, 1.15 + 0.12 * t / 7); hxf.rot = 0; plateList.push(['street', hxf, 1, 1, 0.95]); }
-    else if (t < 9.5) { var q = (t - 7) / 2.5, rf = { s: 1.05 + 0.3 * q, px: 0, py: 0, rot: camD.roll * 0.9 }; plateList.push(['roof', rf, 1, 1, 0.95]); }
+    else if (t < 9.5) { var q = (t - 7) / 2.5, rf = { s: 1.04 + 0.7 * E.softInOut(q), px: 0, py: -60 * q, rot: camD.roll }; plateList.push(['roof', rf, 1, 1, 0.95]); }
     else if (t < 12) { var q2 = ramp(t, 9.5, 11.5, E.softInOut); var bf = { s: 1.5, px: 270, py: 0, rot: 0 }; bf.py = U.lerp(-463, -252, q2); plateList.push(['building', bf, 1, 1, 0.95]); pov = bf; }
     else if (t < 19.5) plateList.push(['street', street, 1, 1, 0.95]);
     else if (t < 21.5) { plateList.push(['street', street, 1, 1, 0.95]); plateList.push(['police', police, ramp(t, 19.5, 21.5, E.softInOut), 1, 1]); }
@@ -210,15 +210,16 @@ var SCN = (function () {
     cast.J.spine.visible = true; cast.J.hips.children[0].visible = true; cast.J.root.rotation.set(0, 0, 0);
     var P0 = R.POSE0, base = R.pose({});
     var breath = function (f, t) { return Math.sin(t * 1.9 + f.seed) * 0.012; };
-    var sil = expl;
-    var setSoul = function (f, on, amp, tt, hue) {
-      f.soul.visible = !!on; if (!on) return;
-      var j = amp * 0.075, sd = f.seed * 5;
-      f.soul.position.set(U.wob(tt, sd + 1, 2.2) * j, 0.12 + U.wob(tt, sd + 2, 2.2) * j, 0.1 + U.wob(tt, sd + 3, 2.2) * j * 0.5);
-      var fl = 1 + amp * 0.55 * U.wob(tt, sd + 4, 3.0), g = 0.46 * fl * (0.8 + 0.4 * (1 - amp * 0.4));
-      f.glow.scale.set(g, g, 1); f.glow.material.color.setRGB(1, 0.78 + (1 - amp) * 0.17, 0.5 + (1 - amp) * 0.4); f.orb.scale.setScalar(0.8 + 0.4 * fl * 0.5);
+    var sil = expl * ((t >= 40 && t < 48) ? 0.5 : 0.9);
+    var setSoul = function (f, on, amp, tt, prox) {
+      f.soul.visible = !!on; if (!on) return; prox = prox || 0;
+      var j = amp * 0.12, sd = f.seed * 5;
+      f.soul.position.set(U.wob(tt, sd + 1, 2.4) * j, 0.12 + U.wob(tt, sd + 2, 2.4) * j, 0.06 + U.wob(tt, sd + 3, 2.4) * j * 0.5);
+      var fl = 1 + amp * 0.6 * U.wob(tt, sd + 4, 3.0), g = 0.4 * fl;
+      f.glow.scale.set(g, g, 1); f.glow.material.color.setRGB(1, 0.78 + (1 - amp) * 0.17, 0.5 + (1 - amp) * 0.4); f.orb.scale.setScalar(0.8 + 0.3 * fl * 0.5);
+      var ph = (tt * 1.7 + f.seed * 0.37) % 1, ra = prox * (1 - ph) * 0.6; f.ring.material.opacity = ra; f.ring.scale.setScalar(0.12 + ph * 0.75); f.ring.visible = ra > 0.01;
     };
-    var finish = function (f, p, tr, tt) { var q = R.tremble(p, tt, tr || 0, f.seed); R.apply(f, q); R.setTone(f, sil * 0.92); };
+    var finish = function (f, p, tr, tt) { var q = R.tremble(p, tt, tr || 0, f.seed); R.apply(f, q); R.setTone(f, sil); };
     var idle = function (f, tt, extra) { var p = R.pose(extra || {}); p.ry += breath(f, tt); p.lean += Math.sin(tt * 1.9 + f.seed) * 0.01; return p; };
     var dist = function (f, dp) { if (!dp || !dp.vis) return 99; return Math.hypot(f.group.position.x - dp.x, f.group.position.z - dp.z); };
     var dp = deathPath(t);
@@ -232,19 +233,12 @@ var SCN = (function () {
     if (t < 7) {
       f = cast.W; show(f, 1); place(f, 0, -2.0, 0.0); finish(f, idle(f, t, witnessHands), 1.1 + 0.2 * Math.sin(t * 1.3), t);
     }
-    /* ===== 2a roof POV ===== */
-    else if (t < 9.5) {
-      f = cast.J; show(f, 1); parapet.visible = true; var q = (t - 7) / 2.5;
-      var step = ramp(t, 7.2, 9.3, E.cruise);
-      place(f, 0, U.lerp(-0.95, -1.5, step), Math.PI); f.spine.visible = false; f.hips.children[0].visible = false; f.shadow.visible = false;
-      var ph = step * 3.2, wp = R.walk(idle(f, t, { lkn: 0.1, rkn: 0.1 }), ph, 0.35 * (1 - 0.3 * q));
-      R.apply(f, wp); R.setTone(f, 0);
-      f.group.position.y = 0;
-    }
+    /* ===== 2a roof POV: plate-only vertigo push; the shoes are drawn by the compositor ===== */
+    else if (t < 9.5) { var st = ramp(t, 7.4, 9.3, E.cruise); info.shoes = { step: st, q: (t - 7) / 2.5 }; }
     /* ===== 2b falling ===== */
     else if (t < 11.5) {
       f = cast.J; show(f, 1); f.shadow.visible = false; var tt = t - 9.5, g = Math.pow(tt / 2.0, 1.9);
-      var xf = pov, sp = imgToScreen(xf, 0.855 + 0.02 * g, U.lerp(0.105, 0.6, g)), pos = screenToWorld(sp[0], sp[1], 44, new T.Vector3());
+      var xf = pov, sp = imgToScreen(xf, 0.855 + 0.02 * g, U.lerp(0.105, 0.6, g)), pos = screenToWorld(sp[0], sp[1], 27.5, new T.Vector3()); info.fall = { x: sp[0], y: sp[1], len: 50 + 260 * g };
       var spin = tt * 4.2 + 1.5 * g;
       f.group.position.set(0, 0, 0); f.root.rotation.set(spin * 0.8, 0.4, spin * 0.35); tmp2.set(0, -0.95, 0).applyEuler(f.root.rotation).add(pos); f.root.position.copy(tmp2);
       var fl = R.pose({ lsx: 2.4 + Math.sin(t * 17) * 0.5, rsx: 2.2 + Math.sin(t * 19) * 0.5, lsz: 0.9, rsz: 0.9, lhx: 0.5 + Math.sin(t * 13) * 0.4, rhx: -0.2 + Math.sin(t * 15) * 0.4, lkn: 0.9, rkn: 0.6, lean: 0.3 });
@@ -334,14 +328,15 @@ var SCN = (function () {
         var d = dist(f, dp), fear = U.clamp(0.22 + 0.78 * Math.exp(-d * d / (2 * 2.2 * 2.2)), 0, 1.0) * (L[0] === 'W' ? 1.35 : 1);
         if (dp.vis === 0 || t < 29.8) fear = 0.18 * ramp(t, 28.5, 31, E.cruise) * (L[0] === 'W' ? 1.5 : 1) + (L[0] === 'W' ? 0.15 : 0);
         finish(f, p, L[0] === 'W' ? 0.7 : 0, t);
-        setSoul(f, expl > 0.35, fear * 1.0, t);
+        setSoul(f, expl > 0.35, fear, t, (dp.vis ? Math.exp(-d * d / (2 * 1.6 * 1.6)) : 0));
       });
       cast.W.shadow.visible = true;
     }
     /* ===== 3c vignettes ===== */
     else if (t < 48) {
       var vgt = t < 42.8 ? 0 : t < 45.5 ? 1 : 2, amps = [1.0, 0.45, 0.08], amp = amps[vgt];
-      var al = function (f, x, z, hd, a) { show(f, 1); place(f, x, z, hd); finish(f, idle(f, t, { hx: 0.05, lsx: 0.15, lel: 0.5, rsx: 0.12, rel: 0.45 }), 0, t); setSoul(f, true, a, t); f.shadow.visible = true; };
+      var pk = Math.min(Math.abs(t - 41.4), Math.abs(t - 44.2), Math.abs(t - 46.8)), pxm = Math.exp(-pk * pk / 0.5);
+      var al = function (f, x, z, hd, a) { show(f, 1); place(f, x, z, hd); finish(f, idle(f, t, { hx: 0.05, lsx: 0.15, lel: 0.5, rsx: 0.12, rel: 0.45 }), 0, t); setSoul(f, true, a * (0.8 + 0.2 * pxm), t, pxm); f.shadow.visible = true; };
       if (vgt === 0) al(cast.P1, 0.0, -4.2, 0.0, amp);
       else if (vgt === 1) al(cast.M1, 0.0, -4.4, 0.0, amp);
       else { al(cast.P2, -0.75, -4.6, 0.1, amp); al(cast.M2, 0.8, -4.6, -0.1, amp); }
@@ -374,10 +369,10 @@ var SCN = (function () {
     info.lights = lt;
     lights.red.intensity = lt * 60 * (0.5 + 0.5 * Math.sin(t * 3.4)); lights.blue.intensity = lt * 60 * (0.5 + 0.5 * Math.sin(t * 3.4 + 3.14159));
     lights.red.position.set(-3 + 2 * Math.sin(t * 1.3), 2, -4); lights.blue.position.set(3 + 2 * Math.sin(t * 1.3 + 2), 2, -4);
-    lights.hemi.intensity = U.lerp(1.0, 0.55, expl); lights.rim.intensity = U.lerp(2.2, 3.2, expl);
+    lights.hemi.intensity = U.lerp(1.0, 0.8, expl); lights.rim.intensity = U.lerp(2.2, 5.0, expl);
     lights.hemi.color.set(t < 7 ? 0xb4d2e6 : 0x9fc0d8);
     /* the street at 12-16 is dark: keep key light lower */
-    lights.key.intensity = U.lerp(1.3, 0.35, expl);
+    lights.key.intensity = U.lerp(1.3, 0.6, expl);
     /* hooks for the compositor */
     ['P1', 'P2'].forEach(function (id) { var fgr = cast[id]; fgr.head.getWorldPosition(tmp2); tmp2.y += 0.32; info.heads[id] = project(tmp2); });
     if (info.pool) { var pp2 = info.pool; var pr = pp2.r, c = [project(new T.Vector3(pp2.cx + pr, 0, pp2.cz)), project(new T.Vector3(pp2.cx - pr, 0, pp2.cz)), project(new T.Vector3(pp2.cx, 0, pp2.cz + pr * 0.7)), project(new T.Vector3(pp2.cx, 0, pp2.cz - pr * 0.7)), project(new T.Vector3(pp2.cx, 0, pp2.cz))];
