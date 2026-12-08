@@ -99,14 +99,14 @@ var FACE = (function () {
   var EW = 512, EH = 342, EYAWR = 0.9, EP0 = 0.6, ESC = 284;                          /* extras patch: yaw +-0.9, pitch +0.6..-0.6 */
   var drawMouth = function (x, q, lip) {
     x.clearRect(0, 0, MW, MH);
-    var cx = MW / 2, hw = 94 * q.wide * (1 - 0.48 * q.round), H = q.open * 130 * (1 + 0.45 * q.round), cy = MCY, sm = q.smile;
+    var cx = MW / 2, hw = 100 * q.wide * (1 - 0.48 * q.round), H = q.open * 130 * (1 + 0.45 * q.round), cy = MCY, sm = q.smile;
     var yc = cy - sm * hw * 0.34, yL = yc + q.qa * 5, yR = yc + q.qb * 5, xl = cx - hw, xr = cx + hw;
     x.lineCap = 'round'; x.lineJoin = 'round';
     var lipD = shade(lip, -0.35), lipL = shade(lip, 0.12);
     if (H < 3.5) {                                           /* closed mouth: a lip line + soft lower lip */
       var mid = cy + sm * hw * 0.14 + 4 * (1 - Math.abs(sm)), ctl = 2 * mid - (yL + yR) / 2;
       x.strokeStyle = rgba(lipL, 0.5); x.lineWidth = 24; x.beginPath(); x.moveTo(xl + 14, yL + 9); x.quadraticCurveTo(cx, ctl + 17 + Math.max(0, sm) * 5, xr - 14, yR + 9); x.stroke();
-      x.strokeStyle = lip; x.lineWidth = 20; x.beginPath(); x.moveTo(xl, yL); x.quadraticCurveTo(cx, ctl, xr, yR); x.stroke(); x.strokeStyle = lipD; x.lineWidth = 8; x.stroke();
+      x.strokeStyle = shade(lip, -0.2); x.lineWidth = 22; x.beginPath(); x.moveTo(xl, yL); x.quadraticCurveTo(cx, ctl, xr, yR); x.stroke(); x.strokeStyle = lipD; x.lineWidth = 10; x.stroke();
       if (sm > 0.35) { x.lineWidth = 4; x.strokeStyle = rgba(lipD, 0.6); x.beginPath(); x.arc(xl - 4, yL - 6, 9, 0.4, 1.9); x.stroke(); x.beginPath(); x.arc(xr + 4, yR - 6, 9, PI - 1.9, PI - 0.4); x.stroke(); }
       return;
     }
@@ -162,7 +162,7 @@ var FACE = (function () {
     /* eyes */
     var mScl = mk('#fbf9f4', 0.6, 0.55), mIris = mk(o.iris || '#4a2c1a', 0.9, 0.35), mIris2 = mk('#' + new T.Color(o.iris || '#4a2c1a').lerp(new T.Color('#e0a04a'), 0.5).getHexString(), 0.9, 0.45), mPup = mk('#050403', 0.3, 0), mLash = mk('#1d1210', 0.6, 0.15), mCatch = bas('#ffffff');
     
-    var mLid = mk(o.skin, 0.7, 0.42);
+    var mLid = mk(o.skin, 0.7, 0.36);
     var mBrow = mk(o.brow || o.hairCol || '#2a1a12', 0.6, 0.15); F.mBrow = mBrow;
     [1, -1].forEach(function (s) {
       var mt = mount(head, s * EYAW, EPIT, R - 0.026), at = mt.at, e = { s: s };
@@ -174,7 +174,7 @@ var FACE = (function () {
       var cl2 = mesh(cap(0.1, 10), mCatch, at, 0, 0, 0, ER * 1.045); cl2.rotation.order = 'YXZ'; cl2.rotation.set(0.28, 0.22, 0);
       /* lids */
       e.lidU = new T.Group(); at.add(e.lidU); e.lidL = new T.Group(); at.add(e.lidL);
-      addLod(mesh(null, mLid, e.lidU, 0, 0, 0, ER * 1.05), hemi(1, 20), hemi(1, 40)); addLod(mesh(null, mLid, e.lidL, 0, 0, 0, ER * 1.035), hemi(0, 20), hemi(0, 40));
+      addLod(mesh(null, mSkin, e.lidU, 0, 0, 0, ER * 1.05), hemi(1, 20), hemi(1, 40)); addLod(mesh(null, mLid, e.lidL, 0, 0, 0, ER * 1.035), hemi(0, 20), hemi(0, 40));
       mesh(lashArc(24), mLash, e.lidU, 0, 0, 0, ER * 1.05);
       if (o.lashes) { var fl = mesh(G('flick', function () { return new T.CapsuleGeometry(0.0028, 0.011, 3, 6); }), mLash, e.lidU, s * ER * 1.12, 0.004, 0.0, 1); fl.rotation.z = -s * 1.0; fl.position.x += s * 0.004; var fl2 = mesh(G('flick', function () { return new T.CapsuleGeometry(0.0028, 0.011, 3, 6); }), mLash, e.lidU, s * ER * 1.08, 0.012, 0.012, 1); fl2.rotation.z = -s * 0.5; fl2.rotation.x = -0.4; }
       F.eyes.push(e);
@@ -206,15 +206,35 @@ var FACE = (function () {
     return F;
   };
 
+  /* hair cap: sphere segment (slightly larger than the skull) bounded by a per-direction hairline pitch hl(|yaw|), edge sinks into the skin */
+  var HL = {
+    short: [[0, 0.88], [0.7, 0.7], [1.1, 0.34], [1.5, 0.3], [1.95, 0.02], [3.14, -0.72]],
+    long: [[0, 0.88], [0.7, 0.72], [1.1, 0.4], [1.4, 0.1], [1.8, -0.5], [3.14, -1.0]],
+    ponytail: [[0, 0.95], [0.7, 0.8], [1.1, 0.4], [1.5, 0.3], [1.95, 0.05], [3.14, -0.6]],
+    grey: [[0, 1.35], [0.8, 0.7], [1.2, 0.3], [1.5, 0.15], [1.95, -0.1], [3.14, -0.65]]
+  };
+  var hairlineAt = function (keys, a) { for (var i = 0; i < keys.length - 1; i++) if (a <= keys[i + 1][0]) { var k = (a - keys[i][0]) / (keys[i + 1][0] - keys[i][0]); k = k * k * (3 - 2 * k); return lerp(keys[i][1], keys[i + 1][1], k); } return keys[keys.length - 1][1]; };
+  var hairCap = function (style, thick) {
+    return G('haircap' + style + thick, function () {
+      var NY = 64, NP = 16, pos = [], idx = [], i, j, keys = HL[style] || HL.short;
+      for (j = 0; j < NP; j++) for (i = 0; i < NY; i++) {
+        var yaw = i / NY * PI * 2 - PI, hl = hairlineAt(keys, Math.abs(yaw)), t = j / NP, p = hl + (PI / 2 - hl) * t, e = Math.min(1, t * 5); e = e * e * (3 - 2 * e);
+        var rr = R * (1.012 + (thick - 1.012) * e), cp = Math.cos(p);
+        pos.push(Math.sin(yaw) * cp * rr, Math.sin(p) * rr, Math.cos(yaw) * cp * rr);
+      }
+      pos.push(0, R * thick, 0); var pole = NY * NP;
+      for (j = 0; j < NP - 1; j++) for (i = 0; i < NY; i++) { var a = j * NY + i, b = j * NY + (i + 1) % NY, c = (j + 1) * NY + i, d = (j + 1) * NY + (i + 1) % NY; idx.push(a, b, c, b, d, c); }
+      for (i = 0; i < NY; i++) idx.push((NP - 1) * NY + i, (NP - 1) * NY + (i + 1) % NY, pole);
+      var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+    });
+  };
   var hair = function (F, head, style, hm, o) {
-    var cl = style === 'long' ? 0.22 : style === 'grey' ? -0.5 : 0.02, tilt = style === 'long' ? 1.05 : style === 'ponytail' ? 1.05 : style === 'grey' ? 0.4 : 1.0, th = PI / 2 + cl;
-    var cm = mesh(G('hc' + th + style, function () { return new T.SphereGeometry(R * 1.05, 40, 24, 0, PI * 2, 0, th); }), hm, head, 0, HC + 0.003, -0.006, 1); cm.rotation.x = -tilt;
+    mesh(hairCap(style, style === 'long' ? 1.07 : 1.055), hm, head, 0, HC, 0, 1);
     if (style === 'grey') { [1, -1].forEach(function (s) { mesh(G('gside', function () { return new T.SphereGeometry(0.036, 12, 10); }), hm, head, s * 0.128, HC - 0.012, -0.045, 0.7, 1.3, 1.5); }); return; }
-    /* fringe tufts along the front hairline */
-    var n = style === 'long' ? 9 : 8;
+    var n = style === 'long' ? 6 : 5;
     for (var i = 0; i < n; i++) {
-      var k = i / (n - 1) * 2 - 1, yaw = k * 0.62, pit = 1.0 - Math.abs(k) * 0.22 - (i % 2) * 0.05;
-      var mt = mount(head, yaw, pit, R * 1.03); var tf = mesh(G('tuft', function () { return new T.SphereGeometry(0.022, 12, 10); }), hm, mt.at, 0, -0.004, 0, 1.0, 1.6, 0.6); tf.rotation.z = -k * 0.4 + 0.12 * (i % 2 ? 1 : -1);
+      var k = i / (n - 1) * 2 - 1, mt = mount(head, k * 0.5, 0.86 - Math.abs(k) * 0.16, R * 1.03);
+      var tf = mesh(G('tuft', function () { return new T.SphereGeometry(0.034, 14, 10); }), hm, mt.at, 0, -0.006, 0, 1.0, 1.15, 0.7); tf.rotation.z = -k * 0.3;
     }
     if (style === 'long') {
       mesh(G('hback', function () { return new T.CapsuleGeometry(0.095, 0.34, 6, 14); }), hm, head, 0, HC - 0.17, -0.07, 1, 1, 0.62);
@@ -222,8 +242,6 @@ var FACE = (function () {
     } else if (style === 'ponytail') {
       var pt = mesh(G('pony', function () { return new T.CapsuleGeometry(0.03, 0.17, 4, 10); }), hm, head, 0, HC - 0.05, -0.18, 1, 1, 1); pt.rotation.x = -0.4;
       mesh(G('bun', function () { return new T.SphereGeometry(0.045, 14, 10); }), hm, head, 0, HC + 0.03, -0.158, 1, 1, 1);
-    } else {
-      mesh(G('hnape', function () { return new T.SphereGeometry(0.1, 16, 10); }), hm, head, 0, HC - 0.035, -0.07, 1.1, 0.8, 0.9);
     }
   };
   var policeCap = function (f, head, mk, bas, o) {
@@ -255,7 +273,7 @@ var FACE = (function () {
     var sx = U.wob(t, f.seed * 1.7, 0.45) * 0.02, sy = U.wob(t, f.seed * 2.9, 0.4) * 0.012;
     var lx = clamp(st.lookX, -0.5, 0.5) + sx, ly = clamp(st.lookY, -0.4, 0.4) + sy, pu = clamp(st.pupil, 0.2, 1.1);
     for (i = 0; i < F.eyes.length; i++) {
-      var e = F.eyes[i]; e.lidU.rotation.x = -eU; e.lidL.rotation.x = -eL; e.eye.rotation.set(-ly, lx, 0); e.pup.scale.set(ER * 1.019 * pu, ER * 1.019 * pu, ER * 1.019);
+      var e = F.eyes[i]; e.lidU.rotation.x = -eU; e.lidL.rotation.x = -eL; e.lidL.visible = eL > -0.5; e.eye.rotation.set(-ly, lx, 0); e.pup.scale.set(ER * 1.019 * pu, ER * 1.019 * pu, ER * 1.019);
     }
     var bu = st.browUp, bi = st.browIn;
     for (i = 0; i < F.brows.length; i++) {

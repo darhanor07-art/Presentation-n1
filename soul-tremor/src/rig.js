@@ -52,9 +52,9 @@ var RIG = (function () {
   var G = FACE.G, mesh = FACE.mesh, shade = FACE.shade;
   var lerp = U.lerp;
   var PROF = {
-    base: [[-0.09, 0.112], [0.0, 0.114], [0.12, 0.094], [0.26, 0.1], [0.4, 0.108], [0.47, 0.094], [0.52, 0.05]],
-    coat: [[-0.56, 0.15], [-0.3, 0.132], [-0.1, 0.112], [0.12, 0.094], [0.26, 0.1], [0.4, 0.108], [0.47, 0.094], [0.52, 0.05]],
-    oldcoat: [[-0.32, 0.138], [-0.1, 0.118], [0.12, 0.096], [0.26, 0.103], [0.4, 0.11], [0.47, 0.095], [0.52, 0.05]]
+    base: [[-0.09, 0.112], [0.0, 0.114], [0.12, 0.094], [0.26, 0.1], [0.4, 0.108], [0.46, 0.102], [0.5, 0.078], [0.535, 0.045]],
+    coat: [[-0.56, 0.15], [-0.3, 0.132], [-0.1, 0.112], [0.12, 0.094], [0.26, 0.1], [0.4, 0.108], [0.46, 0.102], [0.5, 0.078], [0.535, 0.045]],
+    oldcoat: [[-0.32, 0.138], [-0.1, 0.118], [0.12, 0.096], [0.26, 0.103], [0.4, 0.11], [0.46, 0.103], [0.5, 0.078], [0.535, 0.045]]
   };
   var profFn = function (kind) {
     var pts = PROF[kind === 'coat' || kind === 'oldcoat' ? kind : 'base'], puff = kind === 'puffer';
@@ -109,27 +109,27 @@ var RIG = (function () {
     var body = new T.Group(); body.scale.setScalar(S); f.root.add(body); f.body = body;
     f.hips = new T.Group(); f.hips.position.y = 0.95; body.add(f.hips);
     f.pelvis = new T.Group(); f.hips.add(f.pelvis);                       /* hips (kept as pelvis so scene code can hide it) */
-    mesh(sphG(0.1, 16, 10), mLegs, f.pelvis, 0, -0.045, 0, 1.28, 0.78, 0.9);
+    if (kind !== 'coat' && kind !== 'oldcoat') mesh(sphG(0.1, 16, 10), mLegs, f.pelvis, 0, -0.045, 0, 1.25, 0.78, 0.9);
     f.spine = new T.Group(); f.hips.add(f.spine);
     var kind = R.kind || 'jacket', pr = profFn(kind), y0 = pr.y0;
     /* torso shell */
-    var sh = mesh(latheGeo(kind, 0, y0, 0.52), mTorso, f.spine, 0, 0, 0, ELL[0], ELL[1], ELL[2]);
+    var sh = mesh(latheGeo(kind, 0, y0, 0.535), mTorso, f.spine, 0, 0, 0, ELL[0], ELL[1], ELL[2]);
     var surf = function (y, x, extra) { var r = pr(y) + (extra || 0), xr = r * ELL[0], zr = r * ELL[2], q = Math.min(0.97, Math.abs(x) / xr); return { z: zr * Math.sqrt(1 - q * q), ry: Math.asin(q) * Math.sign(x || 1) * 0.9 }; };
     var band = function (y, h, extra, mat, a, b) { var m = mesh(cyl(1, 1, h, 28), mat, f.spine, 0, y, 0, (pr(y) + extra) * ELL[0], 1, (pr(y) + extra) * ELL[2]); return m; };
     var strip = function (x, ya, yb, w, extra, mat) {                                  /* vertical strip following the torso front */
       var n = 6; for (var i = 0; i < n; i++) { var y = ya + (yb - ya) * (i + 0.5) / n, sf = surf(y, x, extra); var m = mesh(box(w, (yb - ya) / n * 1.15, 0.006), mat, f.spine, x, y, sf.z, 1); m.rotation.y = sf.ry; }
     };
     f.chest = new T.Group(); f.chest.position.y = 0.34; f.spine.add(f.chest);
-    var neck = mesh(cyl(0.03, 0.034, 0.11, 12), mSkin, f.chest, 0, 0.205, 0, 1);
-    f.head = new T.Group(); f.head.position.y = 0.235; f.chest.add(f.head);
-    mesh(new T.TorusGeometry(0.052, 0.017, 8, 20), R.collar ? mk(R.collar, 0.8) : mTorso, f.spine, 0, 0.515, 0, 1).rotation.x = PI2;
+    var neck = mesh(cyl(0.043, 0.048, 0.1, 14), mSkin, f.chest, 0, 0.17, 0, 1);
+    f.head = new T.Group(); f.head.position.y = 0.215; f.chest.add(f.head);
+    mesh(new T.TorusGeometry(0.058, kind === 'hoodie' ? 0.026 : 0.02, 10, 24), R.collar ? mk(R.collar, 0.8) : mTorso, f.spine, 0, 0.525, 0, 1).rotation.x = PI2;
     /* belt / zipper / role details */
-    if (R.belt) band(0.01, 0.026, 0.004, mk(R.belt, 0.5, 0.15));
-    if (kind === 'jacket' || kind === 'puffer' || kind === 'coat' || kind === 'oldcoat') strip(0, y0 + 0.02, 0.5, 0.007, 0.002, mk(shade(R.torso, -0.45), 0.6, 0.1));
+    if (R.belt) band(0.01, 0.026, 0.008, mk(R.belt, 0.5, 0.15));
+    if (kind === 'jacket' || kind === 'puffer' || kind === 'coat' || kind === 'oldcoat') strip(0, y0 + 0.02, 0.5, 0.007, 0.006, mk(shade(R.torso, -0.45), 0.6, 0.1));
     if (kind === 'hoodie') {
       var mH = mk(shade(R.torso, -0.1), 0.85);
       mesh(sphG(0.075, 16, 12), mH, f.spine, 0, 0.5, -0.085, 1.45, 0.8, 0.85);
-      band(-0.075, 0.03, 0.002, mk(shade(R.torso, -0.2), 0.85)); [-1, 1].forEach(function (s) { mesh(capG(0.0045, 0.08), mk('#f1e8d2', 0.6), f.spine, s * 0.028, 0.43, surf(0.43, s * 0.028, 0.002).z, 1); });
+      band(-0.075, 0.03, 0.007, mk(shade(R.torso, -0.2), 0.85)); [-1, 1].forEach(function (s) { mesh(capG(0.0045, 0.08), mk('#f1e8d2', 0.6), f.spine, s * 0.028, 0.43, surf(0.43, s * 0.028, 0.002).z, 1); });
     }
     if (R.vest) {
       var mV = mk(R.vest, 0.6, 0.55), mSil = mk('#d9e0e8', 0.35, 0.8);
@@ -142,7 +142,7 @@ var RIG = (function () {
     }
     if (R.medic) {
       var mW = mk('#f3f5f2', 0.5, 0.6), mRd = mk('#d63a2f', 0.5, 0.4);
-      band(0.1, 0.035, 0.004, mW); band(0.1, 0.01, 0.007, mRd); band(-0.05, 0.02, 0.004, mW);
+      band(0.1, 0.035, 0.008, mW); band(0.1, 0.01, 0.011, mRd); band(-0.05, 0.02, 0.008, mW);
       var pz = surf(0.34, 0.075, 0.003); var pt = mesh(box(0.058, 0.058, 0.007), mW, f.spine, 0.075, 0.34, pz.z, 1); pt.rotation.y = pz.ry;
       mesh(box(0.042, 0.012, 0.004), mRd, pt, 0, 0, 0.005, 1); mesh(box(0.012, 0.042, 0.004), mRd, pt, 0, 0, 0.005, 1);
       var bz = mesh(box(0.14, 0.07, 0.007), mW, f.spine, 0, 0.32, -surf(0.32, 0, 0.003).z, 1); mesh(box(0.1, 0.014, 0.004), mRd, bz, 0, 0, -0.005, 1); mesh(box(0.014, 0.1, 0.004), mRd, bz, 0, 0, -0.005, 1);
@@ -164,9 +164,9 @@ var RIG = (function () {
     var mSleeve = mTorso, mCuff = mk(R.cuff || shade(R.torso, -0.25), 0.85), mBoot = mk(R.shoe, 0.4, 0.2), mSole = mk(R.sole || '#2a2a2c', 0.6, 0.2);
     [-1, 1].forEach(function (s) {
       var key = s < 0 ? 'r' : 'l';
-      var sg = new T.Group(); sg.position.set(s * 0.2, 0.14, 0); f.chest.add(sg);
+      var sg = new T.Group(); sg.position.set(s * 0.19, 0.12, 0); f.chest.add(sg);
       var puff = kind === 'puffer' ? 1.12 : 1, sr = 0.05 * puff;
-      mesh(sphG(sr * 1.05, 14, 10), mSleeve, sg, 0, 0, 0, 1);
+      mesh(sphG(sr, 14, 10), mSleeve, sg, 0, 0, 0, 1);
       mesh(cyl(sr, sr * 0.84, 0.3, 14), mSleeve, sg, 0, -0.14, 0, 1);
       var eg = new T.Group(); eg.position.y = -0.28; sg.add(eg); mesh(sphG(sr * 0.86, 12, 8), mSleeve, eg, 0, 0, 0, 1);
       mesh(cyl(sr * 0.84, sr * 0.7, 0.27, 14), mSleeve, eg, 0, -0.13, 0, 1);
@@ -177,13 +177,13 @@ var RIG = (function () {
       f.arm[key] = { sh: sg, el: eg, wr: wr, s: s };
       f.hand[key] = makeHand(wr, s, mSkin); setGrip(f, key, 0.18);
       /* legs */
-      var hp = new T.Group(); hp.position.set(s * 0.1, -0.02, 0); f.hips.add(hp);
-      var lr = 0.066; mesh(sphG(lr, 14, 10), mLegs, hp, 0, 0, 0, 1); mesh(cyl(lr, lr * 0.78, 0.41, 14), mLegs, hp, 0, -0.205, 0, 1);
+      var hp = new T.Group(); hp.position.set(s * 0.075, -0.02, 0); f.hips.add(hp);
+      var lr = 0.08; mesh(sphG(lr * 0.8, 14, 10), mLegs, hp, 0, 0, 0, 1); mesh(cyl(lr * 0.85, lr * 0.76, 0.41, 14), mLegs, hp, 0, -0.205, 0, 1);
       var kn = new T.Group(); kn.position.y = -0.411; hp.add(kn); mesh(sphG(lr * 0.78, 12, 8), mLegs, kn, 0, 0, 0, 1);
       mesh(cyl(lr * 0.78, lr * 0.62, 0.45, 14), mLegs, kn, 0, -0.225, 0, 1);
       var an = new T.Group(); an.position.y = -0.411; kn.add(an);
-      if (R.boots) mesh(cyl(0.05, 0.056, 0.16, 14), mBoot, an, 0, -0.03, 0, 1);
-      var shoe = mesh(sphG(1, 16, 12), mBoot, an, 0, -0.072, 0.036, 0.052, 0.043, 0.108); mesh(sphG(1, 16, 8), mSole, an, 0, -0.108, 0.036, 0.055, 0.012, 0.112);
+      if (R.boots) mesh(cyl(0.058, 0.064, 0.16, 14), mBoot, an, 0, -0.03, 0, 1);
+      var shoe = mesh(sphG(1, 16, 12), mBoot, an, 0, -0.072, 0.036, 0.06, 0.045, 0.112); mesh(sphG(1, 16, 8), mSole, an, 0, -0.108, 0.036, 0.063, 0.012, 0.116);
       f.leg[key] = { hp: hp, kn: kn, s: s };
     });
     if (R.notepad) {
