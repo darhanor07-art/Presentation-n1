@@ -1325,7 +1325,7 @@
       else if (K === 'Home') go(1, false, null, 'jump');
       else if (K === 'End') go(slides[slides.length - 1].n, true, null, 'jump');
       else if ((K === 'b' || K === 'B') && deck.byN[36]) go(36, false, null, 'jump');   // task bank
-      else if (K === 'f' || K === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+      else if (K === 'f' || K === 'F') { try { var fsP = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (fsP && fsP.catch) fsP.catch(function () {}); } catch (er) {} }
       else if (K === 'n' || K === 'N') notes.classList.toggle('on');
       else if (K === 'r' || K === 'R') go(sp.n, false, null, null);
       else if ((K === 'k' || K === 'K') && on31) { askText('Ссылка на игру Kahoot', KAH.url, function (u) { if (u && u.trim()) setKahootUrl(u.trim()); }); }

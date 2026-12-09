@@ -199,7 +199,7 @@
       if (K === 'ArrowRight' || K === ' ' || K === 'PageDown' || K === 'Enter' || K === 'ArrowDown') next();
       else if (K === 'ArrowLeft' || K === 'PageUp' || K === 'Backspace' || K === 'ArrowUp') prev();
       else if (K === 'Home') { S.auto = false; go(0); } else if (K === 'End') { S.auto = false; go(n - 1, true); }
-      else if (K === 'f' || K === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+      else if (K === 'f' || K === 'F') { try { var fsP = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (fsP && fsP.catch) fsP.catch(function () {}); } catch (er) {} }
       else if (K === 'n' || K === 'N') notes.classList.toggle('on');
       else if (K === 'r' || K === 'R') { S.auto = false; go(S.i); }
       else if (K === 'a' || K === 'A') { S.auto = !S.auto; S.cyc = 0; label(); }
