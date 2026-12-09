@@ -23,7 +23,7 @@ On screen:
 - auto: Khalel Dosmukhamedov Atyrau University
 - auto: Integrating Soft CLIL in High School
 - auto: From Cultural Facts to Intercultural Dialogue
-- auto: Sholpan Nurzhanova · 401/4
+- auto: Abdumutalip Auyeskhan
 Visual: the globe stands on a torn world-map print; the title is a big newsprint plate, the subtitle is typed under it, the name is stamped.
 Speech: Good afternoon, everyone. My name is Sholpan Nurzhanova, group 401/4. Today I would like to talk about integrating Soft CLIL in high school, and about how it can take our students from cultural facts to real intercultural dialogue.
 

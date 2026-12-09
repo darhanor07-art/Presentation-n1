@@ -14,7 +14,7 @@ window.CLIL_SC = {
    "Khalel Dosmukhamedov Atyrau University",
    "Integrating Soft CLIL in High School",
    "From Cultural Facts to Intercultural Dialogue",
-   "Sholpan Nurzhanova · 401/4"
+   "Abdumutalip Auyeskhan"
   ],
   "lines": [],
   "visual": "the globe stands on a torn world-map print; the title is a big newsprint plate, the subtitle is typed under it, the name is stamped.",
