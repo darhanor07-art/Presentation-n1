@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Integrating Soft CLIL in High School: From Cultural Facts to Intercultural Dialogue — Vox</title>
+<!-- 28 slides on one paper desk (Vox style), seamless camera. Slides = DATA below; every text line comes from scenario.js (generated from SCENARIO.md);
+     builders: ../sequences/lib/vox-deck.js + clil-types.js, materials: ../sequences/lib/vox.css + clil.css. Pictures: only assets/img (generated pieces).
+     Keys: Right/Space/Enter = next click, Left = back, Home/End, F = fullscreen, N = notes (speech, clicks, visual), R = replay slide.
+     Every numbered "On screen" line of SCENARIO.md is one click; "auto" lines appear by themselves. ?capture=1 = deterministic timeline for frame capture. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../marvix/lib/mx.css">
+<link rel="stylesheet" href="../sequences/lib/vox.css">
+<link rel="stylesheet" href="clil.css">
+</head>
+<body>
+<div id="stage"></div>
+<script src="../marvix/lib/mx.js"></script>
+<script src="../sequences/lib/vox-deck.js"></script>
+<script src="assets/img/sizes.js"></script>
+<script src="scenario.js"></script>
+<script src="clil-types.js"></script>
+<script>
+(function () {
+  var SC = window.CLIL_SC, S = [];
+  var AN = { words: 'words appear one by one', type: 'typed letter by letter', write: 'written by hand', slam: 'slams down as a plate', slide: 'slides in', drop: 'drops from above', pop: 'pops up', rise: 'rises up' };
+  var CODE = { w: 'words', t: 'type', r: 'write', s: 'slam', d: 'drop', l: 'slide', p: 'pop', u: 'rise' };
+  function A(s) { return s.split('').map(function (c) { return CODE[c]; }); }
+  function P(src, sx, sy, w, rot) { return [{ layer: 'under', src: src, sx: sx, sy: sy, w: w, rot: rot, op: 1 }]; }   // the scene: one big torn print on the desk
+  function pr(src, x, y, w, beat, an, rot, more) { return Object.assign({ src: src, x: x, y: y, w: w, h: w, beat: beat, an: an, rot: rot || 0 }, more || {}); }
+  function add(sp) {
+    var d = SC[sp.n]; sp.title = d.title; sp.lines = d.lines; sp.auto = d.auto;
+    var an = sp.an || [], clicks = d.lines.map(function (t, i) { return (i + 1) + ' — ' + (AN[an[i] || (sp.type === 'clList' ? ['slide', 'words', 'drop', 'rise', 'pop'][i % 5] : 'words')] || 'appears') + ': «' + t.replace(/\*\*/g, '') + '»'; });
+    var autos = d.auto.length ? 'on entry (auto): ' + d.auto.map(function (t) { return '«' + t + '»'; }).join(' · ') + '\n' : '';
+    sp.notes = d.title + '\nSpeech: ' + d.say + '\nClicks: ' + (d.lines.length ? '\n' + autos + clicks.join('\n') : (autos || 'none') ) + '\nTime: ' + d.clock + '\nVisual: ' + d.visual;
+    sp.maxlay = 3; S.push(sp);
+  }
+
+  /* 1 */ add({ n: 1, type: 'clCover', enter: 'drop', hold: 6800, layers: P('sc-map', 960, 560, 1800, -2),
+    globe: { src: 'globe', x: 1640, y: 400, w: 480, h: 480, rot: 6 }, stripW: 1500, titleAt: [90, 270], titleW: 1300, subAt: [90, 690], nameAt: [200, 860] });
+  /* 2 */ add({ n: 2, type: 'clIdeas', enter: 'glide', an: A('wlw'), layers: P('sc-festival', 1250, 560, 1500, 3),
+    card: { x: 70, y: 120, w: 1060, fs: 56, rot: -.6 }, L: [{}, {}, { fs: 76, cls: 'big', mk: ['o'], css: 'line-height:1.5' }],
+    props: [pr('pie', 1420, 330, 340, 1, 'slide', 6, { from: 'r' }), pr('lantern', 1520, 700, 340, 2, 'drop', -5)] });
+  /* 3 */ add({ n: 3, type: 'clIdeas', enter: 'pullout', an: A('wlwu'), layers: P('sc-class', 1300, 540, 1500, -3),
+    card: { x: 70, y: 100, w: 1200, fs: 56, rot: -.5 }, L: [{ fs: 60 }, {}, { chips: true }, { mk: ['u'] }],
+    props: [pr('books', 1600, 640, 520, 0, 'drop', 4, { d: 900 })] });
+  /* 4 */ add({ n: 4, type: 'clList', enter: 'arc', layers: P('sc-class', 1350, 520, 1500, 4), head: { fs: 80 },
+    rows: { x: 60, y: 190, w: 1350, fs: 52, mark: 'n' }, props: [pr('compass', 1690, 800, 380, 0, 'drop', -8, { d: 900 })] });
+  /* 5 */ add({ n: 5, type: 'clQuote', enter: 'push', an: A('tw'), layers: P('sc-library', 960, 560, 1700, -2),
+    card: { x: 90, y: 180, w: 1300, fs: 72, rot: -.5, vc: true }, props: [pr('dictionary', 1690, 640, 460, 0, 'drop', 5, { d: 700 })] });
+  /* 6 */ add({ n: 6, type: 'clList', enter: 'roll', an: A('wludl'), layers: P('sc-felt', 1100, 560, 1700, -2), head: { fs: 70 },
+    fit: true, sheet: { x: 80, y: 170, w: 1260, h: 780, rot: -.5 }, rows: { x: 130, y: 250, w: 1160, fs: 54, mark: 'dot', flat: true, gap: 22 },
+    props: [pr('dombyra', 1610, 330, 500, 0, 'drop', 5, { d: 500 }), pr('yurt', 1610, 790, 440, 0, 'pop', -3, { d: 900 })] });
+  /* 7 */ add({ n: 7, type: 'clSteps', enter: 'whip', an: A('dlp'), layers: P('sc-notebook', 960, 560, 1600, 3), head: { fs: 76 },
+    steps: [{ x: 40, y: 470, w: 530, rot: -.8 }, { x: 600, y: 330, w: 530, rot: .6 }, { x: 1160, y: 190, w: 530, rot: -.5 }],
+    props: [pr('magnifier', 1785, 330, 260, 3, 'drop', 12)] });
+  /* 8 */ add({ n: 8, type: 'clIdeas', enter: 'along', an: A('wlw'), layers: P('sc-festival', 1200, 540, 1500, -3),
+    card: { x: 70, y: 150, w: 1100, fs: 56, rot: -.5 }, L: [{}, {}, { mk: ['y'] }],
+    props: [pr('pie', 1430, 320, 340, 0, 'pop', -6, { d: 500 }), pr('lantern', 1520, 700, 340, 0, 'pop', 5, { d: 850 })] });
+  /* 9 */ add({ n: 9, type: 'clIdeas', enter: 'turn', an: A('wlw'), layers: P('sc-chalk', 960, 620, 1700, -2),
+    card: { x: 60, y: 50, w: 1700, fs: 60, rot: -.4 }, L: [{ fs: 76, cls: 'big' }, {}, { chips: true, kind: 'badge' }],
+    props: [pr('puzzle', 1815, 700, 190, 3, 'pop', 8)] });
+  /* 10 */ add({ n: 10, type: 'clCards', enter: 'glide', an: A('dl'), layers: P('sc-chalk', 960, 560, 1700, 2),
+    cards: [{ x: 70, y: 130, w: 860, h: 760 }, { x: 990, y: 160, w: 860, h: 760 }],
+    props: [pr('saukele', 500, 700, 300, 1, 'drop', -4), pr('bubbles', 1420, 730, 300, 2, 'drop', 4)] });
+  /* 11 */ add({ n: 11, type: 'clCards', enter: 'push', an: A('lds'), layers: P('sc-chalk', 960, 560, 1700, -2),
+    cards: [{ x: 70, y: 90, w: 860, h: 440 }, { x: 990, y: 110, w: 860, h: 440 }, { banner: true, x: 70, y: 800, w: 1780 }], L: [{}, {}, { mk: ['y'] }],
+    props: [pr('puzzle', 960, 670, 250, 0, 'pop', 6, { d: 700 })] });
+  /* 12 */ add({ n: 12, type: 'clQuote', enter: 'pullout', an: A('sw'), layers: P('sc-map', 960, 560, 1750, 2),
+    card: { x: 130, y: 400, w: 1300, fs: 60, rot: -.5 }, L: [{ at: [90, 120], fs: 110, base: 'cl-hd', free: true, rot: -1.5 }, {}],
+    props: [pr('handshake', 1680, 720, 460, 0, 'drop', -4, { d: 900 })] });
+  /* 13 */ add({ n: 13, type: 'clIdeas', enter: 'arc', an: A('wsss'), layers: P('sc-airport', 1100, 560, 1600, 2),
+    card: { x: 60, y: 70, w: 1150, fs: 60, rot: -.5 },
+    L: [{}, { at: [60, 520], fs: 100, base: 'cl-stamp', rot: -3 }, { at: [800, 545], fs: 100, base: 'cl-stamp', rot: 2 }, { at: [1400, 520], fs: 100, base: 'cl-stamp', rot: -2 }],
+    props: [pr('phone', 420, 860, 300, 2, 'drop', -6), pr('passport', 1560, 860, 320, 4, 'drop', 7)] });
+  /* 14 */ add({ n: 14, type: 'clCards', enter: 'roll', an: A('dlup'), layers: P('sc-hall', 960, 560, 1700, -2),
+    cards: [{ x: 60, y: 110, w: 870, h: 400 }, { x: 990, y: 130, w: 870, h: 400 }, { x: 60, y: 560, w: 870, h: 400 }, { x: 990, y: 580, w: 870, h: 400 }],
+    props: [pr('magnifier', 1740, 960, 240, 4, 'drop', -10)] });
+  /* 15 */ add({ n: 15, type: 'clCompare', enter: 'whip', an: A('ww'), layers: P('sc-steppe', 960, 560, 1750, 2),
+    halves: [{ x: 70, y: 280, w: 880, h: 380, rot: -.5 }, { x: 970, y: 280, w: 880, h: 380, rot: .5 }],
+    lineAt: [[70, 50], [70, 700]], lineW: [1780, 1780], L: [{}, { chips: true }],
+    props: [pr('kese', 510, 470, 340, 0, 'drop', -4, { d: 600 }), pr('teacup', 1410, 470, 340, 0, 'drop', 4, { d: 850 })] });
+  /* 16 */ add({ n: 16, type: 'clList', enter: 'glide', an: A('lwdpu'), layers: P('sc-felt', 1250, 560, 1700, 3), head: { fs: 74 },
+    sheet: { x: 60, y: 170, w: 1300, h: 840, rot: .5 }, rows: { x: 110, y: 250, w: 1200, fs: 54, mark: 'n', flat: true, gap: 18 },
+    props: [pr('yurt', 1630, 340, 450, 0, 'pop', -3, { d: 600 }), pr('kese', 1630, 780, 400, 0, 'drop', 5, { d: 900 })] });
+  /* 17 */ add({ n: 17, type: 'clIdeas', enter: 'push', an: A('tw'), layers: P('sc-library', 1000, 560, 1700, 3),
+    card: { x: 120, y: 250, w: 1250, fs: 64, rot: -.5 }, L: [{ fs: 76, cls: 'fit', strike: true }, { fs: 84, cls: 'big' }],
+    props: [pr('books', 1640, 640, 520, 0, 'drop', -4, { d: 700 })] });
+  /* 18 */ add({ n: 18, type: 'clList', enter: 'along', layers: P('sc-market', 1100, 560, 1700, -2), head: { fs: 64 },
+    rows: { x: 60, y: 190, w: 1300, fs: 52, mark: 'n' },
+    props: [pr('baursak', 1600, 260, 300, 1, 'drop', -6), pr('dombyra', 1680, 540, 320, 2, 'drop', 6), pr('saukele', 1600, 820, 320, 3, 'drop', -4)] });
+  /* 19 */ add({ n: 19, type: 'clList', enter: 'arc', an: A('dlpus'), layers: P('sc-notebook', 1100, 560, 1700, 3), head: { fs: 76 },
+    rows: { x: 60, y: 170, w: 1500, fs: 48, mark: 'n', sticky: true, gap: 12 },
+    props: [pr('microphone', 1730, 400, 330, 2, 'drop', 8), pr('masks', 1730, 720, 340, 3, 'pop', -6)] });
+  /* 20 */ add({ n: 20, type: 'clList', enter: 'pullout', an: A('lduplw'), layers: P('sc-news', 1100, 560, 1700, -3), head: { fs: 76 },
+    rows: { x: 60, y: 200, w: 1250, fs: 58, mark: 'n', gap: 18 },
+    props: [pr('newspaper', 1570, 400, 520, 0, 'drop', 5, { d: 700 }), pr('headphones', 1600, 800, 380, 3, 'drop', -6)] });
+  /* 21 */ add({ n: 21, type: 'clIdeas', enter: 'whip', an: A('ww'), layers: P('sc-airport', 1150, 560, 1600, -2),
+    card: { x: 70, y: 130, w: 1150, fs: 56, rot: -.5 }, L: [{}, { mk: ['y', 'u', 'y'] }],
+    props: [pr('laptop', 1570, 360, 560, 0, 'drop', 3, { d: 600 }), pr('headphones', 1600, 800, 380, 2, 'drop', -6)] });
+  /* 22 */ add({ n: 22, type: 'clList', enter: 'roll', an: A('wlwulw'), layers: P('sc-class', 1300, 560, 1700, 3), head: { fs: 70, y: 36 },
+    rows: { x: 60, y: 150, w: 1560, fs: 48, mark: 'tick', gap: 10 }, cross: { beat: 1, x: 1760, y: 250, w: 200 },
+    props: [pr('stamp', 1760, 250, 260, 1, 'drop', -5), pr('compass', 1760, 760, 300, 6, 'drop', 7)] });
+  /* 23 */ add({ n: 23, type: 'clList', enter: 'push', layers: P('sc-news', 1250, 560, 1700, 3), head: { fs: 76 },
+    rows: { x: 60, y: 170, w: 1500, fs: 48, mark: 'nr', gap: 12 },
+    props: [pr('stamp', 1740, 430, 280, 2, 'drop', 6), pr('hourglass', 1740, 800, 300, 4, 'drop', -4)] });
+  /* 24 */ add({ n: 24, type: 'clCards', enter: 'glide', an: A('lupd'), green: true, layers: P('sc-notebook', 1300, 560, 1500, -3),
+    cards: [0, 1, 2, 3].map(function (i) { return { x: 80 + (i % 2) * 18, y: 100 + i * 235, w: 1150, h: 205 }; }),
+    props: [pr('dictionary', 1590, 470, 420, 2, 'drop', 5)] });
+  /* 25 */ add({ n: 25, type: 'clList', enter: 'arc', an: A('lwdupwl'), layers: P('sc-hall', 1200, 560, 1700, -3), head: { fs: 84 },
+    rows: { x: 60, y: 165, w: 1500, fs: 48, mark: 'plus', gap: 24 }, props: [pr('students', 1730, 780, 360, 0, 'drop', 3, { d: 700 })] });
+  /* 26 */ add({ n: 26, type: 'clQuote', enter: 'pullout', an: A('tw'), layers: P('sc-hall', 960, 540, 1750, -2),
+    card: { x: 300, y: 170, w: 1320, fs: 60, rot: -.5 }, L: [{}, { mk: ['y', 'y'] }],
+    props: [pr('students', 1650, 850, 460, 0, 'drop', 3, { d: 700 }), pr('bubbles', 330, 880, 380, 0, 'pop', -6, { d: 1000 })] });
+  /* 27 */ add({ n: 27, type: 'clRefs', enter: 'whip', hold: 10000, layers: P('sc-library', 960, 540, 1750, 2), head: { fs: 90 },
+    sheet: { x: 80, y: 170, w: 1760, h: 850, rot: -.4 }, col: { x: 140, y: 215, w: 1650 }, gapMs: 1000, fs: 36,
+    props: [pr('newspaper', 1720, 105, 200, 0, 'pop', 5, { d: 300 })] });
+  /* 28 */ add({ n: 28, type: 'clCover', close: true, enter: 'glide', an: A('ss'), layers: P('sc-map', 960, 560, 1800, 2), at1: [90, 200], fs1: 110, at2: [260, 560], fs2: 130,
+    globe: { src: 'globe', x: 1560, y: 790, w: 520, h: 520, rot: -5, beat: 0, d: 400, an: 'drop' } });
+
+  window.CLIL_DECK = { slides: S, specs: JSON.parse(JSON.stringify(S)) };   // plain copy of the slide data (check_images.mjs walks it)
+  var IMGSZ = window.CLIL_IMG, asp = {}; for (var k in IMGSZ) asp[k] = IMGSZ[k][0] / IMGSZ[k][1];
+  VoxDeck.create({ slides: S, seamless: true, img: 'assets/img/', noCollage: true, noFx: true, asp: asp, nov: ['desk'],
+    hint: '→ next · ← back · N notes · F fullscreen · R replay',
+    sections: [{ from: 1, to: 8, cols: 4 }, { from: 9, to: 14, cols: 3, wrot: -90 }, { from: 15, to: 21, cols: 4 }, { from: 22, to: 28, cols: 4 }] });
+})();
+</script>
+</body>
+</html>

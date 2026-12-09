@@ -1,0 +1,87 @@
+/* softclil — materials on top of ../sequences/lib/vox.css.
+   Fonts (marvix/fonts, loaded by vox.css): Inter, Oswald, Roboto Condensed, Caveat, Lora, Roboto Mono only. No CSS filters / backdrop-filter anywhere. */
+:root { --fs: 56px; --kraft: #D6C4A6; --sticky: #E6DEC4; --green: #2E7D32; --greenbg: #DCE9D3; --sans: 'Inter', sans-serif; --cond: 'Oswald', 'Roboto Condensed', sans-serif; --num: 'Roboto Condensed', 'Arial Narrow', sans-serif; }
+
+/* the continuous desk: one generated seamless kraft-paper tile under everything */
+.vx-under { background-color: var(--kraft); background-image: url(assets/img/desk.webp); background-size: 900px 900px; background-blend-mode: normal; }
+.vx-region { background-image: url(assets/img/desk.webp); background-size: 900px 900px; background-blend-mode: normal; }
+
+/* paper card / sheet (opaque, text always sits on it) */
+.cl-card { position: absolute; background: var(--paper); box-shadow: var(--shadow); border-radius: 4px; box-sizing: border-box; padding: 40px 54px 36px; font: 600 var(--fs, 56px)/1.22 var(--sans); color: #22211f; }
+.cl-card::before { content: ''; position: absolute; left: 50%; top: -20px; width: 150px; height: 42px; margin-left: -75px; background: rgba(224, 206, 150, .78); transform: rotate(-3deg); }
+.cl-card.cl-big::before, .cl-card.cl-step::before, .cl-card.cl-strip::before, .cl-card.cl-half::before { display: none; }
+.cl-sheet { background: #E6E0D2; }
+.cl-ln { position: relative; margin: 0 0 22px; isolation: isolate; font: 600 var(--fs, 56px)/1.22 var(--sans); color: #22211f; }
+.cl-card > .cl-ln:last-child { margin-bottom: 0; }
+.cl-abs { position: absolute; margin: 0; }
+.cl-ln .u { display: inline; }
+.kb { display: inline-block; white-space: nowrap; }
+.ky { background: linear-gradient(rgba(218, 207, 8, .88), rgba(218, 207, 8, .88)) no-repeat 0 84% / 0% 56%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .1em; margin: 0 -.1em; }
+.cl-ln svg.cl-ne, .cl-card svg.cl-ne { position: static; width: .78em; height: .78em; vertical-align: -.08em; overflow: visible; fill: none; stroke: var(--red); stroke-width: 6; stroke-linecap: round; display: inline-block; margin: 0 .1em; }
+.lb { font-family: var(--cond); font-weight: 700; letter-spacing: .01em; color: var(--redd); }
+.cl-ul { position: absolute; overflow: visible; pointer-events: none; }
+.cl-ul path { fill: none; stroke: var(--red); stroke-linecap: round; stroke-linejoin: round; }
+.cl-redm { position: absolute; background: rgba(182, 82, 85, .34); border-radius: 3px; z-index: -1; }
+.cl-tick, .cl-cross { position: absolute; overflow: visible; pointer-events: none; }
+.cl-tick { right: 30px; top: 50%; width: 70px; height: 70px; margin-top: -35px; }
+.cl-tick path { fill: none; stroke: var(--green); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.cl-tick.big { left: 44px; right: auto; width: 96px; height: 96px; margin-top: -48px; }
+.cl-cross path { fill: none; stroke: var(--red); stroke-width: 11; stroke-linecap: round; }
+
+/* cover */
+.cl-hd { background: var(--ink); color: var(--paper); font: 700 76px/1.1 var(--cond); padding: 12px 34px 18px; letter-spacing: .02em; box-shadow: 2px 4px 6px rgba(23, 23, 22, .3); z-index: 4; box-sizing: border-box; margin: 0; }
+.cl-hd .lb { color: inherit; }
+.cl-title { font-size: 112px; line-height: 1.06; padding: 16px 40px 24px; }
+.cl-stamp { border: 9px solid var(--red); color: var(--redd); background: var(--paper); font: 700 70px/1.05 var(--cond); padding: 8px 30px 14px; letter-spacing: .06em; border-radius: 10px; white-space: nowrap; z-index: 6; box-sizing: border-box; margin: 0; }
+.cl-inst { position: absolute; background: var(--paper); box-shadow: var(--shadow); padding: 16px 34px 20px; box-sizing: border-box; z-index: 3; }
+.cl-instln { font: 700 38px/1.32 var(--sans); color: #22211f; white-space: nowrap; }
+.cl-sub { background: var(--paper); box-shadow: var(--shadow); font: 700 60px/1.15 var(--sans); padding: 14px 36px 20px; color: #22211f; white-space: nowrap; z-index: 3; margin: 0; }
+
+/* list strips: numbered / red-numbered / ticked / plus / diamond bullets */
+.cl-col { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap, 14px); }
+.cl-row { position: relative; isolation: isolate; display: block; max-width: 100%; box-sizing: border-box; margin: 0; background: var(--paper); box-shadow: var(--shadow); border-radius: 3px; padding: 10px 40px 14px 104px; font: 600 var(--fs, 52px)/1.16 var(--sans); }
+.cl-row::before { content: ''; position: absolute; left: 28px; top: 50%; transform: translateY(-50%); font: 700 1.3em/1 var(--num); color: var(--ink); }
+.m-n::before, .m-nr::before { content: attr(data-n); }
+.m-nr::before { color: var(--red); }
+.m-plus::before { content: '+'; color: var(--green); font-size: 1.9em; left: 30px; }
+.m-dot::before { width: 18px; height: 18px; background: var(--red); transform: translateY(-50%) rotate(45deg); left: 32px; }
+.m-tick { padding-left: 40px; padding-right: 130px; }
+.m-tick::before { display: none; }
+.cl-row.flat { background: none; box-shadow: none; padding: 6px 20px 8px 84px; }
+.cl-row.sticky { background: var(--sticky); }
+.cl-row .lb { color: var(--redd); }
+
+/* steps / big cards / banner / check cards / compare */
+.cl-step { padding: 28px 34px 34px; font: 600 48px/1.2 var(--sans); box-sizing: border-box; }
+.cl-step .lb { display: block; font-size: 64px; line-height: 1.08; margin-bottom: 10px; color: var(--redd); }
+.cl-riser { position: absolute; background: #CDB892; box-shadow: var(--shadow); border-radius: 3px; }
+.cl-big { padding: 34px 44px 40px; font: 600 var(--fs, 52px)/1.2 var(--sans); box-sizing: border-box; }
+.cl-big .lb { display: block; font-size: 76px; line-height: 1.06; margin-bottom: 12px; color: var(--redd); }
+.cl-chk { background: var(--greenbg); padding: 24px 44px 28px 170px; font-size: 64px; line-height: 1.1; display: flex; align-items: center; }
+.cl-banner { position: absolute; background: var(--sticky); box-shadow: var(--shadow); font: 700 60px/1.18 var(--sans); padding: 20px 44px 26px; box-sizing: border-box; border-left: 18px solid var(--red); color: #22211f; z-index: 3; }
+.cl-half { background: #E9E4D6; }
+.cl-strip { padding: 24px 44px 28px; }
+
+/* chips / round badges (pop in one after another inside the same click) */
+.cl-chips { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; align-items: center; }
+.cl-chip { background: var(--sticky); box-shadow: var(--shadow); font: 700 56px/1.05 var(--cond); padding: 8px 30px 14px; color: var(--ink); white-space: nowrap; letter-spacing: .02em; }
+.cl-badge { position: relative; width: 380px; height: 380px; border-radius: 50%; background: var(--sticky); box-shadow: var(--shadow); box-sizing: border-box; padding-top: 190px; text-align: center; font: 700 48px/1.1 var(--cond); color: var(--ink); letter-spacing: .02em; }
+.cl-badge::before { content: attr(data-c); position: absolute; left: 0; right: 0; top: 50px; font: 700 104px/1 var(--num); color: var(--red); }
+.cl-chips.badge { flex-wrap: nowrap; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.chipln { margin-bottom: 22px; }
+.cl-pre { display: block; font: inherit; }
+
+/* quote */
+.cl-card.quote .cl-ln { font: italic 600 var(--fs, 64px)/1.26 'Lora', serif; }
+.cl-card.quote .cl-ln .kb, .cl-card.quote .cl-ln .ky { font-style: italic; }
+
+/* references */
+.cl-ref { margin: 0 0 30px; font: 500 36px/1.3 var(--sans); color: #22211f; }
+.cl-col.refs { display: block; }
+
+.cl-prop { z-index: 5; }
+.cl-prop img { background: none; }
+
+.cl-ln.big { font: 700 var(--fs, 76px)/1.1 var(--cond); letter-spacing: .01em; }
+.cl-ln.fit { display: block; width: fit-content; }
+.ko { margin: 0 .62em; }

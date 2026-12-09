@@ -1,0 +1,275 @@
+[
+ {
+  "id": "desk",
+  "w": 1024,
+  "h": 1024,
+  "p": "Top-down flat scan of plain warm beige kraft paper, soft natural paper fibres and a few tiny darker flecks, perfectly flat and evenly lit, uniform seamless texture filling the whole frame, no objects, no folds, no shadows, no text",
+  "seed": 1000
+ },
+ {
+  "id": "globe",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of an antique desk globe on a brass stand, aged cream and pastel coloured countries and blue oceans, isolated and centered, entire globe and stand visible with generous margin, plain seamless light grey background, soft diffused daylight, sharp focus, 85mm lens",
+  "seed": 1001
+ },
+ {
+  "id": "pie",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a whole American pumpkin pie with a crimped golden crust and a dollop of whipped cream, seen from a three-quarter angle, isolated and centered, entire pie visible with generous margin, plain seamless light grey background, soft diffused daylight, sharp focus, 85mm lens",
+  "seed": 1002
+ },
+ {
+  "id": "sc-map",
+  "w": 1344,
+  "h": 768,
+  "p": "Flat lay photograph of a large antique world map printed on aged cream paper with faded pastel countries, fold lines and slightly worn edges, filling the entire frame, soft even daylight, high detail, no other objects",
+  "seed": 1027
+ },
+ {
+  "id": "lantern",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a single red Japanese paper lantern (chochin) with black calligraphy brush strokes and black wooden top and bottom rims, hanging cord, isolated and centered, entire lantern visible with generous margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1003
+ },
+ {
+  "id": "books",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a neat stack of five old hardcover school textbooks in faded red, green, blue and ochre cloth covers, slightly worn edges, isolated and centered, entire stack visible with generous margin, plain seamless light grey background, soft diffused daylight, sharp focus, 85mm lens",
+  "seed": 1004
+ },
+ {
+  "id": "sc-class",
+  "w": 1344,
+  "h": 768,
+  "p": "Photograph of an empty sunlit high school classroom with rows of wooden desks and a green chalkboard, warm afternoon light through tall windows, soft depth of field, calm muted colours, wide angle, no people",
+  "seed": 1028
+ },
+ {
+  "id": "dombyra",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a traditional Kazakh dombra, a two-stringed long-necked lute with a pear-shaped polished walnut wooden body and frets on the long neck, lying diagonally, isolated, entire instrument visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1005
+ },
+ {
+  "id": "handshake",
+  "w": 768,
+  "h": 768,
+  "p": "Studio photograph of a firm handshake between two hands of people with different skin tones, shirt cuffs visible, side view, isolated and centered, plain seamless light grey background, soft diffused daylight, sharp focus, 85mm lens",
+  "seed": 1006
+ },
+ {
+  "id": "sc-festival",
+  "w": 1344,
+  "h": 768,
+  "p": "Night photograph of a street festival decorated with hundreds of glowing red and orange paper lanterns strung overhead, warm bokeh, festive atmosphere, soft focus, no readable text, wide angle",
+  "seed": 1029
+ },
+ {
+  "id": "kese",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a Kazakh kese, a wide white porcelain tea bowl decorated with blue and gold traditional ornament, filled with milky tea, on a small saucer, isolated and centered, entire bowl visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1007
+ },
+ {
+  "id": "teacup",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of an English bone china teacup with a delicate floral pattern and gold rim, on a matching saucer with a silver teaspoon, black tea inside, isolated and centered, entire cup visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1008
+ },
+ {
+  "id": "sc-steppe",
+  "w": 1344,
+  "h": 768,
+  "p": "Landscape photograph of the Kazakh steppe at golden hour with several white yurts, grazing horses in the distance, wide sky with soft clouds, warm natural colours, 35mm lens",
+  "seed": 1030
+ },
+ {
+  "id": "magnifier",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a vintage brass magnifying glass with a round glass lens and a dark polished wooden handle, lying diagonally, isolated and centered, entire object visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1009
+ },
+ {
+  "id": "dictionary",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of an old thick English dictionary lying open, slightly curved yellowed pages with dense printed columns, worn dark blue cloth cover, three-quarter view, isolated and centered, entire book visible with margin, plain seamless light grey background, soft diffused daylight",
+  "seed": 1010
+ },
+ {
+  "id": "sc-library",
+  "w": 1344,
+  "h": 768,
+  "p": "Photograph of tall wooden library bookshelves filled with old books, warm lamp light, soft depth of field, cosy academic atmosphere, muted brown and ochre tones, no people, no readable text",
+  "seed": 1031
+ },
+ {
+  "id": "compass",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of an antique brass pocket compass with the lid open, aged paper dial with a red needle, isolated and centered, entire compass visible with generous margin, plain seamless light grey background, soft diffused light, sharp focus, macro lens",
+  "seed": 1011
+ },
+ {
+  "id": "puzzle",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of four large wooden jigsaw puzzle pieces, one red, one blue, one yellow and one green, fitted together into a square, top-down view, isolated and centered, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1012
+ },
+ {
+  "id": "sc-chalk",
+  "w": 1344,
+  "h": 768,
+  "p": "Photograph of a clean dark green school chalkboard filling the entire frame, faint smudges of erased white chalk dust, a wooden ledge with a few chalk sticks at the bottom, soft even light, no writing",
+  "seed": 1032
+ },
+ {
+  "id": "phone",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a modern smartphone standing upright, its screen showing a colourful social media feed with photos from around the world, isolated and centered, whole phone visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1013
+ },
+ {
+  "id": "passport",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of an open travel passport with many colourful ink visa stamps from different countries on its pages, slightly fanned, three-quarter view, isolated and centered, entire passport visible with margin, plain seamless light grey background, soft diffused light",
+  "seed": 1014
+ },
+ {
+  "id": "sc-market",
+  "w": 1344,
+  "h": 768,
+  "p": "Photograph of a colourful Central Asian bazaar stall with piles of dried fruit, nuts, spices and bread, warm daylight, shallow depth of field, rich textures, no people, no readable text",
+  "seed": 1033
+ },
+ {
+  "id": "yurt",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a miniature model of a traditional Kazakh yurt, white felt dome walls wrapped with red and gold ornamental bands, small carved wooden door, isolated and centered, entire model visible with margin, plain seamless light grey background, soft diffused daylight, sharp focus",
+  "seed": 1015
+ },
+ {
+  "id": "baursak",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a wide ceramic bowl heaped with Kazakh baursak, golden puffy fried dough pieces, isolated and centered, entire bowl visible with margin, plain seamless light grey background, soft diffused daylight, sharp focus, 85mm lens",
+  "seed": 1016
+ },
+ {
+  "id": "sc-notebook",
+  "w": 1344,
+  "h": 768,
+  "p": "Top-down photograph of an open spiral school notebook with grid paper pages, a pencil and colourful sticky notes on a wooden desk, soft daylight, filling the frame, no readable text",
+  "seed": 1034
+ },
+ {
+  "id": "saukele",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a Kazakh saukele, a tall conical traditional bridal headdress in red velvet richly decorated with silver ornaments, coral beads and hanging silver pendants, white feathers on top, displayed on a stand, isolated and centered, plain seamless light grey background, soft light",
+  "seed": 1017
+ },
+ {
+  "id": "bubbles",
+  "w": 768,
+  "h": 768,
+  "p": "Studio photograph of two large speech bubbles cut out of thick paper, one coral red and one teal, slightly overlapping, clean cut edges, paper craft, isolated and centered, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1018
+ },
+ {
+  "id": "sc-news",
+  "w": 1344,
+  "h": 768,
+  "p": "Top-down photograph of overlapping old newspapers and magazine pages scattered on a table, columns of small grey print and black and white photos, slightly yellowed paper, filling the entire frame, soft even light",
+  "seed": 1035
+ },
+ {
+  "id": "masks",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a pair of classic theatre masks, comedy and tragedy, painted papier-mache in cream and gold, overlapping, isolated and centered, entire masks visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1019
+ },
+ {
+  "id": "microphone",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a vintage chrome broadcast microphone on a small desk stand, isolated and centered, entire microphone visible with generous margin, plain seamless light grey background, soft diffused light, sharp focus, 85mm lens",
+  "seed": 1020
+ },
+ {
+  "id": "sc-hall",
+  "w": 1344,
+  "h": 768,
+  "p": "Photograph of a bright modern school hallway with diverse teenage students talking in small groups, motion blur, soft depth of field, cheerful natural light, candid documentary style",
+  "seed": 1036
+ },
+ {
+  "id": "newspaper",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of a folded printed daily newspaper with columns of text and photos, slightly curled, three-quarter view, isolated and centered, entire newspaper visible with margin, plain seamless light grey background, soft diffused daylight, sharp focus",
+  "seed": 1021
+ },
+ {
+  "id": "headphones",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of retro over-ear headphones with tan leather ear cushions and a coiled cable, isolated and centered, entire headphones visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1022
+ },
+ {
+  "id": "sc-felt",
+  "w": 1344,
+  "h": 768,
+  "p": "Close-up photograph of a traditional Kazakh felt carpet (syrmak) with bold ram-horn ornament patterns in red, cream and dark brown, filling the entire frame, soft even light, rich wool texture",
+  "seed": 1037
+ },
+ {
+  "id": "laptop",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of an open laptop showing a video call grid with smiling teenage students from different countries, three-quarter view, isolated and centered, entire laptop visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1023
+ },
+ {
+  "id": "hourglass",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of an antique hourglass with a dark wooden frame and golden sand flowing, isolated and centered, entire hourglass visible with generous margin, plain seamless light grey background, soft diffused light, sharp focus, 85mm lens",
+  "seed": 1024
+ },
+ {
+  "id": "sc-airport",
+  "w": 1344,
+  "h": 768,
+  "p": "Photograph of a bright modern international airport departure hall with huge glass windows, an airplane visible outside on the runway, travellers with suitcases walking in soft motion blur, warm morning light, shallow depth of field, no readable text, wide angle",
+  "seed": 1038
+ },
+ {
+  "id": "stamp",
+  "w": 768,
+  "h": 768,
+  "p": "Studio product photograph of an old wooden rubber stamp with a round red ink pad beside it, isolated and centered, both objects fully visible with margin, plain seamless light grey background, soft diffused light, sharp focus",
+  "seed": 1025
+ },
+ {
+  "id": "students",
+  "w": 768,
+  "h": 768,
+  "p": "Full-length studio photograph of four cheerful high school students of different ethnicities standing together and talking, casual clothes, backpacks, one holding a notebook, isolated and centered, whole group visible with margin, plain seamless light grey background, soft even light, 50mm lens",
+  "seed": 1026
+ }
+]

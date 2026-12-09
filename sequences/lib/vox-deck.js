@@ -938,6 +938,8 @@
   function create(opts) {
     var stage = document.getElementById('stage'), slides = opts.slides, byN = {};
     IMG = opts.img || 'assets/img/';
+    if (opts.asp) for (var an0 in opts.asp) ASP[an0] = opts.asp[an0];   // opt-in: natural w/h of the deck's own pieces
+    if (opts.nov) opts.nov.forEach(function (nm) { NOV[nm] = 1; });
     var seamless = !!opts.seamless, sections = opts.sections || SECT;
     var KAH = { url: 'https://kahoot.it', pin: '' };
     var deck = { slides: slides, KAH: KAH, seamless: seamless, hint: opts.hint };
@@ -965,8 +967,10 @@
     var Lu = mk('vx-L', cam, ''), rig = mk('vx-rig', cam, ''), Lp = mk('vx-L', cam, ''), Lf = mk('vx-L', cam, '');
     mk('vx-under', Lu, 'width:' + Math.round(.6 * worldW + 12000) + 'px;height:' + Math.round(.6 * worldH + 12000) + 'px');
     var fxo = mk('vx-fxo', cam, ''), lensEl = mk('', fxo, 'display:none', null, 'img'), sheetEl = mk('', fxo, 'display:none', null, 'img');
-    lensEl.src = layImg('magnifier'); lensEl.decoding = 'async'; lensEl.style.webkitMaskImage = lensEl.style.maskImage = 'radial-gradient(ellipse 27% 27% at 34.5% 34.5%, transparent 98%, #000 100%)';
-    sheetEl.src = layImg('paper-sheet');
+    if (!opts.noFx) {   // opt-in noFx: the lens / sheet transition images are never created or loaded
+      lensEl.src = layImg('magnifier'); lensEl.decoding = 'async'; lensEl.style.webkitMaskImage = lensEl.style.maskImage = 'radial-gradient(ellipse 27% 27% at 34.5% 34.5%, transparent 98%, #000 100%)';
+      sheetEl.src = layImg('paper-sheet');
+    }
     var desk = mk('vx-desk', rig, 'width:' + worldW + 'px;height:' + worldH + 'px');
     var X = [];
     slides.forEach(function (sp, i) {
@@ -986,6 +990,7 @@
       sp.shots[0].beat = 0;
       sp.final = sp.shots[sp.shots.length - 1];
       var et = sp.enter || 'cut'; if (et === 'cut' && seamless) et = 'glide'; if (!(et in DUR)) et = 'glide';
+      if (opts.noFx && (et === 'lens' || et === 'sheet')) et = 'glide';
       if (i === 0 && et !== 'drop') et = 'cut';
       sp.et = et; sp.enterMs = DUR[et]; sp.D = sp.enterMs ? sp.enterMs + 100 : 0;
       var e0 = 0; sp.shots.forEach(function (s, j) { if (j && s.beat === 0) e0 = Math.max(e0, s.delay + s.dur); });
@@ -1059,7 +1064,7 @@
       (sp.layers || []).forEach(function (l) { x.lay(l.layer, l.src, l.sx, l.sy, l.w, l.rot, { anim: l.anim, beat: l.beat, blur: l.blur, op: l.op }); });
       // collage under the cards: <= MAXLAY under + front pieces in total (fewer, larger pieces), deterministic
       var budget = (sp.maxlay || MAXLAY) - 1 - (sp.bg || []).length - (sp.layers || []).filter(function (l) { return l.layer === 'under' || l.layer === 'front'; }).length;
-      var cells = [[300, 240], [1620, 240], [960, 540], [300, 840], [1620, 840], [960, 200], [960, 880]], nloc = Math.min(4 + Math.floor(r() * 2), Math.max(2, budget - 3));
+      var cells = [[300, 240], [1620, 240], [960, 540], [300, 840], [1620, 840], [960, 200], [960, 880]], nloc = opts.noCollage ? 0 : Math.min(4 + Math.floor(r() * 2), Math.max(2, budget - 3));
       for (k = 0; k < nloc; k++) {
         var cc = cells[k], L = { layer: 'under', src: POOL[Math.floor(r() * POOL.length)], sx: cc[0] + (r() - .5) * 360, sy: cc[1] + (r() - .5) * 260, w: 1150 + r() * 650, rot: (r() - .5) * 30, o: { op: f1(.6 + r() * .2) } };
         realize(x, L);
@@ -1067,7 +1072,7 @@
       (sp.bg || []).forEach(function (b) { realize(x, { layer: 'under', src: b.src, sx: b.sx, sy: b.sy, w: b.w, rot: b.rot || 0, o: { op: .85 } }); });
       // gap items along the path to the next slide
       var nx = slides[i + 1];
-      if (nx) {
+      if (nx && !opts.noCollage) {
         var A = sp.final, Bc = nx.shots[0], dist = Math.hypot(Bc.x - A.x, Bc.y - A.y), n = clamp(Math.round(dist * .6 / 330), 3, Math.max(3, budget - nloc));
         for (k = 0; k < n; k++) {
           var f = (k + .5) / n, cx = lerp(A.x, Bc.x, f), cy = lerp(A.y, Bc.y, f);
@@ -1078,7 +1083,7 @@
         for (k = 0; k < 2; k++) { var fp = .44 + r() * .12; mkLayEl(x.gp, 'props', PROPS[Math.floor(r() * 2)], 1.2 * lerp(A.x, Bc.x, fp) + (r() - .5) * 500, 1.2 * lerp(A.y, Bc.y, fp) + (r() - .5) * 400, 160 + r() * 120, (r() - .5) * 90, { auto: 1 }, true); }
       }
       // one prop at a frame corner of the rest frame
-      if (!sp.noProps) {
+      if (!sp.noProps && !opts.noCollage) {
         var e0 = Math.floor(r() * 4), eL = { layer: 'props', src: PROPS[Math.floor(r() * 2)], sx: 0, sy: 0, w: 120 + r() * 60, rot: (r() - .5) * 120, o: { eager: true } };
         eL.sx = edgeSpots[e0][0]; eL.sy = edgeSpots[e0][1];
         var eEl = realize(x, eL);
