@@ -26,18 +26,33 @@ BIG = {'wood_light', 'wood_dark', 'paper', 'dough', 'parquet', 'gymfloor'}   # s
 OBJECTS = {'cake_top', 'cookie_top', 'waffle_top', 'stump_rings'}
 
 
-def seamless(im, size):
-    """Flatten the lighting and blend the picture with its half-offset copies so it tiles without seams."""
+STRUCTURED = {'paving', 'deckstone', 'parquet', 'gymfloor', 'fence_wood', 'brick', 'roof', 'wallpaper', 'facade',
+              'giftwrap', 'fabric_dots', 'fabric_stripes', 'fabric_ornament', 'vegbeds', 'track', 'wood_light', 'wood_dark'}
+
+
+def band_weight(n, band):
+    """1 inside the picture, falling smoothly to 0 within `band` (fraction of the size) of both borders."""
+    t = (np.arange(n) + 0.5) / n
+    d = np.minimum(t, 1 - t) / band                 # 0 at the border, >= 1 inside
+    d = np.clip(d, 0, 1)
+    return d * d * (3 - 2 * d)                      # smoothstep
+
+
+def seamless(im, size, tid):
+    """Flatten the lighting, then make the picture tile without seams: the original stays untouched in the
+    middle and cross-fades, only near the borders, into its half-offset copy (which is continuous across the
+    wrap), so structure is kept and repeats do not show a blend pattern."""
     x = np.asarray(im.convert('RGB').resize((size, size), Image.LANCZOS), np.float32) / 255.0
-    low = ndimage.gaussian_filter(x, (size * 0.08, size * 0.08, 0), mode='wrap')
+    sigma = size * (0.12 if tid in STRUCTURED else 0.07)   # organic textures: flatten harder (no blotches)
+    low = ndimage.gaussian_filter(x, (sigma, sigma, 0), mode='reflect')
     x = x / np.maximum(low, 1e-3) * low.mean(axis=(0, 1))
     n = size
-    t = (np.arange(n) + 0.5) / n
-    w = np.sin(np.pi * t) ** 2                      # 1 in the middle, 0 at the borders
+    band = 0.12 if tid in STRUCTURED else 0.24
+    w = band_weight(n, band)
     wy, wx = w[:, None, None], w[None, :, None]
     h = n // 2
-    mix = (wy * wx * x + wy * (1 - wx) * np.roll(x, h, axis=1) + (1 - wy) * wx * np.roll(x, h, axis=0)
-           + (1 - wy) * (1 - wx) * np.roll(x, (h, h), axis=(0, 1)))
+    rx, ry, rxy = np.roll(x, h, axis=1), np.roll(x, h, axis=0), np.roll(x, (h, h), axis=(0, 1))
+    mix = wy * wx * x + wy * (1 - wx) * rx + (1 - wy) * wx * ry + (1 - wy) * (1 - wx) * rxy
     mean = x.mean(axis=(0, 1))
     norm = np.sqrt((wx ** 2 + (1 - wx) ** 2) * (wy ** 2 + (1 - wy) ** 2))
     mix = mean + (mix - mean) / norm               # keep the grain strength even across the blend
@@ -67,7 +82,7 @@ def process(raw_dir, out_dir, tid):
         return None
     im = Image.open(src)
     if it.get('tile'):
-        out = seamless(im, 768 if tid in BIG else 512)
+        out = seamless(im, 768 if tid in BIG else 512, tid)
     elif tid in OBJECTS:
         out = object_square(im, 768)
     else:
