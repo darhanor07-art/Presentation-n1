@@ -24,6 +24,9 @@ MANIFEST = {it['id']: it for it in json.load(open(os.path.join(HERE, 'texture_pr
 
 BIG = {'wood_light', 'wood_dark', 'paper', 'dough', 'parquet', 'gymfloor'}   # seen up close: keep 768 px
 OBJECTS = {'cake_top', 'cookie_top', 'waffle_top', 'stump_rings'}
+COVERS = {'book_cover'}                               # object on white: crop to it, keep its aspect
+AS_SINGLE = {'fabric_dots', 'fabric_ornament', 'fabric_stripes'}   # used once per flag: no seam blend needed
+INTERIOR = {'track': 0.2}                             # crop this fraction off every side first (lane lines)
 
 
 STRUCTURED = {'paving', 'deckstone', 'parquet', 'gymfloor', 'fence_wood', 'brick', 'roof', 'wallpaper', 'facade',
@@ -59,6 +62,14 @@ def seamless(im, size, tid):
     return Image.fromarray((np.clip(mix, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
+def object_box(im):
+    x = np.asarray(im.convert('RGB'), np.float32)
+    border = np.concatenate([x[:8].reshape(-1, 3), x[-8:].reshape(-1, 3), x[:, :8].reshape(-1, 3), x[:, -8:].reshape(-1, 3)])
+    diff = np.abs(x - np.median(border, axis=0)).max(axis=2)
+    ys, xs = np.nonzero(ndimage.binary_opening(diff > 38, iterations=3))
+    return (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1) if len(xs) > 100 else (0, 0) + im.size
+
+
 def object_square(im, size):
     """Crop to the object (everything that differs from the border colour) and centre it in a square."""
     x = np.asarray(im.convert('RGB'), np.float32)
@@ -81,8 +92,17 @@ def process(raw_dir, out_dir, tid):
     if it is None or not os.path.exists(src):
         return None
     im = Image.open(src)
-    if it.get('tile'):
+    if tid in INTERIOR:
+        w, h = im.size; k = INTERIOR[tid]
+        im = im.crop((int(w * k), int(h * k), int(w * (1 - k)), int(h * (1 - k))))
+    if it.get('tile') and tid not in AS_SINGLE:
         out = seamless(im, 768 if tid in BIG else 512, tid)
+    elif tid in COVERS:
+        x0, y0, x1, y1 = object_box(im)
+        pad = 3
+        out = im.convert('RGB').crop((x0 + pad, y0 + pad, x1 - pad, y1 - pad))
+        k = 768 / max(out.size)
+        out = out.resize((round(out.size[0] * k), round(out.size[1] * k)), Image.LANCZOS)
     elif tid in OBJECTS:
         out = object_square(im, 768)
     else:
