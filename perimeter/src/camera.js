@@ -54,11 +54,11 @@ export class CameraRig {
       hhE = hh * Math.sin(endPolar) + 0.12 * size;
     }
     hwE *= 1.1; hhE *= 1.04;
-    const hfEnd = Math.max(hhE / 0.9, hwE / (0.84 * FREE_COND * 16 / 9)) * (view.endDist ?? 1);
+    const hfEnd = Math.max(hhE / 0.97, hwE / (0.92 * FREE_COND * 16 / 9)) * (view.endDist ?? 1);
     const bpf = f.bp || {};
     const bhw = bpf.halfW ?? hw, bhh = bpf.halfH ?? hh;
     c.kEnd = hfEnd; c.kStart = hfEnd / 0.72;
-    c.kBp = Math.max(bhh * 1.2 / 0.84, bhw * 1.2 / (0.82 * FREE_BP * 16 / 9));
+    c.kBp = Math.max(bhh * 1.2 / 0.84, bhw * 1.32 / (0.82 * FREE_BP * 16 / 9));
     c.center = f.center; c.bpCenter = bpf.center || f.center;
   }
 

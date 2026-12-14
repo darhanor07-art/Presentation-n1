@@ -160,6 +160,7 @@ export class KText {
     for (let j = this.cur; j < i; j++) this._char(ch[j], t);
     while (this.cur < ch.length && ch[this.cur].p >= 1) this.cur++;
     // каретка
+    this.revealY = i > 0 && this.pos ? this.pos[i - 1].y + this.pos[i - 1].h : 0;
     if (this.caret && this.pos) {
       const lastI = i - 1;
       if (lastI >= 0 && t < this.writeEnd + 0.6) {

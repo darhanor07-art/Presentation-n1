@@ -71,7 +71,7 @@ async function checkState(slide, tag, fn, args) {
   // панель
   if (s.panelRect) {
     const pr = s.panelRect;
-    if (s.panelScroll && s.panelScroll.sh > s.panelScroll.ch + 2) bad(slide, 'panel', `[${tag}] переполнение панели: ${s.panelScroll.sh} > ${s.panelScroll.ch}`);
+    if (s.panelScroll && s.phase !== 'cond' && s.phase !== 'hold' && s.panelScroll.sh > s.panelScroll.ch + 2) bad(slide, 'panel', `[${tag}] переполнение панели: ${s.panelScroll.sh} > ${s.panelScroll.ch}`);
     if (pr.y + pr.h > 1080 - 20 || pr.y < 0) bad(slide, 'panel', `[${tag}] панель вне кадра (${Math.round(pr.y)}..${Math.round(pr.y + pr.h)})`);
   }
   // подписи

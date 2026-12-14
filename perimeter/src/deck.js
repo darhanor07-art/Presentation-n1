@@ -222,7 +222,7 @@ export class Deck {
     d.bp.innerHTML = '';
     if (def.kind === 'problem') {
       const p = S.problem, sec = SECTIONS[p.fig];
-      d.cond.style.display = '';
+      d.cond.style.display = ''; d.cond.style.height = ''; d.cond.style.overflow = '';
       d.cond.innerHTML = `<div class="p-head"><span class="p-num">ЗАДАЧА ${def.k}</span><span class="chip">${sectionIcon(p.fig)}${sec.name}</span></div><div class="p-title">${p.title}</div><div class="txt"></div>`;
       const txt = d.cond.querySelector('.txt');
       const caret = document.createElement('div'); caret.className = 'caret';
@@ -238,7 +238,8 @@ export class Deck {
         if (d.cond.scrollHeight <= 860) break;
       }
       kt.layout();
-      S.kt = kt;
+      S.kt = kt; S.txtEl = txt; S.panelFull = d.cond.offsetHeight; S.panelH = txt.offsetTop + 38;
+      d.cond.style.overflow = 'hidden'; d.cond.style.height = S.panelH + 'px';
       d.bp.innerHTML = buildPanel(p, def.k);
       S.hintEl = d.bp.querySelector('.hint');
       this.rig.t0 = T0; this.rig.dur = Math.max(4.5, kt.writeEnd + 0.4);
@@ -287,6 +288,10 @@ export class Deck {
     if (S.def.kind === 'problem') {
       S.kt.update(S.t - T0);
       if (S.t >= S.endT) S.condDone = true;
+      const tgt = S.condDone ? S.panelFull : Math.min(S.panelFull, S.txtEl.offsetTop + S.kt.revealY + 44);
+      S.panelH += (tgt - S.panelH) * Math.min(1, dt * 9);
+      if (S.condDone || S.panelH > S.panelFull - 0.5) { S.panelH = S.panelFull; this.dom.cond.style.height = ''; this.dom.cond.style.overflow = ''; }
+      else this.dom.cond.style.height = S.panelH.toFixed(1) + 'px';
     } else {
       for (const L of S.lines) if (L.t0 !== null) L.kt.update(S.t - L.t0);
     }
@@ -341,7 +346,7 @@ export class Deck {
     // блок-зоны подписей
     const bl = this.labels.blocked; bl.length = 0;
     if (S.def.kind === 'problem') {
-      if (w < 0.5) bl.push({ x: 56, y: 120, w: 720, h: d.cond.offsetHeight });
+      if (w < 0.5) bl.push({ x: 56, y: 120, w: 720, h: S.panelFull || d.cond.offsetHeight });
       else bl.push({ x: 1224, y: 44, w: 640, h: 992 });
     } else if (S.def.lines) bl.push({ x: 56, y: 120, w: 760, h: d.th.offsetHeight });
     bl.push({ x: 20, y: 960, w: 340, h: 110 });

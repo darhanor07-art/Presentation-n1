@@ -20,7 +20,7 @@ export class Labels {
     const l = {
       el, kind: o.kind || 'chip', text: o.text, anchor: o.anchor.clone(), bpAnchor: o.bpAnchor ? o.bpAnchor.clone() : null,
       out: o.out ? o.out.clone() : null, p: 0, t0: -1, mode: 'real', w: [0, 0], h: [0, 0], dirty: true,
-      x: 0, y: 0, vis: false, id: o.id || '', noBp: !!o.noBp, bpOnly: !!o.bpOnly, shift: [0, 0],
+      x: 0, y: 0, vis: false, id: o.id || '', noBp: !!o.noBp, bpOnly: !!o.bpOnly, hideBp: !!o.hideBp, shift: [0, 0],
     };
     el.style.opacity = '0';
     this.list.push(l);
@@ -50,6 +50,10 @@ export class Labels {
       // режим стиля
       let mode = 'real';
       const hasBp = !!l.bpAnchor && !l.noBp;
+      if (l.hideBp) {
+        const inBp = wipe >= 1919 || (wipe > 1 && (() => { const a = this._proj(cam, l.anchor, near); return a && a.x < wipe; })());
+        if (inBp) { if (l.vis) { l.el.style.opacity = '0'; l.vis = false; } continue; }
+      }
       if (l.bpOnly) mode = 'bp';
       else if (hasBp) {
         if (wipe >= 1919) mode = 'bp';

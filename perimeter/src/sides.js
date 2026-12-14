@@ -68,13 +68,31 @@ export class Sides {
       const pts = pp.pts || pp;
       const o = Object.assign({}, opts, pp.pts ? pp : {});
       const closed = !!o.closed || (pts.length > 2 && pts[0].distanceTo(pts[pts.length - 1]) < 1e-6);
-      g.paths.push({ pts: pts.map((p) => p.clone()), closed, o, anchor: (opts.anchors && opts.anchors[k]) || null });
+      let P = pts.map((p) => p.clone());
+      if (closed && (g.def.color === 'p' || g.def.color === 'q') && !g.def.area && o.offset !== 0 && o.kind !== 'diam' && o.kind !== 'radius') P = this._offsetClosed(P, o.offset ?? ctx.f.size * 0.05);
+      g.paths.push({ pts: P, closed, o, anchor: (opts.anchors && opts.anchors[k]) || null });
     });
     this._build(g, opts.append);
     if (this.pending.has(id)) { g.revealT = this.pending.get(id); this.pending.delete(id); }
     if (!this.ids.includes(id)) this.ids.push(id);
     if (this.bpBuilt) { this._buildBp(g); }
     return g;
+  }
+
+  /** внешний сдвиг замкнутого контура в плоскости фигуры (миттер); последний = первый сохраняется */
+  _offsetClosed(pts, d) {
+    const n = this._plane().n, P = pts.slice();
+    const dup = P.length > 1 && P[0].distanceTo(P[P.length - 1]) < 1e-6; if (dup) P.pop();
+    const N = P.length, c = this._centroid(P), out = [];
+    const nrm = (a, b) => { const e = new THREE.Vector3().subVectors(b, a).normalize(); const v = new THREE.Vector3().crossVectors(n, e).normalize(); const m = a.clone().add(b).multiplyScalar(0.5); if (v.dot(m.sub(c)) < 0) v.negate(); return v; };
+    for (let i = 0; i < N; i++) {
+      const a = P[(i + N - 1) % N], b = P[i], e = P[(i + 1) % N];
+      const n1 = nrm(a, b), n2 = nrm(b, e), bis = n1.clone().add(n2).normalize();
+      const k = d / Math.max(0.45, bis.dot(n1));
+      out.push(b.clone().addScaledVector(bis, k));
+    }
+    if (dup) out.push(out[0].clone());
+    return out;
   }
 
   _disposeGroup(g) {

@@ -88,7 +88,7 @@ function s1(ctx) {
   // стороны
   const y = 0.1;
   ctx.side('a', [to3([A, B], y)]); ctx.side('b', [to3([B, C], y)]); ctx.side('c', [to3([C, A], y)]);
-  ctx.side('q', [to3(kit.offsetPoly(tri, 0.95), y)], { closed: true });
+  ctx.side('q', [to3(tri, y)], { closed: true });
   R.add(kit.rightAngleMark(P3(-4, 0.12, 3), P3(1, 0, 0), P3(0, 0, -1), 0.9));
 }
 
@@ -98,7 +98,7 @@ function s2(ctx) {
   const R = ctx.root, W = 2.5, Hh = W * Math.sqrt(3) / 2, PITCH = 3.3;
   const ropeY = (x) => 14.6 + 1.6 * Math.pow(x / 17, 2);
   ctx.focus([0, ropeY(0) - Hh / 2 - 0.2, 0], 14, { halfW: 2.0, halfH: 1.7 });
-  ctx.f.bp = { center: P3(1.65, 13.2, 0), halfW: 12.6, halfH: 3.4 };
+  ctx.f.bp = { center: P3(0, ropeY(0) - Hh / 2 - 0.4, 0), halfW: 2.6, halfH: 2.1 };
   ctx.env({ sky: ['#4f93e0', '#dbeaf6', '#7aa05a'], sun: P3(-0.4, 0.7, 0.8) });
   R.add(kit.ground('grass', 14 * 70, 0.07));
   // столбики
@@ -127,9 +127,9 @@ function s2(ctx) {
   });
   // стороны первого флажка
   const y0 = ropeY(0) - 0.12, A = P3(-W / 2, y0, 0.12), B = P3(W / 2, y0, 0.12), C = P3(0, y0 - Hh, 0.12);
-  ctx.side('a', [[A, B], [B, C], [C, A]]);
+  ctx.side('a', [[A, B], [B, C], [C, A]], { dim: 0.045, labelOff: 0.075 });
   const ctr = P3(0, y0 - Hh / 3, 0.12);
-  ctx.side('q', [[A, B, C, A].map((p) => p.clone().sub(ctr).multiplyScalar(1.12).add(ctr))], { closed: true });
+  ctx.side('q', [[A, B, C, A]], { closed: true, offset: 0.3, dim: 0.06, labelOff: 0.06 });
   ctx.on('flags', () => { flags.forEach((f) => { if (f.i) f.g.visible = true; }); });
   ctx.update((dt, t) => {
     const e = ctx.since('flags');
@@ -157,15 +157,30 @@ function s3(ctx) {
   ctx.focus([0, BY + HT / 2, 0], 6, { halfW: 2.3, halfH: 2.6 });
   ctx.env({ sky: ['#3f86d8', '#cfe4f4', '#4d7f95'], sun: P3(-0.6, 0.7, 0.6), fog: [60, 500] });
   const wat = kit.water({ w: 800, d: 800 }, 'water_pond', { repeat: 0.07, y: 0, speed: 0.01 }); R.add(wat);
-  // корпус: профиль вдоль X, ширина по Z
-  const sh = new THREE.Shape();
-  sh.moveTo(-4, 1.0); sh.lineTo(3.4, 1.0); sh.quadraticCurveTo(4.6, 1.0, 5.2, 1.35); sh.quadraticCurveTo(3.8, -0.1, 2.0, -0.5);
-  sh.lineTo(-2.6, -0.45); sh.quadraticCurveTo(-3.8, -0.2, -4, 0.3); sh.lineTo(-4, 1.0);
-  const hg = new THREE.ExtrudeGeometry(sh, { depth: 1.8, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.25, bevelSegments: 3, curveSegments: 16 }); hg.translate(0, 0, -0.9);
-  const hull = new THREE.Mesh(hg, [M('wood_light', { repeat: 0.35, rough: 0.5 }), M('wood_dark', { repeat: 0.35, rough: 0.6 })]);
-  hull.castShadow = hull.receiveShadow = true; hull.position.y = 0.1; R.add(hull);
-  const deck = kit.box(7.2, 0.08, 1.7, M('wood_dark', { repeat: [3, 1] })); deck.position.set(-0.4, 1.4, 0); R.add(deck);
-  const cabin = kit.box(1.9, 0.5, 1.2, M('wood_light', { repeat: 0.5 })); cabin.position.set(-2.0, 1.45, 0); R.add(cabin);
+  // корпус лодки: лофт по сечениям (заострённый нос, развал бортов, подъём носа)
+  {
+    const ST = 40, SM = 16, x0 = -4, x1 = 5.4, pos = [], uv = [], idx = [];
+    for (let i = 0; i <= ST; i++) {
+      const t = i / ST, x = x0 + (x1 - x0) * t;
+      const beam = t < 0.4 ? 0.78 + 0.22 * Math.sin(t / 0.4 * Math.PI / 2) : Math.pow(Math.cos((t - 0.4) / 0.6 * Math.PI / 2), 0.75);
+      const b = 1.05 * beam, top = 1.4 + 0.5 * Math.pow(t, 4), depth = (1.75 - 0.5 * t * t) * (0.55 + 0.45 * Math.min(1, beam * 1.2));
+      for (let j = 0; j <= SM; j++) {
+        const ph = -Math.PI / 2 + Math.PI * j / SM;
+        pos.push(x, top - depth * Math.cos(ph) * (0.35 + 0.65 * Math.cos(ph)) , b * Math.sin(ph) * (1 + 0.08 * Math.cos(ph)));
+        uv.push(x * 0.35, (j / SM) * 1.2);
+      }
+    }
+    for (let i = 0; i < ST; i++) for (let j = 0; j < SM; j++) { const a = i * (SM + 1) + j, b2 = a + 1, c = a + SM + 1, d2 = c + 1; idx.push(a, c, b2, b2, c, d2); }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
+    const hull = new THREE.Mesh(hg, M('wood_light', { repeat: [1, 1], rough: 0.45, side: THREE.DoubleSide })); hull.castShadow = hull.receiveShadow = true; hull.userData.bp = 'hide'; R.add(hull);
+    const stripe = kit.tube([...Array(ST + 1)].map((_, i) => { const t = i / ST; const x = x0 + (x1 - x0) * t; const beam = t < 0.4 ? 0.78 + 0.22 * Math.sin(t / 0.4 * Math.PI / 2) : Math.pow(Math.cos((t - 0.4) / 0.6 * Math.PI / 2), 0.75); return P3(x, 1.4 + 0.5 * Math.pow(t, 4) + 0.02, 1.05 * beam * 1.0); }), 0.05, M('wood_dark'), false, { smooth: true, seg: 80, radial: 6 }); stripe.userData.bp = 'hide'; R.add(stripe);
+    const s2 = stripe.clone(); s2.scale.z = -1; R.add(s2);
+    const dk = new THREE.Shape(); const pts = []; for (let i = 0; i <= ST; i++) { const t = i / ST; const beam = t < 0.4 ? 0.78 + 0.22 * Math.sin(t / 0.4 * Math.PI / 2) : Math.pow(Math.cos((t - 0.4) / 0.6 * Math.PI / 2), 0.75); pts.push([x0 + (x1 - x0) * t, 1.05 * beam * 0.97]); }
+    const outline = pts.map((p) => [p[0], p[1]]).concat(pts.slice().reverse().map((p) => [p[0], -p[1]]));
+    const dkm = kit.slab(outline.map((p) => [p[0], p[1]]), 0.06, M('wood_dark', { repeat: [0.4, 0.4], rough: 0.5 }), { y: 1.36 }); dkm.userData.bp = 'hide'; R.add(dkm);
+  }
+  
+  const cabin = kit.box(1.9, 0.5, 1.2, M('wood_light', { repeat: 0.5 })); cabin.position.set(3.4, 1.42, 0); R.add(cabin);
   // мачта и гик
   const mast = kit.cyl(0.09, 0.12, HT + 2.2, M('wood_dark', { repeat: [1, 4] }), { seg: 14 }); mast.position.set(0, 1.4, -0.12); R.add(mast);
   const boom = kit.cyl(0.07, 0.07, BASE + 0.8, M('wood_dark', { repeat: [1, 3] }), { center: true, seg: 12 }); boom.rotation.z = Math.PI / 2; boom.position.set(0, BY, -0.05); R.add(boom);
@@ -179,19 +194,19 @@ function s3(ctx) {
   // бухта каната + ценник (событие price)
   const coil = new THREE.Group(); coil.userData.bp = 'hide';
   for (let i = 0; i < 4; i++) { const t = kit.torus(0.38, 0.065, M('rope', { repeat: [4, 1] }), { rot: [Math.PI / 2, 0, 0], tseg: 8, seg: 28 }); t.position.y = 0.07 + i * 0.12; coil.add(t); }
-  coil.position.set(2.2, 1.48, 0.1); R.add(coil);
-  const tag = kit.priceTag('1 м — 450 тг', { s: 0.7 }); tag.position.set(2.2, 1.48, 0.55); tag.scale.setScalar(0.001); R.add(tag);
+  coil.position.set(-2.2, 1.42, 0.3); R.add(coil);
+  const tag = kit.priceTag('1 м — 450 тг', { s: 0.8 }); tag.position.set(-2.25, 1.48, 0.8); tag.rotation.y = 0.15; tag.scale.setScalar(0.001); R.add(tag);
   ctx.on('price', () => {});
   ctx.update(() => { const e = ctx.since('price'); tag.scale.setScalar(e < 0 ? 0.001 : Math.max(0.001, 1 + Math.sin(clamp(e / 0.6) * Math.PI) * 0.25) * outCubic(clamp(e / 0.5))); });
-  // берег
-  const shore = kit.ground('grass', 600, 0.2, { y: 0.0, z: -300 }); shore.scale.set(1, 1, 0.12); R.add(shore);
-  R.add(kit.treesScatter({ minX: -200, maxX: 200, minZ: -104, maxZ: -78 }, 90, 21, { h: [8, 14] }));
+  // берег: полоса песка и травы под дальними деревьями
+  const sand = kit.box(900, 0.5, 14, M('sand', { repeat: [60, 1], antiTile: true }), { receive: true }); sand.position.set(0, 0, -74); sand.userData.bp = 'hide'; R.add(sand);
+  const gr = kit.box(900, 0.6, 60, M('grass', { repeat: [60, 4], antiTile: true }), { receive: true }); gr.position.set(0, 0, -111); gr.userData.bp = 'hide'; R.add(gr);
+  R.add(kit.treesScatter({ minX: -200, maxX: 200, minZ: -120, maxZ: -86 }, 90, 21, { h: [8, 14] }).translateY(0.5));
   // стороны
   const y = 0.0, zz = 0.1;
   ctx.side('a', [[L, Rr].map((p) => p.clone().setZ(zz))]);
   ctx.side('b', [[L, apex], [apex, Rr]].map((s) => s.map((p) => p.clone().setZ(zz))));
-  const c = P3(0, BY + HT / 3, zz);
-  ctx.side('q', [[L, apex, Rr, L].map((p) => p.clone().setZ(zz).sub(c).multiplyScalar(1.09).add(c))], { closed: true });
+  ctx.side('q', [[L, apex, Rr, L].map((p) => p.clone().setZ(zz))], { closed: true });
 }
 
 // ───────────────────────── 4. Треугольная клумба ─────────────────────────
@@ -236,13 +251,18 @@ function s5(ctx) {
   const park = kit.slab(tri, 0.05, M('grass', { repeat: 0.12, antiTile: true }), { cast: false, y: 0.01 }); park.userData.bp = 'fill'; R.add(park);
   const outer = kit.offsetPoly(tri, 0.9), inner = kit.offsetPoly(tri, -0.9);
   const track = kit.slab(outer, 0.08, M('track', { repeat: 0.9 }), { holes: [inner], cast: false, y: 0.02 }); track.userData.bp = 'hide'; R.add(track);
-  // рощи
-  const inTri = inner.map((p) => p);
-  const shrink = kit.offsetPoly(tri, -3);
-  R.add(kit.treesScatter({ minX: -14, maxX: 27, minZ: -21, maxZ: 11, exclude: (x, z) => !kit.pointInPoly([x, z], shrink) || Math.hypot(x - 8, z - 2) < 4.5 }, 120, 3, { h: [0.55, 1.0] }));
-  const pond = kit.water({ r: 2.4 }, 'water_pond', { repeat: 0.3, x: 8, z: 2, y: 0.05 }); pond.scale.set(1.0, 1, 0.65); R.add(pond);
-  for (const [x, z, yaw] of [[-3, 8.1, 0], [16, 8.1, 0], [-11.6, -3, Math.PI / 2], [3, 3.5, -0.4]]) { const b = kit.bench(1.1, { s: 0.5 }); b.position.set(x, 0.05, z); b.rotation.y = yaw; b.scale.setScalar(1.2); R.add(b); }
-  R.add(kit.treesScatter({ minX: -90, maxX: 100, minZ: -100, maxZ: 60, exclude: (x, z) => Math.hypot(x - 6, z + 4) < 38 }, 160, 9, { h: [1.0, 1.8] }));
+  // парк: аллеи, пруд, рощи (деревья крупнее масштаба — для читаемости сверху), скамейки
+  const shrink = kit.offsetPoly(tri, -2.6);
+  const segs = [[[-11.2, 8.2], [4, 0]], [[4, 0], [21, 7.6]], [[4, 0], [-9.5, -9]]];
+  const strip = (a, b, w) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), nx = -dz / l * w / 2, nz = dx / l * w / 2; return [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]]; };
+  segs.forEach(([a, b]) => { const p = kit.slab(strip(a, b, 1.0), 0.04, M('paving', { repeat: 0.9 }), { cast: false, y: 0.03 }); p.userData.bp = 'hide'; R.add(p); });
+  const dSeg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1]; const f = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * f, z - a[1] - dz * f); };
+  const pond = kit.water({ r: 1 }, 'water_pond', { repeat: 0.3, x: 11, z: 0.2, y: 0.06 }); pond.scale.set(3.6, 1, 2.3); pond.userData.bp = 'hide'; R.add(pond);
+  const shore = kit.ring(1, 1.12, 0.1, M('#c9bda2', { rough: 1 })); shore.scale.set(3.6, 1, 2.3); shore.position.set(11, 0.02, 0.2); shore.userData.bp = 'hide'; R.add(shore);
+  R.add(kit.treesScatter({ minX: -14, maxX: 27, minZ: -21, maxZ: 11, exclude: (x, z) => !kit.pointInPoly([x, z], shrink) || ((x - 11) / 4.6) ** 2 + ((z - 0.2) / 3.2) ** 2 < 1 || segs.some(([a, b]) => dSeg(x, z, a, b) < 2.0) }, 46, 3, { h: [1.7, 3.0] }));
+  for (const [x, z, yaw] of [[-4.5, 4.3, 0.55], [12.5, 6.6, 0.2], [-8.8, -2.6, 2.4], [-1.2, -3.9, -0.5]]) { const b = kit.bench(1.1, { s: 0.5 }); b.position.set(x, 0.05, z); b.rotation.y = yaw; b.scale.setScalar(1.8); R.add(b); }
+  for (const [x, z] of [[2.0, 1.8], [18, 4.6]]) { const l = kit.lamp(2.2); l.position.set(x, 0.05, z); R.add(l); }
+  R.add(kit.treesScatter({ minX: -90, maxX: 100, minZ: -100, maxZ: 60, exclude: (x, z) => Math.hypot(x - 6, z + 4) < 38 }, 160, 9, { h: [1.5, 2.6] }));
   // бегун
   const runner = kit.person('#ff5a4d', { s: 1.9 });
   const loop = [A, B, C].map((p) => P3(p[0] + 0.0, 0.06, p[1]));
@@ -356,7 +376,7 @@ function s7(ctx) {
   // стороны
   const y = 0.45; const q3 = (a, b) => [P3(a[0], y, a[1]), P3(b[0], y, b[1])];
   ctx.side('x3', [q3(C, A)]); ctx.side('x4', [q3(A, B)]); ctx.side('x5', [q3(B, C)]);
-  ctx.side('p', [to3(kit.offsetPoly([A, B, C], 1.0), y)], { closed: true });
+  ctx.side('p', [to3([A, B, C, A], y)], { closed: true });
   // звено между узлами 1 и 2 на катете 4x
   ctx.side('q', [[seg(2).setY(y), seg(4).setY(y)]], { labelOff: 0.14 });
   ctx.on('ratio', () => {});
@@ -452,41 +472,39 @@ function s9(ctx) {
   const y = 0.2, P = (a, b) => [P3(a[0], y, a[1]), P3(b[0], y, b[1])];
   ctx.side('t1', [P(T[2], T[0])]); ctx.side('t2', [P(T[0], T[1])]); ctx.side('t3', [P(T[1], T[2])]);
   ctx.side('s1', Q.map((p, i) => P(p, Q[(i + 1) % 4])));
-  ctx.side('q', [to3(kit.offsetPoly(T, 0.9), y), to3(kit.offsetPoly(Q, 0.9), y)], { closed: true });
+  ctx.side('q', [to3(T, y), to3(Q, y)], { closed: true });
   R.add(kit.rightAngleMark(P3(T[0][0], 0.1, T[0][1]), P3(1, 0, 0), P3(0, 0, -1), 1.3));
 }
 
 // ───────────────────────── 10. Треугольники из проволоки ─────────────────────────
 function s10(ctx) {
-  // 1 ед. = 5 см; верстак 40×20 ед.
-  ctx.focus([0, 0, 0], 12, { halfW: 10.4, halfH: 5.6 }).plane('H');
-  ctx.env({ sky: ['#6a7a90', '#b8bfc9', '#4a4036'], sun: P3(-0.5, 0.85, 0.4), fog: null, sunI: 2.4, envI: 0.7 });
+  // 1 ед. = 5 см; камера у торца линейки: треугольники крупно на переднем плане, линейка 1 м уходит вдаль
+  ctx.focus([6.6, 0, -0.6], 12, { halfW: 5.2, halfH: 4.2 }).plane('H');
+  ctx.view({ endPolar: 72, turn: 90 });
+  ctx.f.bp = { center: P3(8.5, 0, -0.9), halfW: 2.6, halfH: 2.3 };
+  ctx.env({ sky: ['#6a7a90', '#b8bfc9', '#4a4036'], sun: P3(-0.5, 0.85, 0.4), fog: [90, 330], sunI: 2.4, envI: 0.7 });
   const R = ctx.root;
   const wood = M('wood_light', { repeat: [0.06, 0.12], rough: 0.7 });
-  const top = kit.box(70, 1.6, 36, wood); top.position.y = -1.6; top.userData.bp = 'hide'; R.add(top);
-  for (const s of [-1, 1]) { const l = kit.box(2.4, 40, 30, M('wood_dark', { repeat: 0.1 })); l.position.set(s * 30, -41.6, 0); l.userData.bp = 'hide'; R.add(l); }
-  // линейка 1 м = 20 ед.
+  const top = kit.box(90, 1.6, 36, wood); top.position.y = -1.6; top.userData.bp = 'hide'; R.add(top);
+  for (const s of [-1, 1]) { const l = kit.box(2.4, 40, 30, M('wood_dark', { repeat: 0.1 })); l.position.set(s * 40, -41.6, 0); l.userData.bp = 'hide'; R.add(l); }
   const rt = kit.canvasTex((g, w, h) => {
     g.fillStyle = '#f2e4b8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3a2f1c'; g.fillStyle = '#3a2f1c'; g.lineWidth = 3;
     for (let cm = 0; cm <= 100; cm++) { const x = 4 + cm * (w - 8) / 100, L = cm % 10 === 0 ? h * 0.5 : cm % 5 === 0 ? h * 0.36 : h * 0.22; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, L); g.stroke(); if (cm % 10 === 0) { g.font = '700 30px Inter'; g.textAlign = 'center'; g.fillText(String(cm), x, h * 0.85); } }
   }, 4096, 160);
-  const ruler = kit.box(20.4, 0.12, 1.5, new THREE.MeshStandardMaterial({ map: rt, roughness: 0.6 }), { receive: true }); ruler.position.set(0, 0, 3.4); ruler.geometry.attributes.uv; R.add(ruler);
-  // линейка: UV верхней грани (BoxGeometry) уже 0..1
+  const ruler = kit.box(20.4, 0.12, 1.5, new THREE.MeshStandardMaterial({ map: rt, roughness: 0.6 }), { receive: true }); ruler.position.set(0, 0, 3.4); ruler.userData.bp = 'hide'; R.add(ruler);
   const cu = new THREE.MeshStandardMaterial({ color: '#c9743f', roughness: 0.28, metalness: 0.95 });
   const wy = 0.32;
   const wire = kit.tube([P3(-10, wy, 1.9), P3(10, wy, 1.9)], 0.13, cu, false, { seg: 40, radial: 12 }); wire.userData.bp = 'hide'; R.add(wire);
   R.add(kit.annoLine([P3(-10, 0.5, 1.9), P3(10, 0.5, 1.9)], { layers: [1], w: 3.4 }));
-  // готовый треугольник и «в процессе»
   const s = 1.2, h = s * Math.sqrt(3) / 2;
   const tri = (cx, cz, rot) => [[-s / 2, h / 3], [s / 2, h / 3], [0, -2 * h / 3], [-s / 2, h / 3]].map((p) => { const c = Math.cos(rot), sn = Math.sin(rot); return P3(cx + p[0] * c - p[1] * sn, wy, cz + p[0] * sn + p[1] * c); });
-  const T1 = tri(-3.5, -3.2, 0);
+  const T1 = tri(7.2, -1.7, 0.25);
   const t1m = kit.tube(T1, 0.1, cu, false, { round: 0.08, seg: 90, radial: 10 }); t1m.userData.bp = 'hide'; R.add(t1m);
   R.add(kit.annoLine(T1.map((p) => p.clone().setY(0.5)), { layers: [1], w: 2.6 }));
-  const T2a = tri(2.0, -3.2, 0), up = P3(0.2, 0.9, 0.35);
+  const T2a = tri(9.6, -1.5, -0.2), up = P3(0.2, 0.9, 0.35);
   const t2a = kit.tube([T2a[0], T2a[1], T2a[2].clone().add(up)], 0.1, cu, false, { round: 0.06, seg: 60, radial: 10 }); t2a.userData.bp = 'hide'; R.add(t2a);
   const t2b = kit.tube([T2a[1].clone(), T2a[2].clone().add(up), T2a[2].clone().add(P3(0.7, 1.3, 0.8))], 0.1, cu, false, { round: 0.06, seg: 20, radial: 10 }); t2b.userData.bp = 'hide'; R.add(t2b);
   R.add(kit.annoLine([T2a[0], T2a[1], T2a[2]].map((p) => p.clone().setY(0.5)), { layers: [1], w: 2.6 }));
-  // плоскогубцы
   const pl = new THREE.Group(); pl.userData.bp = 'hide';
   const steel = new THREE.MeshStandardMaterial({ color: '#9aa2ab', roughness: 0.3, metalness: 0.95 }), red = new THREE.MeshStandardMaterial({ color: '#d1352b', roughness: 0.6 });
   for (const sg of [-1, 1]) {
@@ -494,13 +512,13 @@ function s10(ctx) {
     const hd = kit.box(0.5, 0.35, 3.8, red); hd.position.set(sg * 0.8, 0.2, 2.9); hd.rotation.y = sg * 0.22; pl.add(hd);
   }
   const piv = kit.cyl(0.3, 0.3, 0.5, steel, { seg: 12 }); piv.position.set(0, 0.1, 1.1); pl.add(piv);
-  pl.position.set(3.4, 0, -2.8); pl.rotation.y = 0.9; R.add(pl);
-  const sp = kit.cyl(1.4, 1.4, 0.8, new THREE.MeshStandardMaterial({ color: '#8a5a38', roughness: 0.6, metalness: 0.5 }), { seg: 24 }); sp.position.set(-8.5, 0, -4.5); sp.userData.bp = 'hide'; R.add(sp);
+  pl.position.set(10.8, 0, -3.4); pl.rotation.y = 2.2; R.add(pl);
+  const sp = kit.cyl(1.4, 1.4, 0.8, new THREE.MeshStandardMaterial({ color: '#8a5a38', roughness: 0.6, metalness: 0.5 }), { seg: 24 }); sp.position.set(5.2, 0, -5.6); sp.userData.bp = 'hide'; R.add(sp);
   const y = 0.55;
-  ctx.side('w', [[P3(-10, y, 1.9), P3(10, y, 1.9)]], { labelOff: 0.0 });
-  ctx.side('a', [[T1[0], T1[1]], [T1[1], T1[2]], [T1[2], T1[3]]].map((s2) => s2.map((p) => p.clone().setY(y))), { center: P3(-3.5, 0, -3.2) });
-  const rect = [[-5.6, -5.4], [-1.4, -5.4], [-1.4, -1.1], [-5.6, -1.1]].map((p) => P3(p[0], y, p[1]));
-  ctx.side('q', [{ pts: rect, closed: true }, [P3(7.2, y, 1.9), P3(10, y, 1.9)]], { anchors: [P3(-3.5, y, -6.4), P3(8.6, y, 0.0)] });
+  ctx.side('w', [[P3(-10, y, 1.9), P3(10, y, 1.9)]], { labelOff: 0.0, dim: 0.1, out: P3(0, 0, -1) });
+  ctx.side('a', [[T1[0], T1[1]], [T1[1], T1[2]], [T1[2], T1[3]]].map((s2) => s2.map((p) => p.clone().setY(y))), { center: P3(7.2, 0, -1.7), dim: 0.08, labelOff: 0.085 });
+  const rect = [[6.1, -2.8], [11.0, -2.8], [11.0, -0.2], [6.1, -0.2]].map((p) => P3(p[0], y, p[1]));
+  ctx.side('q', [{ pts: rect, closed: true }, [P3(7.6, y, 1.9), P3(10, y, 1.9)]], { anchors: [P3(8.5, y, -3.8), P3(8.9, y, 0.9)], offset: 0.2 });
 }
 
 export const SCENES = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8, 9: s9, 10: s10 };

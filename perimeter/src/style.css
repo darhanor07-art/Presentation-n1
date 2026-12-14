@@ -34,6 +34,7 @@ html,body{width:100%;height:100%;background:#05070D;overflow:hidden;font-family:
 .tk-q.multi .qu{display:none}
 .qm{display:inline-block;width:1.02em;height:1.02em;line-height:1.05em;margin-left:.28em;border-radius:50%;background:#fff;color:#10131A;font-weight:800;font-size:.78em;text-align:center;vertical-align:.08em;transform:scale(0);opacity:0}
 .txt .pn{color:#F3F6FB;font-weight:500}
+.tk-f,.tk-f *{white-space:nowrap}
 .tk-f{font:700 1.15em 'JetBrains Mono';color:#9fd0ff}
 .caret{position:absolute;left:0;top:0;width:3px;border-radius:2px;background:rgba(255,225,77,.35);box-shadow:0 0 12px rgba(255,225,77,.3);opacity:0;pointer-events:none}
 
