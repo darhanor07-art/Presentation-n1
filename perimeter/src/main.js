@@ -23,6 +23,7 @@ async function boot() {
 
   const world = new World(wrap);
   wrap.insertBefore(world.renderer.domElement, ui);
+  const snap = document.createElement('canvas'); snap.id = 'snap'; wrap.insertBefore(snap, ui); dom.snap = snap;
   function fit() {
     const W = innerWidth, H = innerHeight, s = Math.min(W / 1920, H / 1080);
     const w = Math.floor(1920 * s), h = Math.floor(1080 * s);
@@ -48,6 +49,7 @@ async function boot() {
   const hashN = () => { const n = parseInt(location.hash.slice(1), 10); return n >= 1 && n <= TOTAL ? n : 0; };
   deck.go(hashN() || 1, 0, { instant: true });
   loading.remove();
+  if (!CAP) setTimeout(() => deck.startIdle(), 600);
 
   // ───────── ввод ─────────
   function fullscreen() {

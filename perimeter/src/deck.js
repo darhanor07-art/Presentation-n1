@@ -7,36 +7,55 @@ import { Sides } from './sides.js';
 import { Blueprint, buildPanel, sectionIcon } from './blueprint.js';
 import { CameraRig, easeIO, FREE } from './camera.js';
 import { makeSky } from './world.js';
-import { tex } from './textures.js';
+import { tex, allBase } from './textures.js';
 import * as kit from './kit/index.js';
 import { setCurrent, V } from './kit/core.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const T0 = 0.7;
 
+const raf = () => new Promise((r) => requestAnimationFrame(() => r()));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+class Cancel extends Error {}
+
+function collectTextures(scene) {
+  const set = new Set();
+  scene.traverse((o) => {
+    const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) for (const k of ['map', 'alphaMap', 'normalMap', 'emissiveMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (m[k] && m[k].isTexture) set.add(m[k]);
+  });
+  return [...set];
+}
+
 export class Deck {
   constructor(world, dom, opts = {}) {
     this.world = world; this.dom = dom; this.capture = !!opts.capture;
-    this.S = null; this.tr = null; this.fadeV = 1; this.n = 0; this.step = 0;
+    this.S = null; this.tr = null; this.pend = null; this.pre = null; this.job = null;
+    this.fadeV = 1; this.n = 0; this.step = 0;
     this.rig = new CameraRig(world.camera);
-    this.labels = new Labels(dom.labels);
+    this.labels = null;
     this.errors = [];
     this.onSlide = opts.onSlide || (() => {});
-    world.onResize.push((w, h) => { if (this.S) { this.S.sides.resize(w, h, world.ui); this.S.bpObj.resize(w, h); } });
+    world.onResize.push((w, h) => { for (const S of [this.S, this.pre]) if (S) { S.sides.resize(w, h, world.ui); S.bpObj.resize(w, h); } });
   }
 
   // ───────────── навигация ─────────────
   go(n, step = 0, o = {}) {
     n = clamp(Math.round(n), 1, TOTAL);
     if (o.instant || this.capture || !this.S) { this._swap(n, step); this.fadeV = 0; return; }
-    if (this.tr) { this.tr.n = n; this.tr.step = step; if (this.tr.phase === 'in') { this.tr.phase = 'out'; this.tr.t = this.fadeV * 0.45; } return; }
-    this.tr = { phase: 'out', t: this.fadeV * 0.45, n, step };
+    if (this.tr) { this.pend = { n, step }; return; }   // одна отложенная навигация
+    this._startTransition(n, step);
   }
   goProblem(k) { this.go(k + 7, 0); }
   maxStep(def) { return def.kind === 'problem' ? 2 : (def.lines ? def.lines.length : 0); }
-  _tr() { if (this.tr && this.tr.phase === 'in') { this.tr = null; this.fadeV = 0; } return !!this.tr; }
+  _queue(dir) {
+    const b = this.pend || this.tr; const n = clamp(b.n + dir, 1, TOTAL);
+    if (n === b.n) return;
+    this.pend = { n, step: dir > 0 ? 0 : this.maxStep(SLIDES[n - 1]) };
+  }
   next() {
-    const S = this.S; if (!S || this._tr()) return;
+    if (this.tr) { this._queue(1); return; }
+    const S = this.S; if (!S) return;
     if (S.def.kind === 'problem') {
       if (this.step === 0 && !S.condDone) { this._finishCond(); return; }
       if (this.step < 2) this._setStep(this.step + 1, false);
@@ -45,20 +64,21 @@ export class Deck {
     else if (this.n < TOTAL) this.go(this.n + 1, 0);
   }
   back() {
-    const S = this.S; if (!S || this._tr()) return;
+    if (this.tr) { this._queue(-1); return; }
+    const S = this.S; if (!S) return;
     if (S.def.kind === 'problem') {
       if (this.step > 0) this._setStep(this.step - 1, true);
-      else if (this.n > 1) { const pd = SLIDES[this.n - 2]; this.go(this.n - 1, this.maxStep(pd), { instant: false }); }
-    } else if (this.step > 0) this._swap(this.n, this.step - 1);
+      else if (this.n > 1) { const pd = SLIDES[this.n - 2]; this.go(this.n - 1, this.maxStep(pd)); }
+    } else if (this.step > 0) this.go(this.n, this.step - 1);
     else if (this.n > 1) { const pd = SLIDES[this.n - 2]; this.go(this.n - 1, this.maxStep(pd)); }
   }
   first() { this.go(1, 0); }
   last() { const d = SLIDES[TOTAL - 1]; this.go(TOTAL, this.maxStep(d)); }
   toggleBp() {
-    const S = this.S; if (!S || S.def.kind !== 'problem' || this._tr()) return;
+    const S = this.S; if (!S || S.def.kind !== 'problem' || this.tr) return;
     if (this.step === 0) { this._finishCond(); this._setStep(1, false); } else this._setStep(0, false);
   }
-  replay() { if (this.S && !this.tr) this._swap(this.n, 0); }
+  replay() { if (this.S && !this.tr) this.go(this.n, 0); }
 
   _setStep(st, instant) {
     const S = this.S; this.step = st;
@@ -77,46 +97,52 @@ export class Deck {
     this.onSlide(this.n, this.step);
   }
 
-  // ───────────── сессия слайда ─────────────
-  _dispose() {
-    const S = this.S; if (!S) return;
+  // ───────────── сессия слайда: создание / сборка / активация / освобождение ─────────────
+  _create(n) {
+    const def = SLIDES[n - 1], world = this.world;
+    const S = {
+      n, def, scene: new THREE.Scene(), t: 0, step: 0, bpP: 0, bpTarget: 0, hintP: 0, hintTarget: 0,
+      handlers: {}, evT: {}, updates: [], owned: [], stepFns: [], lines: [], condDone: false, endT: 0,
+      problem: def.problem || { sides: def.sides || {}, on: {} }, kt: null, act: [], done: false,
+      labels: new Labels(this.dom.labels), hud: document.createElement('div'),
+    };
+    S.hud.className = 'hud-s';
+    const ctx = this._makeCtx(S);
+    S.ctx = ctx;
+    S.sides = new Sides(ctx); ctx.sides = S.sides; S.sides.resize(world.w, world.h, world.ui);
+    S.bpObj = new Blueprint(ctx);
+    S.scene.add(ctx.root);
+    return S;
+  }
+  _build(S) {
+    setCurrent(S.ctx);
+    try { S.def.build(S.ctx); } catch (e) { console.error('build slide ' + S.n, e); this.errors.push(String(e && e.stack || e)); }
+  }
+  _disposeSession(S) {
+    if (!S) return;
     S.scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
       const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => x.dispose && x.dispose());
       if (o.isInstancedMesh) o.dispose();
     });
+    if (S.sun) { S.sun.shadow.map = null; S.sun.shadow.mapPass = null; }   // общая карта теней мира не освобождается
     S.sides.mats.forEach((m) => m.dispose());
     S.owned.forEach((x) => x.dispose && x.dispose());
-    this.labels.clear();
-    this.dom.hud.innerHTML = '';
-    this.dom.cond.innerHTML = ''; this.dom.th.innerHTML = '';
-    this.S = null; this.rig.free = null; this.rig.cfg = null;
+    S.labels.clear();
+    S.hud.remove();
+    S.scene.clear();
   }
-
-  _swap(n, step) {
-    this._dispose();
-    const def = SLIDES[n - 1];
-    const S = this.S = {
-      n, def, scene: new THREE.Scene(), t: 0, step: 0, bpP: 0, bpTarget: 0, hintP: 0, hintTarget: 0,
-      handlers: {}, evT: {}, updates: [], owned: [], stepFns: [], lines: [], condDone: false, endT: 0,
-      problem: def.problem || { sides: def.sides || {}, on: {} }, kt: null,
-    };
-    this.n = n; this.step = 0;
-    const world = this.world;
-    // ctx
-    const ctx = this._makeCtx(S);
-    S.ctx = ctx;
-    S.sides = new Sides(ctx); ctx.sides = S.sides; S.sides.resize(world.w, world.h, world.ui);
-    S.bpObj = new Blueprint(ctx);
-    setCurrent(ctx);
-    S.scene.add(ctx.root);
-    try { def.build(ctx); } catch (e) { console.error('build slide ' + n, e); this.errors.push(String(e && e.stack || e)); }
-    this._finalizeScene(S);
+  /** подключить подготовленную сессию: DOM, камера, состояние шага (синхронно, быстро) */
+  _activate(S, step) {
+    const old = this.S, d = this.dom, def = S.def;
+    this.S = S; this.labels = S.labels; this.n = S.n; this.step = 0;
+    this.rig.free = null; this.rig.cfg = null;
+    S.act.forEach((f) => f());
+    d.cond.innerHTML = ''; d.th.innerHTML = ''; d.bp.innerHTML = ''; d.bp.classList.remove('hinted'); d.bp.style.transform = '';
+    d.hud.replaceChildren(S.hud);
     this._buildDom(S);
-    const ntheory = def.kind === 'theory';
-    if (def.bpStyle) { S.bpObj.build(); S.bpP = S.bpTarget = 1; }
+    if (def.bpStyle) { S.bpP = S.bpTarget = 1; }
     if (this.capture) this.fadeV = 0;
-    // восстановить состояние
     if (def.kind === 'problem') {
       if (step >= 1) { this._setStep(step, true); }
     } else if (step > 0) {
@@ -127,21 +153,139 @@ export class Deck {
     }
     this.onSlide(this.n, this.step);
     this._frame();
+    if (!this.world.sharedShadow && S.sun && S.sun.shadow.map) this.world.sharedShadow = S.sun.shadow.map;
+    if (old) this._disposeSession(old);
   }
+  /** синхронная замена слайда (режим проверки, первый слайд, мгновенные переходы) */
+  _swap(n, step) {
+    const S = this._create(n);
+    this._build(S);
+    this._finalizeScene(S);
+    this._activate(S, step);
+  }
+
+  // ───────────── плавный переход: снимок кадра + ступенчатая подготовка ─────────────
+  _drawSnap() {
+    const c = this.dom.snap, gl = this.world.renderer.domElement;
+    if (c.width !== gl.width || c.height !== gl.height) { c.width = gl.width; c.height = gl.height; }
+    c.getContext('2d').drawImage(gl, 0, 0);   // сразу после рендера, в той же задаче (preserveDrawingBuffer не нужен)
+    c.style.transition = 'none'; c.style.opacity = '1';
+  }
+  _hideSnap() {
+    const c = this.dom.snap; void c.offsetWidth;
+    c.style.transition = 'opacity .5s ease-out'; c.style.opacity = '0';
+  }
+  _startTransition(n, step) {
+    this.tr = { n, step, snap: false };
+    // снимок берётся в ближайшем tick() сразу после рендера; запасной вариант — по таймеру
+    setTimeout(() => { if (this.tr && !this.tr.snap) { try { this._frame(); } catch (e) { /* ignore */ } this._beginSwap(); } }, 150);
+  }
+  _beginSwap() {
+    const tr = this.tr; if (!tr || tr.snap) return;
+    tr.snap = true;
+    try { this._drawSnap(); } catch (e) { console.error('snapshot', e); }
+    this.dom.ui.classList.add('xfade');
+    this._runSwap(tr.n, tr.step);
+  }
+  async _runSwap(n, step) {
+    try {
+      const [S] = await Promise.all([this._acquire(n), sleep(170)]);
+      await raf();
+      this._activate(S, step);
+    } catch (e) {
+      console.error('transition', e); this.errors.push(String(e && e.stack || e));
+      try { this._swap(n, step); } catch (e2) { console.error('fallback swap', e2); this.errors.push(String(e2 && e2.stack || e2)); }
+    } finally {
+      this.tr = null;
+      this.dom.ui.classList.remove('xfade'); this.dom.ui.classList.add('xin'); setTimeout(() => this.dom.ui.classList.remove('xin'), 400);
+      this._hideSnap();
+      const p = this.pend; this.pend = null;
+      if (p && (p.n !== this.n || p.step !== this.step)) this.go(p.n, p.step);
+    }
+  }
+  async _acquire(n) {
+    if (this.job) { if (this.job.n !== n) this.job.cancelled = true; try { await this.job.promise; } catch (e) { /* отмена */ } }
+    if (this.pre && this.pre.n === n && this.pre.done) { const S = this.pre; this.pre = null; return S; }
+    if (this.pre) { this._disposeSession(this.pre); this.pre = null; }
+    const job = { n, cancelled: false };
+    return this._prepareAsync(n, job);
+  }
+  async _prepareAsync(n, job) {
+    const check = () => { if (job.cancelled) throw new Cancel(); };
+    const S = this._create(n);
+    try {
+      await raf(); check();
+      this._build(S);
+      await raf(); check();
+      S.envTex = this._envFor(S);              // PMREM — отдельным шагом
+      await raf(); check();
+      this._finalizeScene(S);
+      await raf(); check();
+      await this._warm(S, check);
+      S.done = true;
+      return S;
+    } catch (e) { this._disposeSession(S); throw e; }
+  }
+  /** загрузка текстур в GPU понемногу, асинхронная компиляция шейдеров и один пробный рендер в крошечную цель */
+  async _warm(S, check) {
+    const r = this.world.renderer, f = S.ctx.f, size = f.size;
+    const tx = collectTextures(S.scene);
+    for (let i = 0; i < tx.length; i++) { try { r.initTexture(tx[i]); } catch (e) { /* ignore */ } if (i % 3 === 2) { await raf(); check(); } }
+    const cam = new THREE.PerspectiveCamera(80, 16 / 9, size * 0.05, size * 140);
+    cam.position.set(f.center.x, f.center.y + size * 2.4, f.center.z + size * 1.6); cam.lookAt(f.center); cam.updateMatrixWorld();
+    try { await r.compileAsync(S.scene, cam); } catch (e) { /* ignore */ }
+    check(); await raf(); check();
+    if (!this._warmRT) this._warmRT = new THREE.WebGLRenderTarget(16, 9);
+    try { r.setRenderTarget(this._warmRT); r.render(S.scene, cam); } finally { r.setRenderTarget(null); }
+  }
+  /** простой цикл простоя: прогрев текстур и подготовка следующего слайда, пока текущий неподвижен */
+  async startIdle() {
+    if (this.capture || this._idleOn) return; this._idleOn = true;
+    const r = this.world.renderer, base = allBase();
+    for (let i = 0; i < base.length; i++) {
+      while (this.tr || this.job) await raf();
+      try { r.initTexture(base[i]); } catch (e) { /* ignore */ }
+      if (i % 2) await raf();
+    }
+    for (;;) {
+      await sleep(250);
+      const S = this.S;
+      if (this.tr || this.job || !S || this.capture) continue;
+      const nxt = this.n + 1;
+      if (this.pre && this.pre.n !== nxt) { this._disposeSession(this.pre); this.pre = null; }
+      if (nxt > TOTAL || this.pre) continue;
+      const idle = S.def.kind === 'problem' ? S.condDone : S.t > 2.5;
+      if (!idle) continue;
+      await this._prebuild(nxt);
+    }
+  }
+  _prebuild(n) {
+    const job = { n, cancelled: false }; this.job = job;
+    job.promise = this._prepareAsync(n, job)
+      .then((S) => { if (job.cancelled) { this._disposeSession(S); return null; } this.pre = S; return S; })
+      .catch((e) => { if (!(e instanceof Cancel)) { console.error('prebuild', e); this.errors.push(String(e && e.stack || e)); } return null; })
+      .finally(() => { if (this.job === job) this.job = null; });
+    return job.promise;
+  }
+
+  _envOf(S) {
+    const size = S.ctx.f.size;
+    return Object.assign({
+      sky: ['#5d9be0', '#cfe3f2', '#6d7a66'], fog: [size * 9, size * 48], sun: new THREE.Vector3(-0.55, 0.78, 0.5),
+      sunColor: '#fff0d8', sunI: 2.6, hemiI: 0.9, envI: 0.5, ground: null, extent: size * 2.3, exposure: 1,
+    }, S.ctx._env || {});
+  }
+  _envFor(S) { const env = this._envOf(S), es = env.envSky || env.sky; return this.world.env(es[0], es[1], es[2], !!env.envLights); }
 
   _finalizeScene(S) {
     const ctx = S.ctx, f = ctx.f, size = f.size, c = f.center, scene = S.scene;
-    const env = Object.assign({
-      sky: ['#5d9be0', '#cfe3f2', '#6d7a66'], fog: [size * 9, size * 48], sun: new THREE.Vector3(-0.55, 0.78, 0.5),
-      sunColor: '#fff0d8', sunI: 2.6, hemiI: 0.9, envI: 0.5, ground: null, extent: size * 2.3, exposure: 1,
-    }, ctx._env || {});
+    const env = this._envOf(S);
     S.env = env;
     const sunDir = env.sun.clone().normalize();
     S.sky = makeSky(env.sky[0], env.sky[1], env.sky[2], sunDir, env.sunColor);
     scene.add(S.sky);
     if (env.fog) scene.fog = new THREE.Fog(new THREE.Color(env.sky[1]), env.fog[0], env.fog[1]);
-    const es = env.envSky || env.sky;
-    scene.environment = this.world.env(es[0], es[1], es[2], !!env.envLights);
+    scene.environment = S.envTex || this._envFor(S);
     scene.environmentIntensity = env.envI;
     const hemi = new THREE.HemisphereLight(new THREE.Color(env.sky[0]).lerp(new THREE.Color('#ffffff'), 0.5), new THREE.Color(env.sky[2]), env.hemiI);
     hemi.userData.bp = 'hide';
@@ -153,20 +297,24 @@ export class Deck {
     sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = size * 2; sc.far = size * 45;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = size * 0.004;
+    if (this.world.sharedShadow) sun.shadow.map = this.world.sharedShadow;   // одна карта теней на всю презентацию
     scene.add(hemi, sun, sun.target);
     S.sun = sun;
-    this.world.renderer.toneMappingExposure = env.exposure;
-    // камера
-    if (S.def.kind === 'problem' || !ctx._free) this.rig.setup(() => ctx.f, ctx.plane_ === 'H' ? 'H' : { normal: ctx.planeN, up: ctx.planeUp }, ctx._view);
-    this.rig.free = ctx._free || null;
-    if (ctx._free) { this.world.camera.near = size * 0.05; this.world.camera.far = size * 140; }
-    if (S.def.kind === 'problem') this.rig.free = null;
+    // всё, что трогает общее состояние (камера, экспозиция), — при активации слайда
+    S.act.push(() => {
+      this.world.renderer.toneMappingExposure = env.exposure;
+      if (S.def.kind === 'problem' || !ctx._free) this.rig.setup(() => ctx.f, ctx.plane_ === 'H' ? 'H' : { normal: ctx.planeN, up: ctx.planeUp }, ctx._view);
+      this.rig.free = ctx._free || null;
+      if (ctx._free) { this.world.camera.near = size * 0.05; this.world.camera.far = size * 140; }
+      if (S.def.kind === 'problem') this.rig.free = null;
+    });
+    if (S.def.bpStyle) S.bpObj.build();
   }
 
   _makeCtx(S) {
     const deck = this;
     const ctx = {
-      THREE, kit, root: new THREE.Group(), scene: S.scene, problem: S.problem, scale: 1, labels: this.labels,
+      THREE, kit, root: new THREE.Group(), scene: S.scene, problem: S.problem, scale: 1, labels: S.labels,
       f: { center: new THREE.Vector3(), size: 10 }, plane_: 'H',
       planeN: new THREE.Vector3(0, 1, 0), planeUp: new THREE.Vector3(0, 0, -1),
       _view: {}, _env: {}, _free: null, def: S.def,
@@ -190,12 +338,12 @@ export class Deck {
       fire(ev) { deck._fire(S, ev); },
       since(ev) { return ev in S.evT ? S.t - S.evT[ev] : -1; },
       update(fn) { S.updates.push(fn); return ctx; },
-      label(text, o = {}) { return deck.labels.create(Object.assign({ text }, o, { anchor: o.anchor || new THREE.Vector3() })); },
+      label(text, o = {}) { return S.labels.create(Object.assign({ text }, o, { anchor: o.anchor || new THREE.Vector3() })); },
       track(x) { S.owned.push(x); return x; },
       onStep(fn) { S.stepFns.push(fn); },
       camera(fn) { ctx._free = fn; },
       get t() { return S.t; },
-      hud: this.dom.hud,
+      hud: S.hud,
       uiScale: () => deck.world.ui,
       world: this.world,
     };
@@ -238,8 +386,9 @@ export class Deck {
         if (d.cond.scrollHeight <= 860) break;
       }
       kt.layout();
-      S.kt = kt; S.txtEl = txt; S.panelFull = d.cond.offsetHeight; S.panelH = txt.offsetTop + 38;
-      d.cond.style.overflow = 'hidden'; d.cond.style.height = S.panelH + 'px';
+      // размер панели определяется один раз; до начала письма виден только заголовок, затем панель открывается ОДИН раз
+      S.kt = kt; S.txtEl = txt; S.panelFull = d.cond.offsetHeight; S.panelHead = txt.offsetTop + 30; S.panelOpen = false;
+      d.cond.style.overflow = 'hidden'; d.cond.style.height = S.panelHead + 'px';
       d.bp.innerHTML = buildPanel(p, def.k);
       S.hintEl = d.bp.querySelector('.hint');
       this.rig.t0 = T0; this.rig.dur = Math.max(4.5, kt.writeEnd + 0.4);
@@ -288,10 +437,13 @@ export class Deck {
     if (S.def.kind === 'problem') {
       S.kt.update(S.t - T0);
       if (S.t >= S.endT) S.condDone = true;
-      const tgt = S.condDone ? S.panelFull : Math.min(S.panelFull, S.txtEl.offsetTop + S.kt.revealY + 44);
-      S.panelH += (tgt - S.panelH) * Math.min(1, dt * 9);
-      if (S.condDone || S.panelH > S.panelFull - 0.5) { S.panelH = S.panelFull; this.dom.cond.style.height = ''; this.dom.cond.style.overflow = ''; }
-      else this.dom.cond.style.height = S.panelH.toFixed(1) + 'px';
+      if (!S.panelOpen) {
+        if (S.t >= T0 - 1e-6) { S.panelOpen = true; this.dom.cond.style.height = ''; this.dom.cond.style.overflow = ''; }
+        else {
+          const k = clamp((S.t - (T0 - 0.4)) / 0.4), e = 1 - Math.pow(1 - k, 3);
+          this.dom.cond.style.height = (S.panelHead + (S.panelFull - S.panelHead) * e).toFixed(1) + 'px';
+        }
+      }
     } else {
       for (const L of S.lines) if (L.t0 !== null) L.kt.update(S.t - L.t0);
     }
@@ -300,17 +452,6 @@ export class Deck {
   }
 
   advance(dt) {
-    // переход слайдов
-    if (this.tr) {
-      const tr = this.tr; tr.t += dt;
-      if (tr.phase === 'out') {
-        this.fadeV = clamp(tr.t / 0.45);
-        if (tr.t >= 0.45) { this._swap(tr.n, tr.step); tr.phase = 'in'; tr.t = 0; this.fadeV = 1; }
-      } else {
-        this.fadeV = 1 - clamp(tr.t / 0.45);
-        if (tr.t >= 0.45) { this.tr = null; this.fadeV = 0; }
-      }
-    }
     const S = this.S; if (!S) return;
     this._advance1(dt);
     const sp = 1 / 1.1;
@@ -320,7 +461,10 @@ export class Deck {
     else if (S.hintP > S.hintTarget) S.hintP = Math.max(S.hintTarget, S.hintP - dt / 0.3);
   }
 
-  tick(dt) { this.advance(dt); this._frame(); }
+  tick(dt) {
+    if (this.tr) { if (!this.tr.snap) { this.advance(dt); this._frame(); this._beginSwap(); } return; }
+    this.advance(dt); this._frame();
+  }
 
   // ───────────── кадр ─────────────
   _frame() {

@@ -59,3 +59,6 @@ export function tex(id, opts = {}) {
   }
   return t;
 }
+
+/** все исходные текстуры (для прогрева загрузки в GPU) */
+export const allBase = () => [...base.values()];

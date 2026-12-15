@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { SECTIONS } from './data/problems.js';
 
 const gridVS = `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
 const gridFS = `precision highp float;
@@ -93,8 +92,6 @@ export function sectionIcon(fig, color = '#dbe6f5') {
 }
 
 export function buildPanel(problem, n) {
-  const sec = SECTIONS[problem.fig];
-  const slide = n + 7;
   const dano = problem.dano.map((d) => `<div class="bp-d">${subHtml(d)}</div>`).join('');
   const hint = problem.hint.map((h, i) => {
     const cyr = (h.match(/[А-Яа-яЁё]/g) || []).length;
@@ -104,8 +101,5 @@ export function buildPanel(problem, n) {
 <div class="bp-k">Дано:</div>${dano}
 <div class="bp-k">Найти:</div><div class="bp-n">${subHtml(problem.naiti)}</div>
 <div class="bp-k">Решение:</div><div class="bp-sol"><i></i><i></i><i></i><i></i></div>
-<div class="hint"><div class="hk">ПОДСКАЗКА</div>${hint}</div>
-<table class="stamp"><tr><td colspan="2" class="b">Периметр фигур</td></tr>
-<tr><td>Задача № ${n}</td><td>Лист ${slide}</td></tr>
-<tr><td>${sec.name}</td><td>10–11 класс</td></tr></table>`;
+<div class="hint"><div class="hk">ПОДСКАЗКА</div>${hint}</div>`;
 }
