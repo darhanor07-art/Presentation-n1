@@ -23,8 +23,8 @@ function forest(ctx, area, n, seed, h) { ctx.root.add(kit.treesScatter(area, n, 
 function s11(ctx) {
   const R = ctx.root, hw = 2.5, hd = 2, T = 0.12, H = 2.7, DX0 = 0.7, DX1 = 1.6;
   ctx.focus([0, 0, 0], 7, { halfW: 2.7, halfH: 2.3 }).plane('H');
-  ctx.env({ sky: NEUTRAL, fog: null, sunI: 2.3, envI: 0.8, extent: 12, sun: P3(-0.4, 0.9, 0.5) });
-  const out = kit.plane(80, 80, M('#d9dfe6', { rough: 1 }), { y: -0.02, receive: true }); hide(out); R.add(out);
+  ctx.env({ sky: NEUTRAL, fog: [22, 70], sunI: 2.3, envI: 0.8, extent: 14, sun: P3(-0.4, 0.9, 0.5) });
+  const out = kit.plane(120, 120, M('parquet', { repeat: 0.5, rough: 0.4, tint: '#8f8272', antiTile: true }), { y: -0.02, receive: true }); hide(out); R.add(out);
   const floor = kit.slab(rectPts(-hw, -hd, hw, hd), 0.05, M('parquet', { repeat: 0.55, rough: 0.35 }), { cast: false }); floor.userData.bp = 'fill'; R.add(floor);
   const wp = (len, h) => M('wallpaper', { repeat: [len / 1.4, h / 1.4], rough: 0.9 });
   const wall = (x, z, len, h, alongX, y0 = 0) => { const b = kit.box(alongX ? len : T, h, alongX ? T : len, wp(len, h)); b.position.set(x, y0, z); R.add(b); return b; };
@@ -241,7 +241,7 @@ function s15(ctx) {
 // ───────────────────────── 16. Новая кромка для стола ─────────────────────────
 function s16(ctx) {
   const R = ctx.root, hw = 8, hd = 4.5, TY = 8.0;
-  ctx.focus([0, TY, 0], 12, { halfW: 8.2, halfH: 4.7 }).plane('H');
+  ctx.focus([0, TY, 0], 12, { halfW: 9.8, halfH: 4.9 }).plane('H');
   ctx.env({ sky: ['#7b8ba3', '#d3dae3', '#6a5a48'], fog: null, sunI: 2.4, envI: 0.8, sun: P3(-0.5, 0.85, 0.5), extent: 40 });
   const fl = kit.plane(200, 200, M('parquet', { repeat: 0.08, rough: 0.4, antiTile: true }), { y: 0 }); hide(fl); R.add(fl);
   const top = kit.slab(rectPts(-hw, -hd, hw, hd), 0.6, M('wood_light', { repeat: [0.12, 0.12], rough: 0.5 }), { y: TY - 0.6, bevel: 0.05 }); top.userData.bp = 'fill'; R.add(top);
@@ -255,8 +255,8 @@ function s16(ctx) {
   const roll = new THREE.Group(); hide(roll);
   const rr = kit.ring(0.8, 2.1, 0.62, M('wood_light', { repeat: [0.4, 0.4], rough: 0.5 })); roll.add(rr);
   const core = kit.ring(0.7, 0.85, 0.7, M('#c9b48a', { rough: 0.9 })); roll.add(core);
-  roll.position.set(hw + 4.2, 0, 0.5); R.add(roll);
-  const tag = kit.priceTag('1 м — 350 тг', { s: 1.2 }); tag.position.set(hw + 4.4, 0.62, 3.8); tag.rotation.y = -0.35; tag.scale.setScalar(0.001); R.add(tag);
+  roll.position.set(hw + 2.4, 0, 0.5); R.add(roll);
+  const tag = kit.priceTag('1 м — 350 тг', { s: 1.2 }); tag.position.set(hw + 1.6, 0.62, 4.2); tag.rotation.y = -0.35; tag.scale.setScalar(0.001); R.add(tag);
   ctx.update(() => { const e = ctx.since('price'); tag.scale.setScalar(e < 0 ? 0.001 : Math.max(0.001, outBack(clamp(e / 0.7)))); });
   // предметы на столе
   const mug = new THREE.Group(); hide(mug); mug.add(kit.cyl(0.55, 0.5, 1.2, M('#e9eef4', { rough: 0.25 }))); const cof = kit.cyl(0.46, 0.46, 0.02, new THREE.MeshStandardMaterial({ color: '#3b2415' })); cof.position.y = 1.1; mug.add(cof); mug.position.set(-4.5, TY, -2.2); R.add(mug);
@@ -371,7 +371,7 @@ function s19(ctx) {
 function s20(ctx) {
   const R = ctx.root, LW = 8, LD = 5; // 1 ед. = 5 см: крышка 40 × 25 см
   const x1 = -6, z1 = -3, x2 = 4.5;
-  ctx.focus([-4, 0, 1.3], 14, { halfW: 13.4, halfH: 7.2 }).plane('H');
+  ctx.focus([-4, 0, 1.3], 14, { halfW: 12.4, halfH: 6.4 }).plane('H'); ctx.view({ endDist: 0.88 });
   ctx.env({ sky: ['#7b8ba3', '#d3dae3', '#6a5a48'], fog: null, sunI: 2.4, envI: 0.8, sun: P3(-0.5, 0.85, 0.5), extent: 60 });
   const desk = kit.box(200, 4, 130, M('wood_light', { repeat: [0.04, 0.04], rough: 0.55 })); desk.position.y = -4.1; hide(desk); R.add(desk);
   const lid = (cx, cz) => { const g = new THREE.Group(); const top = kit.box(LW, 0.9, LD, M('giftwrap', { repeat: 0.55, rough: 0.45 })); g.add(top); const rim = kit.box(LW - 0.5, 0.5, LD - 0.5, M('#7a1f2a', { rough: 0.6 })); rim.position.y = -0.3; hide(rim); g.add(rim); top.userData.bp = 'fill'; g.position.set(cx, 0, cz); R.add(g); return g; };

@@ -74,7 +74,7 @@ export class KText {
         tok.last = this.chars.length - 1;
         tok.tTok = this.chars[tok.last].t0 + 0.32;
         if (tok.kind === 'q') {
-          const qm = document.createElement('span'); qm.className = 'qm'; qm.textContent = '?'; host.appendChild(qm); tok.qm = qm;
+          const qm = document.createElement('span'); qm.className = 'qm'; qm.textContent = '?'; (tok.words.length ? tok.words[tok.words.length - 1] : host).appendChild(qm); tok.qm = qm;
         }
         if (tok.kind !== 'f') {
           const mk = document.createElement('span'); mk.className = tok.kind === 'q' ? 'qu' : 'mk'; host.insertBefore(mk, host.firstChild); tok.mk = mk;

@@ -61,12 +61,15 @@ html,body{width:100%;height:100%;background:#05070D;overflow:hidden;font-family:
 .bp-d{font:500 40px/1.22 'Inter';padding-left:.9em;text-indent:-.9em;margin-bottom:4px}
 .bp-d:before{content:'▸ ';color:#7fc8ff;font-size:.8em}
 .bp-n{font:600 42px/1.22 'Inter';color:#fff}
-.bp-sol{flex:1;min-height:0;display:flex;flex-direction:column}
-.bp-sol i{display:block;flex:1 1 0;max-height:70px;min-height:40px;border-bottom:3px dashed rgba(255,255,255,.32)}
+.bp-sol{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.bp-k{flex:none}
+.stamp{flex:none}
+.bp-h,.bp-d,.bp-n{flex:none}
+.bp-sol i{display:block;flex:1 1 0;max-height:70px;min-height:0;border-bottom:3px dashed rgba(255,255,255,.32)}
 .stamp{width:100%;border-collapse:collapse;margin-top:12px;font:700 22px/1.15 'JetBrains Mono';color:#dff0ff}
 .stamp td{border:2px solid rgba(255,255,255,.75);padding:7px 10px;white-space:nowrap}
 .stamp td.b{font-size:26px;text-align:center}
-.hint{position:absolute;left:22px;right:22px;bottom:196px;padding:20px 26px 22px;background:#FFF4C2;color:#2b2208;border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.45);clip-path:inset(0 100% 0 0);transform:rotate(-.8deg)}
+/*HINT*/.hint{position:relative;flex:none;display:none;margin:10px 4px 8px;padding:16px 24px 18px;background:#FFF4C2;color:#2b2208;border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.45);clip-path:inset(0 100% 0 0);transform:rotate(-.8deg)}
 .hint .hk{font:700 24px/1 'JetBrains Mono';letter-spacing:.14em;color:#8a6d00;margin-bottom:10px}
 .hint .hi{font:700 44px/1.1 'Caveat','Inter';color:#2b2208;margin-bottom:6px}
 .hint .hf{font:700 38px/1.25 'JetBrains Mono';color:#14304f;margin-bottom:4px}
@@ -115,3 +118,8 @@ html,body{width:100%;height:100%;background:#05070D;overflow:hidden;font-family:
 html.cap .hero>*{animation:none}
 .fin .lbl{}
 .lbl.formula{font-size:42px}
+#bp.hinted .bp-d{font-size:35px;line-height:1.15}
+#bp.hinted .bp-n{font-size:37px;line-height:1.15}
+#bp.hinted .stamp td{padding:4px 10px}
+#bp.hinted .hint .hi{font-size:40px}
+#bp.hinted .bp-k{margin:6px 0 4px}

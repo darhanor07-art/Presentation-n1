@@ -52,11 +52,13 @@ export class Blueprint {
     walk(ctx.root);
     for (const m of edges) {
       const eg = new THREE.EdgesGeometry(m.geometry, 28);
-      if (!eg.attributes.position || eg.attributes.position.count === 0) { eg.dispose(); continue; }
-      const sg = new LineSegmentsGeometry().fromEdgesGeometry(eg); eg.dispose();
-      const ls = new LineSegments2(sg, em);
-      ls.frustumCulled = false; ls.renderOrder = 960; ls.layers.set(1); ls.userData._bp = true; ls.userData.bp = 'hide';
-      m.add(ls);
+      if (eg.attributes.position && eg.attributes.position.count > 0) {
+        const sg = new LineSegmentsGeometry().fromEdgesGeometry(eg);
+        const ls = new LineSegments2(sg, em);
+        ls.frustumCulled = false; ls.renderOrder = 960; ls.layers.set(1); ls.userData._bp = true; ls.userData.bp = 'hide';
+        m.add(ls);
+      }
+      eg.dispose();
       if (m.userData.bp === 'fill') {
         const f = new THREE.Mesh(m.geometry, fillMat); f.layers.set(1); f.userData._bp = true; f.userData.bp = 'hide'; f.renderOrder = 950; m.add(f);
       }
@@ -102,8 +104,8 @@ export function buildPanel(problem, n) {
 <div class="bp-k">Дано:</div>${dano}
 <div class="bp-k">Найти:</div><div class="bp-n">${subHtml(problem.naiti)}</div>
 <div class="bp-k">Решение:</div><div class="bp-sol"><i></i><i></i><i></i><i></i></div>
+<div class="hint"><div class="hk">ПОДСКАЗКА</div>${hint}</div>
 <table class="stamp"><tr><td colspan="2" class="b">Периметр фигур</td></tr>
 <tr><td>Задача № ${n}</td><td>Лист ${slide}</td></tr>
-<tr><td>${sec.name}</td><td>10–11 класс</td></tr></table>
-<div class="hint"><div class="hk">ПОДСКАЗКА</div>${hint}</div>`;
+<tr><td>${sec.name}</td><td>10–11 класс</td></tr></table>`;
 }

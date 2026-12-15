@@ -121,7 +121,7 @@ export function roundedPath(pts, rad, closed = false) {
     prevEnd = e;
   }
   const last = closed ? P(0) : pts[n - 1];
-  if (closed) { const first = path.curves[0].v0; if (prevEnd.distanceTo(first) > 1e-6) path.add(new THREE.LineCurve3(prevEnd, first.clone())); }
+  if (closed) { const first = path.curves[0].getPoint(0); if (prevEnd.distanceTo(first) > 1e-6) path.add(new THREE.LineCurve3(prevEnd, first.clone())); }
   else path.add(new THREE.LineCurve3(prevEnd, last.clone()));
   return path;
 }

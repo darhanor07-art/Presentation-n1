@@ -338,6 +338,7 @@ export class Deck {
     if (S.def.kind === 'problem') {
       d.bp.style.opacity = String(clamp((w - 0.35) / 0.4));
       d.bp.style.transform = `translateX(${((1 - clamp(w)) * 80).toFixed(1)}px)`;
+      if (S.hintEl) { S.hintEl.style.display = S.hintP > 0 ? 'block' : 'none'; d.bp.classList.toggle('hinted', S.hintP > 0); }
       if (S.hintEl) S.hintEl.style.clipPath = `inset(0 ${((1 - easeIO(S.hintP)) * 100).toFixed(1)}% 0 0)`;
     }
     const wipe = w * 1920;
