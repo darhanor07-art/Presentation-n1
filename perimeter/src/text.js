@@ -21,6 +21,9 @@ export function tokens(markup) { return parse(markup).filter((s) => s.t === 'tok
 const nb = (s) => s.replace(/(\d) (?=[а-яёa-zA-Z%°²])/g, '$1 ').replace(/ ([—–]) /g, ' $1 ');
 const PAUSE = new Set(['.', ',', ':', ';', '?', '—', '!']);
 
+const smooth = (x) => x * x * (3 - 2 * x);
+const mixCh = (a, b, t) => Math.round(a + (b - a) * t);
+
 export class KText {
   /** el — контейнер; opts: {colorOf(id)->hex|null, dir:'up'|'left', onToken(tok), cls} */
   constructor(el, markup, opts = {}) {
@@ -124,7 +127,6 @@ export class KText {
   _tok(k, t) {
     const dt = t - k.tTok;
     const pm = dt <= 0 ? 0 : outCubic(clamp(dt / 0.5));
-    const pop = dt <= 0.12 ? 0 : outQuart(clamp((dt - 0.12) / 0.7));
     if (k.kind === 'f') return;
     if (k.kind === 'q') {
       if (k.pm !== pm) {
@@ -137,14 +139,15 @@ export class KText {
       if (k.qp !== qp) { k.qp = qp; const q = outBack(qp); k.qm.style.transform = `scale(${q.toFixed(3)})`; k.qm.style.opacity = qp > 0 ? '1' : '0'; }
       return;
     }
-    if (k.pm !== pm || k.pop !== pop) {
-      k.pm = pm; k.pop = pop;
+    if (k.pm !== pm) {
+      k.pm = pm;
       if (k.multi) k.el.style.setProperty('--pm', (pm * 100).toFixed(1) + '%');
       else k.mk.style.transform = `rotate(-1.2deg) scaleX(${pm.toFixed(3)})`;
-      const dark = dt > 0.12;
-      if (k.dark !== dark) { k.dark = dark; k.el.style.color = dark ? '#10131A' : ''; }
-      const ty = (1 - pop) * 0.6;
-      for (const w of k.words) w.style.transform = pop >= 1 || pop === 0 ? '' : `translateY(${ty.toFixed(3)}em)`;
+      // The words never move once written: only the marker is drawn under them, and their colour turns
+      // dark (for contrast on the marker) smoothly while the marker covers them.
+      const c = smooth(clamp((pm - 0.45) / 0.4));
+      const col = c <= 0 ? '' : c >= 1 ? '#10131A' : `rgb(${mixCh(243, 16, c)},${mixCh(246, 19, c)},${mixCh(251, 26, c)})`;
+      if (k.col !== col) { k.col = col; k.el.style.color = col; }
     }
   }
 

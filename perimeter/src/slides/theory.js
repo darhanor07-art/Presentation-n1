@@ -185,8 +185,8 @@ function triangle(ctx) {
   const pen = new THREE.Group(); pen.userData.bp = 'hide';
   const body = kit.cyl(0.18, 0.18, 7, new THREE.MeshStandardMaterial({ color: '#e8b923', roughness: 0.5 }), { center: true, seg: 6 }); body.rotation.z = Math.PI / 2; pen.add(body);
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.7, 6), new THREE.MeshStandardMaterial({ color: '#e5c08e' })); tip.rotation.z = Math.PI / 2; tip.position.x = 3.85; pen.add(tip);
-  pen.position.set(-7.5, 0.18, 5.5); pen.rotation.y = 0.4; R.add(pen);
-  const nb = kit.box(9, 0.5, 12, M('paper', { repeat: 1 })); nb.position.set(10.5, -0.5, -2); nb.rotation.y = -0.2; nb.userData.bp = 'hide'; R.add(nb);
+  pen.position.set(7.2, 0.18, 4.6); pen.rotation.y = -0.55; R.add(pen);   // right of the set square, never behind the text panel
+  const nb = kit.box(9, 0.22, 12, M('paper', { repeat: 1 })); nb.position.set(10.5, 0.004, -2);   // lies ON the desk (top face no longer coplanar with it) nb.rotation.y = -0.2; nb.userData.bp = 'hide'; R.add(nb);
   const cur = [[...TRI_T[0][0]], [...TRI_T[0][1]], [...TRI_T[0][2]]];
   const A = P3(), B = P3(), C = P3();
   const sls = [PALETTE.a, PALETTE.b, PALETTE.c].map((c) => kit.segLine(c, 6));
