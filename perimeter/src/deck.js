@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE, SECTIONS } from './data/problems.js';
-import { SLIDES, TOTAL } from './slides/index.js';
+import { SLIDES, TOTAL, OFFSET } from './slides/index.js';
 import { KText } from './text.js';
 import { Labels } from './labels.js';
 import { Sides } from './sides.js';
@@ -46,7 +46,7 @@ export class Deck {
     if (this.tr) { this.pend = { n, step }; return; }   // одна отложенная навигация
     this._startTransition(n, step);
   }
-  goProblem(k) { this.go(k + 7, 0); }
+  goProblem(k) { this.go(k + OFFSET, 0); }
   maxStep(def) { return def.kind === 'problem' ? 2 : (def.lines ? def.lines.length : 0); }
   _queue(dir) {
     const b = this.pend || this.tr; const n = clamp(b.n + dir, 1, TOTAL);

@@ -1,5 +1,5 @@
 // Проверки урока (Playwright, chromium.launch() без флагов — WebGL через SwiftShader).
-// node tools/check.mjs [--file dist/perimeter.html] [--slides 8-17,48] [--quick]
+// node tools/check.mjs [--file dist/perimeter.html] [--slides 7-16,47] [--quick]
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -12,7 +12,7 @@ try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = crea
 const argv = process.argv.slice(2);
 const arg = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 const file = path.resolve(arg('--file', path.join(root, 'dist/perimeter.html')));
-function parseSlides(spec, total = 48) {
+function parseSlides(spec, total = 47) {
   if (!spec) return Array.from({ length: total }, (_, i) => i + 1);
   const out = new Set();
   for (const part of spec.split(',')) { const m = part.match(/^(\d+)(?:-(\d+))?$/); if (!m) continue; for (let i = +m[1]; i <= +(m[2] || m[1]); i++) if (i >= 1 && i <= total) out.add(i); }
@@ -32,7 +32,7 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 
 // 1. тексты задач = эталону; id разметки есть в sides; события on
 for (const p of PROBLEMS) {
-  const slide = p.n + 7; if (!slides.includes(slide)) continue;
+  const slide = p.n + 6; if (!slides.includes(slide)) continue;
   if (norm(plain(p.text)) !== norm(SRC[String(p.n)] || '')) bad(slide, 'text', 'текст задачи ≠ эталон problems_src.json');
   for (const id of ids(p.text)) if (!['k', 'n'].includes(id) && !p.sides[id]) bad(slide, 'markup', `id «${id}» нет в sides`);
   for (const [ev, list] of Object.entries(p.on || {})) for (const id of list) if (!p.sides[id]) bad(slide, 'on', `on.${ev}: «${id}» нет в sides`);
@@ -94,7 +94,7 @@ const stats = {};
 for (const n of slides) {
   const info = await page.evaluate((n) => PERIM.slideInfo(n), n);
   if (info.kind === 'problem') {
-    const k = n - 7, p = PROBLEMS[k - 1];
+    const k = n - 6, p = PROBLEMS[k - 1];
     await checkState(n, 'cond-mid', ([n]) => { PERIM.go(n, 0); PERIM.seek(0.5); return 0; }, [n]);
     const a = await checkState(n, 'cond-end', () => { PERIM.seek(1); PERIM.advance(0.8); return 0; }, [n]);
     const reg = await page.evaluate(() => PERIM.sideIds());
@@ -136,7 +136,7 @@ async function gotoTests() {
   if ((await cur()) !== 14) bad(0, 'goto', '«14» + Enter не привёл к слайду 14');
   await page.evaluate(() => PERIM.go(1, 0));
   await page.keyboard.press('7'); await page.keyboard.press('Shift+Enter');
-  if ((await cur()) !== 14) bad(0, 'goto', '«7» + Shift+Enter не привёл к слайду 14');
+  if ((await cur()) !== 13) bad(0, 'goto', '«7» + Shift+Enter не привёл к слайду 13');
   await page.evaluate(() => PERIM.go(3, 0));
   await page.keyboard.press('g'); await page.keyboard.type('99'); await page.keyboard.press('Enter');
   const err = await page.evaluate(() => { const c = document.querySelector('#gt .card'); return { open: c.classList.contains('open'), txt: c.querySelector('.pv').textContent }; });

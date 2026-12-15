@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { World } from './world.js';
 import { Deck } from './deck.js';
-import { SLIDES, TOTAL } from './slides/index.js';
+import { SLIDES, TOTAL, OFFSET } from './slides/index.js';
 import { preload } from './textures.js';
 import { createGoto } from './ui/goto.js';
 
@@ -42,7 +42,7 @@ async function boot() {
     ]);
   } catch (e) { /* без текстур/шрифтов работаем с запасными */ }
 
-  const goto = createGoto(ui, { total: TOTAL, problems: 40, titleOf: (n) => SLIDES[n - 1].title || ('Слайд ' + n), onGo: (n) => deck.go(n, 0) });
+  const goto = createGoto(ui, { total: TOTAL, problems: 40, offset: OFFSET, titleOf: (n) => SLIDES[n - 1].title || ('Слайд ' + n), onGo: (n) => deck.go(n, 0) });
   dom.gt = goto.el;
   const deck = new Deck(world, dom, { capture: CAP, onSlide: (n, st) => { goto.setCount(n); try { history.replaceState(null, '', '#' + n); } catch (e) { location.hash = n; } } });
 

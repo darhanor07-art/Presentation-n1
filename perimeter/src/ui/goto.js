@@ -1,5 +1,5 @@
 /* Кнопка «№» + счётчик + окно перехода (левый нижний угол). Без prompt()/alert(). */
-export function createGoto(host, { total, problems, titleOf, onGo }) {
+export function createGoto(host, { total, problems, titleOf, onGo, offset = 6 }) {
   const root = document.createElement('div'); root.id = 'gt';
   root.innerHTML = `<div class="card"><div class="cl">Номер слайда (1–${total})</div><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false"><div class="pv"></div><div class="row"><button class="pri" data-m="s">К слайду</button><button data-m="p">К задаче №</button></div></div><div class="btn" title="Перейти к слайду (G)">№</div><div class="cnt">1 / ${total}</div>`;
   host.appendChild(root);
@@ -11,7 +11,7 @@ export function createGoto(host, { total, problems, titleOf, onGo }) {
     const v = num(); pv.classList.remove('err');
     if (isNaN(v)) { pv.textContent = 'Введите номер и нажмите Enter'; return; }
     if (v < 1 || v > total) { pv.textContent = ''; return; }
-    pv.textContent = 'Слайд ' + v + ' → ' + titleOf(v) + (v >= 8 && v <= 47 ? '' : '');
+    pv.textContent = 'Слайд ' + v + ' → ' + titleOf(v);
   }
   function show(prefill) {
     open = true; card.classList.add('open'); inp.value = prefill || ''; preview(); inp.focus();
@@ -25,7 +25,7 @@ export function createGoto(host, { total, problems, titleOf, onGo }) {
   function submit(asProblem) {
     const v = num();
     if (isNaN(v)) return err('Введите номер');
-    if (asProblem) { if (v < 1 || v > problems) return err('Нет такой задачи (1–' + problems + ')'); close(); onGo(v + 7); }
+    if (asProblem) { if (v < 1 || v > problems) return err('Нет такой задачи (1–' + problems + ')'); close(); onGo(v + offset); }
     else { if (v < 1 || v > total) return err('Нет такого слайда (1–' + total + ')'); close(); onGo(v); }
   }
   inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); preview(); });
