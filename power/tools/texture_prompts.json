@@ -1,0 +1,7 @@
+[
+ {"id": "gravel", "w": 512, "h": 512, "seed": 3001, "tile": true, "p": "Top-down photograph of grey crushed granite railway ballast stones, angular gravel filling the entire square frame with uniform density, soft overcast daylight with even light, neutral grey tones, sharp detailed seamless texture"},
+ {"id": "concrete", "w": 512, "h": 512, "seed": 3002, "tile": true, "p": "Flat photograph of smooth light grey poured concrete wall surface with subtle pores and faint formwork marks, filling the entire square frame, soft even daylight, neutral cool tones, sharp detailed seamless texture"},
+ {"id": "stair_tiles", "w": 512, "h": 512, "seed": 3003, "tile": true, "p": "Top-down photograph of polished beige terrazzo floor tiles of a school staircase with small stone chips and thin joints, filling the entire square frame, bright even indoor light, warm neutral tones, sharp detailed seamless texture"},
+ {"id": "kitchen_tiles", "w": 512, "h": 512, "seed": 3004, "tile": true, "p": "Front photograph of a kitchen backsplash of glossy white rectangular subway tiles with light grey grout lines in a running bond pattern, filling the entire square frame, soft even light, clean bright tones, sharp detailed seamless texture"},
+ {"id": "dirt_road", "w": 512, "h": 512, "seed": 3005, "tile": true, "p": "Top-down photograph of a dry steppe dirt road of packed light brown earth with fine dust, small pebbles and faint wheel ruts, filling the entire square frame, warm afternoon sunlight, sharp detailed seamless ground texture"}
+]
