@@ -4,3 +4,5 @@ out/audit*
 out/*.jpg
 voice/stems/
 *.log
+out/_*.mjs
+out/t_*.mp4

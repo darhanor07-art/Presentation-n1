@@ -1,133 +1,206 @@
-// THE CONTRACT: timing, layout, palettes and the camera. Every other file reads its numbers from here.
-// Demo short: "The Lighthouse in Pyjamas" (lighthouse daymarks). Six shots, about 14 s, Type C beats (hook, the weird part,
-// the reason, the closer). The words come from src/words.json (placeholder timings from tools/make_words.mjs until a real
-// voice take replaces them); cuts, faces and camera moves are tied to words, never to fixed seconds.
-import words from './words.json';
+// THE CONTRACT for «Жан сезеді»: timing (timeline.json), layout of the people per shot, palettes and the camera.
+// Every other file reads its numbers from here. Choreography spec: CHOREO.md. Times: src/timeline.json. Places: src/layout.ts.
+import timeline from './timeline.json';
+import { SPOTS, KERB_H, BODY, POOL, V3 } from './layout';
+import { RIG, Rig } from './rig';
+import type { PalName, SetName } from './streetstate';
 
+export type { V3 };
+export type { PalName, SetName };
 export const FPS = 30;
-const WD = words as { w: string; s: number; e: number }[];
-const s = (i: number) => WD[i].s, e = (i: number) => WD[i].e;
-export const DURATION = Math.round((e(WD.length - 1) + 0.6) * FPS) / FPS;   // the last word lands 0.6 s before the end
-
-// word anchors (index into words.json)
-export const T = {
-  height: s(6), candy: s(15), noon: s(20), useless: s(24), identical: s(29), pattern: s(35), look: s(37), knows: s(41), exactly: s(42),
-};
-// first word of each shot
-const SHOT_WORDS = [0, 8, 17, 25, 30, 36];
+export const DURATION: number = timeline.duration;
 
 // ---------- maths ----------
+export const SCALE_ = 1.18;   // chars.ts SCALE (kept here so souls/Scene need no import cycle)
+export const ease = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u); };
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 export const smooth = (u: number) => { const x = clamp(u); return x * x * (3 - 2 * x); };
 export const prog = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 export const sprog = (t: number, a: number, b: number) => smooth(prog(t, a, b));
-export type V3 = [number, number, number];
 export const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-export const cutAt = (t: number) => (Math.floor(t * FPS) + 0.5) / FPS;   // cuts land between frames
+// a cut lands between frames: frame n shows t = n / FPS, so the first frame of a shot is the one whose t is >= t0
+export const cutAt = (t: number) => (Math.round(t * FPS) - 0.5) / FPS;
+
+// ---------- the timeline ----------
+type Shot = { id: string; t0: number; t1: number; set: SetName; pal: PalName; what: string };
+export const SHOTS = timeline.shots as Shot[];
+export const EV = timeline.events as unknown as {
+  streak: number[]; impact: number; flash: number[]; taps: number[]; callPress: number; ringback: number[]; siren: number[]; carsStop: number; doors: number[]; radio: number;
+  fist: { wind: number; hit: number }[]; lampsOut: number[]; zAppears: number; zPass: Record<string, number>; soulReact: Record<string, number>; soulPeriod: number; soulSigma: number;
+  medicsEnter: number; sheetLift: number; sheetRelease: number; sheetSettled: number; steps: number[][]; zLeave: number[];
+};
+export const NARRATION = timeline.narration as { t0: number; t1: number; text: string }[];
+export const BUBBLES = timeline.bubbles as { t0: number; t1: number; who: string; text: string; tone: string }[];
+
+// named anchors (seconds), for the picture, the sound and the tools
+export const T = {
+  streak0: EV.streak[0], streak1: EV.streak[1], impact: EV.impact, flash0: EV.flash[0], flash1: EV.flash[1],
+  tap1: EV.taps[0], tap2: EV.taps[1], tap3: EV.taps[2], callPress: EV.callPress, ringback0: EV.ringback[0], ringback1: EV.ringback[1],
+  siren0: EV.siren[0], siren1: EV.siren[1], carsStop: EV.carsStop, door1: EV.doors[0], door2: EV.doors[1], radio: EV.radio,
+  fistWind1: EV.fist[0].wind, fist1: EV.fist[0].hit, fistWind2: EV.fist[1].wind, fist2: EV.fist[1].hit,
+  lampOut1: EV.lampsOut[0], lampOut2: EV.lampsOut[1], lampOut3: EV.lampsOut[2], lampOut4: EV.lampsOut[3], zAppears: EV.zAppears,
+  zWo: EV.zPass.Wo, zO: EV.zPass.O, zC: EV.zPass.C, zW: EV.zPass.W, zP2: EV.zPass.P2, zP1: EV.zPass.P1, zR: EV.zPass.R, zM1: EV.zPass.M1, zP1b: EV.zPass.P1b,
+  medicsEnter: EV.medicsEnter, sheetLift: EV.sheetLift, sheetRelease: EV.sheetRelease, sheetSettled: EV.sheetSettled, zLeave0: EV.zLeave[0], zLeave1: EV.zLeave[1],
+  narr0: NARRATION[0].t0, turn: NARRATION[3].t0,
+};
 
 // ---------- cuts ----------
 let CUTS_: number[] | null = null;
-export const CUTS = () => (CUTS_ ??= SHOT_WORDS.map((i) => (i === 0 ? 0 : cutAt(s(i) - 0.08))));
+export const CUTS = () => (CUTS_ ??= SHOTS.map((s, i) => (i === 0 ? 0 : cutAt(s.t0))));
 export const shotNo = (t: number) => { const c = CUTS(); let n = 1; for (let i = 0; i < c.length; i++) if (t >= c[i]) n = i + 1; return n; };
 export const cutOf = (n: number) => (n > CUTS().length ? DURATION : CUTS()[n - 1]);
+export const shotOfT = (t: number): Shot => SHOTS[shotNo(t) - 1];
+export const setOf = (n: number): SetName => SHOTS[n - 1].set;
+// the story time the world reads: S1-S2 are the flash-forward (cars parked with the bars on, the sheet settled, all lamps on)
+export const ST_END = 60.5;
+export const st = (t: number) => (shotNo(t) <= 2 ? ST_END + t : t);   // + t so the strobes keep alternating; the sheet clamps to ST_END
+// the soul world has no cars; the police car and ambulance belong to the street of the living
+export const carsOn = (t: number) => shotOfT(t).pal !== 'soul';
 
-// ---------- the place: a barrier-island cape, late morning ----------
-// Sea level is y = 0. The beach rises from the waterline at z = -55 to a dune ridge at z = -68, then a flat sandy plain where
-// the two towers stand (real proportions of an 1870s first-order coast tower: 50 m to the gallery, 8.6 m across at the base,
-// 5.6 m at the top). Tower A is bare red brick; tower B wears the black-and-white spiral.
-export const TOWER = { h: 48, r0: 4.3, r1: 2.8, base: 4.6 };
-export const TOWER_A: V3 = [-15, 0, -94];
-export const TOWER_B: V3 = [16, 0, -102];
-export const PLAIN_Y = 2.6;   // the sandy plain round the towers
-const dune = (x: number, z: number) => 1.6 * Math.exp(-(((z + 68) / 4.2) ** 2)) * (0.75 + 0.25 * Math.sin(x * 0.11 + 1.3) + 0.12 * Math.sin(x * 0.37));
-export const groundY = (x: number, z: number) => {
-  if (z > -46) return -1.2;                                         // seabed under the near water (never seen)
-  const beach = lerp(-1.2, 1.4, sprog(z, -46, -62));                // the wet and dry beach
-  const plain = lerp(beach, PLAIN_Y, sprog(z, -60, -76));
-  const lump = 0.25 * Math.sin(x * 0.09 + z * 0.05) + 0.18 * Math.sin(x * 0.23 - z * 0.17);
-  const back = sprog(z, -150, -190) * 7;                            // the maritime forest ridge behind
-  let y = plain + dune(x, z) + (z < -76 ? lump : 0) + back;
-  for (const T0 of [TOWER_A, TOWER_B]) { const d = Math.hypot(x - T0[0], z - T0[2]); y = lerp(PLAIN_Y + 0.05, y, sprog(d, 9, 16)); }   // a level pad round each tower
-  return y;
-};
-export const at = (x: number, z: number, dy = 0): V3 => [x, groundY(x, z) + dy, z];
-
-// ---------- the sea and the boat ----------
-// a long gentle swell; the sea shader uses the same formula, so the dory rides the surface you see
-export const swell = (x: number, z: number, t: number) => 0.06 * Math.sin(0.35 * x + 0.9 * t) + 0.05 * Math.sin(0.27 * z - 0.7 * t + 1) + 0.03 * Math.sin(0.5 * (x + z) + 1.3 * t);
-// the dory heads for tower B, sculled slowly; its frame: yaw about y (bow = local -z), heave and a little pitch and roll
-export const BOAT_YAW = Math.atan2(-(TOWER_B[0] - 4), -(TOWER_B[2] - 10));
-export const boatAt = (t: number) => {
-  const d = 0.5 * t;                                                    // 0.5 m/s toward the tower
-  const x = 4 - Math.sin(BOAT_YAW) * d, z = 10 - Math.cos(BOAT_YAW) * d;
-  const y = swell(x, z, t);
-  const pitch = (swell(x - Math.sin(BOAT_YAW) * 2, z - Math.cos(BOAT_YAW) * 2, t) - swell(x + Math.sin(BOAT_YAW) * 2, z + Math.cos(BOAT_YAW) * 2, t)) / 4;
-  const roll = (swell(x + Math.cos(BOAT_YAW) * 0.8, z - Math.sin(BOAT_YAW) * 0.8, t) - swell(x - Math.cos(BOAT_YAW) * 0.8, z + Math.sin(BOAT_YAW) * 0.8, t)) / 1.6;
-  return { p: [x, y, z] as V3, yaw: BOAT_YAW, pitch, roll };
-};
-// a point in the boat's frame -> world (local z toward the stern, y up from the waterline)
-export const boatPt = (t: number, l: V3): V3 => {
-  const b = boatAt(t), c = Math.cos(b.yaw), sn = Math.sin(b.yaw);
-  const y = b.p[1] + l[1] - b.pitch * l[2] + b.roll * l[0];
-  return [b.p[0] + c * l[0] + sn * l[2], y, b.p[2] - sn * l[0] + c * l[2]];
-};
-export const FLOOR_Y = 0.04;   // the dory's floorboards above the waterline (the hull bottom is 0.18 m lower)
-// where the sculling oar pivots: the notch cut in the top of the transom
-export const NOTCH: V3 = [0.06, 0.8, 2.58];
-
-// ---------- times of day ----------
-export type Tod = 'day' | 'backlit';
-export const todOf = (n: number): Tod => (n === 4 ? 'backlit' : 'day');
-export type Pal = { sun: string; sunI: number; hemiTop: string; hemiBot: string; hemi: number; zen: string; hor: string; fog: string; elev: number; az: number; exp: number; fogNear: number; fogFar: number; cover: number; belly: string; cloud: string; amb: string; ambI: number; sea: string; seaFar: string };
-// az: angle of the direction TO the sun about y, from +z toward +x. Late morning, the sun high on the lens side and to the right,
-// so both towers are side-lit and the spiral reads (S1, S2, S3, S5, S6). S4 ("Without paint, they look identical.") is the
-// counterfactual: tower B is shown unpainted, the sun behind both, two matching shapes in the sea haze.
-const PALS: Record<Tod, Pal> = {
-  day: { sun: '#FFF0D2', sunI: 3.1, hemiTop: '#8C9CFF', hemiBot: '#6A5A8C', hemi: 1.05, zen: '#2E62C2', hor: '#D8E6F0', fog: '#C4D4E0', elev: 0.78, az: 1.05, exp: 1.85, fogNear: 60, fogFar: 520, cover: 0.32, belly: '#C8CCDC', cloud: '#F6F4F0', amb: '#DCDCFF', ambI: 0.5, sea: '#1E6E8E', seaFar: '#6FA4BE' },
-  backlit: { sun: '#FFE6B8', sunI: 3.0, hemiTop: '#6A74C8', hemiBot: '#3A3058', hemi: 0.55, zen: '#3A5AA8', hor: '#F0D8B4', fog: '#A8A0A8', elev: 0.16, az: Math.PI - 0.1, exp: 1.3, fogNear: 60, fogFar: 640, cover: 0.25, belly: '#D8C8B4', cloud: '#F8E8D0', amb: '#C4BCFF', ambI: 0.4, sea: '#2A5A78', seaFar: '#C8C4B8' },
+// ---------- palettes ----------
+export const todOf = (n: number): PalName => SHOTS[Math.max(0, Math.min(SHOTS.length - 1, n - 1))].pal;
+export type Pal = Rig & { name: PalName; moon: string; moonI: number; moonRim: number; moonDir: V3; sky: string };
+const MOON_DIR: V3 = (() => { const v: V3 = [-0.5, 0.72, 0.5]; const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; })();
+const mk = (name: PalName, r: Partial<Rig>, moon: Partial<Pick<Pal, 'moon' | 'moonI' | 'moonRim' | 'moonDir'>> = {}): Pal =>
+  ({ ...RIG[name], ...r, name, moon: '#9FB4FF', moonI: 0.5, moonRim: 0.8, moonDir: MOON_DIR, sky: RIG[name].fog, ...moon });
+export const PALS: Record<PalName, Pal> = {
+  night: mk('night', {}),
+  strobe: mk('strobe', {}),
+  // cold cyan-violet, very low fill, thick ground fog; the souls and the last lamp are the light
+  soul: mk('soul', { hemi: 0.8, ambI: 0.1, fog: '#1A2A48', fogNear: 8, fogFar: 130, level: 0.8 }, { moon: '#8FB4FF', moonI: 0.2, moonRim: 0.4 }),
+  corridor: mk('corridor', {}, { moon: '#DFF4FF', moonI: 0, moonRim: 0 }),
+  dawn: mk('dawn', {}, { moon: '#F2A08A', moonI: 0.9, moonRim: 1.4, moonDir: [0.15, 0.2, 0.97] }),
+  predawn: mk('predawn', {}, { moonI: 0.45 }),
 };
 export const palette = (t: number): Pal => PALS[todOf(shotNo(t))];
-export const sunDir = (t: number): V3 => { const p = palette(t); return [Math.sin(p.az) * Math.cos(p.elev), Math.sin(p.elev), Math.cos(p.az) * Math.cos(p.elev)]; };
+// the light that stands for the sun: the moon (a card light + a faint directional); at dawn a low sun from the far end of the street
+export const sunDir = (t: number): V3 => palette(t).moonDir;
 
-// the lantern of tower B (gallery deck height, lens centre)
-export const GALLERY_Y = PLAIN_Y + TOWER.base + TOWER.h;
-export const GALLERY_DECK = GALLERY_Y + 0.17;   // the top of the gallery's iron deck plate (lighthouse.tsx): where the keeper's feet go
-export const LENS: V3 = [TOWER_B[0], GALLERY_Y + 1.9, TOWER_B[2]];
-// the keeper on tower B's gallery in S3, polishing the lantern glass (radius on the deck, angle about the tower from +z)
-export const KEEPER_ANG = 0.55, KEEPER_R = 3.15;
-export const keeperPos = (): V3 => [TOWER_B[0] + Math.sin(KEEPER_ANG) * KEEPER_R, GALLERY_DECK, TOWER_B[2] + Math.cos(KEEPER_ANG) * KEEPER_R];
+// ---------- the people: where they stand per shot ----------
+const Y = KERB_H;
+export const ZX = -3.6;   // Z walks on the road side of the row
+// the soul row (S14-S18, S21), ordered by z so Z can pass them in the order of events.zPass without turning round
+export const ROW: Record<string, V3> = {
+  Wo: [-6.9, Y, -19.0], O: [-6.2, Y, -17.0], C: [-6.9, Y, -15.0], W: [-5.2, Y, -10.8], P2: [-8.2, Y, -8.4], P1: [-5.3, Y, -4.8],
+};
+export const CORR_O: V3 = [400, 0, 0];
+export const CORR_R: V3 = [399.2, 0, -11.8];                 // the rookie by the «РЕАНИМАЦИЯ» sign
+export const AMB_M1: V3 = [-0.45, 0, -0.9];                  // S20: M1 beside the ambulance's open rear doors (road level)
+export const BODY_MID: V3 = [BODY.x, BODY.y, (BODY.z0 + BODY.z1) / 2];
+export const SPOT = { ...SPOTS };
+export { BODY, POOL, KERB_H };
+// Z: appears under the last lamp at zAppears, glides toward +z and is level with each person at their zPass
+export const zPath = (t: number): number => {
+  const ks: [number, number][] = [[EV.zAppears, -52], [T.zWo, ROW.Wo[2]], [T.zO, ROW.O[2]], [T.zC, ROW.C[2]], [T.zW, ROW.W[2]], [T.zP2, ROW.P2[2]], [T.zP1, ROW.P1[2]], [T.zP1 + 0.8, ROW.P1[2] + 1.6]];
+  if (t <= ks[0][0]) return ks[0][1];
+  for (let i = 0; i < ks.length - 1; i++) if (t <= ks[i + 1][0]) return lerp(ks[i][1], ks[i + 1][1], (t - ks[i][0]) / (ks[i + 1][0] - ks[i][0]));
+  return ks[ks.length - 1][1] + 1.6 * (t - ks[ks.length - 1][0]);
+};
+// the souls' beats: how close Z is to a person (0..1) and what that person's soul does (used by souls.tsx and the cast)
+export const zNear = (who: string, t: number) => { const tp = EV.zPass[who]; return tp === undefined ? 0 : Math.exp(-(((t - tp) / 1.05) ** 2) / 2); };
 
 // ---------- camera ----------
-// Keys per shot (cut: true opens a shot). Monotone Hermite through a shot's keys. f = vertical fov (deg), ap = depth-of-field
-// aperture (px of blur), fd = focus distance (defaults to the look point). Positions near the boat follow it (B()).
+// Keys per shot (cut: true opens a shot). Monotone Hermite through a shot's keys. f = vertical fov (deg), ap = depth-of-field aperture,
+// fd = focus distance (default: the look point), r = roll (rad).
 type Key = { t: number; p: V3; l: V3; f: number; r?: number; cut?: boolean; fd?: number; ap?: number; near?: number };
+const hd = (w: V3): V3 => [w[0], w[1] + 1.72, w[2]];   // a head centre above feet w (the card at SCALE 1.18 is about 2.2 m tall)
+const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+// the middle frame (S4, S5, S22)
+export const MID_P: V3 = [-2.0, 1.3, -3.0];
+export const MID_L: V3 = [-6.8, 1.0, -13.5];
+// S6 macro: the phone and the big mitten sit 0.32 m in front of the lens
+export const S6_P: V3 = [-5.0, 1.3, -10.5];
+export const S6_L: V3 = [-5.0, 1.22, -14.6];
+export const S6_DIR: V3 = (() => { const d = [S6_L[0] - S6_P[0], S6_L[1] - S6_P[1], S6_L[2] - S6_P[2]]; const l = Math.hypot(d[0], d[1], d[2]); return [d[0] / l, d[1] / l, d[2] / l]; })();
+export const SPOT_C: V3 = [-4.9, Y, -14.6];
 const K = (): Key[] => {
-  const c = (n: number) => cutOf(n), end = (n: number) => cutOf(n + 1);
-  const B = (t: number, l: V3) => boatPt(t, l);
-  const lensOf = (ang: number, r: number, dy: number): V3 => [LENS[0] + Math.sin(ang) * r, LENS[1] + dy, LENS[2] + Math.cos(ang) * r];
-  return [
-    // S1 the hook: low over the water behind the dory, both towers across the cape; the lens rises and pushes in
-    { t: c(1), p: [2.2, 1.6, 26], l: [1, 17, -96], f: 52, cut: true, ap: 6, fd: 70 },
-    { t: end(1), p: [3.0, 3.4, 20.5], l: [1.5, 19, -96], f: 48, ap: 6, fd: 70 },
-    // S2 "So why is one painted like a candy cane?": behind the stern, the sailor big in front, tower B over his shoulder
-    { t: c(2), p: B(c(2), [1.05, 1.2, 5.3]), l: B(c(2), [0.05, 1.5, -1.0]), f: 44, cut: true, ap: 12, fd: 3.9 },
-    { t: T.candy, p: B(T.candy, [0.95, 1.12, 4.85]), l: B(T.candy, [-0.15, 1.6, -1.0]), f: 42, ap: 12, fd: 3.5 },
-    { t: end(2), p: B(end(2), [0.85, 1.06, 4.5]), l: B(end(2), [-0.25, 1.7, -1.0]), f: 40, ap: 12, fd: 3.2 },
-    // S3 "at noon, a lamp is useless": round the lantern of tower B against the bright sky; the keeper polishing the glass
-    { t: c(3), p: lensOf(0.15, 9.5, 1.2), l: [LENS[0] + 1.0, LENS[1] - 0.6, LENS[2] + 1.6], f: 50, cut: true, ap: 10, fd: 8.6 },
-    { t: end(3), p: lensOf(0.62, 8.2, 0.4), l: [LENS[0] + 1.4, LENS[1] - 0.7, LENS[2] + 1.4], f: 48, ap: 10, fd: 7.6 },
-    // S4 "Without paint, they look identical." (tower B drawn bare): long lens from far out, the sun behind the towers: two dark shapes in the glare
-    { t: c(4), p: [-2.5, 2.4, 236], l: [0.5, 25, -98], f: 17.5, cut: true, ap: 6, fd: 330 },
-    { t: end(4), p: [-1.0, 2.8, 230], l: [0.5, 26, -98], f: 16, ap: 6, fd: 325 },
-    // S5 "So each one wears a pattern.": a fast swoop across the plain, past tower A to tower B, front-lit, the spiral huge
-    { t: c(5), p: [-26, 7, -58], l: [-15, 22, -94], f: 58, cut: true, ap: 8, fd: 38 },
-    { t: c(5) + 0.55, p: [-6, 11, -66], l: [12, 30, -102], f: 58, ap: 8, fd: 38 },
-    { t: end(5), p: [2, 13, -70], l: [16, 34, -102], f: 56, ap: 8, fd: 35 },
-    // S6 "One look, and a sailor knows exactly where he is.": behind the stern again; he grins and sculls for the striped tower
-    { t: c(6), p: B(c(6), [0.95, 1.3, 5.1]), l: B(c(6), [-0.3, 1.4, -0.5]), f: 44, cut: true, ap: 12, fd: 3.7 },
-    { t: DURATION, p: B(DURATION, [0.7, 1.2, 4.45]), l: B(DURATION, [-0.35, 1.55, -0.5]), f: 40, ap: 12, fd: 3.0 },
-  ];
+  const c = (n: number) => cutOf(n), e = (n: number) => cutOf(n + 1) - 1e-4, mid = (n: number, u: number) => lerp(c(n), cutOf(n + 1), u);
+  const k: Key[] = [];
+  const Wp = SPOTS.W;
+  const w1: V3 = [-5.2, Y, -9.4], w1s: V3 = [-4.9, Y, -9.0];
+  // S1: face CU of W, a slow push 0.5 m in, Dutch, the settled sheet and the strobes soft behind him
+  const s1p: V3 = add(w1s, [2.5, 1.55, 2.2]); const s1d: V3 = (() => { const d = [w1s[0] - s1p[0], 0, w1s[2] - s1p[2]]; const n = Math.hypot(d[0], d[2]); return [d[0] / n, 0, d[2] / n]; })();
+  k.push({ t: c(1), p: s1p, l: hd(w1s), f: 42, r: 0.06, cut: true, ap: 16 });
+  k.push({ t: e(1), p: add(s1p, [s1d[0] * 0.5, -0.02, s1d[2] * 0.5]), l: hd(w1s), f: 40, r: 0.06, ap: 16 });
+  // S2: low at the asphalt edge, W's shins and knees, a puddle in front, slide 0.4 m sideways
+  k.push({ t: c(2), p: [-3.95, 0.3, -8.4], l: [-5.2, 0.5, -9.4], f: 50, cut: true, ap: 14 });
+  k.push({ t: e(2), p: [-3.95, 0.3, -8.85], l: [-5.2, 0.5, -9.4], f: 50, ap: 14 });
+  // S3: low look up the 9-storey facade, tilt up to the roof, then the whip down after the streak
+  k.push({ t: c(3), p: [-2, 1.2, 4], l: [-9.5, 17, -11.5], f: 70, cut: true, ap: 8, fd: 22 });
+  k.push({ t: 6.5, p: [-2.1, 1.2, 3.8], l: [-9.5, 25.5, -11.5], f: 72, ap: 8, fd: 22 });
+  k.push({ t: 6.6, p: [-2.15, 1.2, 3.7], l: [-9.5, 25.8, -11.5], f: 72, ap: 8, fd: 22 });
+  k.push({ t: 7.05, p: [-2.3, 1.2, 3.3], l: [-8.8, 13, -11.8], f: 74, ap: 8, fd: 14 });
+  k.push({ t: e(3), p: [-2.4, 1.2, 3.0], l: [-7.9, 1.0, -12.0], f: 70, ap: 8, fd: 16 });
+  // S4: the middle frame with the impact jolt; S5: the same frame, drifting in; S22 the same frame, drifting back
+  k.push({ t: c(4), p: MID_P, l: MID_L, f: 62, cut: true, ap: 9, fd: 9.5 });
+  k.push({ t: e(4), p: [-2.0, 1.3, -3.05], l: MID_L, f: 62, ap: 9, fd: 9.5 });
+  k.push({ t: c(5), p: [-2.0, 1.3, -3.05], l: MID_L, f: 62, cut: true, ap: 9, fd: 9.5 });
+  k.push({ t: e(5), p: [-2.2, 1.25, -4.4], l: MID_L, f: 62, ap: 9, fd: 9.5 });
+  // S6: macro on the phone (the lens 0.32 m from it), push 0.08 m
+  k.push({ t: c(6), p: S6_P, l: S6_L, f: 46, cut: true, ap: 18, fd: 0.40 });
+  k.push({ t: e(6), p: [S6_P[0] + S6_DIR[0] * 0.08, S6_P[1] + S6_DIR[1] * 0.08, S6_P[2] + S6_DIR[2] * 0.08], l: S6_L, f: 46, ap: 18, fd: 0.32 });
+  // S7: medium on C from the facade side, a slow orbit of about 10 degrees, the pharmacy cross behind him
+  const c7 = add(SPOT_C, [0, 1.3, 0]);
+  k.push({ t: c(7), p: [-9.0, 1.45, -15.5], l: c7, f: 46, cut: true, ap: 12 });
+  k.push({ t: e(7), p: [-8.9, 1.45, -13.7], l: c7, f: 46, ap: 12 });
+  // S8: high crane while the cars roll in
+  k.push({ t: c(8), p: [3, 9, 6], l: [-3, 0.5, -14], f: 60, cut: true, ap: 8, fd: 24 });
+  k.push({ t: e(8), p: [1.5, 6.5, 2], l: [-3.4, 0.5, -15.5], f: 60, ap: 8, fd: 20 });
+  // S9: two-shot P1 (left) / P2 (right), W soft behind, push 0.6 m
+  k.push({ t: c(9), p: [-6.0, 1.55, -6.3], l: [-6.0, 1.2, -13.4], f: 44, cut: true, ap: 13, fd: 7.2 });
+  k.push({ t: e(9), p: [-6.0, 1.5, -7.0], l: [-6.0, 1.2, -13.4], f: 44, ap: 13, fd: 6.5 });
+  // S10: W's legs from the other side (the road side, low), slide
+  k.push({ t: c(10), p: [-3.95, 0.3, -10.4], l: [-5.2, 0.5, -9.4], f: 48, cut: true, ap: 14 });
+  k.push({ t: e(10), p: [-3.95, 0.3, -9.95], l: [-5.2, 0.5, -9.4], f: 48, ap: 14 });
+  // S11: hip-level medium on W's right side
+  k.push({ t: c(11), p: [-3.1, 1.0, -7.2], l: [-5.2, 1.15, -9.4], f: 48, cut: true, ap: 12 });
+  k.push({ t: e(11), p: [-3.25, 1.0, -7.5], l: [-5.2, 1.15, -9.4], f: 48, ap: 12 });
+  // S12: face CU push-in
+  k.push({ t: c(12), p: add(w1, [1.9, 1.6, 2.5]), l: hd(w1), f: 40, cut: true, ap: 16 });
+  k.push({ t: e(12), p: add(w1, [1.5, 1.6, 2.1]), l: hd(w1), f: 40, ap: 16 });
+  // S13: over the shoulder: the camera beside and a little behind W, he sits big and soft at the left edge, P1/P2 and the bench sharp
+  k.push({ t: c(13), p: [-5.2, 1.45, -6.0], l: [-5.4, 1.2, -13.5], f: 52, cut: true, ap: 8, fd: 7.5 });
+  k.push({ t: e(13), p: [-5.3, 1.45, -6.4], l: [-5.4, 1.2, -13.5], f: 52, ap: 8, fd: 7.2 });
+  // S14: slow push down the street from behind the row (the last lamp and Z far away)
+  k.push({ t: c(14), p: [-3.0, 1.55, 4.5], l: [-5.6, 2.3, -45], f: 58, cut: true, ap: 8, fd: 20 });
+  k.push({ t: e(14), p: [-3.1, 1.5, 3.5], l: [-5.6, 2.3, -45], f: 58, ap: 8, fd: 20 });
+  // S15: low push down the street along the road, Z gliding toward the lens from the far lamp, the row frozen on the left with their orbs
+  k.push({ t: c(15), p: [-2.6, 0.95, -1.5], l: [-7.2, 1.7, -40], f: 56, cut: true, ap: 10, fd: 30 });
+  k.push({ t: cutOf(15) + 1.8, p: [-2.7, 0.95, -2.8], l: [-7.0, 1.6, -33], f: 56, ap: 10, fd: 22 });
+  k.push({ t: e(15), p: [-2.8, 0.95, -4.0], l: [-6.8, 1.5, -26], f: 56, ap: 10, fd: 22 });
+  // S16: continue the push, the camera aims between Z and the person he is passing (Wo, O, C), a slight push
+  const aim = (t: number, tgt: V3): V3 => { const z = zPath(t); return [(ZX + tgt[0]) / 2 - 0.9, 1.3, (z + tgt[2]) / 2]; };
+  const s16: [number, V3, V3][] = [[c(16), [-2.8, 0.95, -4.0], aim(c(16), ROW.Wo)], [T.zWo, [-2.9, 0.95, -4.8], aim(T.zWo, ROW.Wo)], [T.zO, [-3.0, 0.98, -5.6], aim(T.zO, ROW.O)], [T.zC, [-3.1, 1.0, -6.4], aim(T.zC, ROW.C)], [e(16), [-3.2, 1.02, -7.0], aim(e(16), ROW.W)]];
+  s16.forEach(([t, p, l], i) => k.push({ t, p, l, f: 56, cut: i === 0, ap: 10, fd: Math.hypot(l[0] - p[0], l[2] - p[2]) }));
+  // S17: push-in on W's chest orb, then up to his face
+  const Wr = ROW.W;
+  k.push({ t: c(17), p: add(Wr, [1.5, 0.9, 2.8]), l: add(Wr, [0, 1.15, 0]), f: 44, cut: true, ap: 16 });
+  k.push({ t: mid(17, 0.5), p: add(Wr, [1.3, 1.2, 2.4]), l: add(Wr, [0, 1.25, 0]), f: 42, ap: 16 });
+  k.push({ t: e(17), p: add(Wr, [1.2, 1.6, 2.6]), l: add(Wr, [0, 1.72, 0]), f: 40, ap: 16 });
+  // S18: from ahead of Z, low, P2 then P1 with Z gliding past on the road side
+  k.push({ t: c(18), p: [-2.0, 0.95, 3.0], l: [-5.2, 1.4, -7.5], f: 54, cut: true, ap: 10, fd: 10 });
+  k.push({ t: e(18), p: [-2.2, 0.95, 2.4], l: [-5.4, 1.4, -6.2], f: 54, ap: 10, fd: 8.5 });
+  // S19: the corridor: push down toward the rookie by the «РЕАНИМАЦИЯ» sign
+  k.push({ t: c(19), p: [400.35, 1.45, -1.0], l: [399.3, 1.3, -11.8], f: 58, cut: true, ap: 10, fd: 11 });
+  k.push({ t: e(19), p: [400.25, 1.45, -3.6], l: [399.3, 1.3, -11.8], f: 58, ap: 10, fd: 8.3 });
+  // S20: dawn, the ambulance with its rear doors open, M1 beside them, slow pan
+  k.push({ t: c(20), p: [2.0, 1.45, -6.8], l: [-0.1, 1.3, 0.4], f: 54, cut: true, ap: 10, fd: 7.8 });
+  k.push({ t: e(20), p: [1.7, 1.45, -6.5], l: [-0.4, 1.3, 0.4], f: 54, ap: 10, fd: 7.4 });
+  // S21: back on the street (soul): P1 medium, Z glides past him
+  const P1r = ROW.P1;
+  k.push({ t: c(21), p: [-4.3, 1.1, 2.4], l: [-4.35, 1.4, -6.0], f: 52, cut: true, ap: 12, fd: 7.5 });
+  k.push({ t: e(21), p: [-4.4, 1.1, 1.7], l: [-4.4, 1.4, -5.8], f: 52, ap: 12, fd: 6.8 });
+  void P1r;
+  // S22: the middle frame again, drifting 0.6 m
+  k.push({ t: c(22), p: MID_P, l: MID_L, f: 62, cut: true, ap: 9, fd: 9.5 });
+  k.push({ t: e(22), p: [-2.2, 1.3, -3.6], l: MID_L, f: 62, ap: 9, fd: 9.8 });
+  // S23: W face CU push-in, Z far behind him down the street
+  const w23: V3 = [-5.2, Y, -9.4];
+  k.push({ t: c(23), p: [-4.1, 1.75, -4.6], l: [-4.15, 1.8, -9.4], f: 40, cut: true, ap: 16, fd: 4.8 });
+  k.push({ t: e(23), p: [-4.2, 1.72, -5.5], l: [-4.2, 1.8, -9.4], f: 38, ap: 16, fd: 3.9 });
+  void w23; void Wp;
+  return k;
 };
 let KEYS: Key[] | null = null;
 const keys = () => (KEYS ??= K());
@@ -145,16 +218,23 @@ const herm = (ks: Key[], t: number, get: (k: Key) => number) => {
   const m0 = d(i) * h, m1 = d(i + 1) * h, u2 = u * u, u3 = u2 * u;
   return (2 * u3 - 3 * u2 + 1) * get(k0) + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * get(k1) + (u3 - u2) * m1;
 };
-const shotOf = (t: number) => { const ks = keys(); let a = 0; for (let i = 0; i < ks.length; i++) if (ks[i].cut && ks[i].t <= t) a = i; let b = ks.length; for (let i = a + 1; i < ks.length; i++) { if (ks[i].cut) { b = i; break; } } return ks.slice(a, b); };
-export const shotStart = (t: number) => shotOf(t)[0].t;
+const shotKeys = (t: number) => { const ks = keys(); let a = 0; for (let i = 0; i < ks.length; i++) if (ks[i].cut && ks[i].t <= t) a = i; let b = ks.length; for (let i = a + 1; i < ks.length; i++) { if (ks[i].cut) { b = i; break; } } return ks.slice(a, b); };
+export const shotStart = (t: number) => shotKeys(t)[0].t;
+// a 4-frame camera jolt: a decaying, deterministic shake (dx, dy in metres of the lens, plus a little roll)
+const jolt = (t: number, t0: number, amp: number): [number, number, number] => {
+  const u = (t - t0) * FPS; if (u < 0 || u >= 4) return [0, 0, 0];
+  const a = amp * (1 - u / 4), s = u % 2 < 1 ? 1 : -1;
+  return [a * s * 0.8, -a * (u < 1 ? 1 : -0.6), a * s * 0.03];
+};
+export const JOLTS: [number, number][] = [[EV.impact, 0.14], [EV.fist[0].hit, 0.05], [EV.fist[1].hit, 0.05]];
 export const camAt = (t: number) => {
-  const ks = shotOf(t);
+  const ks = shotKeys(t);
   const gg = (f: (k: Key) => number) => herm(ks, t, f);
   const p: V3 = [gg((k) => k.p[0]), gg((k) => k.p[1]), gg((k) => k.p[2])];
   const l: V3 = [gg((k) => k.l[0]), gg((k) => k.l[1]), gg((k) => k.l[2])];
-  // the boat shots ride the swell with the boat (keys are sampled at their own times; this adds the in-between heave)
+  let r = gg((k) => k.r ?? 0);
   const n = shotNo(t);
-  if (n === 2 || n === 6) { const dy = boatAt(t).p[1] - herm(ks, t, (k) => boatAt(k.t).p[1]); p[1] += dy * 0.85; l[1] += dy; }
+  for (const [t0, amp] of JOLTS) if (shotNo(t0) === n) { const [dx, dy, dr] = jolt(t, t0, amp); p[0] += dx * 0.5; p[1] += dy; l[0] += dx; l[1] += dy * 0.5; r += dr; }
   const dist = Math.hypot(l[0] - p[0], l[1] - p[1], l[2] - p[2]);
-  return { p, l, f: gg((k) => k.f), r: gg((k) => k.r ?? 0), ap: gg((k) => k.ap ?? 10), fd: gg((k) => k.fd ?? dist), near: ks[0].near ?? 0.05 };
+  return { p, l, f: gg((k) => k.f), r, ap: gg((k) => k.ap ?? 10), fd: gg((k) => k.fd ?? dist), near: ks[0].near ?? 0.05 };
 };

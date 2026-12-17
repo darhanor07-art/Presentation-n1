@@ -1,114 +1,152 @@
-# Production brief: "The Lighthouse in Pyjamas" (demo short)
+# Production brief: «Жан сезеді» (v4 method)
 
-A worked example of the whole method on a 14-second short. Use it to see how the files fit together, then replace the story
-files with your own (see README.md).
+Remake of the earlier three.js short in the locked look (master-animated-shorts). 65 s, 1080x1920, 30 fps, **no voice** (on-screen Kazakh
+narration revealed word by word, comic speech bubbles, a pre-built sound mix in `public/mix.wav`). Story and script: `STORY.md`; the
+camera / acting / overlay contract: `CHOREO.md`; every time: `src/timeline.json`; every place: `src/layout.ts`.
 
-## 0. Topic check
+---
 
-- **Hidden mechanism:** a daymark. By day a lighthouse lamp tells a sailor nothing, so each tower is painted in its own pattern
-  and a sailor identifies it at a glance.
-- **What looks wrong:** a serious government building painted like a candy cane.
-- **Verified facts, with sources:**
-  - The Outer Banks towers were painted different daymarks after the new Cape Hatteras and Bodie Island towers (1870s) looked
-    the same from a distance as Cape Lookout: NPS, "An Aid-to-Navigation" FAQ,
-    https://www.nps.gov/caha/learn/historyculture/aidtonavigationfaqs.htm
-  - Cape Hatteras: black-and-white spiral; Bodie Island: horizontal bands; Cape Lookout: a "diagonal checker" (diamonds);
-    Currituck Beach: unpainted red brick: NPS, https://www.nps.gov/places/000/bodie-island-lighthouse.htm ,
-    https://www.nps.gov/calo/learn/kidsyouth/upload/Cape-Lookout-Lighthouse-for-Kids_508_final.pdf ,
-    https://www.ncpedia.org/lighthouses
-- **Invented for the drama:** the pair of towers side by side on one cape, "same brick, same lamp, same height", the sailor
-  and the keeper. Shot 4 shows tower B bare as a "what if": that is the line's counterfactual, not a real view.
+## 0. Standing instructions (always on, every short)
 
-## 1. Hooks (pick: A)
-
-- A: "Two lighthouses. Same brick, same lamp, same height. So why is one painted like a candy cane?" (picked: the strange
-  thing is in frame 1)
-- B: "This lighthouse wears pyjamas, and it's a government order."
-- C: "At noon, a lighthouse is useless. Unless it's dressed."
-
-Titles: "The Lighthouse in Pyjamas" / "Why Lighthouses Wear Stripes" / "The Paint That Names a Tower"
-
-## 2. Script (Type C, Weird Recipe beats compressed to 14 s; placeholder timings at 202 wpm)
-
-| Shot | Words | Beat | Line |
+| # | Instruction | Done? | Where it shows |
 |---|---|---|---|
-| S1 | 0-7 | Hook | Two lighthouses. Same brick, same lamp, same height. |
-| S2 | 8-16 | The weird part | So why is one painted like a candy cane? |
-| S3 | 17-24 | Reason, part 1 | You see, at noon, a lamp is useless. |
-| S4 | 25-29 | Reason, part 2 (a "what if") | Without paint, they look identical. |
-| S5 | 30-35 | The answer | So each one wears a pattern. |
-| S6 | 36-45 | Closer | One look, and a sailor knows exactly where he is. |
+| 1 | Objects as close as possible to the originals | [x] | Almaty-style 9-storey panel block, 5-storey shops, KZ police car, Gazelle ambulance, Lada, hospital corridor (SETS.md) |
+| 2 | Inspiration taken from the web (real references) | [x] | STORY.md "References"; SETS.md set sheets |
+| 3 | Built with three.js (Remotion + r3f), time taken (still-review rounds) | [x] | section 5, rounds a, r1, r2, r3 ... |
+| 4 | Detailed object renders | [x] | the phone in the S6 macro (rounded box, glass, rim, big mitten), the cloth sheet, vehicles |
+| 5 | Sky, trees and relevant objects properly rendered | [x] | world.tsx sky palettes (night, soul, dawn, predawn), poplars/elms, lamps, wires |
+| 6 | Additional details in the background | [x] | wires, far blocks, TV tower, shops, steam from the manhole, leaves, fog sprites |
+| 7 | Depth of field, always | [x] | `ap`/`fd` on every key (section 4); the subject is always the sharp plane |
+| 8 | Proper textures on every object | [x] | citytex.ts (panels, asphalt, kerbs, glass, signs), cloth weave, phone screen canvas |
 
-Directed voiceover (tag-based TTS):
+Extra instructions from the user for this short:
+- Remake of the earlier «Жан сезеді» video, no voice, text on screen, about 65 s, default (no channel / no host).
+- **Named exception to "characters are dead still between actions":** the witness (Ерлан, W) trembles (see 2b). The shiver is the story.
 
-```
-[confident storyteller voice, talking fast] Two lighthouses. Same brick, same lamp, same height.
-[amused, puzzled] So why is one painted like a candy cane?
-[fast, conversational] You see, at noon, a lamp is useless.
-[dry, playful] Without paint, they look identical.
-[calm] So each one wears a pattern.
-[low, warm, slower] One look, and a sailor knows exactly where he is.
-```
+---
 
-No voice is shipped: `src/words.json` holds placeholder timings from `tools/make_words.mjs`. Generate your take, transcribe it
-(`references/source/tools/transcribe.py`), replace `src/words.json`, and every cut, face and caption follows.
+## 1. Basics
 
-## 3. Character cards
+- **Topic:** why a witness's knees shake while the police stay calm: stress reaction + habituation, with the folk belief of Әзірейіл («Айтуларынша…») as the frame.
+- **Story type / length:** Type B (inside the system, "you"), 65.0 s, 23 shots.
+- **Era, place, season:** now, a Soviet microdistrict street in Almaty after rain, late autumn night; hospital corridor; pink dawn.
+- **Voice:** none. Sound is synthesised (`tools/mix_jan.py` -> `public/mix.wav`, read from `timeline.json`).
+- **Project folder:** `jan-sezedi/`; renders in `jan-sezedi/out/`.
+- **Output file:** `JanSezedi_novoice_v<N>.mp4`.
 
-| Name | Role | Hero marker | Costume | Head / body / accent / line | Default | Signature |
-|---|---|---|---|---|---|---|
-| The sailor | dory fisherman | yellow sou'wester | oilskin smock (seakit.ts), navy roll-neck, dark wool trousers, sea boots, big brown mustache | #FCF9F4 / #E9B52C / #26304A / #160C0E | intent | grin |
-| The keeper | lighthouse keeper | peaked cap on the gallery | dark-blue service coat, brass buttons, grey mustache, a polishing cloth | #FCF9F4 / #202A46 / #C9A23A / #160C0E | bored | (one shot) |
+---
 
-## 4. References per set and hero object (logged before modelling)
+## 2. Hero objects
 
-| Object | References | Details matched |
-|---|---|---|
-| Coast towers | NPS Bodie Island and Cape Hatteras pages above; NCpedia lighthouses | tapering brick shaft about 8.6 m to 5.6 m across, octagonal brick-and-granite pedestal with seaward door, small windows alternating sides, iron corbels under the gallery, railing, ten-sided black lantern, ventilator ball and rod; spiral daymark, bare red brick for the second tower |
-| Fresnel lens | NPS Cape Hatteras / Cape Lookout lens pages | first-order lens about 1.8 m across, central bull's-eye drum, prism rings above and below, brass frame; linen curtains drawn by day to keep the sun off the glass |
-| Dory | Maine Memory Network 101370 (sculling from the stern, c. 1885); Historic New England GUSN 333427 and 191270 | flat narrow bottom with rocker, flared lapstrake sides, raked stem, narrow "tombstone" transom with a sculling notch, thwarts, floorboards, tholes |
-| Oilskins and sou'wester | Mary Evans print 8360712 (oilskins, 1911); Nova Scotia Archives MacAskill 4082 (dory fisherman in a sou'wester) | yellow oiled smock with high collar, short buttoned placket, stiff shiny creases; sou'wester short in front, long behind, chin ties |
-| Keepers' quarters | NPS Cape Hatteras light station | two-storey clapboard, porch, shuttered windows, brick chimneys, picket fence |
+See SETS.md and the world coder's brief for the street. The choreography layer adds:
 
-## 5. Shot list
+| Object | Parts | Materials / textures | Notes |
+|---|---|---|---|
+| Phone (S6) | rounded box 0.072 x 0.152 x 0.008 (extruded, bevelled), a thin metal rim, black glass, an emissive screen texture drawn per frame (dial pad -> «1», «10», «103» with a ripple on the pressed key -> call screen «103 / Жедел жәрдем / Қоңырау шалынуда…» + timer), a big dark mitten (palm blob, quilted navy puffer sleeve, four fingertips, a thumb that presses the key) | `liveTex` canvas (Inter 800/900), line colour #160C0E like the cards | the lens is 0.40 m from it; the screen is also a fill light (#9FD8FF) on C |
+| White sheet (S22, S1-S2) | Verlet cloth 18 x 26 particles, 1.3 x 1.9 m, held by the long edge | white cotton `#F4F2EA`, canvas weave texture, double sided, rough 0.9, casts and receives shadows | pinned to M1's and M2's mittens (`handWorld`) from 57.2 to 58.3, falls, drapes over 5 ellipsoids that follow the body card, settled by 59.6 |
+| Body (D) | the D card laid flat, raised 3 cm, tipped 0.2 rad (feet end up), the head end behind the bench legs; a dark glossy pool decal | `charTexture(D)` on a standard material, `#2A0A10` pool | the face is never shown |
+| Soul orbs | additive core + halo + expanding thump ring sprites at each person's chest | `glowTex`, ring canvas | gold -> icy blue -> violet-red by Z's closeness; double thump; the orb is also a card fill light |
+| Әзірейіл (Z) | card at `Z_SCALE` 1.75, fog wisps behind the hem (`Smoke`, dark #20283A) | charTexture(Z), fades in over 0.6 s | glides on the road side x = -3.6, no leg scissor, 0.02 m hood sway every 1.4 s |
 
-| Time | Narration | Visible light | Camera start → end | Out | Character and face | Gag / sign | Caption risk | DOF (ap / fd) |
-|---|---|---|---|---|---|---|---|---|
-| S1 0-2.6 s | Two lighthouses... | the sun, side-lit | low over the water behind the dory, rising and pushing in | cut | sailor small, sculling, intent | red nun buoy "2" | none (sky) | 6 / 70 m |
-| S2 2.6-5.1 | So why is one painted... | the sun | behind the stern, push in, towers over his shoulder | cut | deadpan, puzzled on "candy", hand to the hat 12 f later | shipped oars | word sits on his chest | 12 / 3.9→3.2 m |
-| S3 5.1-7.4 | You see, at noon... | the sun + the lamp, lit low | round the lantern at gallery height | cut | keeper polishing, bored | the curtain drawn on the sun side | gallery rail | 10 / 8.6→7.6 m |
-| S4 7.4-9.2 | Without paint... | the sun behind the towers | long lens far out at sea, slow creep | cut | none | both towers bare, twins in the haze | water | 6 / 330 m |
-| S5 9.2-10.9 | So each one wears a pattern. | the sun, front-lit | swoop across the plain from tower A to tower B | cut | none | the spiral fills the frame | sky | 8 / 38 m |
-| S6 10.9-14.3 | One look, and a sailor knows... | the sun | behind the stern, push in | end | intent; grin on "knows"; one stroke on "exactly" | the striped tower over his shoulder | his chest | 12 / 3.7→3.0 m |
+### 2b. Tremble (the story's exception to "dead still")
 
-## 6. Set sheet: the cape
+`tremble` 1.0 in S1, S2, S10, S11 (between hits), S12; 0.6 in S5, S9, S13, S22 (0.5), 0.8-1.0 in S14-S17 (1.0 as Z passes), 0.7 in S23;
+Wo, O, C 0.35 x closeness when Z passes; R 1.0; M1 0.25; police 0. `tremT = t` (a pure function of time). All other actors are dead still
+between actions (breathing 1 px, blinks; the blinks are off in the frozen soul world 34.6-56.0).
 
-Five layers: at the lens (dory, transom, oar, buoy); subject (sailor, towers); middle (dunes with sea oats, keepers' houses,
-fences, shrubs); far (maritime forest ridge, sea to the horizon); sky (volumetric clouds, sun glow, gulls). The sea is one
-swell function shared by the shader and the dory (`swell()` in cues.ts), so the boat rides the water you see. Two palettes:
-`day` (late morning, sun on the lens side) and `backlit` (S4).
+---
 
-## 7. Still-review log
+## 3. Sets
 
-| Round | Found | Fixed |
-|---|---|---|
-| 1 | beard drew a white oval that read as an open mouth; tower cut at the frame edge in S2; S4 washed out; sea ripples tiled | mustache only; camera moved to the sailor's right; backlit palette re-graded; ripples rotated and layered |
-| 2-4 | S4 too hazy, towers on the frame edges; then the spiral still read, so "identical" was false | wider long lens; the line rewritten as a "what if" and tower B drawn bare in S4 |
-| 5 | overlap check: the sailor's legs inside the aft thwart | thwart moved forward, sailor stands nearer the transom |
-| 6-8 | sailor too big, hat cut by the left edge in S2 and S6 | cameras pulled back 0.5 m and re-aimed |
-| 9 | audit: the keeper's feet 0.17 m inside the gallery deck (66 frames in S3); facecheck: frozen heads in S1 and S3 | keeper stands on the deck plate's top (`GALLERY_DECK`); a glance up on "height" (S1) and out to sea on "noon" (S3) |
-| 10 | frames sampled from the render: the caption sat over his mouth in S2 and S6 | look points lowered 0.3 m so the face rides above the caption line |
+| Set | Shots | Set sheet filled in | Realism effects ticked | Passed the check |
+|---|---|---|---|---|
+| A street (night, strobe, soul, dawn, predawn) | S1-S18, S20-S23 | SETS.md | mirror floors, fog, wires, steam, leaves, window and lamp deaths | yes (stills) |
+| B hospital corridor | S19 | SETS.md | fluorescent tubes, lino mirror, flicker tube | yes (stills) |
 
-## 8. Checks
+---
 
-- `node tools/run-ts.mjs tools/cam_check.ts`: CLEAN (428 frames)
-- `node tools/run-ts.mjs tools/overlap_check.ts`: CLEAN (322 actor poses)
-- `node tools/audit.mjs`: 0 of 428 frames flagged
-- `node tools/facecheck.mjs`: no leaks or frozen heads
-- Not audited on purpose: the sculling oar is a held prop (`auditSkip`), so it may touch the mitten.
-- Sound: earshot timeline on the render: -14.1 LUFS, true peak -2.6 dBTP, LRA 3.1 LU; all 5 cuts have an onset within 100 ms. A ding on "useless" read as a snare hit and was replaced by a muted celesta note.
+## 4. Shot list with camera and depth of field
 
-## 9. Delivery
+`f` = vertical fov, `ap` aperture, `fd` focus distance (m). Every shot has a drift (nothing is static).
 
-Render: `npx remotion render src/index.ts Film out/LighthouseDemo_v1.mp4 --gl=angle --crf=17 --audio-bitrate=256k`. No voice or
-`public/mix.wav` ships with the demo: build the mix (README, Sound) or add `--props='{"noAudio":true}'`.
+| # | Time | Words / event | Camera start -> end (position -> look) | f | fd | ap | Light (visible source) |
+|---|---|---|---|---|---|---|---|
+| 1 | 0-2.8 | N «Неге адам көз алдыңда қайтыс болғанда,» | W CU from his front-right, push 0.5 m, Dutch 0.06 rad | 42 -> 40 | on W | 16 | sodium lamp behind-left rim; the police bars (red/blue) and the settled sheet soft behind (flash-forward, story time 60.5 + t) |
+| 2 | 2.8-5.4 | N «денең қалтырап, аяқ-қолың дірілдейді?» | 0.3 m over the asphalt edge, W's knees and sneakers, slide 0.45 m | 50 | on W | 14 | the lamp mirrored in the puddle |
+| 3 | 5.4-7.6 | streak 6.55-7.45 | low [-2,1.2,4] looking up the facade (y 17 -> 25.8), whip down after the dark streak | 70-74 | 22 -> 14 | 8 | lit windows, roof lamp |
+| 4 | 7.6-8.0 | impact 7.62, white flash | the middle frame, 4-frame jolt | 62 | 9.5 | 9 | lamps, shop signs |
+| 5 | 8.0-11.2 | everyone freezes | middle frame [-2,1.3,-3] -> [-2.2,1.25,-4.4] | 62 | 9.5 | 9 | 2 lamps, shop signs |
+| 6 | 11.2-13.4 | taps 11.70 / 12.15 / 12.60, call 12.90 | macro, the phone 0.40 m from the lens, push 0.08 m | 46 | 0.40 -> 0.32 | 18 | the phone screen (+ a card fill on C) |
+| 7 | 13.4-16.4 | B C 13.70-16.30 | medium on C from the facade side, orbit 10 deg, the pharmacy cross behind | 46 | on C | 12 | pharmacy cross |
+| 8 | 16.4-19.0 | cars stop 17.6, doors 17.9 / 18.2 | high crane [3,9,6] -> [1.5,6.5,2] | 60 | 24 -> 20 | 8 | police bar (red/blue), ambulance bar |
+| 9 | 19.0-24.0 | B P1 19.30-21.50, B P2 21.70-23.90 | two-shot, push 0.7 m, W soft behind between them | 44 | 7.2 -> 6.5 | 13 | lamp overhead, strobes rim |
+| 10 | 24.0-26.2 | N «Ал оның тізесі тоқтамайды.» | legs CU from the road side, slide | 48 | on W | 14 | puddle lamp |
+| 11 | 26.2-28.8 | fist hits 26.95, 27.75 | hip-level medium on W, 4-frame jolt on each hit | 48 | on W | 12 | lamp |
+| 12 | 28.8-31.4 | B W 29.20-31.30 | face CU push-in | 40 | on W | 16 | lamp + strobe rim |
+| 13 | 31.4-34.2 | B W 31.60-34.10 | over the shoulder: W big and soft at the left, P1/P2 + bench sharp | 52 | 6.0 -> 5.6 | 8 | lamps |
+| 14 | 34.2-37.4 | lamps out 34.6-36.05, Z at 36.3 | slow push down the street behind the row | 58 | 20 | 8 | the dying lamps, then the last lamp L3 |
+| 15 | 37.4-41.0 | N «Айтуларынша, жан алатын періште — Әзірейіл…» | low push, Z glides toward the lens from the far lamp | 56 | 30 -> 22 | 10 | the souls, the last lamp |
+| 16 | 41.0-45.0 | Z passes Wo 41.8, O 42.9, C 44.0 | continue; the lens aims between Z and the person he passes | 56 | on target | 10 | the souls |
+| 17 | 45.0-48.4 | Z passes W 46.2 | push-in on W's chest orb, then up to his face | 44 -> 40 | on W | 16 | W's orb |
+| 18 | 48.4-50.6 | Z passes P2 49.0, P1 49.8 | low, from ahead of Z, P2 then P1, orbs steady | 54 | 10 -> 8.5 | 10 | the police orbs |
+| 19 | 50.6-52.4 | Z passes R 51.4 | corridor push toward R under the «РЕАНИМАЦИЯ» sign | 58 | 11 -> 8.3 | 10 | fluorescent tubes (one flickers) |
+| 20 | 52.4-54.2 | Z passes M1 53.2 | dawn: the ambulance with its rear doors open, M1, slow pan | 54 | 7.8 | 10 | pink dawn sky, low sun from behind |
+| 21 | 54.2-56.0 | Z passes P1 55.0 | P1 medium, Z on the road side | 52 | 7.5 -> 6.8 | 12 | the last lamp, P1's orb |
+| 22 | 56.0-61.0 | medics enter 56.0, lift 57.2, release 58.3, settled 59.6 | the middle frame again, drift 0.6 m | 62 | 9.5 | 9 | lamps back on, strobes |
+| 23 | 61.0-65.0 | N «Ал сенің жаның әлі сезеді.» | W face CU push-in, Z far behind walking away | 40 -> 38 | on W | 16 | lamp + first dawn blue |
+
+### Light plan
+
+| Shot | Visible source | Set-up | Rim | Floor / metal reflection |
+|---|---|---|---|---|
+| 1-2, 4-5, 10-13, 22 | sodium lamps (+ the police bars in strobe) | night / strobe (hemi #3A48C0/#40307A, card amb #C0B4F0 0.14, level 0.75, moon #9FB4FF low) | 2.4 on the lamps, 0.8 moon | asphalt + puddles mirror the lamps; car paint reflects the probe |
+| 3 | lit windows | night | none | - |
+| 6 | the phone screen | night + a fill | screen fill, no rim | - |
+| 7 | pharmacy cross | night | lamp | wet pavement |
+| 8-9 | police/ambulance bars | strobe | red/blue rims alternate | wet road |
+| 14-18, 21 | the last lamp + the orbs | soul (cold cyan-violet, thick fog) | 0.4 moon, orbs as fills | wet road |
+| 19 | fluorescent tubes | corridor | none | lino mirror |
+| 20 | dawn sky / low sun from behind | dawn | 1.4 | wet road |
+| 23 | lamp + the first blue | predawn | 0.8 | wet road |
+
+---
+
+## 5. Still-review log
+
+Render: `CAPTIONS=1 node tools/stills.mjs <round> <frames...>`, then `python3 tools/montage.py out.jpg 6 files...` (or `tools/sheet.py <prefix>`).
+Checked each round: lens not blocked, faces whole, nothing crossing a face, bubbles inside the frame and clear of the narration band,
+narration readable (Kazakh letters), lit side, one visible light, DOF, nobody inside cars / bench / poles / trees, feet on the ground.
+
+| Round | Frames | Problems found | Fixes made |
+|---|---|---|---|
+| a | 0, 90, 200 | S1 head fills the frame; S2 framing too high; engine works end to end | S1 pulled back and aimed higher; S2 closer and lower |
+| r1 | 70 frames: start / middle / end of every shot, captions on | head centre is 1.72 m (not 1.30) at SCALE 1.18, so every head-aimed key was low; S4/S5: Wo cut by the left edge, O hidden behind the lamp pole, the body hidden behind W; S6 phone screen black (hidden by the bevel), phone too big; S7 head fills the frame and the bubble covers the face; S9 pole next to P2; S11 head cut; S13 fine; S14 P1 huge at the left edge; S15-S18 the row stacked, Z hid people; S17 orb too big; S18 Z fills the frame at the end; S19 Z invisible in the corridor; S21 Z overlaps P1; S22 W cut at the right edge, the sheet dark, the body missing; S23 W cut at the left edge | head height constants (+0.4 m); Wo/W/C/O re-placed (u 0.26 / 0.55 / 0.58 / 0.85); phone screen z and distance; S7 farther and C moved off the facade; S9/S13 re-framed; soul row z-ordered and a camera that sees the row on the left; S18 from ahead of Z; orbs smaller; Z on the road side only; S21 camera between Z and P1; W moved to u 0.7 in S22; body plane origin raised (it was under the ground); sheet emissive; S23 framed 4.6 m away with Z visible on the right |
+| r2 | 34 frames (S1, S2, S5-S7, S9, S11-S23) | S5 C hidden behind W (same u); the body plane was under the pavement (its head end sank: the origin must be the feet end raised, not the head end); phone/mitten planes wrote depth over a transparent rectangle (DOF showed a sharp band); S7 bubble tail inside the beanie and no room above the head; S13 P1/P2 behind the lamp pole; S14/S16 head cut at the left edge; Z invisible in the corridor (its dark robe counts as ink and the strong tubes blow it white); S22 M2 hidden behind W, police not visible | planes use `alphaTest` (no depth over empty texels); body origin = feet end raised by `bodyRise`; C/O moved (u 0.76 / 0.93); bubble anchor 2.5 m, tail 40 px; S7 camera farther with C moved to the road side; S13 camera moved off the pole line; S14 look turned left; S16 aim biased 0.9 m left; `LitCard` got `dark` (and `dim` = alpha) so Z can be dimmed in the corridor; S22 M2 and W re-spaced |
+| r3 | 20 frames (S5-S7, S9, S13, S14, S16, S17, S19-S23) | Z now visible in the corridor (dark hooded ghost beside R); S22 police still hidden behind the medics; the body still a thin sliver from the 7 degree middle-frame camera; S20 Z cut at the left edge | S22 police moved to the far right kerb; body tilt 0.4 rad (the sheet colliders follow it); S20 camera aimed 0.7 m further left, Z on x 0.55 |
+| r5-r7 | S3 whip frames 200 / 205 / 212 / 220, S11 hit 810, S22 lift 1716 / 1726 | the S3 streak was invisible (a black sprite on a dark facade); the hit and the lift read | streak = a black motion-blurred core with a pale additive air-trail halo, in front of the balconies; verified at 212 |
+| r4 | 8 frames (S1, S5, S20, S22 x6) | the sheet lands as a white sheet next to M1 and M2 (reads); the body is a pale slanted strip (weak, see the report); S20 Z visible faint | accepted |
+
+---
+
+### Checks run (all CLEAN unless noted)
+
+- `npx tsc --noEmit -p tsconfig.json`: clean.
+- `node tools/run-ts.mjs tools/cam_check.ts`: 1950 frames, 0 with the lens inside the set (ground, facades, poles, trees, bench, cars, corridor shell).
+- `node tools/run-ts.mjs tools/overlap_check.ts`: 6483 actor poses, CLEAN (feet on pavement 0.15 / road 0 / corridor 0; nobody inside a car, bench, pole, tree, the body or another person).
+- `node tools/facecheck.mjs`: no leaks or frozen heads (the FLAPs are the bubble talkers: C, P1, P2, W).
+- `node tools/audit.mjs` on S5, S9, S13, S22: see the report.
+- Timing: `node tools/render_ranges.mjs t 600-629 1740-1769` (concurrency 3): S9 7.9 s/frame (including three cold tabs), S22 5.3 s/frame.
+
+## 6. Sound
+
+- [x] `node tools/dump_cues.mjs` -> `voice/cues.json` (cuts, anchors, `todOf`), `node tools/camspeed.mjs` -> `voice/cam_moves.json` (whooshes)
+- [x] `python tools/mix_jan.py` -> `public/mix.wav` from `timeline.json` (effects-led, no voice, -14 LUFS target)
+- The mix reads `src/timeline.json`; nothing in the picture depends on a voice take (`tools/make_words.mjs` only writes `voice/words.json` for a later one).
+
+---
+
+## 7. Delivery
+
+- [ ] Rendered in the background to a new versioned MP4 (h264, crf 17, `--gl=angle`)
+- [ ] Specs probed, loudness measured, frames sampled across the film
+- [ ] `JanSezedi_novoice_v<N>_NOTES.md` written

@@ -109,13 +109,3 @@ export const POSES: Record<string, F> = {
   // Нұрлан: the phone at the right ear
   phoneEar: { phoneEar: true, propR: 'phone' },
 };
-
-// legacy cast of the demo film (the sailor and the keeper), kept until cast.ts no longer imports them
-export const SAILOR: CharSpec = {
-  ...BASE, coat: '#E9B52C', trousers: '#2E3440', accent: '#26304A', outfit: 'oilskin', hat: 'souwester', hatCol: '#F0B82A',
-  boots: true, headShape: 'squircle', headTilt: 0.05, bodyShape: 'barrel', mustache: true, beard: '#6A4128', beardStyle: 'stache',
-};
-export const KEEPER: CharSpec = {
-  ...BASE, coat: '#202A46', trousers: '#202A46', accent: '#C9A23A', outfit: 'uniform', hat: 'peaked', hatCol: '#1A2036',
-  boots: true, headShape: 'egg', headTilt: -0.04, bodyShape: 'bean', mustache: true, beard: '#9A9A98', beardStyle: 'stache',
-};

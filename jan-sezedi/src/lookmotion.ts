@@ -58,7 +58,7 @@ export function castLook(t: number, cam: V3): Actor[] {
     const s = (a.s ?? 1) * (1 + 0.0 * ring);   // v2: no scale pop (The reference shocks are a face swap plus a small recoil, the body never grows)
     // blinks: only on open eyes, and only when the eyes are not about to change or just changed
     const b = blinkAt(a.id, f);
-    if (b >= 0 && OPEN.has(spec.eyes as string)) {
+    if (b >= 0 && !a.still && OPEN.has(spec.eyes as string)) {
       let steady = true;
       for (let k = 1; k <= 6; k++) if (at(k).spec.eyes !== a.spec.eyes) steady = false;
       for (const m of ahead) if ((m.get(a.id) ?? a).spec.eyes !== a.spec.eyes) steady = false;

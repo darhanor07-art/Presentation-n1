@@ -10,7 +10,7 @@ const inputProps = { noAudio: true, noCaptions: true, look: 'base' };
 const composition = await selectComposition({ serveUrl, id: 'Film', inputProps, browserExecutable, chromiumOptions });
 for (const r of ranges) {
   const [a, b] = r.split('-').map(Number);
-  const outputLocation = path.join(root, 'out', `${prefix}_${a}.mp4`);
+  const outputLocation = path.join(root, 'out', `${prefix}_${a}.mp4`); const t0 = Date.now();
   await renderMedia({ serveUrl, composition, codec: 'h264', crf: 17, frameRange: [a, b], outputLocation, inputProps, muted: true, browserExecutable, chromiumOptions, concurrency: Number(process.env.CONC || 4), timeoutInMilliseconds: 180000 });
-  console.log('wrote', outputLocation);
+  const dt = (Date.now() - t0) / 1000; console.log('wrote', outputLocation, `${dt.toFixed(1)} s for ${b - a + 1} frames = ${(dt / (b - a + 1)).toFixed(2)} s/frame`);
 }

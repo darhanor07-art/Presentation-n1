@@ -27,7 +27,7 @@ export const setCardLights = (lights: CardLight[], o: { amb?: string; ambI?: num
 const shared = { uPx: { value: 6.5 } };
 const VS = `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FS = `// LKCARD
-uniform sampler2D map; uniform vec2 texel; uniform float uPx, gain; uniform vec3 amb, right, fwd;
+uniform sampler2D map; uniform vec2 texel; uniform float uPx, gain, opa, dk; uniform vec3 amb, right, fwd;
 uniform vec4 lp[${NL}]; uniform vec3 lc[${NL}]; uniform float lr[${NL}]; uniform float li[${NL}];
 varying vec2 vUv; varying vec3 vW;
 float A(vec2 o){ return texture2D(map, vUv + o).a; }
@@ -60,7 +60,7 @@ void main(){
   float k2 = ra * (1.0 - c.a); float oa = c.a + k2;
   if (oa < 0.05) discard;
   vec3 rgb = (lit * c.a + rim * 1.25 * (1.0 - c.a)) / oa;
-  gl_FragColor = vec4(rgb, oa);
+  gl_FragColor = vec4(rgb * dk, oa * opa);
 }`;
 type M = { vis: THREE.ShaderMaterial; depth: THREE.MeshDepthMaterial; dist: THREE.MeshDistanceMaterial; inv: THREE.MeshBasicMaterial };
 const mats = new Map<string, M>();
@@ -69,7 +69,7 @@ const getMats = (id: string) => {
   if (!m) {
     m = {
       vis: new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, side: THREE.DoubleSide, toneMapped: false,
-        uniforms: { map: { value: null }, texel: { value: new THREE.Vector2() }, uPx: shared.uPx, gain: { value: 1 }, amb: { value: new THREE.Color() }, right: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() },
+        uniforms: { map: { value: null }, texel: { value: new THREE.Vector2() }, uPx: shared.uPx, gain: { value: 1 }, opa: { value: 1 }, dk: { value: 1 }, amb: { value: new THREE.Color() }, right: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() },
           lp: { value: Array.from({ length: NL }, () => new THREE.Vector4()) }, lc: { value: Array.from({ length: NL }, () => new THREE.Color(0, 0, 0)) }, lr: { value: new Array(NL).fill(0) }, li: { value: new Array(NL).fill(0) } } }),
       depth: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, side: THREE.DoubleSide }),
       dist: new THREE.MeshDistanceMaterial({ alphaTest: 0.5, side: THREE.DoubleSide }),
@@ -79,11 +79,11 @@ const getMats = (id: string) => {
   }
   return m;
 };
-export const LitCard: React.FC<{ id: string; tex: THREE.Texture; base: V3; w: number; h: number; yOff: number; cam: V3; dim?: number; roll?: number; pivot?: number; shadow?: boolean; texPx: [number, number]; tilt?: number }> = ({ id, tex, base, w, h, yOff, cam, roll = 0, pivot = 0, shadow = true, texPx, tilt = 0 }) => {
+export const LitCard: React.FC<{ id: string; tex: THREE.Texture; base: V3; w: number; h: number; yOff: number; cam: V3; dim?: number; roll?: number; pivot?: number; shadow?: boolean; texPx: [number, number]; tilt?: number; dark?: number }> = ({ id, tex, base, w, h, yOff, cam, dim = 1, dark = 1, roll = 0, pivot = 0, shadow = true, texPx, tilt = 0 }) => {
   const m = useMemo(() => getMats(id), [id]);
   const [x, y, z] = base; const yaw = Math.atan2(cam[0] - x, cam[2] - z);
   const u = m.vis.uniforms;
-  u.map.value = tex; u.texel.value.set(1 / texPx[0], 1 / texPx[1]); u.gain.value = GAIN; u.amb.value.copy(AMB);
+  u.map.value = tex; u.opa.value = dim; u.dk.value = dark; u.texel.value.set(1 / texPx[0], 1 / texPx[1]); u.gain.value = GAIN; u.amb.value.copy(AMB);
   u.right.value.set(Math.cos(yaw), 0, -Math.sin(yaw)); u.fwd.value.set(Math.sin(yaw), 0, Math.cos(yaw));
   for (let i = 0; i < NL; i++) {
     const l = CL[i];

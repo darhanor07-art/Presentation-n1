@@ -1,23 +1,14 @@
-// node tools/make_words.mjs  -> src/words.json
-// Placeholder word timings at about 215 wpm, so the picture can be timed before a voice exists. When the real take is in,
-// replace src/words.json with its transcribed timings (tools/transcribe.py) and every cue, cut and caption follows.
+// node tools/make_words.mjs  -> voice/words.json: the narration phrases of src/timeline.json split into words with spread-out start times (the same
+// rule the on-screen reveal uses: across the first 70 % of the phrase, proportional to word length, min 0.12 s apart). Nothing in src/ reads it:
+// the picture reads timeline.json directly. It exists for a later voice take (transcribe it, then retime timeline.json).
 import fs from 'node:fs';
-const SCRIPT = `Two lighthouses. Same brick, same lamp, same height.
-So why is one painted like a candy cane?
-You see, at noon, a lamp is useless.
-Without paint, they look identical.
-So each one wears a pattern.
-One look, and a sailor knows exactly where he is.`;
-const out = []; let t = 0.08;
-const lines = SCRIPT.split('\n');
-lines.forEach((ln, li) => {
-  for (const w of ln.split(/\s+/)) {
-    const core = w.replace(/[^A-Za-z']/g, '');
-    const d = 0.12 + core.length * 0.034;                 // longer words take longer
-    out.push({ w, s: +t.toFixed(3), e: +(t + d).toFixed(3) });
-    t += d + (/[,]$/.test(w) ? 0.07 : 0.015);
-  }
-  t += li === 1 ? 0.22 : 0.12;                           // the beat before "You see" is the longest
-});
-fs.writeFileSync(new URL('../src/words.json', import.meta.url), JSON.stringify(out, null, 0));
-console.log(out.length, 'words, ends at', out[out.length - 1].e, 's,', Math.round(out.length / out[out.length - 1].e * 60), 'wpm');
+const tl = JSON.parse(fs.readFileSync(new URL('../src/timeline.json', import.meta.url), 'utf8'));
+const out = [];
+for (const p of tl.narration) {
+  const ws = p.text.split(/\s+/), L = ws.map((w) => Math.max(2, w.length)), tot = L.reduce((a, b) => a + b, 0), span = 0.7 * (p.t1 - p.t0);
+  let acc = 0, prev = -9;
+  ws.forEach((w, i) => { const s = Math.max(p.t0 + span * (acc / tot), prev + 0.12); out.push({ w, s: +s.toFixed(3), e: +Math.min(p.t1, s + 0.12 + 0.03 * L[i]).toFixed(3) }); prev = s; acc += L[i]; });
+}
+fs.mkdirSync(new URL('../voice/', import.meta.url), { recursive: true });
+fs.writeFileSync(new URL('../voice/words.json', import.meta.url), JSON.stringify(out));
+console.log(out.length, 'words ->', 'voice/words.json');
