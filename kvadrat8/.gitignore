@@ -1,0 +1,4 @@
+node_modules/
+# build output: the final file is force-added once at release
+dist/
+node_modules
