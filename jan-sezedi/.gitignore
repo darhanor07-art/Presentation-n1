@@ -6,3 +6,5 @@ voice/stems/
 *.log
 out/_*.mjs
 out/t_*.mp4
+out/parts/
+out/*.mp4
