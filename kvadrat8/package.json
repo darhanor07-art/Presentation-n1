@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "node tools/build.mjs",
+    "build": "node tools/build.mjs && node tools/build_bagalau.mjs",
+    "printables": "node tools/make_printables.mjs",
+    "check:overlay": "node tools/check_overlay.mjs",
+    "check:bagalau": "node tools/check_bagalau.mjs",
+    "transitions": "node tools/transitions.mjs",
     "check": "node tools/check.mjs",
     "shots": "node tools/shots.mjs"
   },

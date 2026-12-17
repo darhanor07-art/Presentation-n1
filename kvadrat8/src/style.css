@@ -59,7 +59,7 @@ html,body{width:100%;height:100%;background:#05070D;overflow:hidden;font-family:
 .bp-h{font:700 30px/1 'JetBrains Mono','Inter';letter-spacing:.06em;padding-bottom:16px;border-bottom:2px solid rgba(255,255,255,.7);margin-bottom:16px;white-space:nowrap}
 .bp-k{font:700 26px/1 'JetBrains Mono','Inter';letter-spacing:.12em;color:#7fc8ff;text-transform:uppercase;margin:10px 0 8px}
 .bp-d{font:500 40px/1.22 'Inter';padding-left:.9em;text-indent:-.9em;margin-bottom:4px}
-.bp-d:before{content:'▸ ';color:#7fc8ff;font-size:.8em}
+.bp-d:before{content:'';display:inline-block;border-left:.46em solid #7fc8ff;border-top:.28em solid transparent;border-bottom:.28em solid transparent;margin-right:.4em;vertical-align:.05em}
 .bp-n{font:600 42px/1.22 'Inter';color:#fff}
 .bp-sol{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .bp-k{flex:none}
@@ -136,3 +136,29 @@ html.cap .hero>*{animation:none}
 #th.compact{padding:26px 34px 28px}#th.compact h2{font-size:48px;margin-bottom:14px}#th.compact .ln{margin-bottom:5px}
 #th.compact .ln .txt{line-height:1.2}
 .panel{background:linear-gradient(160deg,rgba(26,16,48,.92),rgba(26,16,48,.8))}
+
+/* ІС: күдікті шешім */
+.bp-cs{flex:none;background:rgba(255,255,255,.07);border-left:4px solid #ffd166;border-radius:6px;padding:8px 14px;margin:2px 0 6px}
+.bp-c{font:600 31px/1.2 'Inter';padding-left:.2em;margin:2px 0}
+#bp.hinted .bp-c{font-size:29px;line-height:1.14}
+#bp.hinted .bp-n{font-size:33px}
+#bp.hinted .bp-d{font-size:31px}
+/* Сөйлеу көпіршігі (9-слайд) */
+#th.bubble{background:#FFF8EA;color:#2a2113;border:6px solid #2a1a3a;border-radius:56px;box-shadow:0 24px 60px rgba(20,8,50,.5);padding:40px 48px 44px}
+#th.bubble .txt,#th.bubble .txt .pn{color:#2a2113}
+#th.bubble h2{color:#4b2a8c}#th.bubble .th-k{color:#8a5cf0}
+#th.bubble:after{content:'';position:absolute;right:-44px;bottom:70px;width:74px;height:74px;background:#FFF8EA;border-right:6px solid #2a1a3a;border-top:6px solid #2a1a3a;border-radius:0 14px 0 0;transform:rotate(45deg) skew(8deg,8deg);z-index:-1}
+/* 11-слайд: істер шолуы */
+.cases{position:absolute;inset:0;box-sizing:border-box;background:radial-gradient(circle at 50% 40%,#2e2160,#140c2e);z-index:6;padding:22px 24px 96px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:20px;animation:fup .6s both}
+.cases .cc{background:#FFF8EA;border:5px solid #2a1a3a;border-radius:30px;padding:10px 20px 8px;color:#2a2113;justify-content:space-between;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.cases .ch{display:flex;align-items:center;gap:18px}
+.cases .ch img{height:118px;width:auto;margin:-6px 0 -12px;flex:none}
+.cases .cn{font:800 38px/1.1 'Inter';color:#4b2a8c}.cases .ck{font:800 58px/1.05 'Inter';color:#c43d3d}
+.cases .ce{font:700 46px/1.15 'JetBrains Mono','Inter';color:#14304f;margin:2px 0 4px;white-space:nowrap}
+.cases .cl{font:600 36px/1.15 'Inter';padding-left:.1em;letter-spacing:-.012em;white-space:nowrap}
+html.cap .cases{animation:none}
+/* Бағалау тақтасын ашу батырмасы */
+.bgbtn{position:absolute;right:48px;bottom:44px;pointer-events:auto;cursor:pointer;font:800 40px/1 'Inter';color:#2a1450;background:linear-gradient(#ffe27a,#ffb83d);border:5px solid #2a1a3a;border-radius:999px;padding:26px 46px;box-shadow:0 10px 0 #2a1a3a,0 22px 40px rgba(0,0,0,.45);z-index:8}
+.bgbtn:hover{filter:brightness(1.08)}.bgbtn:active{transform:translateY(6px);box-shadow:0 4px 0 #2a1a3a}
+#hud.over{z-index:7}
+.hint .hn{font:600 34px/1.25 'Inter';color:#2b2208;margin-bottom:6px}#bp.hinted .hint .hn{font-size:32px}

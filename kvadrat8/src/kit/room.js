@@ -8,6 +8,7 @@ const P3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export const ROLE = {
   x: { bg: '#FFB066', fg: '#2a1606' }, t: { bg: '#C39BFF', fg: '#1d0c3a' }, n: { bg: '#FFF1D0', fg: '#2a2113' },
   op: { bg: null, fg: '#F4EEFF' }, bad: { bg: '#FF6B6B', fg: '#3a0808' }, ok: { bg: '#8BE56A', fg: '#0d2a08' },
+  warn: { bg: '#FFD166', fg: '#3a2a00' }, folder: { bg: '#E8C88A', fg: '#3a2410' },
   ink: { bg: '#2f5a49', fg: '#F5F1E6' }, q: { bg: '#FFFFFF', fg: '#1a1426' },
 };
 

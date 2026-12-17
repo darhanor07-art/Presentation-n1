@@ -2,73 +2,158 @@
 import * as THREE from 'three';
 import * as kit from '../kit/index.js';
 import { CATS } from '../cats/cat.js';
+import { paintCat, CW, CH } from '../cats/paint.js';
+import { PROBLEMS } from '../data/problems.js';
 import { P3, clamp, eio, outC, outB, lerp, hash, stepTimes, curStep, room, bgDesks, chip } from './stage.js';
 import { canvasTex } from '../kit/core.js';
 
 const cam0 = (c, d = 22, pol = 78) => kit.orbitCam({ center: c, dist: d, polar: pol, azimuth: (t) => Math.sin(t * 0.2) * 5 - 4, fov: 38 });
 const pop = (g, k, t, t0, dur = 0.55) => { const on = k && t0 !== null && t >= t0; g.visible = !!on; g.scale.setScalar(on ? Math.max(0.01, outB(clamp((t - t0) / dur))) : 0.01); };
 
-/* ───────── 10. Жұптық жұмыс ───────── */
-function pair(ctx) {
+
+function starShape(R1, R2) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? R2 : R1; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? s.lineTo(x, y) : s.moveTo(x, y); } s.closePath(); return s; }
+
+/* Бағалау тақтасын ашу — үлкен батырма (әрекеті кейін қосылады) */
+function bagalauButton(ctx) {
+  const b = document.createElement('div'); b.className = 'bgbtn'; b.textContent = 'Бағалау тақтасын ашу';
+  ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach((ev) => b.addEventListener(ev, (e) => e.stopPropagation()));
+  b.addEventListener('click', () => { /* TODO(§11): бағалау тақтасының оверлейін ашу */ document.dispatchEvent(new CustomEvent('kvadrat8:open-bagalau')); });
+  ctx.hud.appendChild(b);
+}
+const chalk = (g, w) => { g.strokeStyle = 'rgba(255,255,255,.92)'; g.fillStyle = 'rgba(255,255,255,.92)'; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; };
+
+/* ───────── 9. Жұптық жұмыс: мысық ережені айтады ───────── */
+function rules(ctx) {
   const R = ctx.root;
-  ctx.focus([0, 3.6, 0], 13);
-  room(ctx, { cork: true });
-  const d = kit.desk(14, 7.0, 2.2); d.position.set(-1.0, 0, 1.8); R.add(d);
-  const top = 2.2 + 0.14 + 0.02;
-  const vars = [['А', 'x⁴ − 13x² + 36 = 0'], ['Ә', '(x + 2)² − 7(x + 2) + 10 = 0'], ['Б', 'x⁴ − 2x² − 8 = 0']];
-  const sheets = vars.map(([n, e], i) => { const t = kit.tile(n + '    ' + e, 'n', { h: 1.5, w: 11.8, fs: 56, px: 128 }); t.position.set(-1.5, 8.6 - i * 1.9, -6.4); R.add(t); return t; });
-  const cards = [0, 1, 2, 3, 4].map((i) => {
-    const c = kit.tile('?', 'n', { h: 3.0, w: 2.2, fs: 120, px: 192 });
-    const g = new THREE.Group(); g.add(c); g.rotation.x = -Math.PI / 2; R.add(g);
-    const tx = -6.2 + i * 2.7 + (hash(i + 3) - 0.5) * 1.0, tz = 0.6 + hash(i + 11) * 2.6, ry = (hash(i + 7) - 0.5) * 1.4;
-    return { g, tx, tz, ry, d: 0.9 + i * 0.35, sx: (hash(i + 21) - 0.5) * 14, sz: 12 + hash(i + 5) * 4 };
+  ctx.focus([1.8, 3.4, 0.5], 13);
+  room(ctx, { cork: true, board: false });
+  const bd = kit.chalkBoard(15.6, 6.0); bd.position.set(0.2, 6.5, -6.8); R.add(bd);
+  const dw = canvasTex((g, w, h) => {
+    chalk(g, 7);
+    g.beginPath(); g.arc(150, 190, 70, 0, 7); g.stroke(); g.strokeRect(128, 258, 44, 40);
+    [[-1, -1], [0, -1.35], [1, -1], [-1.4, 0], [1.4, 0]].forEach(([dx, dy]) => { g.beginPath(); g.moveTo(150 + dx * 96, 190 + dy * 96); g.lineTo(150 + dx * 128, 190 + dy * 128); g.stroke(); });
+    g.beginPath(); g.arc(520, 150, 56, 0, 7); g.stroke(); g.beginPath(); g.arc(440, 235, 16, 0, 7); g.stroke(); g.beginPath(); g.arc(410, 270, 9, 0, 7); g.stroke();
+    g.beginPath(); g.ellipse(960, 140, 130, 70, 0, 0, 7); g.stroke(); g.beginPath(); g.arc(880, 235, 16, 0, 7); g.stroke(); g.beginPath(); g.arc(850, 270, 9, 0, 7); g.stroke();
+    g.font = '700 70px Caveat, Inter'; g.textAlign = 'center'; g.fillText('ақылдас!', 960, 160); g.fillText('?', 520, 172);
+    for (let i = 0; i < 5; i++) {
+      const x = 130 + i * 250; g.beginPath(); g.arc(x, 470, 62, 0, 7); g.stroke(); g.font = '700 90px Caveat, Inter'; g.fillText(String(i + 1), x, 500);
+      g.beginPath(); g.moveTo(x + 76, 470); g.lineTo(x + 172, 470); g.moveTo(x + 150, 450); g.lineTo(x + 174, 470); g.lineTo(x + 150, 490); g.stroke();
+    }
+    const sx = 1380, sy = 470; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 30 : 74; if (i) g.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); else g.moveTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } g.closePath(); g.stroke();
+  }, 1560, 600);
+  const dp = new THREE.Mesh(new THREE.PlaneGeometry(15.0, 5.77), new THREE.MeshBasicMaterial({ map: dw, transparent: true, depthWrite: false, toneMapped: false })); dp.position.set(0.2, 6.5, -6.58); dp.userData.bp = 'hide'; R.add(dp);
+  const xs = [-0.8, 1.0, 2.8, 4.6, 6.4], hs = [0.9, 1.65, 2.4, 3.15, 3.9], cols = ['#8E7BC9', '#7f9be0', '#6cc0b0', '#e3a85a', '#e07a9a'];
+  const blocks = xs.map((x, i) => {
+    const g = new THREE.Group(); g.position.set(x, 0, 0.4);
+    const b = kit.box(1.65, hs[i], 1.65, kit.mat(cols[i], { rough: 0.4 })); g.add(b);
+    const num = kit.tile(String(i + 1), 'n', { h: 0.95, w: 0.95, fs: 84 }); num.position.set(0, hs[i] * 0.62, 0.84); g.add(num);
+    const lab = kit.tile(i === 0 ? 'айнымалы' : '?', 'op', { h: 0.5, w: 1.5, fs: i === 0 ? 62 : 90 }); lab.position.set(0, hs[i] * 0.22, 0.84); g.add(lab);
+    g.userData.T = 1.0 + i * 1.8; g.visible = false; R.add(g); return g;
   });
-  const a = kit.cat(ctx, 0, { pos: [7.0, 0, 3.8], h: 4.5, side: 1 });
-  const b = kit.cat(ctx, 2, { pos: [10.2, 0, 3.4], h: 4.5, side: 1 });
-  const S = stepTimes(ctx, 7);
+  const geo = new THREE.ExtrudeGeometry(starShape(0.95, 0.42), { depth: 0.3, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }); ctx.track(geo);
+  const trophy = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#FFD23F', roughness: 0.4, metalness: 0.1, emissive: '#c88a00', emissiveIntensity: 0.6 })); trophy.castShadow = true; trophy.position.set(6.4, 5.1, 0.4); R.add(trophy);
+  const sp = [0, 1, 2, 3, 4, 5, 6].map(() => { const s = kit.sparkle('#FFE14D', 0.9); s.visible = false; R.add(s); return s; });
+  const A = kit.cat(ctx, 0, { pos: [0.2, 0, 3.6], h: 3.8, side: 1 }), B = kit.cat(ctx, 3, { pos: [4.6, 0, 3.6], h: 3.8, side: -1 });
+  const big = kit.cat(ctx, 1, { pos: [-5.0, 0, 4.2], h: 6.6, side: 1 }); big.setPose('point');
+  const faces = ['happy', 'think', 'wink', 'laugh'];
+  const S = stepTimes(ctx, 4);
   ctx.update((dt, t) => {
-    cards.forEach((c, i) => {
-      const e = clamp((t - c.d) / 1.2), k = outC(e);
-      c.g.position.set(lerp(c.sx, c.tx, k), top + 0.05 + (1 - k) * 9 * Math.abs(Math.cos(e * 2.4)) + 0.02 * i, lerp(c.sz, c.tz, k));
-      c.g.rotation.y = c.ry + (1 - k) * (4 + i);
-      c.g.visible = e > 0;
+    blocks.forEach((g, i) => {
+      const e = t - g.userData.T, fall = 0.7;
+      g.visible = e > -fall;
+      let y = 0, sy = 1;
+      if (e < 0) { const u = clamp((e + fall) / fall); y = 9 * (1 - u * u); } else { const u = clamp(e / 0.5); sy = 1 - 0.28 * Math.sin(u * Math.PI) * (1 - u * 0.4); }
+      g.position.y = Math.max(0, y); g.scale.set(1 + (1 - sy) * 0.3, sy, 1 + (1 - sy) * 0.3);
     });
-    sheets.forEach((s, i) => pop(s, 1, t, S[4 + i] === null ? null : S[4 + i], 0.6));
-    const sw = Math.floor(t / 5) % 2;
-    a.setPose(sw ? 'think' : 'point'); b.setPose(sw ? 'point' : 'think');
-    a.setFace(sw ? 'think' : 'happy'); b.setFace(sw ? 'happy' : 'think');
+    const k5 = t - blocks[4].userData.T;
+    trophy.rotation.y = Math.sin(t * 1.4) * 0.35; trophy.position.y = 5.05 + Math.sin(t * 2) * 0.1;
+    sp.forEach((s, i) => { const e = k5 > 0 ? clamp((k5 - i * 0.1) / 1.3) : 0; s.visible = e > 0 && e < 1; s.position.set(6.4 + Math.cos(i * 0.9) * 1.6 * e, 5.1 + Math.sin(i * 1.7) * 0.8 + e * 1.4, 1.2); s.material.opacity = 1 - e; s.scale.setScalar(0.4 + 0.7 * Math.sin(e * 3.14)); });
+    const act = blocks.findIndex((g) => { const e = t - g.userData.T; return e > -1.3 && e < 0.5; });
+    A.setPose(act >= 0 && act % 2 === 0 ? 'cheer' : 'idle'); B.setPose(act >= 0 && act % 2 === 1 ? 'cheer' : 'idle');
+    A.setFace(act >= 0 && act % 2 === 0 ? 'happy' : 'default'); B.setFace(act >= 0 && act % 2 === 1 ? 'happy' : 'default');
+    const k = curStep(S, t); big.setFace(k === 0 ? 'happy' : faces[k - 1]); big.setPose(k === 4 ? 'wave' : 'point');
   });
-  ctx.camera(cam0(P3(1.0, 3.8, 0.4), 29, 70));
+  ctx.camera(cam0(P3(1.8, 3.4, 0.5), 28, 76));
 }
 
-/* ───────── 11. Жұптық ұпай ───────── */
-function starShape(R1, R2) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? R2 : R1; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? s.lineTo(x, y) : s.moveTo(x, y); } s.closePath(); return s; }
+/* ───────── 10. Жұптық дескрипторлар және ұпай ───────── */
 function score(ctx) {
   const R = ctx.root;
   ctx.focus([0, 3.6, 0], 13);
   room(ctx, { cork: true });
   const geo = new THREE.ExtrudeGeometry(starShape(0.55, 0.24), { depth: 0.22, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }); ctx.track(geo);
   const gm = new THREE.MeshStandardMaterial({ color: '#FFD23F', roughness: 0.4, metalness: 0.1, emissive: '#c88a00', emissiveIntensity: 0.55 });
-  const heights = [3.6, 2.6, 1.7], cnt = [3, 2, 1], xs = [-4.6, 0, 4.6], cols = ['#8BE56A', '#FFD166', '#FF9F43'];
+  const heights = [3.6, 2.6, 1.7], cnt = [3, 2, 1], xs = [-4.6, 0, 4.6];
   const peds = heights.map((h, i) => {
     const g = new THREE.Group(); g.position.x = xs[i];
     const b = kit.box(4.2, h, 3, kit.mat('#8E7BC9', { rough: 0.35, metal: 0.1 }), { center: true }); b.position.set(0, h / 2, 0); g.add(b);
     const lb = kit.tile(String(cnt[i]), 'n', { h: 1.4, w: 1.4, fs: 90 }); lb.position.set(0, h / 2, 1.55); g.add(lb);
     const stars = [];
-    for (let k = 0; k < cnt[i]; k++) { const st = new THREE.Mesh(geo, gm); st.castShadow = true; st.position.set((k - (cnt[i] - 1) / 2) * 1.25, h + 0.66, 0.2); g.add(st); stars.push(st); }
+    for (let k = 0; k < cnt[i]; k++) { const st = new THREE.Mesh(geo, gm); st.castShadow = true; st.position.set((k - (cnt[i] - 1) / 2) * 1.25, h + 0.66, 0.2); st.visible = false; g.add(st); stars.push(st); }
     g.userData.stars = stars; g.userData.h = h; R.add(g); return g;
   });
-  const bad = kit.tile('t₂ = −2', 'bad', { h: 1.5 }); bad.position.set(-1.6, 1.0, 4.6); bad.visible = false; R.add(bad);
-  const q = kit.tile('?', 'q', { h: 1.5, w: 1.5, fs: 100 }); q.position.set(1.6, 1.0, 4.6); q.visible = false; R.add(q);
   const c = kit.cat(ctx, 3, { pos: [8.6, 0, 1.6], h: 4.6, side: 1 });
-  const S = stepTimes(ctx, 4);
+  const S = stepTimes(ctx, 5);
   ctx.update((dt, t) => {
-    peds.forEach((g, i) => { const on = S[i + 1] !== null && t >= S[i + 1], e = on ? clamp((t - S[i + 1]) / 0.7) : 0; g.visible = on; g.scale.set(1, Math.max(0.01, outB(e)), 1); g.userData.stars.forEach((s, k) => { s.rotation.y = Math.sin(t * 1.3 + k) * 0.25; s.position.y = g.userData.h + 0.66 + Math.abs(Math.sin(t * 2 + k + i)) * 0.12; }); });
-    pop(bad, 1, t, S[4], 0.5); pop(q, 1, t, S[4] === null ? null : S[4] + 0.4, 0.5);
+    peds.forEach((g, i) => { const t0 = S[5] === null ? null : S[5] + i * 0.5, on = t0 !== null && t >= t0; g.userData.stars.forEach((s, k) => { const e = on ? clamp((t - t0 - k * 0.15) / 0.5) : 0; s.visible = e > 0; s.scale.setScalar(Math.max(0.01, outB(e))); s.rotation.y = Math.sin(t * 1.3 + k) * 0.25; s.position.y = g.userData.h + 0.66 + Math.abs(Math.sin(t * 2 + k + i)) * 0.12; }); });
     const k = curStep(S, t);
-    c.setPose(k >= 4 ? 'think' : k >= 1 ? 'cheer' : 'idle'); c.setFace(k >= 4 ? 'think' : k >= 1 ? 'happy' : 'default'); c.hop = k >= 1 && k < 4 && t - S[k] < 1.5;
+    c.setPose(k >= 5 ? 'cheer' : k >= 1 ? 'point' : 'idle'); c.setFace(k >= 5 ? 'happy' : k >= 1 ? 'think' : 'default'); c.hop = k >= 5 && t - S[5] < 1.5;
   });
   ctx.camera(cam0(P3(0.5, 3.6, 1.5), 27, 72));
+}
+
+/* ───────── 11. Математикалық детективтер ───────── */
+const avCache = {};
+function avatar(i) {
+  if (avCache[i]) return avCache[i];
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+  paintCat(c.getContext('2d'), { cat: CATS[i], face: 'happy', shut: 0, side: 1, pose: { ax: [-0.74, 2.0], ay: [1.32, 1.3], tilt: 0.05, lean: 3, lg: 1, tail: 0, bob: 0, prop: 'lens', look: 0 } });
+  return (avCache[i] = c.toDataURL('image/png'));
+}
+function casesOverlay(ctx) {
+  const el = document.createElement('div'); el.className = 'cases';
+  PROBLEMS.forEach((p) => {
+    const cc = document.createElement('div'); cc.className = 'cc';
+    const ch = document.createElement('div'); ch.className = 'ch';
+    const im = document.createElement('img'); im.src = avatar(p.cat); im.alt = ''; ch.appendChild(im);
+    const nm = document.createElement('div');
+    const a = document.createElement('div'); a.className = 'cn'; a.textContent = CATS[p.cat].name + ' тобы';
+    const b = document.createElement('div'); b.className = 'ck'; b.textContent = 'ІС №' + p.n;
+    nm.append(a, b); ch.appendChild(nm); cc.appendChild(ch);
+    const e = document.createElement('div'); e.className = 'ce'; e.textContent = p.dano[0]; cc.appendChild(e);
+    p.case.forEach((l) => { const d = document.createElement('div'); d.className = 'cl'; d.textContent = l; cc.appendChild(d); });
+    el.appendChild(cc);
+  });
+  ctx.hud.appendChild(el); const h = document.getElementById('hud'); if (h) h.classList.add('over');
+}
+function detective(ctx) {
+  const R = ctx.root;
+  ctx.focus([0, 3.8, -1], 13);
+  room(ctx, { cork: false, board: false });
+  const ck = kit.corkBoard(16.5, 7.6); ck.position.set(-0.5, 6.6, -6.7); R.add(ck);
+  const fx = [-6.0, -2.0, 2.0, 6.0], fy = [8.4, 5.6, 8.4, 5.6];
+  const pinM = new THREE.MeshStandardMaterial({ color: '#d92f2f', roughness: 0.3 }), strM = new THREE.MeshStandardMaterial({ color: '#c8202a', roughness: 0.6 });
+  const fold = fx.map((x, i) => {
+    const g = new THREE.Group(); g.position.set(x, fy[i], -6.35);
+    const t = kit.tile('ІС №' + (i + 1), 'folder', { h: 2.2, w: 3.3, fs: 66 }); g.add(t);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), pinM); pin.position.set(0, 1.0, 0.2); g.add(pin);
+    g.visible = false; R.add(g); return g;
+  });
+  const strings = [[0, 1], [1, 2], [2, 3], [0, 3]].map(([a, b]) => {
+    const A = P3(fx[a], fy[a] + 1.0, -6.1), B = P3(fx[b], fy[b] + 1.0, -6.1), len = A.distanceTo(B);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, len, 6), strM); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(P3(0, 1, 0), B.clone().sub(A).normalize()); m.userData.a = a; m.userData.b = b; m.visible = false; R.add(m); return m;
+  });
+  const cs = [0, 1, 2, 3].map((id, i) => { const c = kit.cat(ctx, id, { pos: [-6.6 + i * 4.4, 0, 1.4 + (i % 2) * 0.6], h: 4.2, side: i < 2 ? -1 : 1 }); c.setPose('lens'); return c; });
+  const S = stepTimes(ctx, 5);
+  let ov = false;
+  ctx.onStep((i) => { if (i >= 5 && !ov) { ov = true; casesOverlay(ctx); } });
+  ctx.update((dt, t) => {
+    fold.forEach((g, i) => pop(g, 1, t, S[i + 1] === null ? null : S[i + 1], 0.5));
+    strings.forEach((m) => { m.visible = fold[m.userData.a].visible && fold[m.userData.b].visible; });
+    const k = curStep(S, t);
+    cs.forEach((c, i) => { c.setPose('lens'); c.setFace(k >= 2 && Math.floor(t * 0.5 + i) % 4 === 0 ? 'think' : k >= 4 ? 'happy' : 'default'); });
+  });
+  ctx.camera(cam0(P3(0.5, 4.4, -2), 29, 80));
 }
 
 /* ───────── 16. Қорғау ───────── */
@@ -77,14 +162,14 @@ function defence(ctx) {
   ctx.focus([0, 4.2, -1], 13);
   room(ctx, { cork: true, board: false });
   const bd = kit.chalkBoard(19, 8.2); bd.position.set(-1.5, 6.2, -6.8); R.add(bd);
-  const rows = ['Алмастыру дұрыс', 'Квадрат теңдеу шешілді', 'Барлық түбір табылды', 'Түсіндіре алады'];
+  const rows = ['Қатені табады', 'Қай қадамда, неге', 'Дұрыс шығарады', 'Плакатта қорғайды'];
   const items = rows.map((tx, i) => { const g = new THREE.Group(); const a = kit.tile(String(i + 1), 'n', { h: 1.3, w: 1.3, fs: 90 }); a.position.x = -5.8; const b = kit.tile(tx, 'n', { h: 1.3, w: 8.2, fs: 62 }); b.position.x = -0.6; const ok = kit.tile('✓', 'ok', { h: 1.3, w: 1.3, fs: 90 }); ok.position.x = 4.6; g.add(a, b, ok); g.position.set(-1.0, 8.3 - i * 1.6, -6.45); R.add(g); g.userData.ok = ok; return g; });
   const cs = [1, 0, 3, 2].map((id, i) => kit.cat(ctx, id, { pos: [-1.5 + i * 3.2, 0, 2.2 - (i % 2) * 0.9], h: 4.0, side: i < 2 ? -1 : 1 }));
   const S = stepTimes(ctx, 5);
   ctx.update((dt, t) => {
-    items.forEach((g, i) => { const on = S[i + 1] !== null && t >= S[i + 1]; g.userData.ok.visible = on; g.userData.ok.scale.setScalar(on ? Math.max(0.01, outB(clamp((t - S[i + 1]) / 0.5))) : 0.01); });
+    items.forEach((g, i) => { const on = S[i + 2] !== null && t >= S[i + 2]; g.userData.ok.visible = on; g.userData.ok.scale.setScalar(on ? Math.max(0.01, outB(clamp((t - S[i + 2]) / 0.5))) : 0.01); });
     const k = curStep(S, t);
-    cs.forEach((c, i) => { c.setPose(k >= 5 ? 'cheer' : (i === 0 && k >= 1) ? 'point' : 'idle'); c.setFace(k >= 5 ? 'happy' : 'default'); });
+    cs.forEach((c, i) => { c.setPose(k >= 5 ? 'cheer' : (i === 0 && k >= 1) ? 'lens' : 'idle'); c.setFace(k >= 5 ? 'happy' : 'default'); });
   });
   ctx.camera(cam0(P3(0.5, 4.6, -2), 29, 80));
 }
@@ -104,68 +189,49 @@ function indiv(ctx) {
     g.add(b, l); g.position.set(-6.4 + i * 3.6, top + 0.12, 3.5); R.add(g); const mk = kit.tile('✓', 'ok', { h: 0.95, w: 0.95, fs: 90 }); mk.rotation.x = -Math.PI / 2; mk.position.y = 0.16; g.add(mk); g.userData.mk = mk; return g;
   });
   const c = kit.cat(ctx, 0, { pos: [8.0, 0, 1.8], h: 4.6, side: 1 });
-  const S = stepTimes(ctx, 5);
+  const S = stepTimes(ctx, 4);
   ctx.update((dt, t) => {
     const k = curStep(S, t);
-    sheet.visible = true;
-    cbs.forEach((g, i) => { const on = k >= 5 && t - S[5] > 0.3 + i * 0.5; g.userData.mk.visible = on; });
-    c.setPose(k >= 5 ? 'point' : 'think'); c.setFace(k >= 5 ? 'happy' : 'think');
+    cbs.forEach((g, i) => { g.userData.mk.visible = k >= i + 2 && t - S[i + 2] > 0.2; });
+    c.setPose(k >= 4 ? 'point' : 'think'); c.setFace(k >= 4 ? 'happy' : 'think');
   });
   ctx.camera(cam0(P3(0.5, 3.8, 0.6), 25, 64));
 }
 
-/* ───────── 18. Стикер парағы ───────── */
-const ROWS = ['Жұптық жұмыс', 'Топтық жұмыс', 'Жеке жұмыс', 'Белсенділік'];
-function stickers(ctx) {
+/* ───────── 18. Сенің дискриминантың қандай? ───────── */
+function discr(ctx) {
   const R = ctx.root;
-  ctx.focus([0, 3.6, 0], 13);
-  room(ctx, { cork: true });
-  const W = 12.5, H = 6.6, PX = 120;
-  const tx = canvasTex((g, w, h) => {
-    g.fillStyle = '#FFF8E7'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#6B4FC9'; g.fillRect(0, 0, w, PX * 1.0);
-    g.fillStyle = '#fff'; g.font = '800 54px Inter'; g.textBaseline = 'middle'; g.fillText('Бағалау парағы', 28, PX * 0.5);
-    g.font = '700 34px Inter'; g.fillText('Топ: ___________', w - 420, PX * 0.5);
-    for (let r = 0; r < 4; r++) {
-      const y = PX * 1.0 + r * PX * 1.4;
-      g.fillStyle = '#2a2113'; g.font = '800 36px Inter'; g.fillText(ROWS[r], 22, y + PX * 0.7);
-      for (let c = 0; c < 6; c++) { const x = PX * 3.2 + c * PX * 1.55; g.strokeStyle = '#B9A8E8'; g.lineWidth = 4; g.setLineDash([12, 8]); g.beginPath(); g.roundRect(x + 10, y + 10, PX * 1.55 - 20, PX * 1.4 - 20, 18); g.stroke(); g.setLineDash([]); }
-    }
-  }, Math.round(W * PX), Math.round(H * PX));
-  const dk = kit.desk(15, 7.4, 2.2); dk.position.set(-0.5, 0, 0.4); R.add(dk);
-  const top = 2.36;
-  const sheet = new THREE.Group(); sheet.position.set(-1.0, top + 1.95, 0.3); sheet.rotation.x = -1.0; R.add(sheet);
-  const pm = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); pm.receiveShadow = true; pm.userData.bp = 'hide'; sheet.add(pm);
-  const bk = kit.box(W + 0.6, H + 0.6, 0.2, kit.mat('wood_dark', { repeat: [3, 1] }), { center: true }); bk.position.z = -0.14; sheet.add(bk);
-  for (const sx of [-1, 1]) { const l = kit.box(0.3, 4.2, 0.3, kit.mat('wood_dark'), { center: true }); l.position.set(-1.0 + sx * 5.6, top + 2.1, -2.7); l.rotation.x = 0.12; R.add(l); }
-  const sticky = new THREE.Group(); sticky.position.set(6.1, top + 0.06, 2.6); sticky.rotation.set(-Math.PI / 2 + 0.05, 0, 0.2); R.add(sticky);
-  const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 3.0), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 })); sticky.add(sp);
-  const cols = ['#8BE56A', '#FFD166', '#FF6B6B'];
-  const perm = Array.from({ length: 24 }, (_, i) => i).sort((a, b) => hash(a * 3 + 1) - hash(b * 3 + 1));
-  const discs = perm.map((cell, n) => {
-    const colIdx = Math.floor(n / 8);
-    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 20).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: cols[colIdx], roughness: 0.4 }));
-    d.visible = false; d.castShadow = true; sheet.add(d);
-    const r = Math.floor(cell / 6), c = cell % 6;
-    return { d, colIdx, k: n % 8, from: P3(0, 0, 0), to: P3(-W / 2 + 3.2 + 1.55 * (c + 0.5), H / 2 - 1.0 - 1.4 * (r + 0.5), 0.1) };
+  ctx.focus([0, 4.2, 0], 13);
+  room(ctx, { cork: true, board: false });
+  const AX = 3.2;
+  const rail = kit.box(19, 0.14, 0.5, kit.mat('#d8cff5', { rough: 0.25, metal: 0.2 }), { center: true }); rail.position.set(0, AX, 0); R.add(rail);
+  for (const sx of [-9.2, 9.2]) { const p = kit.box(0.3, AX, 0.3, kit.mat('#6a5a8a', { rough: 0.5, metal: 0.4 })); p.position.set(sx, 0, 0); R.add(p); }
+  const specs = [{ cx: -6, c: -2.2, col: '#2fd05a', role: 'ok', txt: 'D > 0' }, { cx: 0, c: 0, col: '#ffcf3f', role: 'warn', txt: 'D = 0' }, { cx: 6, c: 1.6, col: '#ff5a5f', role: 'bad', txt: 'D < 0' }];
+  const items = specs.map((s) => {
+    const pts = []; for (let i = 0; i <= 24; i++) { const x = -2.6 + i * 5.2 / 24; pts.push(P3(s.cx + x, AX + 0.55 * x * x + s.c, 0.1)); }
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 70, 0.21, 10); ctx.track(geo);
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: s.col, roughness: 0.2, metalness: 0.15, emissive: s.col, emissiveIntensity: 0.35 })); m.castShadow = true; m.frustumCulled = false; R.add(m);
+    const roots = s.c < 0 ? [-Math.sqrt(-s.c / 0.55), Math.sqrt(-s.c / 0.55)] : s.c === 0 ? [0] : [];
+    const glows = roots.map((rx) => { const g = new THREE.Group(); g.position.set(s.cx + rx, AX, 0.12); const sp = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff7c0', toneMapped: false })); g.add(sp); g.add(kit.glow(s.col, 2.4, 0.9)); g.visible = false; R.add(g); return g; });
+    const lb = kit.tile(s.txt, s.role, { h: 1.1, w: 2.6, fs: 70 }); lb.position.set(s.cx, 8.3, 0.1); lb.visible = false; R.add(lb);
+    return { m, glows, lb, idx: geo.index.count };
   });
-  const c = kit.cat(ctx, 3, { pos: [8.2, 0, 3.8], h: 4.4, side: 1 });
+  const c = kit.cat(ctx, 3, { pos: [9.0, 0, 2.6], h: 4.4, side: 1 });
   const S = stepTimes(ctx, 4);
-  const world = new THREE.Vector3();
+  const hop = (u) => { const a = P3(8.4, 0, 2.6), b = P3(-6.0, 1.2, 0.4); return P3(lerp(a.x, b.x, u), lerp(a.y, b.y, u) + Math.sin(u * Math.PI) * 4, lerp(a.z, b.z, u)); };
   ctx.update((dt, t) => {
-    sheet.updateMatrixWorld(true); sticky.updateMatrixWorld(true);
-    discs.forEach((e) => {
-      const t0 = S[e.colIdx + 1] === null ? null : S[e.colIdx + 1] + 0.2 + e.k * 0.16;
-      const p = t0 === null ? 0 : clamp((t - t0) / 0.9);
-      e.d.visible = p > 0;
-      world.set(0.0, 0.0, 0); sticky.localToWorld(world.set(-0.9 + (e.k % 3) * 0.9, 1.2 - Math.floor(e.k / 3) * 0.9, 0.1)); const lf = sheet.worldToLocal(world.clone());
-      const k = eio(p); e.d.position.set(lerp(lf.x, e.to.x, k), lerp(lf.y, e.to.y, k), lerp(lf.z, e.to.z, k) + Math.sin(k * Math.PI) * 2.2);
-      e.d.rotation.z = (1 - k) * 6; e.d.scale.setScalar(0.8 + 0.2 * k);
+    items.forEach((it, i) => {
+      const t0 = S[i + 1], p = t0 === null ? 0 : clamp((t - t0) / 1.4);
+      it.m.visible = p > 0; it.m.geometry.setDrawRange(0, Math.max(3, Math.floor(it.idx * eio(p) / 3) * 3));
+      it.glows.forEach((g) => { g.visible = p > 0.95; g.scale.setScalar(1 + 0.15 * Math.sin(t * 4)); });
+      pop(it.lb, 1, t, t0 === null ? null : t0 + 0.9, 0.4);
     });
     const k = curStep(S, t);
-    c.setPose(k >= 4 ? 'cheer' : 'point'); c.setFace(k >= 4 ? 'laugh' : 'happy'); c.hop = k >= 4 && t - S[4] < 2;
+    if (k >= 4) { const u = clamp((t - S[4]) / 1.5); c.group.position.copy(hop(eio(u))); c.setPose('cheer'); c.setFace('laugh'); c.hop = false; }
+    else { c.setPose(k >= 1 ? 'point' : 'idle'); c.setFace(k >= 1 ? 'happy' : 'default'); }
   });
-  ctx.camera(cam0(P3(0.4, 3.8, 0.8), 24, 66));
+  bagalauButton(ctx);
+  ctx.camera(cam0(P3(0.5, 4.2, 0.6), 29, 78));
 }
 
 /* ───────── 19. Күн жүйесі ───────── */
@@ -211,6 +277,7 @@ function solar(ctx) {
     });
     const k = curStep(S, t); c.setPose(k >= 7 ? 'cheer' : 'wave'); c.setFace(k >= 3 ? 'happy' : 'default');
   });
+  bagalauButton(ctx);
   ctx.camera(kit.orbitCam({ center: P3(0, 0, 0), dist: 52, polar: 46, azimuth: (t) => Math.sin(t * 0.15) * 3, fov: 38 }));
 }
 
@@ -235,44 +302,49 @@ function bye(ctx) {
   ctx.camera(cam0(P3(0.5, 4.2, -1.5), 28, 80));
 }
 
+
 export const CUSTOM = {
-  10: { title: 'Шешімді құрастыр', kicker: 'ЖҰПТЫҚ ЖҰМЫС', build: pair, lines: [
-    { t: '{k:А} қояды, {k:Ә} тексереді, сосын {k:ауысады}.' },
-    { t: '5 карточканы {k:дұрыс ретпен} қой.' },
-    { t: 'Әр нұсқа — өз {k:теңдеуі}.' },
-    { t: '{f:А   x⁴ − 13x² + 36 = 0}' },
-    { t: '{f:Ә   (x + 2)² − 7(x + 2) + 10 = 0}' },
-    { t: '{f:Б   x⁴ − 2x² − 8 = 0}' },
-    { t: 'Уақыт: {k:7 минут}.' },
+  9: { title: 'Шешімді құрастыр', kicker: 'ЖҰПТЫҚ ЖҰМЫС', bubble: true, build: rules, lines: [
+    { t: 'Әр жұпқа {k:қағаз} беріледі — онда есеп берілген.' },
+    { t: 'Мақсат: шығару жолын {k:бірге ақылдасып} құрастыру.' },
+    { t: 'Қадамдарды {k:ретімен} жазыңдар: 1 — {k:айнымалы енгізу}, 2 — …' },
+    { t: 'Әрі қарай — {k:өздерің}! Бір-біріңе көмектесіңдер.' },
   ] },
-  11: { title: 'Жұптық жұмыстың ұпайы', kicker: 'БАҒАЛАУ', build: score, lines: [
-    { t: 'Қатесіз — {k:3 ★★★}' },
-    { t: 'Бір түзетумен — {k:2 ★★}' },
-    { t: 'Көмекпен — {k:1 ★}' },
-    { t: 'Б нұсқасы: {f:t₂ = −2} неге жарамайды? — {k:түсіндір}.' },
+  10: { title: 'Жұптық жұмыс: дескрипторлар', kicker: 'ЖҰПТЫҚ ЖҰМЫС', build: score, lines: [
+    { t: '{k:Дескриптор}: жаңа айнымалы енгізеді;' },
+    { t: 'квадрат теңдеу құрып, {k:шешеді};' },
+    { t: '{k:жарамсыз түбірді} алып тастайды;' },
+    { t: 'кері алмастыру жасап, {k:жауапты} жазады.' },
+    { t: 'Қатесіз — {k:3 ★★★}, бір түзетумен — {k:2 ★★}, көмекпен — {k:1 ★}.' },
   ] },
-  16: { title: 'Қорғау критерийлері', kicker: 'ТОПТЫҚ ЖҰМЫС', build: defence, lines: [
-    { num: true, t: '{k:Алмастыру} дұрыс.' },
-    { num: true, t: '{k:Квадрат теңдеу} дұрыс шешілді.' },
-    { num: true, t: 'Барлық {k:түбір} табылды, жарамсызы алынды.' },
-    { num: true, t: 'Шешімді {k:түсіндіре} алады.' },
-    { t: 'Құрдас бағалау: {k:стикер} жапсырамыз.' },
+  11: { title: 'Математикалық детективтер', kicker: 'ТОПТЫҚ ЖҰМЫС', build: detective, lines: [
+    { t: 'Әр топқа бір {k:«іс»} — шығарылған есеп.' },
+    { t: 'Шешімде {k:бір қате} жасырынған!' },
+    { t: '1) {k:Қатені тап}. 2) Қай қадамда, {k:неге} кеткенін түсіндір.' },
+    { t: '3) Есепті {k:дұрыс шығар}. 4) {k:Плакатта қорға}.' },
+    { t: 'Барлық істер — {k:экранда}.' },
+  ] },
+  16: { title: 'Қорғау', kicker: 'ТОПТЫҚ ЖҰМЫС', build: defence, lines: [
+    { t: '{k:Дескриптор}: шешімдегі {k:қатені табады};' },
+    { t: 'қатенің {k:қай қадамда, неге} кеткенін түсіндіреді;' },
+    { t: 'есепті {k:дұрыс шығарады};' },
+    { t: '{k:плакатта} шешімін түсінікті қорғайды.' },
+    { t: 'Топтар бірін-бірі бағалайды.' },
   ] },
   17: { title: 'Жеке жұмыс', kicker: 'ЖЕКЕ ЖҰМЫС', build: indiv, lines: [
-    { t: '{f:1) x⁴ − 17x² + 16 = 0}' },
-    { t: '{f:2) x⁴ + 5x² + 6 = 0}' },
-    { t: '{f:3) (x − 3)² − 3(x − 3) − 4 = 0}' },
-    { t: '{f:4*) (x² + 1)² − 6(x² + 1) + 5 = 0}' },
-    { t: 'Дескрипторлар: {k:алмастыру}, {k:t табу}, {k:x табу}.' },
+    { t: '4 теңдеуді {k:өз бетіңше} шеш (4* — қосымша).' },
+    { t: '{k:Дескриптор}: жаңа айнымалы енгізу арқылы квадрат теңдеуге келтіреді;' },
+    { t: 'квадрат теңдеуді шешіп, {k:түбірлерін} табады;' },
+    { t: 'алғашқы айнымалының {k:мәндерін} анықтайды.' },
   ] },
-  18: { title: 'Бағалау парағы', kicker: 'РЕФЛЕКСИЯ', build: stickers, lines: [
-    { t: '{k:Жасыл} — «Өзім шештім».' },
-    { t: '{k:Сары} — «Аздап көмек керек болды».' },
-    { t: '{k:Қызыл} — «Әлі түсінбедім».' },
-    { t: 'Әр кезеңнен кейін {k:стикер} жапсырамыз.' },
+  18: { title: 'Сенің дискриминантың қандай?', kicker: 'БАҒАЛАУ', build: discr, lines: [
+    { t: '{k:D > 0} — екі түбір: бәрін түсіндім!' },
+    { t: '{k:D = 0} — бір түбір: түсіндім, бірақ сұрағым бар.' },
+    { t: '{k:D < 0} — түбір жоқ: көмек керек.' },
+    { t: 'Тақтаға шығып, {k:өз деңгейіңді бас}!' },
   ] },
   19: { title: 'Күн жүйесі', kicker: 'РЕФЛЕКСИЯ', build: solar, lines: [
-    { t: 'Стикеріңе {k:атыңды жазып}, {k:планетаға} жапсыр.' },
+    { t: 'Тақтаға шығып, өз {k:планетаңды} бас.' },
     { t: '{k:Меркурий} — «Өте ұнады, бәрін түсіндім!»' },
     { t: '{k:Венера} — «Ұнады, түсінікті»' },
     { t: '{k:Жер} — «Жақсы, бірақ сұрағым бар»' },

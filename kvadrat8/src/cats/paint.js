@@ -184,6 +184,17 @@ function gift(g, x, y) {
   g.strokeStyle = OUT; g.lineWidth = 3 * U; g.strokeRect(x - 6 * U, y - 34 * U, 12 * U, 68 * U);
   for (const s of [-1, 1]) { const b = new Path2D(); b.moveTo(x, y - 34 * U); b.bezierCurveTo(x + s * 30 * U, y - 70 * U, x + s * 40 * U, y - 36 * U, x, y - 34 * U); g.fillStyle = '#F2C14E'; g.fill(b); heavy(g, b, 4.5 * U); }
 }
+function lens(g, x, y) {         // ұлғайтқыш әйнек: ұстағыш + сақина + шыны
+  g.save(); g.translate(x, y);
+  g.strokeStyle = OUT; g.lineWidth = 15 * U; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6 * U); g.lineTo(-8 * U, -30 * U); g.stroke();
+  g.strokeStyle = '#7a4b2a'; g.lineWidth = 8 * U; g.beginPath(); g.moveTo(0, 6 * U); g.lineTo(-8 * U, -30 * U); g.stroke();
+  const cx = -12 * U, cy = -62 * U, r = 31 * U;
+  g.fillStyle = 'rgba(190,225,255,.55)'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(cx - r * 0.35, cy - r * 0.35, r * 0.28, r * 0.14, -0.7, 0, 7); g.fill();
+  g.strokeStyle = OUT; g.lineWidth = 12 * U; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+  g.strokeStyle = '#E2B04A'; g.lineWidth = 5 * U; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+  g.restore();
+}
 function chain(g, x, y) {
   g.strokeStyle = OUT; g.lineWidth = 8 * U; g.beginPath(); g.moveTo(x - 36 * U, y - 6 * U); g.quadraticCurveTo(x, y + 44 * U, x + 36 * U, y - 6 * U); g.stroke();
   g.strokeStyle = '#F2C14E'; g.lineWidth = 4 * U; g.setLineDash([6 * U, 3 * U]); g.beginPath(); g.moveTo(x - 36 * U, y - 6 * U); g.quadraticCurveTo(x, y + 44 * U, x + 36 * U, y - 6 * U); g.stroke(); g.setLineDash([]);
@@ -270,6 +281,7 @@ export function paintCat(g, spec) {
   // қолдағы заттар
   if (frontProp === 'bowl') bowl(g, (hands[0][0] + hands[1][0]) / 2, (hands[0][1] + hands[1][1]) / 2 + 6 * U);
   if (frontProp === 'gift') gift(g, (hands[0][0] + hands[1][0]) / 2, (hands[0][1] + hands[1][1]) / 2 - 6 * U);
+  if (frontProp === 'lens') lens(g, hands[1][0], hands[1][1]);
   if (frontProp === 'dumb') dumbbell(g, hands[1][0], hands[1][1], -0.25);
   hands.forEach((h) => paw(g, h[0], h[1]));
   // бас киім

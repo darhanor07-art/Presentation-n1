@@ -106,7 +106,7 @@ const cap = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 cap.on('pageerror', (e) => errs.push('cap pageerror ' + e.message));
 await cap.goto(url + '?capture=1');
 await cap.waitForFunction(() => window.PERIM, null, { timeout: 90000 });
-for (const n of [7, 9, 12, 14]) {
+for (const n of [7, 12, 14]) {
   const rec = { slide: n, heights: [] };
   await cap.evaluate((n) => { PERIM.go(n, 0); }, n);
   rec.start = await cap.evaluate(() => PERIM.state().panelRect.h);

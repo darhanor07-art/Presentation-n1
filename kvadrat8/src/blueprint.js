@@ -97,10 +97,12 @@ export function buildPanel(problem, n, isExample = false) {
   const lines = (isExample ? problem.solution : problem.hint) || [];
   const hint = lines.map((h) => {
     const cyr = (h.match(/[\u0400-\u04FF]/g) || []).length;
+    if (/[a-z]{2}/.test(h)) return `<div class="hn">${subHtml(h)}</div>`;
     return cyr <= 3 ? `<div class="hf">${subHtml(h)}</div>` : `<div class="hi">${subHtml(h)}</div>`;
   }).join('');
+  const cs = problem.case ? `<div class="bp-k bp-kc">${T.suspect}</div><div class="bp-cs">${problem.case.map((c) => `<div class="bp-c">${subHtml(c)}</div>`).join('')}</div>` : '';
   return `<div class="bp-h">${isExample ? T.bpExample(n) : T.bpProblem(n)}</div>
-<div class="bp-k">${T.given}</div>${dano}
+<div class="bp-k">${T.given}</div>${dano}${cs}
 <div class="bp-k">${T.find}</div><div class="bp-n">${subHtml(problem.naiti)}</div>
 <div class="bp-k bp-ks">${T.solve}</div><div class="bp-sol"><i></i><i></i><i></i><i></i></div>
 <div class="hint${isExample ? ' sol' : ''}"><div class="hk">${isExample ? T.solution : T.hint}</div>${hint}</div>`;

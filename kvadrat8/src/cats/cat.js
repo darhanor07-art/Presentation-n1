@@ -11,6 +11,7 @@ const POSES = {
   think: { ax: [-0.74, 2.0], ay: [0.42, 1.2], tilt: 0.1, lean: 6, lg: 1 },
   cheer: { ax: [-1.3, 0.45], ay: [1.3, 0.45], tilt: 0, lean: 0, lg: 1.4 },
   shock: { ax: [-1.0, 1.25], ay: [1.0, 1.25], tilt: -0.08, lean: -8, lg: 1.5 },
+  lens: { ax: [-0.74, 2.0], ay: [1.32, 1.3], tilt: 0.05, lean: 3, lg: 1, prop: 'lens' },
   flex: { ax: [-1.15, 0.95], ay: [1.15, 0.95], tilt: 0, lean: 0, lg: 1.5 },
 };
 const KEYS = ['lean', 'tilt', 'lg', 'tail'];
@@ -52,7 +53,7 @@ export class Cat {
   setPose(name, instant = false) {
     const P = POSES[name] || POSES.idle; this.poseName = name;
     this.tgt = { ax: P.ax.slice(), ay: P.ay.slice(), tilt: P.tilt, lean: P.lean, lg: P.lg, tail: 0 };
-    this.prop = P.prop ? (this.def.id === 'batyr' ? 'bowl' : this.def.id === 'merekelik' ? 'gift' : null) : (this.def.id === 'kushti' && (name === 'idle' || name === 'flex') ? 'dumb' : null);
+    this.prop = P.prop === 'lens' ? 'lens' : P.prop ? (this.def.id === 'batyr' ? 'bowl' : this.def.id === 'merekelik' ? 'gift' : null) : (this.def.id === 'kushti' && (name === 'idle' || name === 'flex') ? 'dumb' : null);
     this.wave = !!P.wave;
     if (instant || !this.cur) this.cur = { ax: P.ax.slice(), ay: P.ay.slice(), tilt: P.tilt, lean: P.lean, lg: P.lg, tail: 0 };
   }

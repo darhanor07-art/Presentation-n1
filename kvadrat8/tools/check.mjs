@@ -23,8 +23,8 @@ const slides = parseSlides(arg('--slides'));
 const { PROBLEMS, EXAMPLES } = await import(pathToFileURL(path.join(root, 'src/data/problems.js')).href);
 const SRC = JSON.parse(fs.readFileSync(path.join(root, 'tools/problems_src.json'), 'utf8'));
 const ANS = fs.existsSync(path.join(root, 'answers/answers.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'answers/answers.json'), 'utf8')) : [];   // нет файла — проверка утечек пропускается
-const OFFSET = 11;                                           // есеп k = слайд k + 11; мысал 1–3 = слайд 7–9
-const probOf = (n) => (n >= 7 && n <= 9 ? EXAMPLES[n - 7] : n >= 12 && n <= 15 ? PROBLEMS[n - 12] : null);
+const OFFSET = 11;                                           // есеп k = слайд k + 11; мысал 1–2 = слайд 7–8, іс 1–4 = слайд 12–15
+const probOf = (n) => (n >= 7 && n <= 8 ? EXAMPLES[n - 7] : n >= 12 && n <= 15 ? PROBLEMS[n - 12] : null);
 const RU_UI = ['ЗАДАЧА', 'ЧЕРТЁЖ', 'Дано', 'Найти', 'Решение', 'ПОДСКАЗКА', 'Нет такого', 'Нет такой', 'Введите', 'ЗАГРУЗКА', 'К слайду', 'К задаче', 'Подсказка'];
 const COVER = JSON.parse(fs.readFileSync(path.join(root, 'assets/fonts/coverage.json'), 'utf8'));
 const V = [];                       // нарушения
@@ -98,7 +98,7 @@ const stats = {};
 for (const n of slides) {
   const info = await page.evaluate((n) => PERIM.slideInfo(n), n);
   if (info.kind === 'problem') {
-    const p = probOf(n), isEx = n <= 9, k = p.n;
+    const p = probOf(n), isEx = n <= 8, k = p.n;
     await checkState(n, 'cond-mid', ([n]) => { PERIM.go(n, 0); PERIM.seek(0.5); return 0; }, [n]);
     const a = await checkState(n, 'cond-end', () => { PERIM.seek(1); PERIM.advance(0.8); return 0; }, [n]);
     const reg = await page.evaluate(() => PERIM.sideIds());
@@ -144,15 +144,15 @@ async function gotoTests() {
   await page.evaluate(() => PERIM.go(1, 0));
   await page.keyboard.press('g'); await page.keyboard.type('14');
   const c0 = await card();
-  if (!/Слайд нөмірі \(1–20\)/.test(c0.label) || c0.btns.join('|') !== 'Слайдқа|Есепке №') bad(0, 'goto', 'терезе жолдары: ' + JSON.stringify(c0));
+  if (!/Слайд нөмірі \(1–20\)/.test(c0.label) || c0.btns.join('|') !== 'Слайдқа|Іске №') bad(0, 'goto', 'терезе жолдары: ' + JSON.stringify(c0));
   await page.keyboard.press('Enter');
   if ((await cur()) !== 14) bad(0, 'goto', '«14» + Enter не привёл к слайду 14');
   await page.evaluate(() => PERIM.go(1, 0));
   await page.keyboard.press('4'); await page.keyboard.press('Shift+Enter');
-  if ((await cur()) !== 15) bad(0, 'goto', '«4» + Shift+Enter (Есепке №) не привёл к слайду 15 (есеп 4)');
+  if ((await cur()) !== 15) bad(0, 'goto', '«4» + Shift+Enter (Іске №) не привёл к слайду 15 (іс 4)');
   await page.evaluate(() => PERIM.go(1, 0));
   await page.keyboard.press('1'); await page.keyboard.press('Shift+Enter');
-  if ((await cur()) !== 12) bad(0, 'goto', '«1» + Shift+Enter не привёл к слайду 12 (есеп 1)');
+  if ((await cur()) !== 12) bad(0, 'goto', '«1» + Shift+Enter не привёл к слайду 12 (іс 1)');
   await page.evaluate(() => PERIM.go(1, 0));
   await page.evaluate(() => PERIM.go(3, 0));
   await page.keyboard.press('g'); await page.keyboard.type('99'); await page.keyboard.press('Enter');
@@ -162,7 +162,7 @@ async function gotoTests() {
   await page.keyboard.press('Escape');
   await page.keyboard.press('g'); await page.keyboard.type('5'); await page.keyboard.press('Shift+Enter');
   const err2 = await card();
-  if (!err2.open || err2.txt !== 'Мұндай есеп жоқ (1–4)') bad(0, 'goto', '«5» Есепке № не показывает ошибку: ' + JSON.stringify(err2));
+  if (!err2.open || err2.txt !== 'Мұндай іс жоқ (1–4)') bad(0, 'goto', '«5» Іске № не показывает ошибку: ' + JSON.stringify(err2));
   await page.keyboard.press('Escape');
   await page.keyboard.press('g'); await page.keyboard.press('Enter');
   const err3 = await card();

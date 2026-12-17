@@ -5,6 +5,7 @@ import { SLIDES, TOTAL, OFFSET } from './slides/index.js';
 import { preload } from './textures.js';
 import { T } from './strings.js';
 import { createGoto } from './ui/goto.js';
+import { mountBagalau } from './bagalau/app.js';
 
 const CAP = /[?&]capture=1/.test(location.search);
 if (CAP) document.documentElement.classList.add('cap');
@@ -58,7 +59,7 @@ async function boot() {
   }
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (goto.isOpen()) return;
+    if (window.__bgOpen || goto.isOpen()) return;
     const k = e.key; let used = true;
     if (k === 'ArrowRight' || k === ' ' || k === 'Enter' || k === 'PageDown') deck.next();
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') deck.back();
@@ -73,11 +74,24 @@ async function boot() {
     if (used) e.preventDefault();
   });
   ui.addEventListener('click', (e) => {
+    if (window.__bgOpen) return;
     if (goto.el.contains(e.target)) return;
     if (goto.isOpen()) { goto.close(); return; }
     deck.next();
   });
   addEventListener('hashchange', () => { const n = hashN(); if (n && n !== deck.n) deck.go(n, 0); });
+
+  // ───────── бағалау тақтасы (оверлей) ─────────
+  window.__bgOpen = false;
+  document.addEventListener('kvadrat8:open-bagalau', () => {
+    if (window.__bgOpen) return;
+    const div = document.createElement('div'); div.id = 'bg-overlay'; div.style.cssText = 'position:fixed;inset:0;z-index:9999';
+    document.body.appendChild(div); window.__bgOpen = true;
+    let inst = null, closed = false;
+    const close = () => { if (closed) return; closed = true; try { if (inst) inst.destroy(); } catch (e) { /* ignore */ } div.remove(); window.__bgOpen = false; };
+    inst = mountBagalau(div, { tex: window.__TEX || {}, standalone: false, onClose: close });
+    window.__bgClose = close;
+  });
 
   // ───────── режим проверки ─────────
   if (CAP) {
@@ -94,7 +108,7 @@ async function boot() {
     };
   } else {
     const timer = new THREE.Timer(); timer.connect(document);
-    world.renderer.setAnimationLoop(() => { timer.update(); deck.tick(Math.min(timer.getDelta(), 0.05)); });
+    world.renderer.setAnimationLoop(() => { timer.update(); if (window.__bgOpen) return; deck.tick(Math.min(timer.getDelta(), 0.05)); });
   }
   window.__deck = deck;
 }

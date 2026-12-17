@@ -140,7 +140,7 @@ export class Deck {
     this.rig.free = null; this.rig.cfg = null;
     S.act.forEach((f) => f());
     d.cond.innerHTML = ''; d.th.innerHTML = ''; d.bp.innerHTML = ''; d.bp.classList.remove('hinted'); d.bp.style.transform = '';
-    d.hud.replaceChildren(S.hud);
+    d.hud.replaceChildren(S.hud); d.hud.classList.remove('over');
     this._buildDom(S);
     if (def.bpStyle) { S.bpP = S.bpTarget = 1; }
     if (this.capture) this.fadeV = 0;
@@ -402,6 +402,7 @@ export class Deck {
       d.th.style.display = '';
       if (def.bpStyle) d.th.classList.add('bpst');
       if (def.compact) d.th.classList.add('compact');
+      if (def.bubble) d.th.classList.add('bubble');
       if (def.lines) {
         let h = '';
         if (def.kicker) h += `<div class="th-k">${def.kicker}</div>`;
