@@ -106,14 +106,14 @@ const cap = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 cap.on('pageerror', (e) => errs.push('cap pageerror ' + e.message));
 await cap.goto(url + '?capture=1');
 await cap.waitForFunction(() => window.PERIM, null, { timeout: 90000 });
-for (const n of [7, 12, 14]) {
+for (const n of [7, 13, 15]) {
   const rec = { slide: n, heights: [] };
   await cap.evaluate((n) => { PERIM.go(n, 0); }, n);
   rec.start = await cap.evaluate(() => PERIM.state().panelRect.h);
   for (const [i, p] of [0.05, 0.3, 0.6, 1].entries()) {
     const h = await cap.evaluate((p) => { PERIM.seek(p); return PERIM.state().panelRect.h; }, p);
     rec.heights.push(Math.round(h * 10) / 10);
-    if (n === 12 && i < 3) await cap.screenshot({ path: path.join(out, `panel_${n}_${i}.png`) });
+    if (n === 13 && i < 3) await cap.screenshot({ path: path.join(out, `panel_${n}_${i}.png`) });
   }
   rec.constant = new Set(rec.heights).size === 1;
   report.panel.push(rec);

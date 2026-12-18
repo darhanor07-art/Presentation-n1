@@ -1,5 +1,5 @@
 // Проверки урока (Playwright, chromium.launch() без флагов — WebGL через SwiftShader).
-// node tools/check.mjs [--file dist/kvadrat.html] [--slides 1-20]   (19 слайдов: 1–6 теория, 7–8 мысалдар, 9–18 есептер, 19 қорытынды)
+// node tools/check.mjs [--file dist/kvadrat.html] [--slides 1-20]   (20 слайд: 1–6 теория, 7–8 мысалдар, 9 жеке, 10–11 жұптық, 12 детективтер, 13–16 істер, 17–20)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -23,8 +23,8 @@ const slides = parseSlides(arg('--slides'));
 const { PROBLEMS, EXAMPLES } = await import(pathToFileURL(path.join(root, 'src/data/problems.js')).href);
 const SRC = JSON.parse(fs.readFileSync(path.join(root, 'tools/problems_src.json'), 'utf8'));
 const ANS = fs.existsSync(path.join(root, 'answers/answers.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'answers/answers.json'), 'utf8')) : [];   // нет файла — проверка утечек пропускается
-const OFFSET = 11;                                           // есеп k = слайд k + 11; мысал 1–2 = слайд 7–8, іс 1–4 = слайд 12–15
-const probOf = (n) => (n >= 7 && n <= 8 ? EXAMPLES[n - 7] : n >= 12 && n <= 15 ? PROBLEMS[n - 12] : null);
+const OFFSET = 12;                                           // есеп k = слайд k + 12; мысал 1–2 = слайд 7–8, іс 1–4 = слайд 13–16
+const probOf = (n) => (n >= 7 && n <= 8 ? EXAMPLES[n - 7] : n >= 13 && n <= 16 ? PROBLEMS[n - 13] : null);
 const RU_UI = ['ЗАДАЧА', 'ЧЕРТЁЖ', 'Дано', 'Найти', 'Решение', 'ПОДСКАЗКА', 'Нет такого', 'Нет такой', 'Введите', 'ЗАГРУЗКА', 'К слайду', 'К задаче', 'Подсказка'];
 const COVER = JSON.parse(fs.readFileSync(path.join(root, 'assets/fonts/coverage.json'), 'utf8'));
 const V = [];                       // нарушения
@@ -149,10 +149,10 @@ async function gotoTests() {
   if ((await cur()) !== 14) bad(0, 'goto', '«14» + Enter не привёл к слайду 14');
   await page.evaluate(() => PERIM.go(1, 0));
   await page.keyboard.press('4'); await page.keyboard.press('Shift+Enter');
-  if ((await cur()) !== 15) bad(0, 'goto', '«4» + Shift+Enter (Іске №) не привёл к слайду 15 (іс 4)');
+  if ((await cur()) !== 16) bad(0, 'goto', '«4» + Shift+Enter (Іске №) не привёл к слайду 16 (іс 4)');
   await page.evaluate(() => PERIM.go(1, 0));
   await page.keyboard.press('1'); await page.keyboard.press('Shift+Enter');
-  if ((await cur()) !== 12) bad(0, 'goto', '«1» + Shift+Enter не привёл к слайду 12 (іс 1)');
+  if ((await cur()) !== 13) bad(0, 'goto', '«1» + Shift+Enter не привёл к слайду 13 (іс 1)');
   await page.evaluate(() => PERIM.go(1, 0));
   await page.evaluate(() => PERIM.go(3, 0));
   await page.keyboard.press('g'); await page.keyboard.type('99'); await page.keyboard.press('Enter');
