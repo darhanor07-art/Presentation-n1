@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Үш ай Gold марафоны</title>
+<meta name="claude:search" content="Үш айлық Gold марафонының жеке трекері: әр күнге арналған нормаларды көрсетеді, орындалған санды сақтайды. Түнгі шөлдегі 3D құрма ағашы орындалған нормаларға қарай өседі. Habit tracker, daily goal tracker, Ramadan marathon planner.">
+<meta name="palm-glb" content="/_blob/b810e30808543608d44f0e21e23f9005">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070a14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="./css/app.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="backdrop" aria-hidden="true"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+<div id="plabels" aria-hidden="true"></div>
+<div id="scene-chip" class="scene-chip" hidden>3D · 0%</div>
+
+<claude-header id="topbar">
+  <nav class="scroll" aria-label="Бөлімдер">
+    <a href="#top" id="nav-top" data-sec="top">Басты</a>
+    <a href="#today" id="nav-today" data-sec="today">Бүгін</a>
+    <a href="#month" id="nav-month" data-sec="month">Ай</a>
+    <a href="#tree" id="nav-tree" data-sec="tree">Ағаш</a>
+    <a href="#stats" id="nav-stats" data-sec="stats">Статистика</a>
+    <a href="#memo" id="nav-memo" data-sec="memo">Жаттау</a>
+  </nav>
+  <span class="chip save-chip" id="save-chip" role="status" aria-live="polite"><i class="dot"></i><span id="save-chip-text">Қосылуда…</span></span>
+</claude-header>
+
+<main id="main">
+  <section id="top" class="hero" data-cam="0" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <p class="hero-line rise r1" id="hero-line">&nbsp;</p>
+      <h1 id="hero-title" class="display rise r2">Үш ай · <span class="gold-word">Gold</span></h1>
+      <p class="hero-status rise r3" id="hero-status">&nbsp;</p>
+      <div class="hero-prog rise r3">
+        <div class="hero-pct"><b id="hero-pct">0</b><span>%</span></div>
+        <div class="hero-prog-side">
+          <div class="bar thin" aria-hidden="true"><i id="hero-bar"></i></div>
+          <span class="hero-prog-label" id="hero-prog-label">айдың орташа орындалуы</span>
+        </div>
+      </div>
+      <div class="hero-actions rise r4">
+        <a class="btn primary" href="#today" id="hero-go">Бүгінгі нормалар</a>
+        <span class="chip prize-chip" id="hero-prize">30K · жолда</span>
+      </div>
+      <div class="hero-note rise r4" id="hero-note" hidden>
+        <p>Марафон 10 желтоқсанда басталды — өткен күндерді күнтізбеден толтыр.</p>
+        <button class="btn" type="button" id="hero-pick">Күнді таңдау</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="today" class="panel sec" data-cam="0.17" aria-labelledby="today-title">
+    <h2 id="today-title" class="display">Бүгінгі нормалар</h2>
+    <div class="datebar">
+      <button class="btn icon" type="button" id="date-prev" aria-label="Алдыңғы күн">&#8249;</button>
+      <label class="date-field" for="date-input">
+        <span class="date-label" id="date-label">Бүгін</span>
+        <input type="date" id="date-input" aria-label="Күнді таңдау">
+      </label>
+      <button class="btn icon" type="button" id="date-next" aria-label="Келесі күн">&#8250;</button>
+    </div>
+    <p class="muted" id="day-sub"></p>
+    <ul class="norms" id="norms"></ul>
+  </section>
+
+  <section id="month" class="panel sec" data-cam="0.38" aria-labelledby="month-title">
+    <h2 id="month-title" class="display">Айлық есеп</h2>
+    <div class="tabs" role="tablist" id="month-tabs" aria-label="Ай">
+      <button class="tab" role="tab" type="button" id="tab-rajab" data-month="rajab">Ережеп</button>
+      <button class="tab" role="tab" type="button" id="tab-shaban" data-month="shaban">Шағбан</button>
+      <button class="tab" role="tab" type="button" id="tab-ramadan" data-month="ramadan">Рамазан</button>
+    </div>
+    <p class="month-head" id="month-head"></p>
+    <ul class="mrows" id="month-body"></ul>
+    <div class="prizes" id="prizes"></div>
+  </section>
+
+  <section id="tree" class="panel sec" data-cam="0.58" aria-labelledby="tree-title">
+    <h2 id="tree-title" class="display">Ағаш тілі</h2>
+    <p class="muted">Әр норма ағаштың өз бөлігін өсіреді. Орындамай қалсаң, бөлік жұмсақ қана солғындайды, өсуі кетпейді.</p>
+    <ul class="parts" id="parts"></ul>
+    <figure class="goal" id="goal-fig">
+      <img src="./assets/goal.jpg" alt="Марафон соңындағы құрма ағашы" width="1200" height="1500" loading="lazy" onerror="this.closest('figure').hidden=true">
+      <figcaption>Мақсат: 10 наурызда ағаш осындай болады</figcaption>
+    </figure>
+  </section>
+
+  <section id="stats" class="panel sec" data-cam="0.80" aria-labelledby="stats-title">
+    <h2 id="stats-title" class="display">Статистика</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="heat" id="heat"></div>
+    <p class="muted small">Күнді басып, сол күнге өтуге болады. Түс қаншалықты алтын болса, күн соншалықты толық орындалған.</p>
+    <h3 class="sub">Үш айдағы орындалу</h3>
+    <ul class="nbars" id="nbars"></ul>
+  </section>
+
+  <section id="memo" class="panel sec" data-cam="1" aria-labelledby="memo-title">
+    <h2 id="memo-title" class="display">Жаттау</h2>
+    <p class="muted" id="juz-sum"></p>
+    <div class="chips" id="juz-chips"></div>
+    <p class="muted small">Сүрені басқанда күйі ауысады: белгісіз, жаттап жүрмін, жатталды.</p>
+    <div class="yfk" id="yfk"></div>
+    <h3 class="sub">Бонус шарттары</h3>
+    <ul class="bonus" id="bonus"></ul>
+  </section>
+
+  <section id="baptau" class="panel sec" data-cam="1" aria-labelledby="baptau-title">
+    <h2 id="baptau-title" class="display">Баптаулар</h2>
+    <div class="set-grid" id="set-grid">
+      <label class="fld" for="set-start"><span>Марафон басталған күн</span><input type="date" id="set-start"></label>
+      <label class="fld" for="set-rajab-end"><span>Ережеп аяқталған күн</span><input type="date" id="set-rajab-end"></label>
+      <label class="fld" for="set-shaban-end"><span>Шағбан аяқталған күн</span><input type="date" id="set-shaban-end"></label>
+      <label class="fld" for="set-ramadan-end"><span>Рамазан аяқталған күн</span><input type="date" id="set-ramadan-end"></label>
+      <label class="fld" for="set-window-end"><span>Марафонның соңғы күні</span><input type="date" id="set-window-end"></label>
+    </div>
+    <p class="err" id="set-err" role="alert" hidden></p>
+    <p class="muted small">Рамазан ҚМДБ бойынша 29 күн: ораза мен тарауих нормасы Рамазанның нақты күн санына тең.</p>
+    <h3 class="sub">Деректер</h3>
+    <p class="muted" id="save-status-long"></p>
+    <div class="row-btns">
+      <button class="btn" type="button" id="export-btn">Көшіру (JSON)</button>
+      <button class="btn" type="button" id="import-btn">Жүктеу</button>
+    </div>
+    <textarea id="data-box" class="data-box" rows="5" spellcheck="false" aria-label="Деректер JSON" placeholder="Көшірілген JSON осында шығады. Жүктеу үшін өз JSON-ыңды осыған қой."></textarea>
+    <p class="muted small" id="data-msg" role="status"></p>
+    <div class="confirm" id="import-confirm" hidden>
+      <p>Қазіргі деректер ауыстырылады. Жалғастырасың ба?</p>
+      <div class="row-btns">
+        <button class="btn primary" type="button" id="import-yes">Иә, жүктеу</button>
+        <button class="btn" type="button" id="import-no">Жоқ</button>
+      </div>
+    </div>
+    <p class="credit">Ағаш Blender-де модельденіп, three.js арқылы көрсетілген.</p>
+  </section>
+</main>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

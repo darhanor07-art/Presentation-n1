@@ -9,3 +9,8 @@ manhwa/build/_raw/
 manhwa/build/_*/
 manhwa/assets/audio/*.wav
 manhwa/build/vendor/node_modules/
+marathon/tests/out/
+marathon/__pycache__/
+marathon/blender/preview_*.png
+marathon/blender/__pycache__/
+marathon/blender/.node/
