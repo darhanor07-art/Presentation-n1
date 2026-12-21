@@ -88,11 +88,3 @@ export const YFK = [
   { id: 'fath', label: 'Фатх', max: 29 },
   { id: 'kahf', label: 'Кәһф', max: 110 },
 ];
-
-/** «Жаттау» ползунок: store.memo өрісі, ең үлкен мән. */
-export const MEMO_SLIDERS = [
-  { id: 'juz30Count', label: '30-пара', unit: 'сүре', max: JUZ30.length },
-  { id: 'yasin', label: 'Ясин', unit: 'аят', max: 83 },
-  { id: 'fath', label: 'Фатх', unit: 'аят', max: 29 },
-  { id: 'kahf', label: 'Кәһф', unit: 'аят', max: 110 },
-];

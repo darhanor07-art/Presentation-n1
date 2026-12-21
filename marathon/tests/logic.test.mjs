@@ -265,22 +265,29 @@ test('prizes incl. bonus', () => {
   assert.equal(L.prizes(st2).bonus.smartWatch, false);
 });
 
-test('memo stats: juz30Count (v2) and legacy juz30 map (v1)', () => {
-  const s = L.memoStats({ juz30Count: 12, yasin: 83, fath: 29, kahf: 110 });
-  assert.equal(s.surahs, 12);
+test('memo stats: ticks, exact ayahs, migrations', () => {
+  const ticks = { juz30: { 78: 1, 114: 1, 113: 1 }, yasin: 83, fath: 29, kahf: 110 };
+  const s = L.memoStats(ticks);
+  assert.equal(s.surahs, 3);
+  assert.equal(s.ayahs, 40 + 6 + 5);
   assert.equal(s.totalSurahs, 37);
   assert.equal(s.totalAyahs, 564);
   assert.equal(s.juz30Done, false);
   assert.equal(s.yfkDone, true);
-  assert.equal(L.memoStats({ juz30Count: 37 }).juz30Done, true);
-  assert.equal(L.memoStats({ juz30Count: 99 }).surahs, 37); // 37-ден асып кетпейді
-  assert.equal(L.memoStats({ juz30Count: -3 }).surahs, 0);
-  // ayahs: қысқа сүрелерден (114, 113, ...) жуықтап
+  const all = {}; for (const [n] of JUZ30) all[n] = 1;
+  assert.equal(L.memoStats({ juz30: all }).juz30Done, true);
+  assert.equal(L.memoStats({ juz30: all }).ayahs, 564);
+  assert.equal(L.memoStats({ juz30: { 78: 1, 999: 1 } }).surahs, 1); // белгісіз нөмір еленбейді
+  // v2: juz30Count = N -> соңғы N сүре (114-тен кері)
+  assert.deepEqual(L.juzTicks({ juz30Count: 2 }), { 114: 1, 113: 1 });
+  assert.equal(L.memoStats({ juz30Count: 12 }).surahs, 12);
+  assert.equal(L.memoStats({ juz30Count: 99 }).surahs, 37);
   assert.equal(L.memoStats({ juz30Count: 2 }).ayahs, 6 + 5);
-  // v1: juz30Count жоқ — статусы 2 сүрелер саналады
-  const old = L.memoStats({ juz30: { 78: 2, 79: 2, 80: 1 } });
-  assert.equal(old.surahs, 2);
-  assert.equal(old.learning, 1);
+  // белгі бар болса juz30Count еленбейді
+  assert.deepEqual(L.juzTicks({ juz30: { 80: 1 }, juz30Count: 5 }), { 80: 1 });
+  // v1 күй картасы: тек 2 (жатталды) белгіге айналады
+  assert.deepEqual(L.juzTicks({ juz30: { 78: 2, 79: 2, 80: 1 } }), { 78: 1, 79: 1 });
+  assert.equal(L.memoStats({ juz30: { 78: 2, 79: 2, 80: 1 } }).surahs, 2);
   assert.equal(L.memoStats(null).surahs, 0);
 });
 

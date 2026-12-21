@@ -68,63 +68,78 @@ function env({ local, docs } = {}) {
 }
 const tick = (ms = 60) => new Promise((r) => setTimeout(r, ms));
 
-test('store: v1 local cache with juz30 map migrates to juz30Count', () => {
+const count = (s) => Object.keys(s.state.memo.juz30).length;
+
+test('store: v1 local cache (status map) migrates: status 2 -> tick', () => {
   env({ local: { v: 1, days: {}, memo: { juz30: { 78: 2, 79: 2, 80: 1, 114: 2 }, yasin: 3, fath: 0, kahf: 0 }, meta: { memoFt: { 'juz30.78': 5, yasin: 9 }, memo: 9 } } });
   const s = createStore();
   s.init();
-  assert.equal(s.state.memo.juz30Count, 3);
+  assert.deepEqual(s.state.memo.juz30, { 78: 1, 79: 1, 114: 1 });
   assert.equal(s.state.memo.yasin, 3);
-  assert.equal('juz30' in s.state.memo, false);
 });
 
-test('store: v2 local cache keeps juz30Count and clamps it', () => {
-  env({ local: { v: 1, days: {}, memo: { juz30Count: 12, yasin: 0 } } });
+test('store: v2 local cache (juz30Count = N) ticks the last N surahs; ayah counts clamp', () => {
+  env({ local: { v: 1, days: {}, memo: { juz30Count: 3, yasin: 999 } } });
   const s = createStore();
   s.init();
-  assert.equal(s.state.memo.juz30Count, 12);
-  s.setMemo({ juz30Count: 50 });
-  assert.equal(s.state.memo.juz30Count, 37);
-  s.setMemo({ juz30Count: -1 });
-  assert.equal(s.state.memo.juz30Count, 0);
+  assert.deepEqual(s.state.memo.juz30, { 112: 1, 113: 1, 114: 1 });
+  assert.equal(s.state.memo.yasin, 83);
+  s.setMemo({ juz30: { ...s.state.memo.juz30, 78: 1 } });
+  assert.equal(count(s), 4);
+  s.setMemo({ juz30: {} });
+  assert.equal(count(s), 0); // белгілерді толық алып тастау juz30Count арқылы қайта тірілмейді
+  assert.equal('juz30Count' in s.state.memo, false);
 });
 
-test('store: importJSON accepts v1 (juz30 map) and v2 (juz30Count) exports', () => {
+test('store: importJSON accepts v1 (map), v2 (count) and v4 (ticks) exports', () => {
   env();
   const s = createStore();
   s.init();
   assert.equal(s.importJSON(JSON.stringify({ days: {}, memo: { juz30: { 78: 2, 79: 2, 80: 2 }, yasin: 1 } })), null);
-  assert.equal(s.state.memo.juz30Count, 3);
+  assert.equal(count(s), 3);
   assert.equal(s.importJSON(JSON.stringify({ days: {}, memo: { juz30Count: 7, kahf: 4 } })), null);
-  assert.equal(s.state.memo.juz30Count, 7);
+  assert.equal(count(s), 7);
+  assert.ok(s.state.memo.juz30[114]);
+  assert.equal(s.importJSON(JSON.stringify({ days: {}, memo: { juz30: { 90: 1 }, fath: 29 } })), null);
+  assert.deepEqual(s.state.memo.juz30, { 90: 1 });
   const out = JSON.parse(s.exportJSON());
-  assert.equal(out.memo.juz30Count, 7);
-  assert.equal('juz30' in out.memo, false);
+  assert.deepEqual(out.memo.juz30, { 90: 1 });
+  assert.equal(out.memo.fath, 29);
+  assert.equal('juz30Count' in out.memo, false);
 });
 
-test('store: remote v1 memo doc (juz30 map) is read as juz30Count', async () => {
-  const { writes } = env({ docs: { memo: { juz30: { 78: 2, 79: 2, 80: 1, 81: 2 }, yasin: 5, fath: 0, kahf: 0, t: 1000 } } });
-  const s = createStore();
+test('store: remote v1 / v2 memo docs are read as ticks; reading writes nothing', async () => {
+  let e = env({ docs: { memo: { juz30: { 78: 2, 79: 2, 80: 1, 81: 2 }, yasin: 5, fath: 0, kahf: 0, t: 1000 } } });
+  let s = createStore();
   s.init();
   await tick();
-  assert.equal(s.state.memo.juz30Count, 3);
+  assert.deepEqual(Object.keys(s.state.memo.juz30).sort(), ['78', '79', '81']);
   assert.equal(s.state.memo.yasin, 5);
-  assert.equal(writes.length, 0); // оқу ештеңе жазбайды
+  assert.equal(e.writes.length, 0);
+  env({ docs: { memo: { juz30Count: 2, t: 1000 } } });
+  s = createStore();
+  s.init();
+  await tick();
+  assert.deepEqual(s.state.memo.juz30, { 113: 1, 114: 1 });
 });
 
-test('store: remote v2 memo doc and newer local juz30Count wins per field', async () => {
-  env({ docs: { memo: { juz30Count: 20, yasin: 5, ft: { juz30Count: 100, yasin: 100 }, t: 100 } } });
+test('store: two devices tick different surahs - both survive; newer untick wins', async () => {
+  // бұлт: екінші құрылғы 78 белгіледі (ft 100); жергілікті: 79 белгіленген (ft 200)
+  env({
+    local: { v: 1, days: {}, memo: { juz30: { 79: 1 }, yasin: 0 }, meta: { memoFt: { 'juz30.79': 200 }, memo: 200 } },
+    docs: { memo: { juz30: { 78: 1 }, ft: { 'juz30.78': 100 }, t: 100 } },
+  });
   const a = createStore();
   a.init();
   await tick();
-  assert.equal(a.state.memo.juz30Count, 20);
-  // жергілікті жаңа мән (ft үлкен) ескі бұлт құжатынан басым
+  assert.deepEqual(Object.keys(a.state.memo.juz30).sort(), ['78', '79']);
+  // жергілікті 78-ді жаңа ft-пен алып тастады (0), бұлттағы ескі белгі жеңбейді
   env({
-    local: { v: 1, days: {}, memo: { juz30Count: 10, yasin: 0 }, meta: { memoFt: { juz30Count: 5000, yasin: 1 }, memo: 5000 } },
-    docs: { memo: { juz30: { 78: 2 }, yasin: 5, t: 1000 } },
+    local: { v: 1, days: {}, memo: { juz30: {} }, meta: { memoFt: { 'juz30.78': 300 }, memo: 300 } },
+    docs: { memo: { juz30: { 78: 1 }, ft: { 'juz30.78': 100 }, t: 100 } },
   });
   const b = createStore();
   b.init();
   await tick();
-  assert.equal(b.state.memo.juz30Count, 10);
-  assert.equal(b.state.memo.yasin, 5); // басқа өріс бұлттан келді
+  assert.equal(count(b), 0);
 });

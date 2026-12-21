@@ -608,3 +608,24 @@ thick rough trunk with a flared base.
 - Leaflets: two-tone (backfaces lighter / silver), soft translucency when backlit, keep the crown
   grey-green — reduce the warm "нұр" key on fronds (keep gold on dates, flowers, sky).
 - Re-check full-view framing and focus anchors with the thicker trunk and denser crown; zero errors.
+
+## 13. v4 — memorisation by ticks only (user feedback 2026-12-21)
+
+User: "Жаттауда тек птичка қойылатын болсын". Answer: one tick per surah — the 37 surahs of 30-пара
+(78 Нәбә … 114 Нас, mushaf order) + Ясин, Фатх, Кәһф = 40 ticks. No sliders in Жаттау.
+
+- UI (#day, category Жаттау): a header line "30-пара · 12 / 37" (+ ayah total muted, optional),
+  then 37 tick chips in a grid (4 columns on phones; surah name ≥ 13 px, no wrapping/cut names at
+  360 px; ticked = gold fill + check), then a row "Ясин · Фатх · Кәһф" with 3 larger tick chips,
+  then the two prize badges (Smart Watch 100K, Kindle 200K) as now. Must fit 390×844 (and 360 px
+  width, and 1280×800) without vertical scroll. Tap toggles; undo toast as for other ticks.
+- Data: memo `juz30` map of ticks {"78": 1, …} with per-field `ft` keys `juz30.<num>` (as in v1);
+  `yasin`/`fath`/`kahf` keep ayah numbers: tick stores the full count (83/29/110), untick stores 0
+  (ticked ⇔ value ≥ full count). `juz30Count` is no longer written; it is derived.
+  Migration on load/remote/import: if the tick map is empty and an old `juz30Count` N > 0 exists,
+  tick the last N surahs (114 downwards, the v2 slider's meaning); v1 status-2 surahs become ticks.
+- memoStats: surahs = ticks, ayahs = exact sum of ticked surahs' ayahs, juz30Done = 37 ticks;
+  prizes unchanged.
+- Tests: unit (migration from juz30Count and from v1 map, memoStats, merge of two devices ticking
+  different surahs); Playwright: tick/untick a surah, count updates, persists after reload,
+  YFK tick → value = full count; no vertical scroll in Жаттау at 390×844, 360 px and 1280×800.

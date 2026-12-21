@@ -1,6 +1,6 @@
 // DOM көрінісі мен оқиғалар. Деректер мәтін ретінде келеді — HTML-ге escape арқылы немесе textContent арқылы ғана қойылады.
 // Екі экран: #day (күнделікті енгізу: санаттар, сандар, ползунок) және #month (3D ағаш + бөлік белгілері).
-import { NORMS, NORM_BY_ID, PARTS, PART_BY_ID, GLYPHS, CATEGORIES, MEMO_SLIDERS, MONTH_PRIZE, SMART_WATCH_PRIZE, KINDLE_PRIZE } from './data.js';
+import { NORMS, NORM_BY_ID, PARTS, PART_BY_ID, GLYPHS, CATEGORIES, JUZ30, YFK, MONTH_PRIZE, SMART_WATCH_PRIZE, KINDLE_PRIZE } from './data.js';
 import * as L from './logic.js';
 import * as D from './dates.js';
 import { createDayStrip } from './charts.js';
@@ -35,6 +35,8 @@ export function fmtNum(norm, n) {
 
 const glyph = (partId) => `<span class="glyph">${GLYPHS[partId]}</span>`;
 const CHECK = '<svg class="chk" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const CHECK_S = '<svg class="jck" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 const STATUS_TEXT = {
   saved: (t) => 'Бұлтта сақталды' + (t ? ' · ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : ''),
@@ -195,7 +197,9 @@ export function createUI({ store, hooks = {} }) {
     const html = CATEGORIES.map((c) => {
       let inner;
       if (c.id === 'memo') {
-        inner = `<ul class="srows">${MEMO_SLIDERS.map((m) => sliderRowHTML(m.id, m.label, m.unit)).join('')}</ul>
+        inner = `<p class="juz-head" id="juz-head">30-пара</p>
+          <div class="juz-grid" id="juz-grid">${JUZ30.map(([num, name]) => `<button type="button" class="jchip" id="jz-${num}" data-num="${num}" role="switch" aria-checked="false" aria-label="${num}, ${esc(name)}"><span>${esc(name)}</span>${CHECK_S}</button>`).join('')}</div>
+          <div class="yfk-row">${YFK.map((y) => `<button type="button" class="ychip" id="yk-${y.id}" data-y="${y.id}" role="switch" aria-checked="false" aria-label="${esc(y.label)}, ${y.max} аят"><span>${esc(y.label)}</span>${CHECK_S}</button>`).join('')}</div>
           <div class="badges"><span class="badge" id="badge-watch">Smart Watch ${SMART_WATCH_PRIZE / 1000}K</span><span class="badge" id="badge-kindle">Kindle ${KINDLE_PRIZE / 1000}K</span></div>`;
       } else {
         const list = c.norms.map((id) => NORM_BY_ID[id]).filter((n) => L.target(n, month) != null);
@@ -326,20 +330,19 @@ export function createUI({ store, hooks = {} }) {
       }
     }
 
-    // жаттау
+    // жаттау: белгілер
     const memo = state.memo;
-    const mfr = [];
-    for (const m of MEMO_SLIDERS) {
-      const v = Math.min(m.max, Number(memo[m.id]) || 0);
-      mfr.push(v / m.max);
-      if (dragging === m.id) continue;
-      if ($('#in-' + m.id).hidden) setNum($('#num-' + m.id), v, (x) => String(Math.round(x)));
-      $('#of-' + m.id).textContent = `/ ${m.max} ${m.unit}`;
-      $('#row-' + m.id).classList.toggle('met', v >= m.max);
-      $('#chk-' + m.id).hidden = v < m.max;
-      setSliderUI(m.id, v, m.max, 1, null);
+    const ticks = L.juzTicks(memo);
+    const ms2 = L.memoStats(memo);
+    $('#juz-head').textContent = `30-пара · ${ms2.surahs} / ${ms2.totalSurahs}`;
+    for (const [num] of JUZ30) $('#jz-' + num).setAttribute('aria-checked', ticks[num] ? 'true' : 'false');
+    let yDone = 0;
+    for (const y of YFK) {
+      const on = (Number(memo[y.id]) || 0) >= y.max;
+      if (on) yDone++;
+      $('#yk-' + y.id).setAttribute('aria-checked', on ? 'true' : 'false');
     }
-    fr.memo = mfr;
+    fr.memo = [(ms2.surahs + yDone) / (ms2.totalSurahs + YFK.length)];
     const pz = L.prizes(state);
     $('#badge-watch').classList.toggle('on', pz.bonus.smartWatch);
     $('#badge-kindle').classList.toggle('on', pz.bonus.kindle);
@@ -389,15 +392,28 @@ export function createUI({ store, hooks = {} }) {
     hooks.onData && hooks.onData(normId, v - prev, key);
   }
 
-  function setMemoValue(id, value) {
-    const m = MEMO_SLIDERS.find((x) => x.id === id);
-    const v = Math.max(0, Math.min(m.max, Math.round(Number(value) || 0)));
-    if ((Number(st().memo[id]) || 0) !== v) {
-      store.setMemo({ [id]: v });
-      hooks.onMemo && hooks.onMemo();
+  function toggleMemo(el) {
+    const memo = st().memo;
+    let patch, name, on;
+    if (el.dataset.num) {
+      const num = el.dataset.num;
+      const map = { ...L.juzTicks(memo) };
+      on = !map[num];
+      if (on) map[num] = 1; else delete map[num];
+      patch = { juz30: map };
+      name = JUZ30.find((r) => String(r[0]) === num)[1];
+    } else {
+      const y = YFK.find((x) => x.id === el.dataset.y);
+      on = (Number(memo[y.id]) || 0) < y.max;
+      patch = { [y.id]: on ? y.max : 0 };
+      name = y.label;
     }
+    const prevPatch = el.dataset.num ? { juz30: { ...L.juzTicks(memo) } } : { [el.dataset.y]: Number(memo[el.dataset.y]) || 0 };
+    store.setMemo(patch);
+    hooks.onMemo && hooks.onMemo();
     renderDay();
     renderMonth();
+    showToast(`${name} · ${on ? 'белгіленді' : 'алынды'}`, () => { store.setMemo(prevPatch); renderDay(); renderMonth(); });
   }
 
   /** Ползунок қозғалғанда: сан мен толтыру бірден жаңарады (сақтау change-те). */
@@ -436,14 +452,14 @@ export function createUI({ store, hooks = {} }) {
       const mx = Number(r.max);
       if (Number(r.value) >= mx - 1e-9 && mx > 0) { expanded[id] = Math.max(expanded[id] || 0, L.expandMax(mx)); expandAnim.add(id); }
     }
-    if (NORM_BY_ID[id]) setNorm(id, Number(r.value)); else setMemoValue(id, Number(r.value));
+    setNorm(id, Number(r.value));
   });
   body.addEventListener('click', (e) => {
     const num = e.target.closest('.num');
     if (num) {
       const id = num.dataset.id;
       const inp = $('#in-' + id);
-      const v = NORM_BY_ID[id] ? curVal(id) : Number(st().memo[id]) || 0;
+      const v = curVal(id);
       inp.value = v ? String(v) : '';
       inp.dataset.cancel = '';
       num.hidden = true;
@@ -452,6 +468,8 @@ export function createUI({ store, hooks = {} }) {
       inp.select();
       return;
     }
+    const mchip = e.target.closest('.jchip, .ychip');
+    if (mchip) { toggleMemo(mchip); return; }
     const tile = e.target.closest('.tile');
     if (tile && !tile.disabled) setNorm(tile.dataset.norm, curVal(tile.dataset.norm) ? 0 : 1);
   });
@@ -471,7 +489,7 @@ export function createUI({ store, hooks = {} }) {
     inp.hidden = true;
     $('#num-' + id).hidden = false;
     if (cancelled || !Number.isFinite(v)) { renderDay(); return; }
-    if (NORM_BY_ID[id]) setNorm(id, v); else setMemoValue(id, v);
+    setNorm(id, v);
   });
 
   $('#cats').addEventListener('click', (e) => {

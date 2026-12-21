@@ -123,7 +123,8 @@ async function readValues(page) {
     kitap: document.querySelector('#num-kitap').textContent.trim(),
     tahajjud: document.querySelector('#sw-tahajjud').getAttribute('aria-checked'),
     names99: document.querySelector('#sw-names99').getAttribute('aria-checked'),
-    juz: document.querySelector('#num-juz30Count').textContent.trim(),
+    juz: document.querySelector('#juz-head').textContent.trim(),
+    yk: document.querySelector('#yk-yasin').getAttribute('aria-checked'),
   }));
 }
 
@@ -148,11 +149,11 @@ async function twoDevices(browser) {
   await page.evaluate(([t2, v]) => window.__mockClaude.put('day_2026-12-20', { d: '2026-12-20', v, ft: { quran: t2, salawat: 1 }, t: t2 }), [t2, { quran: 0, salawat: 100 }]);
   await page.waitForTimeout(300);
   check((await txt(page, '#num-quran')) === '0' && (await txt(page, '#num-salawat')) === '100', 'two-devices: remote clear propagates');
-  // v1 бұлт жады (juz30 картасы) -> juz30Count
+  // v1 бұлт жады (juz30 күй картасы) -> белгілер
   const t3 = Date.now() + 20000;
   await page.evaluate((t3) => window.__mockClaude.put('memo', { juz30: { 78: 2, 79: 2, 80: 1 }, yasin: 3, fath: 0, kahf: 0, t: t3 }), t3);
   await page.waitForTimeout(300);
-  check((await txt(page, '#num-juz30Count')) === '2' && (await txt(page, '#num-yasin')) === '3', 'two-devices: v1 remote memo migrates to juz30Count=2');
+  check((await txt(page, '#juz-head')) === '30-пара · 2 / 37' && (await page.getAttribute('#jz-81', 'aria-checked')) === 'false' && (await page.getAttribute('#jz-78', 'aria-checked')) === 'true', 'two-devices: v1 remote memo migrates to 2 ticks');
   await ctx.close();
 }
 
@@ -168,7 +169,7 @@ async function legacyLocal(browser) {
   await page.waitForSelector('html[data-ready="1"]');
   await page.waitForTimeout(400);
   check((await txt(page, '#num-quran')) === '25', 'legacy: v1 day value loads');
-  check((await txt(page, '#num-juz30Count')) === '4' && (await txt(page, '#num-yasin')) === '7', 'legacy: v1 juz30 map -> juz30Count=4');
+  check((await txt(page, '#juz-head')) === '30-пара · 4 / 37', 'legacy: v1 juz30 map -> 4 ticks');
   await ctx.close();
 }
 
@@ -257,13 +258,25 @@ async function run(mock) {
 
     // ----- жаттау -----
     await page.click('#cat-memo');
-    await pressEnd(page, '#sl-juz30Count');
-    check((await txt(page, '#num-juz30Count')) === '37', `${tag}: juz30 slider End = 37`);
+    check((await txt(page, '#juz-head')) === '30-пара · 0 / 37' && (await page.locator('#juz-grid .jchip').count()) === 37 && (await page.locator('#yfk-row .ychip, .yfk-row .ychip').count()) === 3, `${tag}: Жаттау 37 chips + 3 yfk, 0 ticked`);
+    await page.click('#jz-78'); await page.click('#jz-79'); await page.click('#jz-114');
+    check((await txt(page, '#juz-head')) === '30-пара · 3 / 37' && (await page.getAttribute('#jz-78', 'aria-checked')) === 'true', `${tag}: ticks counted`);
+    await page.click('#jz-79');
+    check((await txt(page, '#juz-head')) === '30-пара · 2 / 37' && (await page.getAttribute('#jz-79', 'aria-checked')) === 'false', `${tag}: untick`);
+    check((await page.locator('#toasts .undo').count()) === 1, `${tag}: memo toast has undo`);
+    await page.click('#toasts .undo');
+    check((await txt(page, '#juz-head')) === '30-пара · 3 / 37', `${tag}: memo undo`);
     check((await page.locator('#badge-watch.on').count()) === 0, `${tag}: Smart Watch badge off without 3x Gold`);
-    await pressEnd(page, '#sl-yasin'); await pressEnd(page, '#sl-fath'); await pressEnd(page, '#sl-kahf');
-    check((await txt(page, '#num-kahf')) === '110' && (await txt(page, '#num-yasin')) === '83', `${tag}: yasin/kahf sliders`);
-    await typeNum(page, 'juz30Count', 12);
-    check((await txt(page, '#num-juz30Count')) === '12', `${tag}: juz30 typed 12`);
+    await page.click('#yk-yasin');
+    check((await page.getAttribute('#yk-yasin', 'aria-checked')) === 'true' && (await page.evaluate(() => JSON.parse(localStorage.getItem('goldMarathon.v1')).memo.yasin)) === 83, `${tag}: yasin tick stores 83`);
+    await page.click('#yk-fath');
+    await page.click('#yk-fath');
+    check((await page.getAttribute('#yk-fath', 'aria-checked')) === 'false', `${tag}: fath tick toggles off`);
+    await page.click('#yk-kahf');
+    check((await page.evaluate(() => JSON.parse(localStorage.getItem('goldMarathon.v1')).memo.kahf)) === 110, `${tag}: kahf tick stores 110`);
+    const chipFit = await page.evaluate(() => [...document.querySelectorAll('.jchip, .ychip')].every((b) => { const sp = b.querySelector('span'); return sp.scrollWidth <= b.clientWidth && b.scrollWidth <= b.clientWidth + 1; }));
+    if (!chipFit) console.log('CLIP', await page.evaluate(() => [...document.querySelectorAll('.jchip, .ychip')].filter((b) => { const sp = b.querySelector('span'); return !(sp.scrollWidth <= b.clientWidth && b.scrollWidth <= b.clientWidth + 1); }).map((b) => b.textContent + ' ' + b.querySelector('span').scrollWidth + '/' + b.clientWidth)));
+    check(chipFit, `${tag}: surah names not clipped`);
     await page.screenshot({ path: `${prefix}-day-memo-set.png` });
     await noVScroll(page, `${tag}/memo-set`);
     await page.click('#cat-read');
@@ -337,7 +350,8 @@ async function run(mock) {
     await page.screenshot({ path: `${prefix}-settings.png` });
     await page.click('#export-btn');
     const exported = await page.inputValue('#data-box');
-    check(/"juz30Count": 12/.test(exported) && !/"juz30":/.test(exported), `${tag}: export has juz30Count`);
+    const ex = JSON.parse(exported);
+    check(Object.keys(ex.memo.juz30).sort().join() === '114,78,79' && ex.memo.yasin === 83 && !('juz30Count' in ex.memo), `${tag}: export has ticks ${JSON.stringify(ex.memo)}`);
     await page.click('#settings-close');
     check((await page.locator('#settings[open]').count()) === 0, `${tag}: settings closes`);
     if (mock) {
@@ -347,7 +361,7 @@ async function run(mock) {
       const keys = await page.evaluate(() => Object.keys(window.__mockClaude.data['data/users/mockuser1'] || {}));
       check(keys.includes('day_2026-12-20') && keys.includes('memo'), `${tag}: docs ${keys.join(',')}`);
       const memoDoc = await page.evaluate(() => window.__mockClaude.data['data/users/mockuser1'].memo);
-      check(memoDoc.juz30Count === 12 && memoDoc.yasin === 83 && !('juz30' in memoDoc), `${tag}: cloud memo doc ${JSON.stringify(memoDoc)}`);
+      check(Object.keys(memoDoc.juz30).length === 3 && memoDoc.yasin === 83 && memoDoc.kahf === 110 && !('juz30Count' in memoDoc), `${tag}: cloud memo doc ${JSON.stringify(memoDoc)}`);
       check((await page.getAttribute('#gear', 'data-kind')) === 'saved' && /Бұлтта сақталды/.test(await txt(page, '#save-status-long')), `${tag}: status "${await txt(page, '#save-status-long')}"`);
     } else {
       check((await page.getAttribute('#gear', 'data-kind')) === 'local' && /Жергілікті/.test(await txt(page, '#save-status-long')), `${tag}: local status`);
@@ -360,7 +374,7 @@ async function run(mock) {
     await page.waitForSelector('html[data-ready="1"]');
     await page.waitForTimeout(700);
     const re = await readValues(page);
-    check(re.quran === '15' && re.jawshan === '½' && re.salawat === '500' && re.kitap === '12' && re.tahajjud === 'true' && re.names99 === 'true' && re.juz === '12',
+    check(re.quran === '15' && re.jawshan === '½' && re.salawat === '500' && re.kitap === '12' && re.tahajjud === 'true' && re.names99 === 'true' && re.juz === '30-пара · 3 / 37' && re.yk === 'true',
       `${tag}: values persisted after reload ${JSON.stringify(re)}`);
     await noOverflow(page, `${tag} reload`);
 
@@ -370,7 +384,7 @@ async function run(mock) {
     await page.click('#import-btn');
     await page.click('#import-yes');
     await page.click('#settings-close');
-    check((await txt(page, '#num-quran')) === '40' && (await txt(page, '#num-juz30Count')) === '3', `${tag}: v1 JSON import -> juz30Count=3`);
+    check((await txt(page, '#num-quran')) === '40' && (await txt(page, '#juz-head')) === '30-пара · 3 / 37', `${tag}: v1 JSON import -> 3 ticks`);
 
     // ----- 360/700 өлшемдері -----
     if (name === 'phone') {
@@ -379,6 +393,8 @@ async function run(mock) {
         await page.waitForTimeout(350);
         for (const c of CATS) { await page.click('#cat-' + c); await noVScroll(page, `${tag}/${ww}/${c}`); await noWide(page, `${tag}/${ww}/${c}`); }
         await noOverflow(page, `${tag}/${ww}px`);
+        await page.click('#cat-memo');
+        check(await page.evaluate(() => [...document.querySelectorAll('.jchip, .ychip')].every((b) => { const sp = b.querySelector('span'); return sp.scrollWidth <= b.clientWidth && b.scrollWidth <= b.clientWidth + 1; })), `${tag}/${ww}: surah names not clipped`);
         check(await page.evaluate(() => [...document.querySelectorAll('#cats .pill')].every((b) => { const sp = b.querySelector('span'); return sp.scrollWidth <= sp.clientWidth + 1; })), `${tag}/${ww}: pill labels fit`);
       }
     }

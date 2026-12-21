@@ -228,27 +228,33 @@ export function monthProgress(month, days) {
   return { total: n, done, mean: n ? sum / n : 0 };
 }
 
+/**
+ * 30-пара белгілері {нөмір: 1}. Көшу: v1 күй картасында 2 (жатталды) болса — тек 2-лер белгі;
+ * белгі жоқ, бірақ v2 juz30Count = N болса — соңғы N сүре (114-тен кері) белгіленеді.
+ */
+export function juzTicks(memo) {
+  const m = memo || {};
+  const out = {};
+  const valid = new Set(JUZ30.map((r) => String(r[0])));
+  const vals = Object.entries(m.juz30 && typeof m.juz30 === 'object' ? m.juz30 : {})
+    .filter(([k]) => valid.has(k)).map(([k, v]) => [k, Number(v) || 0]);
+  const legacy = vals.some(([, v]) => v >= 2);
+  for (const [k, v] of vals) if (legacy ? v >= 2 : v >= 1) out[k] = 1;
+  if (!Object.keys(out).length) {
+    const n = Math.max(0, Math.min(JUZ30.length, Math.round(Number(m.juz30Count) || 0)));
+    for (let i = 0; i < n; i++) out[String(JUZ30[JUZ30.length - 1 - i][0])] = 1;
+  }
+  return out;
+}
+
 export function memoStats(memo) {
   const m = memo || {};
   const total = JUZ30.length;
-  let learning = 0;
-  let surahs;
-  if (m.juz30Count != null && Number.isFinite(Number(m.juz30Count))) {
-    surahs = Math.max(0, Math.min(total, Math.round(Number(m.juz30Count))));
-  } else {
-    // v1 деректері: бұрынғы сүре күйлері (2 = жатталды)
-    const j = m.juz30 || {};
-    surahs = 0;
-    for (const [num] of JUZ30) {
-      const s = Number(j[num]) || 0;
-      if (s === 2) surahs++; else if (s === 1) learning++;
-    }
-  }
-  // аят саны жуықтап: қысқа сүрелерден (114-тен кері қарай) жатталады деп есептеледі
-  let ayahs = 0;
-  for (let i = 0; i < surahs; i++) ayahs += JUZ30[total - 1 - i][2];
+  const ticks = juzTicks(m);
+  let surahs = 0, ayahs = 0;
+  for (const [num, , ay] of JUZ30) if (ticks[num]) { surahs++; ayahs += ay; }
   return {
-    surahs, ayahs, learning,
+    surahs, ayahs, learning: 0,
     totalSurahs: total,
     totalAyahs: JUZ30.reduce((a, r) => a + r[2], 0),
     juz30Done: surahs === total,
