@@ -82,7 +82,7 @@ export async function createScene(canvas, opts = {}) {
   const fill = new THREE.PointLight(0xffb066, 32, 13, 1.5);
   fill.position.set(0, -2.6, 3.4);
   scene.add(fill);
-  const fill2 = new THREE.PointLight(0xffd29a, 5, 12, 1.6);
+  const fill2 = new THREE.PointLight(0xb9cdea, 3.2, 14, 1.6);
   fill2.position.set(0, 8.5, 5.5);
   scene.add(fill2);
 

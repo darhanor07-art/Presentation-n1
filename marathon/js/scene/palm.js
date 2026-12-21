@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { buildPlaceholder } from './placeholder.js';
 import { Sparkles } from './fx.js';
+import { MOON_DIR } from './sky.js';
 import { GROWTH_KEYS, Smooth, clamp, smoothstep, easeOut, easeInOut, mulberry32 } from './util.js';
 
 const ASSET_BASE = new URL('../../assets/', import.meta.url);
@@ -84,9 +85,28 @@ function patchMaterial(mat, o) {
       fc += '{ float rim = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 2.0); totalEmissiveRadiance += vec3(0.95, 0.80, 0.5) * (rim * 0.5 + 0.12); }\n';
     }
     if (o.kind === 'frond') {
+      // two-tone leaflets: the underside is lighter and silvery, the crown stays a cool grey-green at night
+      cc += `
+        {
+          float l0 = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          diffuseColor.rgb = mix(vec3(l0), diffuseColor.rgb, 0.8) * vec3(0.97, 1.0, 0.97);
+          if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l0) * vec3(1.0, 1.1, 1.12) * 1.55 + 0.03, 0.5);
+        }
+      `;
+      // soft translucency when the leaf is backlit by the moon (light and camera on opposite sides)
+      fc += `
+        {
+          vec3 vv = normalize(vViewPosition);
+          float back = pow(clamp(-dot(vv, uMoonV), 0.0, 1.0), 2.0);
+          float tr = back * (0.35 + 0.65 * abs(dot(normalize(normal), uMoonV)));
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.85, 0.75) * tr * 0.55;
+        }
+      `;
       sh.uniforms.uTime = o.time;
       sh.uniforms.uWind = o.wind;
       sh.uniforms.uDroop = o.U.uDroop;
+      sh.uniforms.uMoonV = o.moonV;
+      fp += 'uniform vec3 uMoonV;\n';
       vp += 'attribute float aAlong;\nattribute float aFrond;\nuniform float uTime;\nuniform float uWind;\nuniform float uDroop;\n';
       vc += `
         float a2 = aAlong * aAlong;
@@ -214,6 +234,8 @@ export async function createPalm(ctx = {}) {
 
   // ---- shared uniforms / state ----
   const timeU = { value: 0 };
+  const moonV = { value: new THREE.Vector3(0, 1, 0) }; // moon direction in view space (set per draw)
+  const trackMoon = (m) => { m.onBeforeRender = (r, sc, cam) => { moonV.value.copy(MOON_DIR).transformDirection(cam.matrixWorldInverse); }; };
   const windU = { value: reducedMotion ? 0 : 1 };
   const U = {};
   for (const k of GROUPS) U[k] = { uSat: { value: 1 }, uPulse: { value: 0 }, uDroop: { value: 0 } };
@@ -256,9 +278,30 @@ export async function createPalm(ctx = {}) {
   // ---- mature fronds ----
   const fronds = get('Fronds');
   for (const m of meshesOf(fronds)) {
-    m.material = track(patchMaterial(m.material.clone(), { kind: 'frond', U: U.crown, time: timeU, wind: windU }));
+    m.material = track(patchMaterial(m.material.clone(), { kind: 'frond', U: U.crown, time: timeU, wind: windU, moonV }));
     m.material.side = THREE.DoubleSide;
     m.castShadow = true;
+    m.receiveShadow = false;
+    trackMoon(m);
+  }
+
+  // ---- offshoots (young palms at the base, same frond shader + wind) ----
+  const offshoots = root.getObjectByName('Offshoots');
+  for (const m of meshesOf(offshoots)) {
+    m.material = track(patchMaterial(m.material.clone(), { kind: 'frond', U: U.crown, time: timeU, wind: windU, moonV }));
+    m.material.side = THREE.DoubleSide;
+    m.castShadow = false;
+    m.receiveShadow = false;
+    trackMoon(m);
+  }
+  // ---- root mass (dense fibrous ball, present from the start: no growth) ----
+  const rootMass = root.getObjectByName('RootMass');
+  for (const m of meshesOf(rootMass)) {
+    const g = m.geometry;
+    if (!g.getAttribute('aGrow')) g.setAttribute('aGrow', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count), 1));
+    if (!g.getAttribute('aRad')) g.setAttribute('aRad', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count), 1));
+    m.material = track(patchMaterial(m.material.clone(), { kind: 'root', U: U.taproot, grow: { value: 1 }, glow: { value: 0 } }));
+    m.castShadow = false;
     m.receiveShadow = false;
   }
 
@@ -288,10 +331,11 @@ export async function createPalm(ctx = {}) {
       if (!obj) continue;
       const ms = meshesOf(obj);
       for (const m of ms) {
-        m.material = track(patchMaterial(m.material.clone(), { kind: 'frond', U: U.fronds, time: timeU, wind: windU }));
+        m.material = track(patchMaterial(m.material.clone(), { kind: 'frond', U: U.fronds, time: timeU, wind: windU, moonV }));
         m.material.side = THREE.DoubleSide;
         m.castShadow = false; // keeps the shadow pass cheap (draw-call budget)
         m.receiveShadow = false;
+        trackMoon(m);
       }
       const mm = ms.find((m) => m.morphTargetDictionary && m.morphTargetDictionary.Spear !== undefined);
       newFronds.push({

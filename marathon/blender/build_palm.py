@@ -206,28 +206,34 @@ def jitter_col(rng, base, n, vj=0.12, hj=0.05):
 
 
 # ----------------------------------------------------------------------------- frond generator
-LEAF_FACES = []
-for _ia in range(4):
-    for _c in range(2):
-        A_, B_, C_, D_ = _ia * 3 + _c, (_ia + 1) * 3 + _c, (_ia + 1) * 3 + _c + 1, _ia * 3 + _c + 1
-        LEAF_FACES += [(A_, B_, C_), (A_, C_, D_)]
-LEAF_FACES = np.array(LEAF_FACES)
-WPROF = np.array([0.50, 1.0, 0.92, 0.52, 0.05])  # lanceolate width profile along 5 stations
+def _leaf_faces(ns):
+    f = []
+    for ia in range(ns - 1):
+        for c in range(2):
+            A_, B_, C_, D_ = ia * 3 + c, (ia + 1) * 3 + c, (ia + 1) * 3 + c + 1, ia * 3 + c + 1
+            f += [(A_, B_, C_), (A_, C_, D_)]
+    return np.array(f)
 
 
-def leaflet_verts(base, d, n, L, hw, fold, twist, droop, curl):
-    """(N,5,3,3) verts. base,d,n (N,3); others (N,). edge/mid/edge across, 5 stations along."""
+LEAF_FACES_BY = {3: _leaf_faces(3), 4: _leaf_faces(4), 5: _leaf_faces(5)}
+WPROFS = {5: np.array([0.50, 1.0, 0.92, 0.52, 0.05]),  # lanceolate width profile along the stations
+          4: np.array([0.56, 1.0, 0.66, 0.05]),
+          3: np.array([0.55, 1.0, 0.05])}
+
+
+def leaflet_verts(base, d, n, L, hw, fold, twist, droop, curl, ns=5):
+    """(N,ns,3,3) verts. base,d,n (N,3); others (N,). edge/mid/edge across, ns stations along."""
     N = len(base)
-    out = np.zeros((N, 5, 3, 3))
+    out = np.zeros((N, ns, 3, 3))
     c0 = np.cross(n, d)
-    for ia in range(5):
-        a = ia / 4.0
+    for ia in range(ns):
+        a = ia / (ns - 1.0)
         t = twist * a
         ct, st = np.cos(t)[:, None], np.sin(t)[:, None]
         cc = c0 * ct + n * st
         nn = n * ct - c0 * st
         mid = base + d * (L * a)[:, None] - Zv * ((droop * a ** 2 + curl * a ** 4) * L)[:, None]
-        e = (hw * WPROF[ia])[:, None]
+        e = (hw * WPROFS[ns][ia])[:, None]
         cf, sf = np.cos(fold)[:, None], np.sin(fold)[:, None]
         out[:, ia, 0] = mid - cc * e * cf + nn * e * sf
         out[:, ia, 1] = mid
@@ -250,15 +256,22 @@ def make_frond(rng, p):
     Pg = np.vstack([[0, 0, 0], np.cumsum(seg, 0)]) + base
     sdg = np.stack([-np.sin(azs), np.cos(azs), np.zeros(nG)], 1)
     ug = norm(np.cross(t, sdg))
+    roll = p.get('roll', 0.0)
+    if roll:  # slow random twist of the leaflet plane around the rachis
+        rl = (roll * sg ** 1.2)[:, None]
+        sdg = norm(sdg * np.cos(rl) + ug * np.sin(rl))
+        ug = norm(np.cross(t, sdg))
+    wk = 1.0 if kind != 'mature' else max(0.8, L / 4.4)  # petiole thickness follows the frond size
+    ns = p.get('lod', 5)
 
     def at(sv):
         return interp3(sv, sg, Pg), norm(interp3(sv, sg, t)), norm(interp3(sv, sg, sdg)), norm(interp3(sv, sg, ug))
 
     # ---- colours
     if kind == 'mature':
-        leaf = mix(hexc('#7a8a63'), hexc('#8f8f5a'), p.get('yellow', 0.0))
-        rach = mix(hexc('#98a26c'), hexc('#a89c62'), p.get('yellow', 0.0))
-        spine_c = hexc('#b5a978')
+        leaf = hexc('#889a7c')
+        rach = hexc('#aab27f')   # pale straw-green petiole
+        spine_c = hexc('#bdb98f')
     elif kind == 'new':
         leaf = hexc('#8fae4f')
         rach = hexc('#b4c667')
@@ -283,8 +296,8 @@ def make_frond(rng, p):
         off += len(V)
 
     # ---- rachis (4-vertex diamond section, width 6cm -> 1cm)
-    sr = np.linspace(0, 1, 40)
-    w = (0.010 + 0.050 * (1 - sr) ** 1.3) * (0.8 if kind == 'new' else 1.0) * (0.85 if kind == 'dry' else 1.0)
+    sr = np.linspace(0, 1, 30)
+    w = (0.010 + 0.050 * (1 - sr) ** 1.3) * (0.8 if kind == 'new' else 1.0) * (0.85 if kind == 'dry' else 1.0) * wk
     Pr, Tr, Sr, Ur = at(sr)
     rv = np.stack([Pr + Ur * (0.40 * w)[:, None], Pr - Sr * (0.5 * w)[:, None],
                    Pr - Ur * (0.28 * w)[:, None], Pr + Sr * (0.5 * w)[:, None]], 1).reshape(-1, 3)
@@ -293,11 +306,11 @@ def make_frond(rng, p):
     push(rv, rv, rf, np.repeat(sr, 4), rc)
 
     # ---- spines (pairs of stiff cones along first ~26 %)
-    K = 22
+    K = 16
     ss = np.linspace(0.012, 0.27, K)
     Ps, Ts, Ss, Us = at(ss)
     lsp = (0.05 + 0.095 * np.sin(np.pi * np.clip(ss / 0.27, 0, 1) ** 0.9)) * (L / 4.0) * (0.7 if kind == 'new' else 1.0)
-    ws = (0.010 + 0.050 * (1 - ss) ** 1.3)
+    ws = (0.010 + 0.050 * (1 - ss) ** 1.3) * wk
     sv, svc, sf, sal, sc = [], [], [], [], []
     k0 = 0
     for sgn in (1, -1):
@@ -346,17 +359,17 @@ def make_frond(rng, p):
         sl, sgn, elev, offs = sl[keep], sgn[keep], elev[keep], offs[keep]
     N = len(sl)
     Pl, Tl, Sl, Ul = at(sl)
-    wl = 0.010 + 0.050 * (1 - sl) ** 1.3
+    wl = (0.010 + 0.050 * (1 - sl) ** 1.3) * wk
     pb = Pl + sgn[:, None] * Sl * (0.35 * wl)[:, None] + Tl * offs[:, None]
     sn = np.clip((sl - lo) / (hi - lo), 0, 1)
     prof = 0.40 + 0.60 * np.sin(np.pi * sn ** 0.78) ** 0.7
-    lmax = p.get('leaf', 0.42 * (L / 4.0) ** 0.8)
+    lmax = p.get('leaf', 0.38 * (L / 4.0) ** 0.75)
     Lf = lmax * prof * rng.uniform(0.9, 1.1, N)
-    hw = 0.0215 * (L / 4.0) ** 0.5 * rng.uniform(0.9, 1.15, N) * (0.8 if kind == 'new' else 1.0)
+    hw = (0.026 if kind == 'mature' else 0.0215) * (L / 4.0) ** 0.5 * rng.uniform(0.9, 1.15, N) * (0.8 if kind == 'new' else 1.0)
     fold = np.radians(rng.uniform(27, 38, N))
     phi = np.radians(rng.uniform(28, 44, N))
     twist = rng.choice([-1, 1], N) * (0.08 + 0.35 * sn) * rng.uniform(0.5, 1.2, N)
-    droop = (0.07 + 0.22 * sn) * p.get('droopk', 1.0)
+    droop = (0.07 + 0.22 * sn) * p.get('droopk', 1.0) * (0.6 if kind == 'mature' else 1.0)
     curl = rng.uniform(0.03, 0.10, N)
     if kind == 'dry':
         phi = np.radians(rng.uniform(8, 22, N))
@@ -371,34 +384,43 @@ def make_frond(rng, p):
     d0 = np.cos(phi)[:, None] * Tl + np.sin(phi)[:, None] * sgn[:, None] * Sl
     d_open = norm(np.cos(elev)[:, None] * d0 + np.sin(elev)[:, None] * Ul)
     n_open = norm(-np.sin(elev)[:, None] * d0 + np.cos(elev)[:, None] * Ul)
-    Vo = leaflet_verts(pb, d_open, n_open, Lf, hw, fold, twist, droop, curl)
+    Vo = leaflet_verts(pb, d_open, n_open, Lf, hw, fold, twist, droop, curl, ns)
     # closed (spear): every leaflet along the rachis, tightly V-folded
     d_c = norm(Tl + 0.07 * sgn[:, None] * Sl + 0.02 * (elev / 0.6)[:, None] * Ul)
     n_c = norm(Ul - np.sum(Ul * d_c, -1, keepdims=True) * d_c)
-    Vc = leaflet_verts(pb, d_c, n_c, Lf * 0.93, hw, np.full(N, math.radians(76)), twist * 0, droop * 0, curl * 0)
+    Vc = leaflet_verts(pb, d_c, n_c, Lf * 0.93, hw, np.full(N, math.radians(76)), twist * 0, droop * 0, curl * 0, ns)
     # colours
-    c0 = jitter_col(rng, leaf, N, 0.13, 0.06)
+    if kind == 'mature':  # glaucous grey-green, slight blue-grey tint, no yellowing
+        tm = rng.random(N)[:, None]
+        c0 = mix(hexc('#7f8f72'), hexc('#95a487'), tm)
+        c0 = mix(c0, hexc('#7d939c'), rng.uniform(0.0, 0.2, N)[:, None])
+        c0 = np.clip(c0 * (1 + 0.07 * rng.standard_normal((N, 1))) * p.get('shade', 1.0), 0, 1)
+    else:
+        c0 = jitter_col(rng, leaf, N, 0.13, 0.06)
     if kind == 'dry':
         c0 = np.array([mix(hexc('#b8a06e'), hexc('#7a5a3a'), t) for t in rng.uniform(0, 0.85, N)]) * rng.uniform(0.85, 1.1, (N, 1))
     flag = (rng.random(N) < 0.35).astype(float) * rng.uniform(0.4, 1.0, N)
-    fac = np.array([[0.93, 1.22, 0.93]] * 5)
+    if kind == 'mature':
+        flag = flag * 0.0
+    fac = np.array([[0.92, 1.18, 0.92]] * ns if kind == 'mature' else [[0.93, 1.22, 0.93]] * ns)
     fac[0] *= 0.96
-    tipmix = np.array([0, 0, 0.0, 0.18, 0.55])
+    tipmix = {5: np.array([0, 0, 0.0, 0.18, 0.55]), 4: np.array([0, 0, 0.3, 0.6]), 3: np.array([0, 0.1, 0.6])}[ns]
     col = c0[:, None, None, :] * fac[None, :, :, None]
     col = mix(col, brown, (flag[:, None] * tipmix[None, :])[:, :, None, None])
     col = np.clip(col, 0, 1)
-    colf = np.concatenate([col.reshape(N, 15, 3), np.ones((N, 15, 1))], -1).reshape(-1, 4)
-    F = (LEAF_FACES[None] + (np.arange(N) * 15)[:, None, None]).reshape(-1, 3)
+    colf = np.concatenate([col.reshape(N, 3 * ns, 3), np.ones((N, 3 * ns, 1))], -1).reshape(-1, 4)
+    F = (LEAF_FACES_BY[ns][None] + (np.arange(N) * 3 * ns)[:, None, None]).reshape(-1, 3)
+    leaf_off = off
     verts.append(Vo.reshape(-1, 3))
     vclosed.append(Vc.reshape(-1, 3))
     faces.append(F + off)
-    along.append(np.repeat(sl, 15))
+    along.append(np.repeat(sl, 3 * ns))
     cols.append(colf)
     V = np.concatenate(verts)
     Vcl = np.concatenate(vclosed)
     return dict(V=V, Vc=Vcl, F=np.concatenate(faces), along=np.concatenate(along),
                 col=np.concatenate([c if c.shape[-1] == 4 else np.concatenate([c, np.ones((len(c), 1))], -1) for c in cols]),
-                P=Pg, t=t, nleaf=N)
+                P=Pg, t=t, nleaf=N, leaf_off=leaf_off, ns=ns, lfc=Vo.reshape(N, -1, 3).mean(1))
 
 
 def crown_base(az, z, r=0.2):
@@ -417,8 +439,9 @@ def trunk_center(z):
 
 def trunk_radius(z):
     z = np.asarray(z, float)
-    r = 0.25 + (0.19 - 0.25) * np.clip(z / TRUNK_H, 0, 1)
-    flare = 0.11 * np.exp(-z / 0.28) + 0.03 * np.exp(-z / 0.9)
+    # mid O ~0.59 m, 0.50 m under the crown, flaring to ~1.1 m at the ground (root zone, lowest ~0.8 m)
+    r = 0.322 - 0.072 * np.clip(z / TRUNK_H, 0, 1) ** 1.5
+    flare = 0.20 * np.exp(-z / 0.26) + 0.03 * np.exp(-z / 0.9)
     return r + flare
 
 
@@ -467,9 +490,9 @@ def texture_arrays(rng, W=1024, H=512):
     fib2 = pnoise(1.0, 12.0)
     fine = pnoise(1.2, 1.2)
     large = pnoise(60, 60)
-    Hh = 0.60 * scar * (0.6 + 0.8 * rnd) + 0.28 * fib * (0.5 + 0.8 * (1 - mask)) + 0.12 * fib2 + 0.10 * fine + 0.06 * large
+    Hh = 0.75 * scar * (0.6 + 0.8 * rnd) + 0.34 * fib * (0.5 + 0.8 * (1 - mask)) + 0.16 * fib2 + 0.12 * fine + 0.06 * large
     # normal
-    k = 14.0
+    k = 26.0
     dHx = (np.roll(Hh, -1, 1) - np.roll(Hh, 1, 1)) * 0.5
     dHy = (np.roll(Hh, -1, 0) - np.roll(Hh, 1, 0)) * 0.5
     nrm = np.stack([-dHx * k, -dHy * k, np.ones_like(Hh)], -1)
@@ -486,34 +509,90 @@ def texture_arrays(rng, W=1024, H=512):
     col = col * (1 + mask[..., None] * (rnd2[..., None] - 0.5) * 0.45)
     col = col * (1 + 0.06 * large[..., None])
     rough = np.clip(0.9 - 0.12 * np.clip(fib, -1, 1) - 0.08 * scar, 0.55, 1.0)
-    return np.clip(col, 0, 1), rough, normal
+    return np.clip(col, 0, 1), rough, normal, Hh
 
 
-def build_trunk(rng):
-    nr = int(TRUNK_H / 0.1) + 1
-    nseg = 48
+TRUNK_SEG = 64
+TRUNK_DZ = 0.055
+TRUNK_SURF = {}
+
+
+def sample_periodic(Hh, u, v):
+    """Bilinear sample of a periodic (H,W) height field at texture coords u,v in [0,1) tiles."""
+    H, W = Hh.shape
+    x = (np.asarray(u, float) % 1.0) * W
+    y = (np.asarray(v, float) % 1.0) * H
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+    fx, fy = x - x0, y - y0
+    x0, x1 = x0 % W, (x0 + 1) % W
+    y0, y1 = y0 % H, (y0 + 1) % H
+    return (Hh[y0, x0] * (1 - fx) * (1 - fy) + Hh[y0, x1] * fx * (1 - fy)
+            + Hh[y1, x0] * (1 - fx) * fy + Hh[y1, x1] * fx * fy)
+
+
+def build_trunk(rng, Hh):
+    """Thick, rough trunk: 64 segments, a ring every 4 cm; displacement = leaf-scar relief sampled from the
+    texture height field (so geometry and normal map agree) + annular leaf-base ridges + low-frequency lumps."""
+    nr = int(round(TRUNK_H / TRUNK_DZ)) + 1
+    nseg = TRUNK_SEG
     z = np.linspace(0, TRUNK_H, nr)
     ctr = trunk_center(z)
     rad = trunk_radius(z)
     ang = np.linspace(0, 2 * np.pi, nseg, endpoint=False)
-    bump = 1 + 0.012 * rng.standard_normal((nr, nseg))
-    bump = (bump + np.roll(bump, 1, 0)) * 0.5
+    u = np.arange(nseg) / nseg
+    vtex = z / 1.15
+    Hs = sample_periodic(Hh, u[None, :] + 0 * vtex[:, None], vtex[:, None] + 0 * u[None, :])
+    Hs = Hs - Hs.mean()
+    Hs = Hs / (Hs.std() + 1e-9)
+    # annular ridges: one per leaf-scar row (period 1.15/10 m), irregular and broken
+    ph = rng.uniform(0, 2 * np.pi, nseg // 4)
+    ridge_phase = np.repeat(ph, 4)[:nseg]
+    ridge = np.cos(2 * np.pi * (z[:, None] / 0.115) + 1.5 * np.sin(ang[None, :] * 3 + ridge_phase[None, :]))
+    ridge = ridge * (0.5 + 0.5 * np.sin(ang[None, :] * 5 + 6.2 * z[:, None]))
+    lump = rng.standard_normal((nr // 8 + 3, nseg // 4))
+    lump = np.kron(lump, np.ones((8, 4)))[:nr, :nseg]
+    k = np.ones(5) / 5
+    lump = np.apply_along_axis(lambda a: np.convolve(np.pad(a, 3, mode='wrap'), k, 'same')[3:-3], 1, lump)
+    lump = np.apply_along_axis(lambda a: np.convolve(np.pad(a, 3, mode='edge'), k, 'same')[3:-3], 0, lump)
+    fine = 0.004 * rng.standard_normal((nr, nseg))
+    # roughness fades slightly toward the very top; the flare zone gets buttress lobes instead of scars
+    zf = np.exp(-z / 0.7)[:, None]
+    disp = 0.016 * Hs + 0.007 * ridge + 0.012 * lump + fine
+    disp = disp * (1 - 0.35 * zf)
+    buttress = 0.05 * np.exp(-z / 0.35)[:, None] * np.sin(ang[None, :] * 9 + 1.7 * np.sin(ang[None, :] * 4))
+    R = rad[:, None] + disp + buttress
     V = np.zeros((nr, nseg, 3))
-    V[..., 0] = ctr[:, None, 0] + rad[:, None] * bump * np.cos(ang)[None]
-    V[..., 1] = ctr[:, None, 1] + rad[:, None] * bump * np.sin(ang)[None]
+    V[..., 0] = ctr[:, None, 0] + R * np.cos(ang)[None]
+    V[..., 1] = ctr[:, None, 1] + R * np.sin(ang)[None]
     V[..., 2] = z[:, None]
+    TRUNK_SURF.update(z=z, R=R, ang=ang)
     F = ring_faces(nr, nseg)
     # per-loop cylindrical UV  (u around, v up; v tiles every 1.15 m)
     vert_j = (np.arange(nr * nseg) % nseg)
     vert_i = (np.arange(nr * nseg) // nseg)
     fj = vert_j[F]
-    face_col = fj.max(1)  # column of the quad (wrap quad has j=nseg-1 and j=0)
     wrap = (fj.max(1) == nseg - 1) & (fj.min(1) == 0)
-    u = fj / nseg
-    u = np.where(wrap[:, None] & (fj == 0), 1.0, u)
-    v = vert_i[F] * 0.1 / 1.15 * 1.0
-    uv = np.stack([u, v], -1).reshape(-1, 2)
+    uu = fj / nseg
+    uu = np.where(wrap[:, None] & (fj == 0), 1.0, uu)
+    vv = z[vert_i[F]] / 1.15
+    uv = np.stack([uu, vv], -1).reshape(-1, 2)
     return V.reshape(-1, 3), F, uv
+
+
+def trunk_surface_radius(z, phi):
+    """Actual (displaced) trunk radius at height z, azimuth phi (bilinear on the mesh ring grid)."""
+    zs, R, ang = TRUNK_SURF['z'], TRUNK_SURF['R'], TRUNK_SURF['ang']
+    nseg = len(ang)
+    fz = np.clip((z - zs[0]) / (zs[1] - zs[0]), 0, len(zs) - 1.001)
+    i0 = int(fz)
+    tz = fz - i0
+    fa = (phi % (2 * np.pi)) / (2 * np.pi) * nseg
+    j0 = int(fa) % nseg
+    j1 = (j0 + 1) % nseg
+    ta = fa - int(fa)
+    r0 = R[i0, j0] * (1 - ta) + R[i0, j1] * ta
+    r1 = R[i0 + 1, j0] * (1 - ta) + R[i0 + 1, j1] * ta
+    return r0 * (1 - tz) + r1 * tz
 
 
 # ----------------------------------------------------------------------------- armour (leaf-base boot), three-like local frame
@@ -554,7 +633,7 @@ def build_armor_base():
     return three2blender(V), F, col
 
 
-def armor_instances(rng, n=290):
+def armor_instances(rng, n=320):
     """Spiral phyllotaxis (137.5 deg) 0.3 -> 8.8 m, each facing radially outward. Returns list of 4x4 + order."""
     out = []
     for i in range(n):
@@ -562,11 +641,11 @@ def armor_instances(rng, n=290):
         z = 0.3 + (8.8 - 0.3) * o
         phi = math.radians(137.508) * i
         c = trunk_center(z)
-        r = float(trunk_radius(z)) - 0.012
+        r = float(trunk_surface_radius(z, phi)) - 0.024  # boot base slightly sunk into the displaced surface
         pos = np.array([c[0] + r * math.cos(phi), c[1] + r * math.sin(phi), z])
         psi = phi + math.pi / 2 + rng.uniform(-0.12, 0.12)
         R = rot_axis([0, 0, 1], psi) @ rot_axis([1, 0, 0], rng.uniform(-0.06, 0.06))
-        s = rng.uniform(0.92, 1.12) * (1.08 - 0.12 * o)
+        s = rng.uniform(1.0, 1.22) * (1.18 - 0.14 * o)
         out.append((mat4(pos, R, s), o))
     return out
 
@@ -583,25 +662,25 @@ def build_crown_heart(rng, frond_specs):
         c = trunk_center(zt - 0.5)
         low = np.array([c[0] + (float(trunk_radius(zt - 0.5)) - 0.01) * math.cos(az), c[1] + (float(trunk_radius(zt - 0.5)) - 0.01) * math.sin(az), zt - 0.5])
         pts = bezier(low, low + np.array([0, 0, 0.2]) + 0.05 * t0, A - 0.15 * t0, A + 0.32 * t0, 9)
-        rr = np.linspace(0.055, 0.032, 9) * rng.uniform(0.9, 1.1)
+        rr = np.linspace(0.062, 0.036, 9) * rng.uniform(0.9, 1.1) * (0.85 if len(frond_specs) > 50 else 1.0)
         sidev = np.array([-math.sin(az), math.cos(az), 0])
-        V, F, _ = tube(pts, rr * 1.7, rr * 0.75, n=8, hint=sidev)
+        V, F, _ = tube(pts, rr * 1.7, rr * 0.75, n=6, hint=sidev)
         mb.add(V, F, Col=jitter_col(rng, green, len(V), 0.1, 0.04))
     # dome cap
     nu, nv = 14, 8
     th = np.linspace(0, np.pi / 2, nv)
     ph = np.linspace(0, 2 * np.pi, nu, endpoint=False)
-    V = np.stack([0.24 * np.sin(th)[:, None] * np.cos(ph)[None] * np.ones((nv, nu)),
-                  0.24 * np.sin(th)[:, None] * np.sin(ph)[None] * np.ones((nv, nu)),
+    V = np.stack([0.30 * np.sin(th)[:, None] * np.cos(ph)[None] * np.ones((nv, nu)),
+                  0.30 * np.sin(th)[:, None] * np.sin(ph)[None] * np.ones((nv, nu)),
                   9.0 + 0.35 * np.cos(th)[:, None] * np.ones((nv, nu))], -1).reshape(-1, 3)
     # reverse ordering so that top is first ring (apex)
     V = V.reshape(nv, nu, 3)[::-1].reshape(-1, 3)
     mb.add(V, ring_faces(nv, nu), Col=jitter_col(rng, hexc('#4a3523'), len(V), 0.2, 0.05))
     # fibres: thin tapered triangles hanging between petioles
-    nf = 650
+    nf = 950
     Vf, Ff, Cf = [], [], []
     for i in range(nf):
-        zz = rng.uniform(8.4, 9.65)
+        zz = rng.uniform(8.3, 9.7)
         az = rng.uniform(0, 2 * np.pi)
         r = float(trunk_radius(zz)) + rng.uniform(-0.01, 0.11)
         c = trunk_center(zz)
@@ -745,23 +824,29 @@ def build_flower_unit(rng, i, n_units=7, low_az=()):
                 strands=mbS, blossoms=bl, Ls=Ls)
 
 
-def build_bunch(rng, j, n_units=8):
-    phi = 2 * np.pi * (j + 0.5) / n_units + rng.uniform(-0.1, 0.1)
+def build_bunch(rng, j, n_units=8, low_az=()):
+    phi0 = 2 * np.pi * (j + 0.5) / n_units
+    phi, bs = phi0, -1
+    for dphi in np.linspace(-0.3, 0.3, 25):  # sit in a gap between the lower fronds (they would hide the bunch)
+        c = phi0 + dphi
+        sc = min(abs((c - a + math.pi) % (2 * math.pi) - math.pi) for a in low_az) - 0.35 * abs(dphi) if len(low_az) else 1
+        if sc > bs:
+            phi, bs = c, sc
     out = np.array([math.cos(phi), math.sin(phi), 0])
-    P0 = crown_base(phi, 8.98 + rng.uniform(-0.06, 0.08), 0.22)
-    ln = rng.uniform(0.8, 1.2)
+    P0 = crown_base(phi, 8.88 + rng.uniform(-0.06, 0.1), 0.25)
+    ln = rng.uniform(1.3, 1.75)
     P1 = P0 + out * 0.38 * ln + Zv * 0.28
     P2 = P0 + out * 0.80 * ln + Zv * 0.14
-    P3 = P0 + out * 0.98 * ln - Zv * 0.42 * ln
+    P3 = P0 + out * 1.05 * ln - Zv * 0.40 * ln
     sp = bezier(P0, P1, P2, P3, 16)
     wv = np.cross(Zv, out)
     t = np.linspace(0, 1, 16)
-    V, F, _ = tube(sp, 0.026 - 0.011 * t, 0.012 - 0.004 * t, n=8, hint=out)
+    V, F, _ = tube(sp, 0.032 - 0.013 * t, 0.015 - 0.005 * t, n=8, hint=out)
     orange = hexc('#d79a2b')
     stalk = MB(('Col',))
     stalk.add(V - P0, F, Col=jitter_col(rng, orange, len(V), 0.1, 0.02))
     strands = MB(('Col',))
-    nst = int(rng.integers(40, 49))
+    nst = int(rng.integers(58, 70))
     dates = []
     lightor = hexc('#e2a93a')
     spts = []
@@ -771,8 +856,8 @@ def build_bunch(rng, j, n_units=8):
         i0 = min(int(idx), 14)
         p = sp[i0] + (sp[i0 + 1] - sp[i0]) * (idx - i0)
         dd = norm(out * rng.uniform(0.1, 0.55) + wv * rng.normal(0, 0.45) - Zv * 1.0)
-        ln_s = rng.uniform(0.30, 0.45)
-        pts, Vs, Fs = thin_strand(p, dd, ln_s, 0.12, n=4, r=0.0023)
+        ln_s = rng.uniform(0.38, 0.55)
+        pts, Vs, Fs = thin_strand(p, dd, ln_s, 0.12, n=4, r=0.0028)
         strands.add(Vs - P0, Fs, Col=jitter_col(rng, lightor, len(Vs), 0.08, 0.02))
         spts.append((pts, dd))
         nd = int(rng.integers(5, 8))
@@ -786,16 +871,16 @@ def build_bunch(rng, j, n_units=8):
             tilt = rng.normal(0, 0.28)
             yaw = rng.uniform(0, 6.28)
             R = rot_axis([0, 0, 1], yaw) @ rot_axis([1, 0, 0], tilt) @ rot_axis([0, 1, 0], rng.normal(0, 0.2))
-            dates.append(mat4(pp + lat, R, rng.uniform(0.86, 1.12)))
-    if len(dates) > 260:
-        sel = np.sort(rng.choice(len(dates), 260, replace=False))
+            dates.append(mat4(pp + lat, R, rng.uniform(1.15, 1.45)))
+    if len(dates) > 250:
+        sel = np.sort(rng.choice(len(dates), 250, replace=False))
         dates = [dates[q] for q in sel]
     return dict(pivot=P0, stalk=stalk, strands=strands, dates=dates, phi=phi, end=P3)
 
 
 def build_date_base():
     """Date 4.5 x 2.5 cm, origin at stem end, hanging along -Z (Blender)."""
-    nr, ns = 4, 6
+    nr, ns = 4, 5
     t = np.linspace(0, 1, nr)
     zc = -0.045 * t
     prof = 0.0125 * np.sin(np.pi * np.clip(t, 0, 1) ** 0.85) ** 0.75 * (1.0 - 0.1 * t)
@@ -872,6 +957,9 @@ def arclen(pts):
     return np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
 
 
+ROOT_SIDES = 6
+
+
 class RootSys:
     def __init__(self, name):
         self.name = name
@@ -894,7 +982,7 @@ class RootSys:
         self.br.append(dict(pts=pts, rad=rad, grow=grow, L=Lb, rate=rate))
         return len(self.br) - 1
 
-    def child(self, rng, parent, k, d_dir, length, r0, wander, step, bias=None, zspring=(0.0, 0.0), yband=None):
+    def child(self, rng, parent, k, d_dir, length, r0, wander, step, bias=None, zspring=(0.0, 0.0), yband=None, r1=0.003):
         pb = self.br[parent]
         i = max(1, min(k, len(pb['pts']) - 1))
         p0 = pb['pts'][i]
@@ -903,7 +991,7 @@ class RootSys:
         Lc = arclen(pts)[-1]
         rate = min(pb['rate'] * rng.uniform(0.9, 1.3), (0.995 - g0) / max(Lc, 1e-6))
         rate = max(rate, 1e-4)
-        return self.add(pts, min(r0, pb['rad'][i] * 0.7), 0.0016, g0, rate)
+        return self.add(pts, min(r0, pb['rad'][i] * 0.7), r1, g0, rate)
 
     def build(self, rng, ring_step_by_rad=True):
         mb = MB(('Col', '_grow', '_rad'))
@@ -912,17 +1000,17 @@ class RootSys:
         for b in self.br:
             pts, rad, grow = b['pts'], b['rad'], b['grow']
             pts_b = three2blender(pts)
-            V, F, ax = tube(pts_b, rad, rad, n=6)
+            V, F, ax = tube(pts_b, rad, rad, n=ROOT_SIDES)
             nrg = len(pts)
-            rr = np.repeat(rad, 6)
-            gg = np.repeat(grow, 6)
+            rr = np.repeat(rad, ROOT_SIDES)
+            gg = np.repeat(grow, ROOT_SIDES)
             # banded colour
             s = arclen(pts)
             band = 0.5 + 0.5 * np.sin(s * rng.uniform(5, 9) + rng.uniform(0, 6)) * 0.6 + 0.2 * rng.standard_normal(nrg)
             tcol = smoothstep(0.55, 0.85, band)[:, None]
             c = mix(pale, dark, tcol)
             c = mix(c, hexc('#e0cba2'), smoothstep(0.85, 1.0, s / max(s[-1], 1e-6))[:, None] * 0.5)
-            c = np.repeat(c, 6, 0) * (1 + 0.06 * rng.standard_normal((nrg * 6, 1)))
+            c = np.repeat(c, ROOT_SIDES, 0) * (1 + 0.06 * rng.standard_normal((nrg * ROOT_SIDES, 1)))
             mb.add(V, F, Col=np.clip(c, 0, 1), _grow=gg, _rad=rr)
         return mb
 
@@ -951,23 +1039,23 @@ def make_roots(rng):
         pts[-1][1] = -6.7
         pts = pts[:]
         L = arclen(pts)[-1]
-        mains.append(S.add(pts, 0.030, 0.0075, 0.0, 0.7 / L))
+        mains.append(S.add(pts, 0.060, 0.015, 0.0, 0.7 / L))
     tap_children = []
-    for k in range(46):
+    for k in range(92):
         par = int(rng.integers(0, 3))
         pb = S.br[par]
         kk = int(rng.uniform(0.04, 0.95) * len(pb['pts']))
         ang = rng.uniform(0, 2 * np.pi)
         dd = np.array([math.cos(ang) * 0.8, -rng.uniform(0.2, 0.7), math.sin(ang) * 0.35])
-        ci = S.child(rng, par, kk, dd, rng.uniform(0.35, 1.5), 0.011, 0.09, 0.06,
+        ci = S.child(rng, par, kk, dd, rng.uniform(0.35, 1.6), 0.020, 0.09, 0.06,
                      bias=np.array([0, -0.01, 0]), zspring=(0.6, 0.5))
         tap_children.append(ci)
-    for k in range(18):
+    for k in range(44):
         par = tap_children[int(rng.integers(0, len(tap_children)))]
         pb = S.br[par]
         kk = int(rng.uniform(0.2, 0.9) * len(pb['pts']))
         ang = rng.uniform(0, 2 * np.pi)
-        S.child(rng, par, kk, [math.cos(ang), -0.3, math.sin(ang) * 0.4], rng.uniform(0.2, 0.55), 0.006, 0.10, 0.07, zspring=(0.6, 0.5))
+        S.child(rng, par, kk, [math.cos(ang), -0.3, math.sin(ang) * 0.4], rng.uniform(0.2, 0.55), 0.009, 0.10, 0.07, zspring=(0.6, 0.5), r1=0.0025)
     systems['quran'] = (S, 3)
 
     def laterals(name, nroots, ybands, spread, ring, kids, grand, rad0, seedoff):
@@ -987,7 +1075,7 @@ def make_roots(rng):
             if len(cut):
                 pts = pts[:cut[0] + 1]
             L = arclen(pts)[-1]
-            S.add(pts, rad0, 0.006, 0.0, 0.7 / L)
+            S.add(pts, rad0, 0.012, 0.0, 0.7 / L)
         nm = nroots
         kid_ids = []
         for m in range(nm):
@@ -997,39 +1085,147 @@ def make_roots(rng):
                 ang = rng.uniform(-1.2, 1.2) + (math.pi if rng.random() < 0.5 else 0)
                 dd = np.array([math.cos(ang) * 0.4 + 0.4 * np.sign(pb['pts'][kk][0]), -rng.uniform(-0.15, 0.55), math.sin(ang) * 0.35])
                 yb = (float(pb['pts'][kk][1]) - rng.uniform(0.0, 0.5), 0.5)
-                kid_ids.append(S.child(rng, m, kk, dd, rng.uniform(0.7, 2.2), 0.014, 0.09, ring * 1.3,
+                kid_ids.append(S.child(rng, m, kk, dd, rng.uniform(0.7, 2.2), 0.025, 0.09, ring * 1.3,
                                        zspring=(rng.uniform(0.0, 1.6), 0.6), yband=yb))
         for q in range(grand):
             par = kid_ids[int(rng.integers(0, len(kid_ids)))]
             pb = S.br[par]
             kk = int(rng.uniform(0.15, 0.9) * len(pb['pts']))
             ang = rng.uniform(0, 2 * np.pi)
-            S.child(rng, par, kk, [math.cos(ang), -rng.uniform(-0.3, 0.8), math.sin(ang) * 0.4], rng.uniform(0.3, 0.9), 0.0065, 0.10, ring * 1.5,
-                    zspring=(0.8, 0.5))
+            S.child(rng, par, kk, [math.cos(ang), -rng.uniform(-0.3, 0.8), math.sin(ang) * 0.4], rng.uniform(0.3, 0.9), 0.010, 0.10, ring * 1.5,
+                    zspring=(0.8, 0.5), r1=0.0025)
         return S
 
-    systems['kitap'] = (laterals('kitap', 6, (0.3, 1.0), (6.0, 8.3), 0.055, 3, 22, 0.020, 1), 6)
-    systems['kitap2'] = (laterals('kitap2', 5, (1.0, 2.0), (6.0, 8.3), 0.055, 3, 20, 0.017, 2), 5)
-    systems['rnk'] = (laterals('rnk', 5, (2.0, 3.2), (5.5, 8.3), 0.06, 3, 18, 0.0125, 3), 5)
+    systems['kitap'] = (laterals('kitap', 6, (0.3, 1.0), (6.0, 8.3), 0.055, 5, 40, 0.035, 1), 6)
+    systems['kitap2'] = (laterals('kitap2', 5, (1.0, 2.0), (6.0, 8.3), 0.055, 5, 36, 0.032, 2), 5)
+    systems['rnk'] = (laterals('rnk', 5, (2.0, 3.2), (5.5, 8.3), 0.06, 5, 32, 0.025, 3), 5)
     return systems
 
 
 def build_root_collar(rng):
+    """Flared mound of 80 short thick surface roots (r 1.5-3 cm) gripping the ground around the trunk base."""
     mb = MB(('Col',))
-    for k in range(40):
-        a = 2 * np.pi * (k + rng.uniform(-0.3, 0.3)) / 40
-        y0 = rng.uniform(-0.38, 0.14)
-        r0 = float(trunk_radius(0.0)) - 0.1 + 0.02 * (y0 < 0)
+    n = 84
+    for k in range(n):
+        a = 2 * np.pi * (k + rng.uniform(-0.35, 0.35)) / n
+        y0 = rng.uniform(-0.30, 0.22)
+        zc = float(np.clip(y0 + 0.02, 0.0, 0.3))
+        r0 = float(trunk_surface_radius(zc, a)) - 0.06
         out = np.array([math.cos(a), math.sin(a), 0])
         c = trunk_center(0.05)
         p0 = np.array([c[0], c[1], y0]) + out * r0
-        ln = rng.uniform(0.35, 0.75)
-        P3 = p0 + out * ln * 0.85 - Zv * rng.uniform(0.15, 0.5)
-        pts = bezier(p0, p0 + out * ln * 0.3 + Zv * 0.04, p0 + out * ln * 0.7 - Zv * 0.04, P3, 8)
-        rr = np.linspace(0.04, 0.009, 8) * rng.uniform(0.8, 1.2)
-        V, F, _ = tube(pts, rr, n=8)
-        mb.add(V, F, Col=jitter_col(rng, hexc('#8a6f50'), len(V), 0.15, 0.04))
+        ln = rng.uniform(0.32, 0.75)
+        swirl = np.array([-math.sin(a), math.cos(a), 0]) * rng.normal(0, 0.07)
+        P1 = p0 + out * ln * 0.3 - Zv * 0.02
+        P2 = p0 + out * ln * 0.65 - Zv * (max(y0, 0) * 0.85 + 0.05) + swirl
+        P3 = p0 + out * ln * 0.95 - Zv * (max(y0, 0) + rng.uniform(0.22, 0.42))
+        P3[2] = max(P3[2], -0.55)
+        pts = bezier(p0, P1, P2, P3, 9)
+        rr = np.linspace(0.050, 0.012, 9) * rng.uniform(0.8, 1.05)
+        rr = np.maximum(rr, 0.010)
+        V, F, _ = tube(pts, rr * 0.75, rr * 1.55, n=6, hint=Zv)  # flattened buttress ridge hugging the ground
+        mb.add(V, F, Col=jitter_col(rng, mix(hexc('#7a6045'), hexc('#4e3a28'), rng.random()), len(V), 0.15, 0.04))
     return mb
+
+
+def build_root_mass(rng):
+    """Static fibrous root mat (r 1-2 cm -> 4 mm, 0.6-2.5 m): a dense cone around the trunk base, mostly in the
+    top ~1.8 m, below ground.  Returns (MB, count).  All in three space -> converted to Blender here."""
+    mb = MB(('Col', '_grow', '_rad'))
+    tan = hexc('#b89a6a')
+    brown = hexc('#6e4c30')
+    nprim = 240
+    nroots = 0
+    for k in range(nprim):
+        a = rng.uniform(0, 2 * np.pi)
+        ho = np.array([math.cos(a), 0.0, 0.62 * math.sin(a)])  # flattened toward the viewing plane (z)
+        ho = norm(ho)
+        rs = rng.uniform(0.10, 0.50)
+        y0 = -rng.uniform(0.04, 0.45)
+        p0 = np.array([rs * math.cos(a), y0, 0.8 * rs * math.sin(a)])
+        Lr = 0.6 + 1.9 * rng.beta(1.5, 2.0)
+        d0 = norm(ho * rng.uniform(0.35, 1.0) + np.array([0, -rng.uniform(0.35, 1.0), 0]))
+        ty = -(0.35 + 1.45 * rng.beta(1.3, 1.6))
+        pts = walk(rng, p0, d0, Lr, 0.09, 0.15, bias=None, yband=(ty, 0.9))
+        keep = [0] + [i for i in range(1, len(pts) - 1) if i % 1 == 0] + [len(pts) - 1]
+        pts = pts[keep]
+        s = arclen(pts)
+        tt = s / max(s[-1], 1e-6)
+        r0 = rng.uniform(0.010, 0.020)
+        rad = 0.004 + (r0 - 0.004) * (1 - tt) ** 1.1
+        cb = mix(tan, brown, rng.random() ** 1.3)
+        _emit_root_tube(mb, rng, pts, rad, cb, 5)
+        nroots += 1
+        if Lr > 0.9 and rng.random() < 0.75:  # a fibrous side rootlet
+            i = int(rng.uniform(0.25, 0.8) * (len(pts) - 1))
+            ang = rng.uniform(0, 2 * np.pi)
+            dd = norm(np.array([math.cos(ang), -rng.uniform(0.1, 0.7), math.sin(ang) * 0.6]))
+            sp = walk(rng, pts[i], dd, rng.uniform(0.25, 0.65), 0.1, 0.15)
+            if len(sp) >= 3:
+                s2 = arclen(sp)
+                r2 = 0.0026 + (min(rad[i] * 0.55, 0.008) - 0.0026) * (1 - s2 / max(s2[-1], 1e-6))
+                _emit_root_tube(mb, rng, sp, r2, cb, 3)
+    return mb, nroots
+
+
+def _emit_root_tube(mb, rng, pts, rad, cb, n):
+    pts_b = three2blender(pts)
+    V, F, _ = tube(pts_b, rad, rad, n=n)
+    s = arclen(pts)
+    tt = s / max(s[-1], 1e-6)
+    c = mix(cb, hexc('#d8c39a'), (0.35 * tt ** 2)[:, None])
+    c = np.repeat(c, n, 0) * (1 + 0.10 * rng.standard_normal((len(pts) * n, 1)))
+    mb.add(V, F, Col=np.clip(c, 0, 1), _grow=np.zeros(len(V)), _rad=np.repeat(rad, n))
+
+
+def build_offshoots(seed):
+    """2-3 young date palms (suckers) 1.2-2.5 m tall at r 0.6-1.0 m from the trunk base, to the sides / back
+    (never within 50 deg of three +Z).  One static mesh with Col, _along, _frond."""
+    rng = np.random.default_rng(seed)
+    mb = MB(('Col', '_along', '_frond'))
+    # (angle from three +Z toward +X [deg], radius, height)
+    plan = [(78, 0.85, 2.35), (-112, 0.78, 1.65), (158, 0.95, 1.25)]
+    info = []
+    allf = []
+    for (ad, r, H) in plan:
+        th = math.radians(ad)
+        bx, by = r * math.sin(th), -r * math.cos(th)  # Blender xy
+        hs = 0.20 * H
+        n = int(np.clip(int(round(8 + 6 * (H - 1.2) / 1.3)), 8, 14))
+        sp_list = []
+        for q in range(n):
+            f = q / max(n - 1, 1)  # 0 inner/young -> 1 outer/old
+            az = math.radians(137.508) * q + rng.uniform(-0.2, 0.2)
+            Lmax = (H - hs) / 0.92
+            L = Lmax * (0.80 + 0.20 * (1 - abs(f - 0.35))) * rng.uniform(0.85, 1.0)
+            if f > 0.7:
+                L *= 0.9
+            thv = math.radians(8 + 62 * f ** 0.9 + rng.uniform(-5, 5))
+            bnd = math.radians(rng.uniform(18, 38) * (0.7 + 0.5 * f))
+            base = np.array([bx + 0.045 * math.cos(az), by + 0.045 * math.sin(az), hs + 0.04 * rng.random() - 0.02 * f])
+            sp_list.append(dict(L=L, theta=thv, bend=bnd, az=az, base=base, nside=int(max(24, 25 * L + 4)), kind='mature', pw=1.3,
+                                droopk=0.7, lod=3, roll=rng.uniform(-0.4, 0.4), drift=rng.uniform(-0.25, 0.25),
+                                shade=rng.uniform(0.95, 1.06), f=f))
+        allf.append((sp_list, bx, by, H, hs))
+    total = sum(len(a[0]) for a in allf)
+    k = 0
+    for sp_list, bx, by, H, hs in allf:
+        for sp in sp_list:
+            fr = make_frond(np.random.default_rng(7000 + k), sp)
+            ao = (0.70 + 0.30 * smoothstep(0.0, 0.5, fr['along'])) * (0.80 + 0.20 * sp['f'])
+            fr['col'][:, :3] *= np.clip(ao, 0.3, 1.0)[:, None]
+            mb.add(fr['V'], fr['F'], Col=fr['col'], _along=fr['along'], _frond=k / max(total - 1, 1))
+            k += 1
+        # short fibrous trunk stub, brown, with leaf-base rings
+        zz = np.linspace(-0.12, hs + 0.05, 9)
+        pts = np.stack([np.full(9, bx), np.full(9, by), zz], 1)
+        rr = (0.06 + 0.02 * H) * (1 + 0.5 * np.exp(-(zz + 0.12) / 0.15)) * np.linspace(1.0, 0.85, 9)
+        V, F, _ = tube(pts, rr, rr, n=10)
+        zc = np.repeat(zz, 10)
+        cs = mix(hexc('#6a5636'), hexc('#a08a62'), (0.5 + 0.5 * np.sin(zc * 30))[:, None])
+        mb.add(V, F, Col=np.clip(cs * (1 + 0.1 * rng.standard_normal((len(V), 1))), 0, 1), _along=0.0, _frond=0.0)
+        info.append(dict(pos=(bx, by), H=H, n=len(sp_list)))
+    return mb, info
 
 
 # ----------------------------------------------------------------------------- far palm (low poly)
@@ -1197,20 +1393,70 @@ def mat_trunk(col, rough, normal):
 
 # ============================================================================= asset build
 def mature_specs(rng):
-    tiers = [(8, 30, 50, 34, 9.45, 0.0), (10, 60, 80, 44, 9.28, 0.15), (8, 90, 110, 48, 9.05, 0.5), (6, 120, 140, 36, 8.82, 0.9)]
+    """68 mature fronds in 5 tiers (erect / rising / horizontal / drooping / hanging) on a 137.5 deg spiral.
+    tier tuple: count, theta0, theta1 (deg from vertical at the base), bend0, bend1 (deg), z, L0, L1, nside."""
+    tiers = [(10, 14, 30, 24, 36, 9.52, 3.0, 3.9, 62),
+             (16, 40, 60, 50, 66, 9.38, 4.1, 5.0, 86),
+             (18, 70, 95, 50, 66, 9.20, 4.6, 5.5, 95),
+             (16, 100, 125, 36, 48, 8.98, 4.5, 5.3, 88),
+             (10, 130, 150, 12, 22, 8.76, 3.8, 4.6, 66)]
     specs, i = [], 0
-    for ti, (cnt, a0, a1, bend, z, yel) in enumerate(tiers):
+    for ti, (cnt, a0, a1, b0, b1, z, L0, L1, nside) in enumerate(tiers):
         for q in range(cnt):
-            az = math.radians(137.508) * i
+            az = math.radians(137.508) * i + rng.uniform(-0.08, 0.08)
             i += 1
-            specs.append(dict(L=4.4 - 0.2 * ti + rng.uniform(-0.25, 0.25), theta=math.radians(rng.uniform(a0, a1)),
-                              bend=math.radians(bend * rng.uniform(0.8, 1.2)), az=az,
-                              base=crown_base(az, z + rng.uniform(-0.06, 0.06), 0.19), nside=int(rng.integers(NSIDE[0], NSIDE[1])),
-                              kind='mature', yellow=min(1, yel * rng.uniform(0.7, 1.2)), pw=1.35, droopk=1 + 0.45 * ti, tier=ti))
+            if ti >= 3:  # keep a natural gap under the lower crown where each fruit bunch hangs
+                for j in range(8):
+                    ba = 2 * math.pi * (j + 0.5) / 8
+                    dd = (az - ba + math.pi) % (2 * math.pi) - math.pi
+                    if abs(dd) < 0.24:
+                        az = ba + math.copysign(0.24, dd if dd != 0 else 1.0)
+            front = 0.5 * (1 - math.sin(az))  # Blender -Y (front, three +Z) -> 1, back -> 0
+            lod = 4 if (front >= 0.45 and ti < 4) else 3
+            ns_ = int(nside * (0.74 + 0.26 * front) * rng.uniform(0.94, 1.06))
+            z0 = z + rng.uniform(-0.06, 0.06)
+            specs.append(dict(L=rng.uniform(L0, L1), theta=math.radians(rng.uniform(a0, a1)),
+                              bend=math.radians(rng.uniform(b0, b1)), az=az,
+                              base=crown_base(az, z0, 0.19 + 0.012 * ti), nside=ns_,
+                              kind='mature', pw=1.2, droopk=0.8 + 0.25 * ti, tier=ti, lod=lod,
+                              roll=rng.uniform(-0.45, 0.45), drift=rng.uniform(-0.28, 0.28),
+                              shade=rng.uniform(0.93, 1.05), front=front))
     return specs
 
 
-NSIDE = (54, 62)
+def bake_crown_ao(frs, specs):
+    """Crown ambient occlusion baked into the frond colours: leaf density (voxel grid) above every vertex ->
+    inner / lower / back fronds darker.  Returns the AO value arrays (also multiplied into fr['col'])."""
+    allc = np.concatenate([f['lfc'] for f in frs])
+    h = 0.30
+    lo = allc.min(0) - 1.0
+    hi = allc.max(0) + 1.0
+    dims = np.ceil((hi - lo) / h).astype(int)
+    D, _ = np.histogramdd(allc, bins=dims, range=[(lo[k], lo[k] + dims[k] * h) for k in range(3)])
+    Dp = np.pad(D, ((1, 1), (1, 1), (0, 0)))
+    B = sum(Dp[1 + a:1 + a + dims[0], 1 + b:1 + b + dims[1]] for a in (-1, 0, 1) for b in (-1, 0, 1)) / 9.0
+    K = int(round(1.9 / h))
+    cs = np.cumsum(B[:, :, ::-1], axis=2)[:, :, ::-1]  # cs[..., k] = sum_{k'>=k}
+    cs = np.pad(cs, ((0, 0), (0, 0), (0, K + 2)))
+    occ = cs[:, :, 1:dims[2] + 1] - cs[:, :, 1 + K:dims[2] + 1 + K]  # voxels k+1..k+K
+    idx = lambda P: np.clip(np.floor((P - lo) / h).astype(int), 0, dims - 1)
+    ii = idx(allc)
+    ref = max(np.percentile(occ[ii[:, 0], ii[:, 1], ii[:, 2]], 88), 1e-6)
+    tierk = [1.0, 0.97, 0.93, 0.88, 0.84]
+    out = []
+    for f, sp in zip(frs, specs):
+        P = f['V']
+        ij = idx(P)
+        o = occ[ij[:, 0], ij[:, 1], ij[:, 2]]
+        ao = 1 - 0.62 * smoothstep(0.0, ref, o)
+        hr = np.hypot(P[:, 0], P[:, 1])
+        ao = ao * (1 - 0.28 * np.exp(-(hr / 1.0) ** 2))
+        ao = ao * tierk[sp['tier']] * (1 - 0.10 * max(0.0, math.sin(sp['az'])))
+        ao = np.clip(ao, 0.30, 1.0)
+        f['col'][:, :3] *= ao[:, None]
+        out.append(ao)
+    return out
+
 
 NEW_NAMES = [('tahajjud', 4), ('duha', 3), ('sunnah', 3), ('tarawih', 3)]
 
@@ -1221,7 +1467,7 @@ def build_assets(args):
     rng = np.random.default_rng(20261210)
 
     # --- materials
-    t_col, t_rough, t_norm = texture_arrays(np.random.default_rng(7))
+    t_col, t_rough, t_norm, t_h = texture_arrays(np.random.default_rng(7))
     M_trunk = mat_trunk(t_col, t_rough, t_norm)
     M_leaf = mat_vcol('M_leaf', 0.55)
     M_org = mat_vcol('M_organic', 0.8)
@@ -1234,19 +1480,20 @@ def build_assets(args):
     log('textures ready')
 
     # --- trunk
-    V, F, uv = build_trunk(np.random.default_rng(11))
+    V, F, uv = build_trunk(np.random.default_rng(11), t_h)
     G['obj']['Trunk'] = make_mesh('Trunk', V, F, {}, uv, M_trunk)
     G['geo']['Trunk'] = (V, F)
 
     # --- mature crown
     specs = mature_specs(np.random.default_rng(21))
     mb = MB(('Col', '_along', '_frond'))
-    for k, sp in enumerate(specs):
-        fr = make_frond(np.random.default_rng(1000 + k), sp)
+    frs = [make_frond(np.random.default_rng(1000 + k), sp) for k, sp in enumerate(specs)]
+    bake_crown_ao(frs, specs)
+    for k, fr in enumerate(frs):
         mb.add(fr['V'], fr['F'], Col=fr['col'], _along=fr['along'], _frond=k / (len(specs) - 1))
     G['obj']['Fronds'] = mb_obj('Fronds', mb, M_leaf)
     G['specs'] = specs
-    log('fronds', mb.n, 'verts')
+    log('fronds', len(specs), 'fronds', sum(f['nleaf'] for f in frs), 'leaflets', mb.n, 'verts')
 
     # --- crown heart
     ch = build_crown_heart(np.random.default_rng(31), specs)
@@ -1262,7 +1509,7 @@ def build_assets(args):
             L = rngn.uniform(2.0, 3.5)
             base = crown_base(az, 9.50 + 0.12 * rngn.random(), 0.06)
             sp = dict(L=L, theta=math.radians(rngn.uniform(10, 35)), bend=math.radians(rngn.uniform(10, 24)), az=az, base=base,
-                      nside=int(rngn.integers(44, 52)), kind='new', pw=1.4, droopk=0.8)
+                      nside=int(rngn.integers(40, 46)), kind='new', pw=1.4, droopk=0.8, lod=3)
             fr = make_frond(np.random.default_rng(2000 + k), sp)
             nm = 'NewFrond_%s_%d' % (norm_id, q)
             n = len(fr['V'])
@@ -1278,9 +1525,9 @@ def build_assets(args):
     G['dry'] = {}
     for k in range(10):
         az = math.radians(137.508) * (k + 1) + rngd.uniform(-0.3, 0.3)
-        base = crown_base(az, rngd.uniform(8.35, 8.95), 0.215)
+        base = crown_base(az, rngd.uniform(8.2, 8.85), 0.27)
         sp = dict(L=rngd.uniform(2.6, 3.6), theta=math.radians(rngd.uniform(150, 175)), bend=math.radians(rngd.uniform(-4, 6)), az=az,
-                  base=base, nside=int(rngd.integers(34, 42)), kind='dry', pw=1.2, drift=rngd.uniform(-0.2, 0.2))
+                  base=base, nside=int(rngd.integers(34, 42)), kind='dry', pw=1.2, drift=rngd.uniform(-0.2, 0.2), lod=4)
         fr = make_frond(np.random.default_rng(3000 + k), sp)
         nm = 'DryFrond_%d' % k
         n = len(fr['V'])
@@ -1288,11 +1535,31 @@ def build_assets(args):
         G['dry'][nm] = dict(base=base)
     log('dry fronds done')
 
+    # --- offshoots (static young palms at the base)
+    om, oinfo = build_offshoots(8000)
+    G['obj']['Offshoots'] = mb_obj('Offshoots', om, M_leaf)
+    G['offshoots'] = oinfo
+    log('offshoots', om.n, 'verts', oinfo)
+
     # --- armour
     Vb, Fb, Cb = build_armor_base()
     G['obj']['Armor'] = make_mesh('Armor', Vb, Fb, {'Col': Cb}, None, M_org)
     G['geo']['Armor'] = (Vb, Fb, Cb)
     G['armor'] = armor_instances(np.random.default_rng(61))
+    # armour check: stub bases must sit on the displaced trunk MESH (embedded by a few cm, never floating)
+    Vt, Ft = G['geo']['Trunk']
+    TR = Vt.reshape(len(TRUNK_SURF['z']), TRUNK_SEG, 3)
+    dev = []
+    for M, o in G['armor']:
+        p = np.array(M.translation)
+        zi = int(np.clip(round(p[2] / TRUNK_DZ), 0, TR.shape[0] - 1))
+        ctr_ = trunk_center(p[2])
+        ph = math.atan2(p[1] - ctr_[1], p[0] - ctr_[0])
+        j = int(round((ph % (2 * np.pi)) / (2 * np.pi) * TRUNK_SEG)) % TRUNK_SEG
+        r_mesh = float(np.hypot(TR[zi, j, 0] - trunk_center(TR[zi, j, 2])[0], TR[zi, j, 1] - trunk_center(TR[zi, j, 2])[1]))
+        dev.append(r_mesh - math.hypot(p[0] - ctr_[0], p[1] - ctr_[1]))
+    log('armour embed depth vs mesh (m): min %.3f max %.3f' % (min(dev), max(dev)))
+    assert -0.03 <= min(dev) and max(dev) < 0.06, (min(dev), max(dev))
 
     # --- inflorescences
     Vbl, Fbl, Cbl = build_blossom_base()
@@ -1313,7 +1580,7 @@ def build_assets(args):
     G['geo']['DateFruit'] = (Vd, Fd, Cd)
     G['bunches'] = []
     for j in range(8):
-        bu = build_bunch(np.random.default_rng(5000 + j), j)
+        bu = build_bunch(np.random.default_rng(5000 + j), j, low_az=[sp_['az'] for sp_ in specs if sp_['tier'] >= 3])
         G['obj']['Stalk_%d' % j] = mb_obj('Stalk_%d' % j, bu['stalk'], M_org, loc=bu['pivot'])
         G['obj']['BunchStrands_%d' % j] = mb_obj('BunchStrands_%d' % j, bu['strands'], M_org, loc=bu['pivot'])
         G['bunches'].append(bu)
@@ -1331,6 +1598,10 @@ def build_assets(args):
         G['roots'][key] = dict(S=S, nmain=nmain, buf=(V, F, A))
     ctr = build_root_collar(np.random.default_rng(73))
     G['obj']['RootCollar'] = mb_obj('RootCollar', ctr, M_root)
+    rm, nrm = build_root_mass(np.random.default_rng(74))
+    G['obj']['RootMass'] = mb_obj('RootMass', rm, M_root)
+    G['rootmass'] = dict(buf=rm.build(), n=nrm)
+    log('root mass: %d primary roots' % nrm)
     log('roots done')
 
     # --- far palm
@@ -1351,6 +1622,10 @@ def three_bounds_check(G):
         V = blender2three(r['buf'][0])
         assert (V.min(0) >= lo - 1e-6).all() and (V.max(0) <= hi + 1e-6).all(), (key, V.min(0), V.max(0))
         worst.append((key, V.min(0).round(2).tolist(), V.max(0).round(2).tolist()))
+    V = blender2three(G['rootmass']['buf'][0])
+    assert (V.min(0) >= lo - 1e-6).all() and (V.max(0) <= hi + 1e-6).all(), ('RootMass', V.min(0), V.max(0))
+    worst.append(('RootMass', V.min(0).round(2).tolist(), V.max(0).round(2).tolist(),
+                  'frac of verts above y=-1.8: %.2f' % float((V[:, 1] > -1.8).mean())))
     return worst
 
 
@@ -1384,6 +1659,10 @@ def build_json(G):
                         taprootTop=[0.0, -0.5, 0.0], taprootTip=tip, water=[0.0, -7.2, 0.0], sky=[0.0, 16.0, -4.0])
     # fine-tune: flowers anchor = mean of spathe mid points
     J['anchors']['flowers'] = t(fpiv)
+    # additive anchors (v3)
+    J['anchors']['offshoots'] = [r4(np.mean([o['pos'][0] for o in G['offshoots']])), 0.9, r4(np.mean([-o['pos'][1] for o in G['offshoots']]))]
+    J['anchors']['rootMass'] = [0.0, -0.8, 0.0]
+    J['anchors']['trunkTop'] = [0.0, 8.6, 0.0]
     paths = {}
     for k, r in G['roots'].items():
         S = r['S']
@@ -1443,16 +1722,34 @@ def verify_glb(path, J, G):
             assert tn and 'Spear' in tn, (n, m.get('extras'))
             assert 'targets' in m['primitives'][0]
     attr_names = {}
-    for n in ('Fronds', 'NewFrond_duha_0', 'DryFrond_0', 'Root_quran', 'Root_kitap', 'Trunk', 'Armor'):
+    for n in ('Fronds', 'Offshoots', 'NewFrond_duha_0', 'DryFrond_0', 'Root_quran', 'Root_kitap', 'Root_kitap2', 'Root_rnk', 'RootMass', 'RootCollar', 'Trunk', 'Armor'):
         m = meshes[by[n]['mesh']]
         attr_names[n] = sorted(m['primitives'][0]['attributes'].keys())
     rep['attributes'] = attr_names
-    for n, need_a in (('Fronds', ['_ALONG', '_FROND', 'COLOR_0']), ('Root_quran', ['_GROW', '_RAD', 'COLOR_0'])):
+    for n, need_a in (('Fronds', ['_ALONG', '_FROND', 'COLOR_0']), ('Offshoots', ['_ALONG', '_FROND', 'COLOR_0']),
+                      ('Root_quran', ['_GROW', '_RAD', 'COLOR_0']), ('Root_kitap2', ['_GROW', '_RAD', 'COLOR_0']),
+                      ('RootMass', ['_GROW', '_RAD', 'COLOR_0'])):
         for a in need_a:
             assert a in attr_names[n], (n, a, attr_names[n])
     rep['morph'] = 'ok'
     draw = sum(len(m['primitives']) for m in meshes)
     rep['draw_calls'] = draw
+    # triangle breakdown (instances counted)
+    def ntri(n):
+        m = meshes[by[n]['mesh']]
+        return sum(acc[p['indices']]['count'] // 3 for p in m['primitives'])
+    inst = dict(DateFruit=sum(len(b['dates']) for b in J['bunches']), Blossom=sum(len(f['blossoms']) for f in J['flowers']),
+                Armor=len(J['armor']), PalmFar=len(J['farPalms']))
+    br, tot = {}, 0
+    for n in G['obj']:
+        k = inst.get(n, 1)
+        c = ntri(n) * k
+        grp = n.split('_')[0] if n.split('_')[0] in ('NewFrond', 'DryFrond', 'Spathe', 'Strands', 'Stalk', 'BunchStrands', 'Root') else n
+        br[grp] = br.get(grp, 0) + c
+        tot += c
+    rep['tri_breakdown'] = dict(sorted(br.items(), key=lambda kv: -kv[1]))
+    rep['tri_total_with_instances'] = tot
+    rep['instances'] = inst
     return rep, gj
 
 
@@ -1568,8 +1865,8 @@ def upgrade_render_mats(G):
         if trans > 0:
             tr = nt.nodes.new('ShaderNodeBsdfTranslucent')
             hsv = nt.nodes.new('ShaderNodeHueSaturation')
-            hsv.inputs['Saturation'].default_value = 1.25
-            hsv.inputs['Value'].default_value = 1.1
+            hsv.inputs['Saturation'].default_value = 0.9
+            hsv.inputs['Value'].default_value = 1.05
             nt.links.new(vc.outputs['Color'], hsv.inputs['Color'])
             nt.links.new(hsv.outputs['Color'], tr.inputs['Color'])
             mx = nt.nodes.new('ShaderNodeMixShader')
@@ -1979,7 +2276,7 @@ def build_env(G):
     sun = mklight('MoonSun', 'SUN', (0, 0, 30), 2.6, (0.58, 0.72, 1.0))
     sun.rotation_euler = q.to_euler()
     ENV['sun'] = sun
-    gold = mklight('NurLight', 'AREA', (0, 0.5, 16.5), 1500, (1.0, 0.72, 0.34), size=(7, 7), rot=(0, 0, 0))
+    gold = mklight('NurLight', 'AREA', (0, 0.5, 16.5), 1500, (1.0, 0.87, 0.68), size=(7, 7), rot=(0, 0, 0))
     ENV['gold'] = gold
     fill = mklight('SoilFill', 'AREA', (0, -2.3, -3.0), 2200, (1.0, 0.68, 0.38), size=(14, 6), rot=(math.radians(-90), 0, 0))
     fill.rotation_euler = (math.radians(-90), 0, 0)  # area light points along -Z local; rotate to shine toward +Y
@@ -2050,7 +2347,7 @@ def make_render_extras(G):
 def root_trunc(buf, P):
     V, F, A = buf
     grow = A['_grow']
-    axis = np.repeat(V.reshape(-1, 6, 3).mean(1), 6, 0)
+    axis = np.repeat(V.reshape(-1, ROOT_SIDES, 3).mean(1), ROOT_SIDES, 0)
     k = smoothstep(0.0, 0.02, P - grow)[:, None]
     Vn = axis + (V - axis) * k
     keep = (k[F][..., 0] > 0).any(1)
@@ -2101,7 +2398,7 @@ def set_state(G, X, state):
         for k_ in ('lip', 'rim', 'water', 'cavity'):
             ENVs[k_].hide_render = not full
         ENVs['accent'].data.energy = 450 if full else 220
-        ENVs['gold'].data.energy = 2600 if full else 800
+        ENVs['gold'].data.energy = 2100 if full else 650
     # goldstars etc. not rendered
 
 
@@ -2166,6 +2463,11 @@ SHOTS = {
     'roots': (640, 400, (0.0, -3.4, 22.0), (0, -3.6, 0), 35, 'full'),
     'trunk': (480, 600, (2.5, 4.5, 6.5), (0, 4.5, 0), 35, 'full'),
     'dates': (640, 400, (3.5, 8.2, 6.0), (0, 8.4, 0), 40, 'full'),
+    'crown_side': (800, 500, (12.5, 8.4, 4.0), (0, 8.2, 0), 35, 'full'),
+    'crown_front': (800, 500, (0.0, 8.8, 14.5), (0, 8.2, 0), 35, 'full'),
+    'base': (800, 500, (2.2, 0.9, 4.8), (0, 0.1, 0), 40, 'full'),
+    'rootcut': (800, 500, (2.0, -1.0, 7.5), (0, -0.9, 0), 35, 'full'),
+    'base_start': (800, 500, (2.4, 1.2, 6.0), (0, 0.6, 0), 35, 'start'),
 }
 POSTERS = {
     'poster.jpg': (1600, 1000, (-2.5, 7.8, 26.4), (-5.4, 7.0, 0), 35, 'start'),
@@ -2229,7 +2531,9 @@ def main():
         with open(os.path.join(ASSETS, 'palm.json'), 'w') as fh:
             json.dump(J, fh, separators=(',', ':'))
         rep, gj = verify_glb(gp, J, G)
-        log('GLB report', json.dumps(rep, indent=1))
+        log('GLB report', json.dumps({k: v for k, v in rep.items() if k != 'attributes'}, indent=1))
+        assert rep['tri_total_with_instances'] <= 420000, ('triangle budget', rep['tri_total_with_instances'])
+        assert rep['size'] <= 6 * 1024 * 1024, ('glb size', rep['size'])
         log('palm.glb %.2f MB, palm.json %.2f MB' % (os.path.getsize(gp) / 1e6, os.path.getsize(os.path.join(ASSETS, 'palm.json')) / 1e6))
     if args.preview or args.posters:
         upgrade_render_mats(G)

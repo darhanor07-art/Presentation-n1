@@ -130,15 +130,20 @@ export function niceCeil(x) {
   return 10 * k;
 }
 
+/** Ползунок ұшында жіберілгенде жаңа максимум: niceCeil(2 × max). */
+export function expandMax(max) {
+  return niceCeil(2 * max);
+}
+
 /**
- * Ползунок ұшы: niceCeil(max(norm.slider.min, 2 × бүгінгі норма, бүгін орындалған)), қадамға еселі.
+ * Ползунок ұшы: niceCeil(max(norm.slider.min, 2 × бүгінгі норма, 1.25 × бүгін орындалған)), қадамға еселі.
  * @param norm норма (slider:{min,step}), @param plan dayPlan нәтижесі (немесе null)
  */
 export function sliderMax(norm, plan) {
   const cfg = norm.slider || { min: 10, step: norm.step || 1 };
   const t = plan && plan.todayTarget ? plan.todayTarget : 0;
   const d = plan && plan.todayDone ? plan.todayDone : 0;
-  let m = niceCeil(Math.max(cfg.min, 2 * t, d));
+  let m = niceCeil(Math.max(cfg.min, 2 * t, 1.25 * d));
   const st = cfg.step || 1;
   m = Math.ceil(m / st - 1e-9) * st;
   return Math.round(m * 1e6) / 1e6;

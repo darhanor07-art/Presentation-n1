@@ -559,3 +559,52 @@ Keep `setGrowth`, `setHealth`, `setMoonDay`, `pulse`, `focus`, `dispose`, `statu
    vertical drag moves crown↔roots; month switcher changes stats and palm state.
 4. Data model compatible with v1 (existing cloud/local data still loads); all tests updated and green;
    zero console errors.
+
+## 12. v3 — bigger sliders, merged category, realistic date palm (user feedback 2026-12-21)
+
+User: slider maximums are too small; put Зікір and Намаз in one section; roots look too thin
+("how does it stand?"); it looks like a generic palm — make a very realistic date palm.
+Answers: slider max = SELF-EXPANDING (release at the end → max doubles, no cap);
+realism = all four: dense grey-green crown (60+ fronds), offshoots at the base, dense thick roots,
+thick rough trunk with a flared base.
+
+### 12.1 UI (ui coder)
+- Categories: **Оқу** (quran, kitap, kitap2, rnk) · **Зікір · Намаз** (salawat, jawshan, tawhid, qaza
+  sliders + tiles tahajjud, duha, sunnah, tarawih*, oraza, names99) · **Жаттау**. The merged view must
+  still fit 390×844 without scrolling (compact rows ≈ 76–80 px, tiles 3 columns ≈ 72 px).
+- Self-expanding slider: initial max = `sliderMax(norm, plan)` but now
+  `niceCeil(max(slider.min, 2×todayTarget, 1.25×todayDone))`; when the thumb is released (change event,
+  pointer or keyboard End) at the maximum, the max becomes `niceCeil(2×max)` (pure `expandMax(max)` in
+  logic.js, tested), the value stays, the thumb lands mid-track (short eased move, none under reduced
+  motion). Expanded maxima live in UI memory per norm and per selected date (reset when the date
+  changes) and never shrink below the value. Typed values above the max set max = niceCeil(1.25×value).
+- Tests: unit tests for expandMax/sliderMax; Playwright: End on a slider → max doubled, value kept;
+  merged category has no vertical scroll at 390×844 and 1280×800.
+
+### 12.2 Model (Blender coder) — keep every existing node name, pivot and attribute of §7
+- Crown: ≥ 60 mature fronds (was ~32) in 5 tiers (erect, rising, horizontal, drooping, hanging),
+  3.5–5.5 m, stiff arching rachis, glaucous grey-green leaflets (#7f8f72 … #95a487 with blue-grey
+  tint, not yellow), multi-plane V-folded leaflets, spines at the base; baked crown ambient occlusion in
+  `Col` (inner/back/lower fronds darker). Fewer leaflets on hidden/back fronds to stay in budget.
+  Dense hemispherical silhouette from the front and the sides.
+- Trunk: Ø ≈ 0.60 m mid, 0.50 m under the crown, flaring to ≈ 1.1 m at the ground; rougher geometry
+  (leaf-scar ridges) and stronger texture relief; the armour instances re-placed on the new surface.
+- Offshoots (new static mesh `Offshoots`, with `_along`, `_frond`, `Col` for wind): 2–3 young date
+  palms 1.2–2.5 m tall at radius 0.6–1.0 m from the trunk base, each 8–14 fronds; place them to the
+  sides/back so they never hide the front cut-away.
+- Roots: new static `RootMass` (150–250 fibrous roots Ø 2–4 cm → 0.8 cm, 0.6–2.5 m long, a dense
+  cone/mat in the top ≈ 1.8 m around the trunk, inside the cut-away volume, `Col` varied) — present from
+  the start, so the palm visibly stands on a real root system; `RootCollar` becomes a visible flared
+  mound of 60–90 short thick surface roots (Ø 3–6 cm, y +0.25 … −0.3); norm roots (`Root_*`) radii ×2
+  (taproots Ø 12 → 3 cm, laterals Ø 7 → 2 cm) with more branches, same `_grow`/`_rad` contract.
+- Date bunches a bit larger and fuller (still ≤ 260 dates each).
+- Budget: ≤ 420k triangles in total counting instances, GLB ≤ 6 MB (meshopt), draw calls ≈ as now.
+- Re-render `poster.jpg` (START state) with the new model.
+- The GLB is served to the artifact as an uploaded asset; after verification the orchestrator uploads it
+  and updates `<meta name="palm-glb">`.
+
+### 12.3 Scene (scene coder, after the model lands)
+- Load and shade `RootMass` (root shader, no growth) and `Offshoots` (frond shader with wind).
+- Leaflets: two-tone (backfaces lighter / silver), soft translucency when backlit, keep the crown
+  grey-green — reduce the warm "нұр" key on fronds (keep gold on dates, flowers, sky).
+- Re-check full-view framing and focus anchors with the thicker trunk and denser crown; zero errors.

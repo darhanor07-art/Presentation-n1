@@ -79,8 +79,7 @@ export const JUZ30 = [
 /** Күнделікті экрандағы санат (қойынды) тізімі. memo — норма емес, жаттау ползунок. */
 export const CATEGORIES = [
   { id: 'read', label: 'Оқу', norms: ['quran', 'kitap', 'kitap2', 'rnk'] },
-  { id: 'dhikr', label: 'Зікір', norms: ['salawat', 'jawshan', 'tawhid', 'names99'] },
-  { id: 'prayer', label: 'Намаз', norms: ['tahajjud', 'duha', 'sunnah', 'tarawih', 'qaza', 'oraza'] },
+  { id: 'dhikr', label: 'Зікір · Намаз', norms: ['salawat', 'jawshan', 'tawhid', 'qaza', 'tahajjud', 'duha', 'sunnah', 'tarawih', 'oraza', 'names99'] },
   { id: 'memo', label: 'Жаттау', norms: [] },
 ];
 

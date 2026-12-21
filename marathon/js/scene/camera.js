@@ -6,7 +6,7 @@ import { clamp, smoothDamp, smoothstep } from './util.js';
 // pos / target in metres (three.js space). `w` = half width and `h` = half height that must stay in frame at the target.
 export const KEYFRAMES = [
   { s: 0.0, pos: [4.2, 8.2, 14.5], target: [0.0, 9.9, 0.0], fov: 40, w: 5.4, h: 4.2 }, // hero: crown against the night sky
-  { s: 0.17, pos: [4.6, 8.9, 10.8], target: [0.2, 9.3, 0.0], fov: 40, w: 4.8, h: 3.8 }, // crown detail
+  { s: 0.17, pos: [4.6, 8.9, 10.8], target: [0.2, 9.3, 0.0], fov: 40, w: 5.8, h: 4.6 }, // crown detail
   { s: 0.38, pos: [7.0, 5.8, 19.5], target: [0.0, 6.2, 0.0], fov: 40, w: 4.4, h: 7.0 }, // whole trunk
   { s: 0.58, pos: [8.0, -1.2, 37.5], target: [0.0, 2.6, 0.0], fov: 40, w: 7.1, h: 13.0 }, // full view crown to roots
   { s: 0.8, pos: [0.8, -2.2, 15.5], target: [0.0, -2.5, 0.0], fov: 40, w: 9.0, h: 3.8 }, // lateral roots
@@ -20,7 +20,7 @@ const FOCUS = {
   dry: { off: [0.4, -0.05, 1], dist: 8, w: 3.4, h: 3.2 },
   armor: { off: [0.4, 0.05, 1], dist: 8.5, w: 2.2, h: 3.6 },
   flowers: { off: [0.45, 0.1, 1], dist: 6, w: 2.2, h: 2.2 },
-  dates: { off: [0.5, -0.05, 1], dist: 6, w: 2.2, h: 2.2 },
+  dates: { off: [0.5, -0.05, 1], dist: 8.5, w: 3.2, h: 3.0 },
   sky: { off: [0.0, 0.0, 1], dist: 12, w: 8, h: 6 },
 };
 

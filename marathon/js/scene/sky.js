@@ -273,7 +273,7 @@ export function createSky(opts = {}) {
   nur.renderOrder = 10;
   nur.frustumCulled = false;
   group.add(nur);
-  const nurLight = new THREE.PointLight(0xffc766, 14, 24, 1.3);
+  const nurLight = new THREE.PointLight(0xffc766, 5, 20, 1.5);
   nurLight.position.set(0, 12.8, 1.2);
   group.add(nurLight);
 

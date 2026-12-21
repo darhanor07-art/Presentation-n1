@@ -295,7 +295,15 @@ test('sliderMax: nice ceiling of max(min, 2 x todayTarget, todayDone)', () => {
   assert.equal(L.sliderMax(q, { todayTarget: 3, todayDone: 0 }), 20); // min
   assert.equal(L.sliderMax(q, { todayTarget: 10, todayDone: 0 }), 20); // 2x10 = 20
   assert.equal(L.sliderMax(q, { todayTarget: 12, todayDone: 0 }), 30); // 24 -> 30
-  assert.equal(L.sliderMax(q, { todayTarget: 3, todayDone: 25 }), 30); // орындалған көп
+  assert.equal(L.sliderMax(q, { todayTarget: 3, todayDone: 25 }), 40); // 1.25 x 25 = 31.25 -> 40
+  assert.equal(L.sliderMax(q, { todayTarget: 3, todayDone: 16 }), 20); // 1.25 x 16 = 20
+  assert.equal(L.sliderMax(q, { todayTarget: 3, todayDone: 20 }), 30); // 25 -> 30
+  assert.equal(L.expandMax(20), 40);
+  assert.equal(L.expandMax(30), 60);
+  assert.equal(L.expandMax(25), 50);
+  assert.equal(L.expandMax(1000), 2000);
+  assert.equal(L.expandMax(2), 4);
+  assert.ok(L.expandMax(L.sliderMax(q, null)) >= 2 * L.sliderMax(q, null));
   assert.equal(L.sliderMax(q, null), 20);
   // тәуелсіз күн: Құран Ережеп 300/30 = 10 / күн
   const st = emptyState();
@@ -311,7 +319,7 @@ test('sliderMax: nice ceiling of max(min, 2 x todayTarget, todayDone)', () => {
   // жәушән: ширек қадам, min 2
   const jw = N('jawshan');
   assert.equal(L.sliderMax(jw, { todayTarget: 0.25, todayDone: 0 }), 2);
-  assert.equal(L.sliderMax(jw, { todayTarget: 0.25, todayDone: 2.25 }), 3);
+  assert.equal(L.sliderMax(jw, { todayTarget: 0.25, todayDone: 2.25 }), 3); // 2.8 -> 3
   assert.equal(L.sliderMax(jw, { todayTarget: 2, todayDone: 0 }) % 0.25, 0);
   // барлық ползунок-нормалардың max-ы қадамға еселі және ≥ min
   for (const n of NORMS.filter((x) => x.kind === 'count')) {

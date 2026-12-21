@@ -20,7 +20,7 @@ const out = path.join(here, 'out');
 fs.mkdirSync(out, { recursive: true });
 const URL_ = process.env.URL || 'http://localhost:8765/index.html';
 const TODAY = '2026-12-20';
-const CATS = ['read', 'dhikr', 'prayer', 'memo'];
+const CATS = ['read', 'dhikr', 'memo'];
 const problems = [];
 const warnings = [];
 const check = (c, msg) => { if (!c) { problems.push(msg); console.error('FAIL:', msg); } else console.log('ok  :', msg); };
@@ -109,7 +109,6 @@ async function interact(page) {
   await page.keyboard.press('ArrowRight');
   await typeNum(page, 'salawat', 500);
   await page.click('#sw-names99');
-  await page.click('#cat-prayer');
   await page.click('#sw-tahajjud');
   await page.waitForTimeout(300);
 }
@@ -188,8 +187,8 @@ async function run(mock) {
     const geo = await page.evaluate(() => { const p = document.getElementById('pager'); return { sw: p.scrollWidth, cw: p.clientWidth, n: document.querySelectorAll('.screen').length, canvas: document.querySelectorAll('canvas#scene').length, inMonth: !!document.querySelector('#month canvas#scene') }; });
     check(geo.n === 2 && geo.sw === geo.cw * 2, `${tag}: two full-width screens (${geo.sw} = 2 x ${geo.cw})`);
     check(geo.canvas === 1 && geo.inMonth, `${tag}: canvas lives inside #month`);
-    check((await page.locator('#cats .pill').count()) === 4, `${tag}: 4 category pills`);
-    check((await txt(page, '#cat-read')) === 'Оқу' && (await txt(page, '#cat-dhikr')) === 'Зікір' && (await txt(page, '#cat-prayer')) === 'Намаз' && (await txt(page, '#cat-memo')) === 'Жаттау', `${tag}: category names`);
+    check((await page.locator('#cats .pill').count()) === 3, `${tag}: 3 category pills`);
+    check((await txt(page, '#cat-read')) === 'Оқу' && (await txt(page, '#cat-dhikr')) === 'Зікір · Намаз' && (await txt(page, '#cat-memo')) === 'Жаттау', `${tag}: category names`);
 
     // ----- әр санат: скролл жоқ, шеттен шықпайды -----
     for (const c of CATS) {
@@ -202,7 +201,21 @@ async function run(mock) {
     await noOverflow(page, tag);
     await page.click('#cat-read');
     check((await page.locator('#panel-read .srow').count()) === 4 && (await page.locator('#panel-read:not([hidden])').count()) === 1, `${tag}: Оқу has 4 sliders`);
-    check((await page.locator('#panel-prayer .tile').count()) === 4, `${tag}: Намаз has 4 tiles in Rajab (no tarawih)`);
+    await page.click('#cat-dhikr');
+    check((await page.locator('#panel-dhikr .srow').count()) === 4 && (await page.locator('#panel-dhikr .tile').count()) === 5, `${tag}: merged Зікір · Намаз: 4 sliders + 5 tiles in Rajab (no tarawih)`);
+    const pillFit = async () => page.evaluate(() => [...document.querySelectorAll('#cats .pill')].every((b) => { const sp = b.querySelector('span'); return sp.scrollWidth <= sp.clientWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }));
+    check(await pillFit(), `${tag}: pill labels fit`);
+    // ұшына жеткенде максимум екі есе: End -> max x2, мән сақталады
+    const m0 = await page.evaluate(() => Number(document.getElementById('sl-qaza').max));
+    await pressEnd(page, '#sl-qaza');
+    await page.waitForTimeout(600);
+    const m1 = await page.evaluate(() => ({ max: Number(document.getElementById('sl-qaza').max), v: Number(document.getElementById('sl-qaza').value) }));
+    check(m1.v === m0 && m1.max === m0 * 2, `${tag}: End expands max ${m0} -> ${m1.max}, value kept ${m1.v}`);
+    await typeNum(page, 'qaza', 0);
+    await page.click('#date-prev'); // күн ауысқанда кеңею тасталады
+    check((await page.evaluate(() => Number(document.getElementById('sl-qaza').max))) === m0, `${tag}: expanded max resets on date change`);
+    await page.click('#date-next');
+    await page.click('#cat-read');
 
     // ----- енгізу -----
     await interact(page);
@@ -366,6 +379,7 @@ async function run(mock) {
         await page.waitForTimeout(350);
         for (const c of CATS) { await page.click('#cat-' + c); await noVScroll(page, `${tag}/${ww}/${c}`); await noWide(page, `${tag}/${ww}/${c}`); }
         await noOverflow(page, `${tag}/${ww}px`);
+        check(await page.evaluate(() => [...document.querySelectorAll('#cats .pill')].every((b) => { const sp = b.querySelector('span'); return sp.scrollWidth <= sp.clientWidth + 1; })), `${tag}/${ww}: pill labels fit`);
       }
     }
     await ctx.close();

@@ -115,6 +115,7 @@ b { font-weight: 600; }
   min-height: 48px; padding: 0 2px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
   color: var(--muted); font-weight: 500; font-size: 15px; cursor: pointer; transition: color .2s, border-color .2s;
 }
+.pill span { white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .pill .ring { width: 18px; height: 18px; flex: none; }
 .pill.on { color: var(--gold-hi); border-bottom-color: var(--gold); }
 .pill.done .rf { stroke: var(--gold-hi); }
@@ -123,13 +124,13 @@ b { font-weight: 600; }
 .cat-body::-webkit-scrollbar { display: none; }
 .cat-panel { animation: fade .35s both; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.srows { display: grid; gap: 6px; }
-.srow-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.srows { display: grid; gap: 4px; }
+.srow-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; }
 .srow-name { font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
 .srow-val { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; }
 .num {
-  min-width: 44px; min-height: 44px; padding: 0 2px; background: none; border: 0; cursor: text; text-align: right;
-  font: italic 600 34px/1 var(--display); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); transition: color .3s;
+  min-width: 44px; min-height: 40px; padding: 0 2px; background: none; border: 0; cursor: text; text-align: right;
+  font: italic 600 30px/1 var(--display); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); transition: color .3s;
 }
 .srow.met .num { color: var(--gold-hi); }
 .of { font-size: 14px; color: var(--muted); white-space: nowrap; }
@@ -138,13 +139,13 @@ b { font-weight: 600; }
   width: 104px; min-height: 44px; padding: 0 12px; text-align: right; font-size: 16px; font-weight: 600;
   border-radius: 12px; border: 1px solid var(--gold); background: rgba(240, 220, 180, .06);
 }
-.slider { position: relative; height: 44px; }
+.slider { position: relative; height: 40px; }
 .tick {
   position: absolute; z-index: 1; top: 50%; width: 2px; height: 16px; margin: -8px 0 0 -1px; border-radius: 1px; pointer-events: none;
   left: calc(var(--t, 0) * (100% - 26px) + 13px); background: var(--ink); opacity: .6;
 }
 .range {
-  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0;
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 40px; margin: 0; padding: 0;
   background: transparent; cursor: pointer; touch-action: none; --r: 0;
 }
 .range:focus-visible { outline: none; }
@@ -164,11 +165,11 @@ b { font-weight: 600; }
 .range::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 0 5px rgba(226, 181, 83, .16); }
 .range:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-.srows + .tiles { margin-top: 22px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.srows + .tiles { margin-top: 14px; }
 .tiles[data-n="1"] { grid-template-columns: minmax(0, 168px); }
 .tile {
-  position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; padding: 8px 4px;
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 72px; padding: 6px 4px;
   border-radius: 18px; border: 1px solid var(--line); background: transparent; color: var(--muted);
   font-size: 14px; font-weight: 500; cursor: pointer; text-align: center;
   transition: background-color .25s, color .25s, border-color .25s, transform .3s cubic-bezier(.34, 1.56, .64, 1);
@@ -302,9 +303,13 @@ html[data-screen="0"] .scene-chip { display: none; }
   .tile { min-height: 70px; }
   .m-pct b { font-size: 52px; }
 }
+@media (max-width: 420px) {
+  .pill { font-size: 14px; gap: 4px; padding: 0; }
+  .pill .ring { width: 14px; height: 14px; }
+}
 @media (max-width: 360px) {
-  :root { --pad: 14px; }
-  .pill { font-size: 14px; gap: 4px; }
+  :root { --pad: 12px; }
+  .pill { font-size: 13px; }
 }
 
 /* hidden атрибуты display ережелерінен басым болуы керек */

@@ -64,6 +64,10 @@ export function createUI({ store, hooks = {} }) {
   let sheetOpen = false;
   const numState = new WeakMap();
   let toastTimer = 0;
+  let expanded = {}; // норма -> кеңейтілген max (тек таңдалған күн үшін)
+  let expandedDate = '';
+  const expandAnim = new Set();
+  const lastMax = {};
   let burst = null; // бір нормадағы қатар өзгерістер: қайтару бастапқы мәнге оралады
 
   const pager = $('#pager');
@@ -223,6 +227,12 @@ export function createUI({ store, hooks = {} }) {
     const sl = $('#sl-' + id);
     if (!sl) return;
     const aligned = Math.abs(v / step - Math.round(v / step)) < 1e-9;
+    const from = lastMax[id];
+    lastMax[id] = max;
+    if (expandAnim.has(id)) {
+      expandAnim.delete(id);
+      if (from != null && max > from && !reduced()) { animateMax(sl, id, from, max, v, step, tgt); return; }
+    }
     sl.max = String(max);
     sl.step = String(aligned ? step : (NORM_BY_ID[id] ? NORM_BY_ID[id].step : 1));
     if (Number(sl.value) !== v) sl.value = String(v);
@@ -232,6 +242,28 @@ export function createUI({ store, hooks = {} }) {
     if (tgt != null && tgt > 0 && tgt <= max) { sld.style.setProperty('--t', (tgt / max).toFixed(4)); tick.hidden = false; } else tick.hidden = true;
   }
 
+  /** Максимум кеңейгенде тұтқа ортаға қарай тез ақырын жылжиды (max-ты кадр сайын өзгертеміз). */
+  function animateMax(sl, id, from, to, v, step, tgt) {
+    const t0 = performance.now();
+    const dur = 320;
+    const sld = $('#sld-' + id);
+    sl.step = 'any';
+    sl.value = String(v);
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      const m = from + (to - from) * e;
+      sl.max = String(m);
+      sl.value = String(v);
+      sl.style.setProperty('--r', Math.min(1, v / m).toFixed(4));
+      if (tgt) sld.style.setProperty('--t', Math.min(1, tgt / m).toFixed(4));
+      if (k < 1) requestAnimationFrame(tick);
+      else { sl.max = String(to); sl.step = String(step); sl.value = String(v); lastMax[id] = to; }
+    };
+    $('#tick-' + id).hidden = !(tgt > 0);
+    requestAnimationFrame(tick);
+  }
+
   function renderDay() {
     const state = st();
     const ms = months();
@@ -239,6 +271,7 @@ export function createUI({ store, hooks = {} }) {
     const r = range();
     if (!sel) sel = D.clampKey(today, r.start, r.end);
     const month = L.monthOf(sel, ms) || L.currentMonth(sel, ms);
+    if (expandedDate !== sel) { expanded = {}; expandedDate = sel; }
 
     const input = $('#date-input');
     input.min = r.start; input.max = r.end;
@@ -275,7 +308,7 @@ export function createUI({ store, hooks = {} }) {
       if (p.kind === 'count') {
         if (dragging === n.id) continue;
         const row = $('#row-' + n.id);
-        const max = L.sliderMax(n, p);
+        const max = Math.max(L.sliderMax(n, p), expanded[n.id] || 0);
         row.dataset.status = p.status;
         row.dataset.target = String(p.todayTarget);
         const numEl = $('#num-' + n.id);
@@ -398,6 +431,11 @@ export function createUI({ store, hooks = {} }) {
     if (!r) return;
     const id = r.dataset.id;
     dragging = null;
+    if (NORM_BY_ID[id]) {
+      // ұшында жіберілді -> максимум екі есе өседі, мән сақталады
+      const mx = Number(r.max);
+      if (Number(r.value) >= mx - 1e-9 && mx > 0) { expanded[id] = Math.max(expanded[id] || 0, L.expandMax(mx)); expandAnim.add(id); }
+    }
     if (NORM_BY_ID[id]) setNorm(id, Number(r.value)); else setMemoValue(id, Number(r.value));
   });
   body.addEventListener('click', (e) => {
