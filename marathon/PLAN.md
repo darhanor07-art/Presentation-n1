@@ -472,3 +472,90 @@ Blender builds its own ground / soil box / sky only for these renders (not expor
   sits just below ground level; desktop framing shifts the palm into the free area right of the
   content column (`scene.setFrame`); scroll mapping holds each section's keyframe while it is read.
 - Section id `settings` renamed `baptau` (claude.ai reserves `#settings`).
+
+## 11. Redesign v2 — minimal two-screen app (user feedback 2026-12-21)
+
+User: dark panels hide the background; no long Wikipedia-like scrolling; little text, few buttons;
+maximally simple and minimal. The palm only on the month-statistics screen. Daily entry = categories +
+numbers + sliders. Answers: slider = TODAY's amount; categories Оқу · Зікір · Намаз · Жаттау;
+switch screens by horizontal SWIPE with two dots; month screen = palm + 8 part chips, numbers only
+behind "Толығырақ".
+
+### 11.1 Shell (B)
+- No vertical page scroll anywhere: `html, body { height:100%; overflow:hidden }`.
+- `<main id="pager">` = native horizontal scroller (`overflow-x:auto; scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain; scrollbar hidden`) with two full-viewport screens
+  (`section.screen` `#day` and `#month`, `scroll-snap-align:start; min-width:100%`).
+  Swipe works natively; two dots at the bottom (`button`s, 44 px targets, aria-labels "Бүгін", "Ай")
+  call `scrollTo`; ArrowLeft/ArrowRight switch too. Current screen = round(scrollLeft / width);
+  IntersectionObserver tells main.js when #month becomes ≥ 10 % visible (activate scene) or hidden.
+- Remove: hero, long sections, nav bar, part labels, juz chips grid, explanatory paragraphs,
+  past-days note. Keep `[hidden]{display:none!important}`, reduced-motion, safe-area padding.
+- Background of #day: calm night gradient (#070a14 → #0c1430) with faint static CSS stars. No 3D there.
+- Settings: a small gear button (top-right of #day) opens a `<dialog>`: month dates, save status line,
+  "Көшіру" (copy JSON) and "Жүктеу" (paste + in-dialog confirm). A 8 px status dot sits on the gear
+  (gold = saved to cloud, grey = local mode, pulsing = saving).
+- Toast: tiny pill above the dots, "+10 бет · Қайтару", 4 s. No other toasts.
+- `claude.hot` snapshot: {screen, cat, date, month}. `claude:export` rows = today's norms.
+
+### 11.2 #day — daily entry (B)
+Top: `‹  21 желтоқсан  ›` (date switcher; tap the date → native date input) and a muted line
+"Ережеп · 12-күн"; thin gold bar = today's dayScore. Then 4 category pills (segmented control):
+**Оқу** (quran, kitap, kitap2, rnk) · **Зікір** (salawat, jawshan, tawhid, names99) ·
+**Намаз** (tahajjud, duha, sunnah, tarawih*, qaza, oraza) · **Жаттау** (bonus). *tarawih only when it
+has a target that month. Each pill shows a tiny completion ring/dot for today. Category switches by tap
+(no nested swipe). Each category must fit one phone screen (390×844) without scrolling.
+
+- Count norm row: name (left, 15 px) + big number right ("12" ivory/gold, "/ 15" muted = today's
+  target). Under it a full-width range slider (`touch-action:none`, 44 px hit area, gold fill up to
+  the thumb, a small tick at today's target). Range 0…`sliderMax(norm, plan)`; step from data
+  (quran/kitap/kitap2/rnk 1, salawat 10, jawshan 0.25, tawhid 1, qaza 1). Tap the number → inline
+  numeric input (16 px, inputmode decimal) to type an exact value (may exceed the slider max; the max
+  then grows). Value saves on change (input event updates UI live; store write on change/debounced).
+  When todayDone ≥ todayTarget the number turns gold; when the month is done show a tiny check.
+- Day/once norms (tahajjud, duha, sunnah, tarawih, oraza, names99): toggle tiles in a 2- or 3-column
+  grid: glyph + short name; ticked = gold fill. A 6 px soft dot on the tile when status is 'must'.
+  Disabled (dim) when 'not-today'.
+- Жаттау: four sliders — 30-пара (0…37 сүре), Ясин (0…83 аят), Фатх (0…29), Кәһф (0…110) — numbers
+  "12 / 37". Under them two small badges: "Smart Watch 100K" and "Kindle 200K", lit gold when their
+  conditions hold (3×Gold + 30-пара; + Ясин/Фатх/Кәһф). No other text.
+- Data: memo gains `juz30Count` (0…37); migration: if absent and an old `juz30` map exists, count = number
+  of surahs with status 2. Keep per-field `ft` merge (field name `juz30Count`). memoStats/prizes use it.
+
+### 11.3 #month — palm + stats (B markup, C scene)
+- Full-bleed `<canvas>` inside #month (absolute, behind the overlay). Overlay is transparent, no panels:
+  top: `‹ Ережеп ›` month switcher + big "65 %" (mean completion of that month) + "30K" chip (gold when
+  Gold). Bottom: 8 part chips in one row (glyph inside a thin progress ring, % under it, 44 px);
+  tap → `scene.focus(part)` and a one-line caption above the chips ("Құран · 243 / 300 бет");
+  tap again → `scene.focus(null)`. A small text button "Толығырақ" opens a bottom sheet with the month's
+  per-norm rows (name, done / target, thin bar), a mini heatmap of that month's days and streak numbers.
+  Sheet closes by ✕ / tap outside / Escape.
+- Time-travel: the palm shows the state AT the selected month: `growthMap(state, upToMonthIdx)` treats
+  later months as 0; health = pace for the current month, completion ratio for past months, 1 for future.
+- main.js: `scene.setActive(true)` while #month is visible, `false` otherwise (no rendering on #day).
+  Create the scene lazily after #day is rendered (preload so it is ready on first swipe).
+
+### 11.4 Scene API changes (C)
+Keep `setGrowth`, `setHealth`, `setMoonDay`, `pulse`, `focus`, `dispose`, `status`. Add:
+- `setActive(on)`: start/stop the render loop (also stop when document.hidden). First activation after
+  load renders immediately.
+- `setView(v)` v∈[0,1]: continuous camera path 0 = crown close-up, 0.5 = FULL view crown→roots
+  (default; must fit portrait 390×844 and landscape 1280×800 with the chips/top overlay: keep the
+  subject inside the middle ~70 % of the height), 1 = deep roots + water. main.js maps vertical drag /
+  wheel on #month to setView (drag up = toward roots). C may implement the drag/wheel handling inside the
+  scene instead via `scene.bindGestures(element)` — pick one and document it; horizontal one-finger
+  touch must NOT be captured (it belongs to the pager): use `touch-action: pan-x` on the canvas.
+- Gentle turntable: when idle and not focused, yaw sways slowly ±25° around the front (the soil
+  cut-away only reads from the front: never orbit behind it). Mouse drag (fine pointers only) adjusts
+  yaw within ±40°. Off under reduced motion.
+- `setFrame`/labels/scroll keyframes are no longer used by the page (may remain internally).
+- Drop pulses' camera moves; pulse still fine to keep (main.js calls it only when #month is visible).
+
+### 11.5 Acceptance (v2)
+1. Two screens, swipe + dots + arrow keys; no vertical scrolling on 390×844 and 1280×800 in any
+   category; no element wider than the viewport.
+2. #day: categories, numbers, sliders; typing exact values; toggles; date switching; undo toast.
+3. #month: palm visible and unobstructed except the top line, chips and "Толығырақ"; focus via chips;
+   vertical drag moves crown↔roots; month switcher changes stats and palm state.
+4. Data model compatible with v1 (existing cloud/local data still loads); all tests updated and green;
+   zero console errors.

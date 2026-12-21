@@ -17,8 +17,7 @@
   #panel button { margin: 2px 2px 0 0; padding: 4px 7px; background: #1b2140; color: #f3ead8; border: 1px solid rgba(240,220,180,.25); border-radius: 8px; font-size: 12px; cursor: pointer; }
   #fps { font-variant-numeric: tabular-nums; color: #f6d68f; }
   h4 { margin: 8px 0 3px; font-weight: 600; color: #e2b553; }
-  .lbl { position: fixed; z-index: 4; transform: translate(-50%, -50%); padding: 2px 6px; background: rgba(226,181,83,.92); color: #170f02; border-radius: 8px; font-size: 12px; pointer-events: none; white-space: nowrap; }
-  #status { color: #b8ad98; white-space: pre-wrap; }
+    #status { color: #b8ad98; white-space: pre-wrap; }
 </style>
 </head>
 <body>
@@ -27,18 +26,17 @@
   <div><b>Scene sandbox</b> <span id="fps">-- fps</span> <button id="toggle">панель</button></div>
   <div class="body">
     <div id="status"></div>
-    <h4>Scroll / moon / health</h4>
+    <h4>View / active / moon / health</h4>
+    <div><label style="grid-template-columns:auto 1fr"><span><input type="checkbox" id="active" checked> active</span><span id="frames"></span></label></div>
     <div id="main"></div>
     <h4>Growth</h4>
     <div id="growth"></div>
     <div><button id="all0">all 0</button><button id="all1">all 1</button><button id="half">all .5</button></div>
-    <h4>Labels / pulse / focus</h4>
-    <div><label style="grid-template-columns:auto 1fr"><span><input type="checkbox" id="labels"> labels</span><span></span></label></div>
+    <h4>Pulse / focus</h4>
     <div id="pulses"></div>
     <div id="focus"></div>
   </div>
 </div>
-<div id="labelLayer"></div>
 <script type="module">
 const KEYS = ['quran','kitap','kitap2','rnk','jawshan','tawhid','oraza','tahajjud','duha','sunnah','qaza','tarawih','salawat','names99'];
 const PARTS = ['taproot','laterals','fronds','dry','armor','flowers','dates','sky'];
@@ -48,9 +46,11 @@ const canvas = document.getElementById('scene');
 const t0 = performance.now();
 const scene = await createScene(canvas, { quality: q.get('quality') || 'auto', onProgress: (b, t) => (document.getElementById('status').textContent = 'loading ' + b + '/' + t) });
 window.__scene = scene;
-if (q.has('left')) scene.setFrame(+q.get('left'));
+const unbind = scene.bindGestures(canvas, (d) => { if (d.reset) window.__setView(0.5, true); });
+window.__unbind = unbind;
+scene.setActive(!q.has('inactive'));
 window.__ready = true;
-const state = { s: 0, health: 1, moon: 1, g: Object.fromEntries(KEYS.map(k => [k, 0])) };
+const state = { view: 0.5, health: 1, moon: 1, g: Object.fromEntries(KEYS.map(k => [k, 0])) };
 window.__state = state;
 const st = document.getElementById('status');
 st.textContent = 'palm: ' + scene.status.palm + (scene.status.palmError ? ' (' + scene.status.palmError + ')' : '') + '\ntier: ' + scene.status.tier + '\nmissing: ' + (scene.status.missing.join(',') || '-') + '\nload ms: ' + Math.round(performance.now() - t0);
@@ -65,14 +65,15 @@ function slider(parent, id, label, min, max, step, value, on) {
   return { r, o };
 }
 const main = document.getElementById('main');
-const sS = slider(main, 's', 'scroll s', 0, 1, 0.005, 0, v => { state.s = v; scene.setScroll(v); });
+const sV = slider(main, 'view', 'view', 0, 1, 0.005, 0.5, v => { state.view = v; scene.setView(v); });
+document.getElementById('active').addEventListener('change', (e) => scene.setActive(e.target.checked));
 slider(main, 'health', 'health', 0, 1, 0.01, 1, v => { state.health = v; scene.setHealth(Object.fromEntries(KEYS.map(k => [k, v]))); });
 slider(main, 'moon', 'moon day', 1, 30, 1, 1, v => { state.moon = v; scene.setMoonDay(v); });
 const sliders = {};
 for (const k of KEYS) sliders[k] = slider(document.getElementById('growth'), 'g_' + k, k, 0, 1, 0.01, 0, v => { state.g[k] = v; scene.setGrowth({ [k]: v }); });
 function setAll(v) { for (const k of KEYS) { state.g[k] = v; sliders[k].r.value = v; sliders[k].o.textContent = v.toFixed(2); } scene.setGrowth({ ...state.g }); }
 window.__setAll = setAll;
-window.__setS = (v) => { state.s = v; sS.r.value = v; sS.o.textContent = v.toFixed(2); scene.setScroll(v); };
+window.__setView = (v, uiOnly) => { state.view = v; sV.r.value = v; sV.o.textContent = (+v).toFixed(2); if (!uiOnly) scene.setView(v); };
 document.getElementById('all0').onclick = () => setAll(0);
 document.getElementById('all1').onclick = () => setAll(1);
 document.getElementById('half').onclick = () => setAll(0.5);
@@ -83,21 +84,6 @@ for (const p of [...PARTS, 'none']) { const b = document.createElement('button')
 document.getElementById('toggle').onclick = () => document.getElementById('panel').classList.toggle('hidden');
 if (q.has('nopanel')) document.getElementById('panel').style.display = 'none';
 
-const layer = document.getElementById('labelLayer');
-const els = {};
-document.getElementById('labels').addEventListener('change', (e) => {
-  scene.setLabels(e.target.checked, (pos) => {
-    for (const p of PARTS) {
-      const d = pos[p];
-      let el = els[p];
-      if (!d) { if (el) el.style.display = 'none'; continue; }
-      if (!el) { el = els[p] = document.createElement('div'); el.className = 'lbl'; el.textContent = p; layer.appendChild(el); }
-      el.style.display = d.visible ? 'block' : 'none';
-      el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
-    }
-  });
-});
-
 // fps readout
 let frames = 0, lastT = performance.now();
 (function loop() {
@@ -105,6 +91,7 @@ let frames = 0, lastT = performance.now();
   const n = performance.now();
   if (n - lastT > 500) {
     const s = scene.stats();
+    document.getElementById('frames').textContent = 'frames ' + s.frames;
     document.getElementById('fps').textContent = Math.round((frames * 1000) / (n - lastT)) + ' fps · ' + (s.calls ?? '-') + ' calls · ' + Math.round((s.triangles || 0) / 1000) + 'k tri';
     frames = 0; lastT = n;
   }

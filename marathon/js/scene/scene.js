@@ -21,6 +21,7 @@ function noopScene(status) {
   const n = () => {};
   return {
     status, setGrowth: n, setHealth: n, setMoonDay: n, setScroll: n, setFrame: n, pulse: n, focus: n, setLabels: n, dispose: n,
+    setActive: n, setView: n, bindGestures: () => n,
     setTier: n, renderNow: n, stats: () => ({}), debug: null,
   };
 }
@@ -166,7 +167,83 @@ export async function createScene(canvas, opts = {}) {
   setMoonDay(1);
   function setFrame(left) { rig.setFrame(Number(left) || 0); wake(); }
   function setScroll(s) { rig.setScroll(s); wake(); }
-  function focus(part) { rig.focus(part || null); wake(); }
+  function setView(v) { try { rig.setView(v); wake(); } catch (e) { /* never throw */ } }
+  function focus(part) { try { rig.focus(part || null); wake(); } catch (e) { /* never throw */ } }
+
+  // ---- gestures (vertical drag / wheel = view, mouse horizontal drag = yaw, double tap = reset) ----
+  function bindGestures(el, onChange) {
+    if (!el || typeof el.addEventListener !== 'function') return () => {};
+    const notify = (d) => { if (typeof onChange === 'function') { try { onChange(d); } catch (e) { /* ignore */ } } };
+    const prevTA = el.style.touchAction;
+    el.style.touchAction = 'pan-x';
+    let down = null, lastTap = null;
+    const releaseFocus = () => { if (rig.focusPart) { rig.focus(null); notify({ focus: null }); } };
+    const onDown = (e) => {
+      if (e.target !== el || (e.pointerType === 'mouse' && e.button !== 0) || down) return;
+      down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, mouse: e.pointerType !== 'touch', lx: e.clientX, ly: e.clientY };
+      rig.dragging = true;
+      rig.touch();
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    };
+    const onMove = (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const dx = e.clientX - down.lx, dy = e.clientY - down.ly;
+      down.lx = e.clientX; down.ly = e.clientY;
+      down.moved = Math.max(down.moved, Math.hypot(e.clientX - down.x, e.clientY - down.y));
+      if (down.moved < 6) return;
+      const H = Math.max(200, el.clientHeight || height), W = Math.max(200, el.clientWidth || width);
+      if (Math.abs(dy) > 0) {
+        if (rig.focusPart) releaseFocus();
+        rig.setView(rig.view - dy / (H * 0.9));
+      }
+      if (down.mouse && rig.fine && dx) {
+        if (rig.focusPart) releaseFocus();
+        rig.setYaw(rig.yaw + (dx / W) * THREE.MathUtils.degToRad(100));
+      }
+      rig.touch();
+      wake();
+    };
+    const onUp = (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const d = down;
+      down = null;
+      rig.dragging = false;
+      rig.touch();
+      try { el.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      if (e.type === 'pointerup' && d.moved < 8 && performance.now() - d.t < 350) {
+        const now = performance.now();
+        if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36) {
+          lastTap = null;
+          rig.setView(0.5); rig.setYaw(0); rig.focus(null);
+          notify({ reset: true, focus: null });
+        } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+      }
+      wake();
+    };
+    const onWheel = (e) => {
+      if (e.target !== el) return;
+      e.preventDefault();
+      const k = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
+      if (rig.focusPart) releaseFocus();
+      rig.setView(rig.view + (e.deltaY * k) / 1400);
+      rig.touch();
+      wake();
+    };
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+      el.removeEventListener('wheel', onWheel);
+      el.style.touchAction = prevTA;
+      rig.dragging = false;
+    };
+  }
   function pulse(norm) {
     const r = palm.pulse(norm);
     if (norm === 'names99') sky.pulseNames();
@@ -200,7 +277,7 @@ export async function createScene(canvas, opts = {}) {
 
   // ---- loop ----
   let raf = 0, last = performance.now(), dtAcc = 0, skipToggle = false, clock = 0, ft = 16, slowT = 0, running = false;
-  let calls = 0, tris = 0;
+  let calls = 0, tris = 0, frames = 0, active = false;
   function renderFrame(dt, draw = true) {
     clock += dt;
     let moving = false;
@@ -213,6 +290,7 @@ export async function createScene(canvas, opts = {}) {
         if (moving) wake(1500);
     if (!draw) return;
     post.render(dt, clock);
+    frames++;
     calls = renderer.info.render.calls;
     tris = renderer.info.render.triangles;
     if (!status.firstFrame) {
@@ -250,7 +328,7 @@ export async function createScene(canvas, opts = {}) {
     }
   }
   function start() {
-    if (running) return;
+    if (running || !active || document.hidden) return;
     running = true;
     last = performance.now();
     dtAcc = 0;
@@ -261,12 +339,27 @@ export async function createScene(canvas, opts = {}) {
     cancelAnimationFrame(raf);
   }
   const onVis = () => {
-    if (document.hidden) stop();
+    if (document.hidden || !active) stop();
     else { wake(); start(); }
   };
   document.addEventListener('visibilitychange', onVis);
   const onLost = (e) => { e.preventDefault(); stop(); };
   const onRestored = () => { wake(); start(); };
+  function setActive(on) {
+    try {
+      on = !!on;
+      if (on === active) return;
+      active = on;
+      if (!on) { stop(); return; }
+      resize();
+      wake(3000);
+      if (!document.hidden) {
+        renderer.info.reset();
+        renderFrame(0.016);
+        start();
+      }
+    } catch (e) { status.error = String((e && e.message) || e); }
+  }
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
@@ -274,7 +367,6 @@ export async function createScene(canvas, opts = {}) {
   wake(6000);
   renderer.info.reset();
   renderFrame(0.016);
-  if (!document.hidden) start();
 
   function dispose() {
     stop();
@@ -299,11 +391,12 @@ export async function createScene(canvas, opts = {}) {
 
   return {
     status, setGrowth, setHealth, setMoonDay, setScroll, setFrame, pulse, focus, setLabels, dispose,
+    setActive, setView, bindGestures,
     setTier: (t) => TIERS[t] && applyTier(t),
     renderNow: () => { renderer.info.reset(); renderFrame(0.016); },
     /** test helper: advance the simulation `sec` seconds without drawing, then draw once */
     settle: (sec = 2.5) => { for (let t = 0; t < sec; t += 0.05) renderFrame(0.05, false); renderer.info.reset(); renderFrame(0.016); },
-    stats: () => ({ calls, triangles: tris, tier, frameMs: ft, dpr, size: [width, height], geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
+    stats: () => ({ frames, active, view: rig.view, yaw: rig.yawSmooth + rig.sway, calls, triangles: tris, tier, frameMs: ft, dpr, size: [width, height], geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
     debug: { THREE, renderer, scene, camera, palm, sky, ground, rig, post, moon },
   };
 }

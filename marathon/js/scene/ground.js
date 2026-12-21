@@ -258,10 +258,9 @@ export function createGround(opts = {}) {
   {
     const rimParts = [];
     const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); rimParts.push(g); };
+    // Тек жер бетіндегі кесік сызығы қалады: бүйір мен еден жиектері кең экранда
+    // «шыны ыдыс» сияқты тік/қиғаш сызық болып көрінетін.
     box(W + 0.5, 0.22, 0.14, cx, -0.15, CUT_Z + 0.02);
-    box(W + 0.5, 0.2, 0.14, cx, FLOOR_Y + 0.05, CUT_Z + 0.02);
-    box(0.2, Hh, 0.14, BOX.x0 - 0.05, cy, CUT_Z + 0.02);
-    box(0.2, Hh, 0.14, BOX.x1 + 0.05, cy, CUT_Z + 0.02);
     const rimGeo = mergeGeometries(rimParts);
     rimParts.forEach((g) => g.dispose());
     const rimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.27, 0.2, 0.13) });

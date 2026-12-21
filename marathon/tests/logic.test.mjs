@@ -10,7 +10,7 @@ const { NORM_BY_ID, NORMS, JUZ30 } = await import('../js/data.js');
 const months = L.getMonths(null);
 const [rajab, shaban, ramadan] = months;
 const N = (id) => NORM_BY_ID[id];
-const emptyState = () => ({ days: {}, settings: {}, memo: { juz30: {}, yasin: 0, fath: 0, kahf: 0 } });
+const emptyState = () => ({ days: {}, settings: {}, memo: { juz30Count: 0, yasin: 0, fath: 0, kahf: 0 } });
 
 function setDay(state, key, id, v) {
   (state.days[key] ||= {})[id] = v;
@@ -250,7 +250,7 @@ test('prizes incl. bonus', () => {
   assert.equal(p.earned, 90000);
   assert.equal(p.bonus.threeGold, true);
   assert.equal(p.bonus.smartWatch, false);
-  for (const [num] of JUZ30) st.memo.juz30[num] = 2;
+  st.memo.juz30Count = JUZ30.length;
   p = L.prizes(st);
   assert.equal(p.bonus.juz30Done, true);
   assert.equal(p.bonus.smartWatch, true);
@@ -261,18 +261,97 @@ test('prizes incl. bonus', () => {
   assert.equal(L.prizes(st).bonus.kindle, true);
   // Gold-сыз Juz30 — сыйлық жоқ
   const st2 = emptyState();
-  for (const [num] of JUZ30) st2.memo.juz30[num] = 2;
+  st2.memo.juz30Count = JUZ30.length;
   assert.equal(L.prizes(st2).bonus.smartWatch, false);
 });
 
-test('memo stats', () => {
-  const m = { juz30: { 78: 2, 79: 2, 80: 1 } };
-  const s = L.memoStats(m);
-  assert.equal(s.surahs, 2);
-  assert.equal(s.ayahs, 86);
-  assert.equal(s.learning, 1);
+test('memo stats: juz30Count (v2) and legacy juz30 map (v1)', () => {
+  const s = L.memoStats({ juz30Count: 12, yasin: 83, fath: 29, kahf: 110 });
+  assert.equal(s.surahs, 12);
   assert.equal(s.totalSurahs, 37);
   assert.equal(s.totalAyahs, 564);
+  assert.equal(s.juz30Done, false);
+  assert.equal(s.yfkDone, true);
+  assert.equal(L.memoStats({ juz30Count: 37 }).juz30Done, true);
+  assert.equal(L.memoStats({ juz30Count: 99 }).surahs, 37); // 37-ден асып кетпейді
+  assert.equal(L.memoStats({ juz30Count: -3 }).surahs, 0);
+  // ayahs: қысқа сүрелерден (114, 113, ...) жуықтап
+  assert.equal(L.memoStats({ juz30Count: 2 }).ayahs, 6 + 5);
+  // v1: juz30Count жоқ — статусы 2 сүрелер саналады
+  const old = L.memoStats({ juz30: { 78: 2, 79: 2, 80: 1 } });
+  assert.equal(old.surahs, 2);
+  assert.equal(old.learning, 1);
+  assert.equal(L.memoStats(null).surahs, 0);
+});
+
+test('sliderMax: nice ceiling of max(min, 2 x todayTarget, todayDone)', () => {
+  const q = N('quran');
+  assert.equal(L.niceCeil(20), 20);
+  assert.equal(L.niceCeil(21), 30);
+  assert.equal(L.niceCeil(1000), 1000);
+  assert.equal(L.niceCeil(1001), 1500);
+  assert.equal(L.niceCeil(2), 2);
+  assert.equal(L.niceCeil(0), 0);
+  assert.equal(L.sliderMax(q, { todayTarget: 3, todayDone: 0 }), 20); // min
+  assert.equal(L.sliderMax(q, { todayTarget: 10, todayDone: 0 }), 20); // 2x10 = 20
+  assert.equal(L.sliderMax(q, { todayTarget: 12, todayDone: 0 }), 30); // 24 -> 30
+  assert.equal(L.sliderMax(q, { todayTarget: 3, todayDone: 25 }), 30); // орындалған көп
+  assert.equal(L.sliderMax(q, null), 20);
+  // тәуелсіз күн: Құран Ережеп 300/30 = 10 / күн
+  const st = emptyState();
+  const plan = L.dayPlan(q, rajab, '2026-12-10', st.days);
+  assert.equal(plan.todayTarget, 10);
+  assert.equal(L.sliderMax(q, plan), 20);
+  // салауат: min 1000, қадам 10
+  const sal = N('salawat');
+  const sp = L.dayPlan(sal, rajab, '2026-12-10', st.days);
+  assert.equal(sp.todayTarget, 500);
+  assert.equal(L.sliderMax(sal, sp), 1000);
+  assert.equal(L.sliderMax(sal, { todayTarget: 1000, todayDone: 0 }), 2000);
+  // жәушән: ширек қадам, min 2
+  const jw = N('jawshan');
+  assert.equal(L.sliderMax(jw, { todayTarget: 0.25, todayDone: 0 }), 2);
+  assert.equal(L.sliderMax(jw, { todayTarget: 0.25, todayDone: 2.25 }), 3);
+  assert.equal(L.sliderMax(jw, { todayTarget: 2, todayDone: 0 }) % 0.25, 0);
+  // барлық ползунок-нормалардың max-ы қадамға еселі және ≥ min
+  for (const n of NORMS.filter((x) => x.kind === 'count')) {
+    const mx = L.sliderMax(n, { todayTarget: 7, todayDone: 3 });
+    assert.ok(mx >= n.slider.min, n.id);
+    assert.ok(Math.abs(mx / n.slider.step - Math.round(mx / n.slider.step)) < 1e-9, n.id);
+  }
+});
+
+test('growthMap(upToMonthIdx): later months count 0', () => {
+  const st = emptyState();
+  fillMonth(st, rajab);
+  fillMonth(st, shaban);
+  const all = L.growthMap(st);
+  assert.ok(Math.abs(all.quran - 2 / 3) < 1e-9);
+  const g0 = L.growthMap(st, 0); // Ережепке дейін
+  assert.ok(Math.abs(g0.quran - 1 / 3) < 1e-9);
+  const g1 = L.growthMap(st, 1);
+  assert.ok(Math.abs(g1.quran - 2 / 3) < 1e-9);
+  assert.deepEqual(L.growthMap(st, 2), all);
+  assert.equal(g0.tarawih, 0); // Рамазан ғана — Ережепте 0
+  assert.equal(L.growthMap(st, undefined).quran, all.quran);
+  // шамадан тыс индекс = барлығы
+  assert.deepEqual(L.growthMap(st, 9), all);
+});
+
+test('healthMap(monthIdx): pace for current, completion for past, 1 for future', () => {
+  const st = emptyState();
+  const today = '2027-01-20'; // Шағбан
+  setDay(st, '2026-12-10', 'quran', 150); // Ережеп 150/300 = 0.5 -> health 0
+  setDay(st, '2026-12-10', 'kitap', 400); // Ережеп толық -> 1
+  const h0 = L.healthMap(st, today, 0);
+  assert.equal(h0.quran, 0);
+  assert.equal(h0.kitap, 1);
+  const h2 = L.healthMap(st, today, 2); // Рамазан — келешек
+  assert.ok(Object.values(h2).every((v) => v === 1));
+  const h1 = L.healthMap(st, today, 1); // ағымдағы ай: кесте бойынша
+  assert.equal(h1.quran, 0);
+  assert.deepEqual(L.healthMap(st, today), h1); // әдепкі = ағымдағы
+  assert.equal(Object.keys(h0).length, 14);
 });
 
 test('dayScore', () => {

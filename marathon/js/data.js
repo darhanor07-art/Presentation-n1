@@ -45,19 +45,19 @@ export const PARTS = [
  * kind: count (санау) | day (күніне бір белгі) | once (айына бір рет).
  */
 export const NORMS = [
-  { id: 'quran', label: 'Құран Кәрім', short: 'Құран', unit: 'бет', kind: 'count', step: 1, quick: [1, 5, 10, 20], part: 'taproot', targets: { rajab: 300, shaban: 400, ramadan: 600 } },
-  { id: 'kitap', label: 'Кітап', short: 'Кітап', unit: 'бет', kind: 'count', step: 1, quick: [5, 10, 20, 50], part: 'laterals', targets: { rajab: 400, shaban: 550, ramadan: 400 } },
-  { id: 'kitap2', label: 'Кітап 2', short: 'Кітап 2', unit: 'бет', kind: 'count', step: 1, quick: [5, 10, 20], part: 'laterals', targets: { rajab: 200, shaban: 250, ramadan: 200 } },
-  { id: 'rnk', label: 'РНК', short: 'РНК', unit: 'бет', kind: 'count', step: 1, quick: [1, 5, 10], part: 'laterals', targets: { rajab: 100, shaban: 120, ramadan: 100 } },
-  { id: 'jawshan', label: 'Жәушән', short: 'Жәушән', unit: 'рет', hint: 'толық оқу', kind: 'count', step: 0.25, quick: [0.25, 0.5, 1], part: 'armor', targets: { rajab: 4, shaban: 6, ramadan: 8 } },
-  { id: 'tawhid', label: 'Таухиднаме', short: 'Таухиднаме', unit: 'рет', hint: 'толық оқу', kind: 'count', step: 1, quick: [1], part: 'sky', targets: { rajab: 4, shaban: 4, ramadan: 4 } },
+  { id: 'quran', label: 'Құран Кәрім', short: 'Құран', unit: 'бет', kind: 'count', step: 1, quick: [1, 5, 10, 20], slider: { min: 20, step: 1 }, part: 'taproot', targets: { rajab: 300, shaban: 400, ramadan: 600 } },
+  { id: 'kitap', label: 'Кітап', short: 'Кітап', unit: 'бет', kind: 'count', step: 1, quick: [5, 10, 20, 50], slider: { min: 30, step: 1 }, part: 'laterals', targets: { rajab: 400, shaban: 550, ramadan: 400 } },
+  { id: 'kitap2', label: 'Кітап 2', short: 'Кітап 2', unit: 'бет', kind: 'count', step: 1, quick: [5, 10, 20], slider: { min: 20, step: 1 }, part: 'laterals', targets: { rajab: 200, shaban: 250, ramadan: 200 } },
+  { id: 'rnk', label: 'РНК', short: 'РНК', unit: 'бет', kind: 'count', step: 1, quick: [1, 5, 10], slider: { min: 10, step: 1 }, part: 'laterals', targets: { rajab: 100, shaban: 120, ramadan: 100 } },
+  { id: 'jawshan', label: 'Жәушән', short: 'Жәушән', unit: 'рет', hint: 'толық оқу', kind: 'count', step: 0.25, quick: [0.25, 0.5, 1], slider: { min: 2, step: 0.25 }, part: 'armor', targets: { rajab: 4, shaban: 6, ramadan: 8 } },
+  { id: 'tawhid', label: 'Таухиднаме', short: 'Таухиднаме', unit: 'рет', hint: 'толық оқу', kind: 'count', step: 1, quick: [1], slider: { min: 2, step: 1 }, part: 'sky', targets: { rajab: 4, shaban: 4, ramadan: 4 } },
   { id: 'oraza', label: 'Ораза', short: 'Ораза', unit: 'күн', kind: 'day', step: 1, quick: [], part: 'dates', targets: { rajab: 8, shaban: 13, ramadan: 'days' } },
   { id: 'tahajjud', label: 'Тәһажжуд', short: 'Тәһажжуд', unit: 'рет', kind: 'day', step: 1, quick: [], part: 'fronds', targets: { rajab: 16, shaban: 20, ramadan: 25 } },
   { id: 'duha', label: 'Духа / Әууабин', short: 'Духа', unit: 'күн', kind: 'day', step: 1, quick: [], part: 'fronds', targets: { rajab: 20, shaban: 20, ramadan: 20 } },
   { id: 'sunnah', label: 'Бекітілмеген сүннет', short: 'Сүннет', unit: 'күн', kind: 'day', step: 1, quick: [], part: 'fronds', targets: { rajab: 9, shaban: 9, ramadan: 9 } },
-  { id: 'qaza', label: 'Қаза', short: 'Қаза', unit: 'күн', hint: '1 = бір күндік қаза: 5 уақыт + үтір', kind: 'count', step: 1, quick: [1], part: 'dry', targets: { rajab: 7, shaban: 9, ramadan: 9 } },
+  { id: 'qaza', label: 'Қаза', short: 'Қаза', unit: 'күн', hint: '1 = бір күндік қаза: 5 уақыт + үтір', kind: 'count', step: 1, quick: [1], slider: { min: 3, step: 1 }, part: 'dry', targets: { rajab: 7, shaban: 9, ramadan: 9 } },
   { id: 'tarawih', label: 'Тарауих', short: 'Тарауих', unit: 'рет', kind: 'day', step: 1, quick: [], part: 'fronds', targets: { rajab: null, shaban: null, ramadan: 'days' } },
-  { id: 'salawat', label: 'Салауат', short: 'Салауат', unit: 'рет', kind: 'count', step: 1, quick: [100, 500, 1000], part: 'flowers', targets: { rajab: 15000, shaban: 20000, ramadan: 30000 } },
+  { id: 'salawat', label: 'Салауат', short: 'Салауат', unit: 'рет', kind: 'count', step: 1, quick: [100, 500, 1000], slider: { min: 1000, step: 10 }, part: 'flowers', targets: { rajab: 15000, shaban: 20000, ramadan: 30000 } },
   { id: 'names99', label: '99 есім', short: '99 есім', unit: 'рет', hint: 'айына бір рет', kind: 'once', step: 1, quick: [], part: 'sky', targets: { rajab: 1, shaban: 1, ramadan: 1 } },
 ];
 
@@ -76,8 +76,24 @@ export const JUZ30 = [
   [113, 'Фәләқ', 5], [114, 'Нас', 6],
 ];
 
+/** Күнделікті экрандағы санат (қойынды) тізімі. memo — норма емес, жаттау ползунок. */
+export const CATEGORIES = [
+  { id: 'read', label: 'Оқу', norms: ['quran', 'kitap', 'kitap2', 'rnk'] },
+  { id: 'dhikr', label: 'Зікір', norms: ['salawat', 'jawshan', 'tawhid', 'names99'] },
+  { id: 'prayer', label: 'Намаз', norms: ['tahajjud', 'duha', 'sunnah', 'tarawih', 'qaza', 'oraza'] },
+  { id: 'memo', label: 'Жаттау', norms: [] },
+];
+
 export const YFK = [
   { id: 'yasin', label: 'Ясин', max: 83 },
   { id: 'fath', label: 'Фатх', max: 29 },
   { id: 'kahf', label: 'Кәһф', max: 110 },
+];
+
+/** «Жаттау» ползунок: store.memo өрісі, ең үлкен мән. */
+export const MEMO_SLIDERS = [
+  { id: 'juz30Count', label: '30-пара', unit: 'сүре', max: JUZ30.length },
+  { id: 'yasin', label: 'Ясин', unit: 'аят', max: 83 },
+  { id: 'fath', label: 'Фатх', unit: 'аят', max: 29 },
+  { id: 'kahf', label: 'Кәһф', unit: 'аят', max: 110 },
 ];

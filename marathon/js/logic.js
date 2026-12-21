@@ -122,6 +122,28 @@ export function dayPlan(norm, month, key, days) {
   };
 }
 
+/** 1/1.5/2/3/4/5/6/8 × 10^k торындағы ең жақын үлкен «әдемі» сан. */
+export function niceCeil(x) {
+  if (!(x > 0)) return 0;
+  const k = Math.pow(10, Math.floor(Math.log10(x) + 1e-12));
+  for (const m of [1, 1.5, 2, 3, 4, 5, 6, 8, 10]) if (m * k >= x - 1e-9) return m * k;
+  return 10 * k;
+}
+
+/**
+ * Ползунок ұшы: niceCeil(max(norm.slider.min, 2 × бүгінгі норма, бүгін орындалған)), қадамға еселі.
+ * @param norm норма (slider:{min,step}), @param plan dayPlan нәтижесі (немесе null)
+ */
+export function sliderMax(norm, plan) {
+  const cfg = norm.slider || { min: 10, step: norm.step || 1 };
+  const t = plan && plan.todayTarget ? plan.todayTarget : 0;
+  const d = plan && plan.todayDone ? plan.todayDone : 0;
+  let m = niceCeil(Math.max(cfg.min, 2 * t, d));
+  const st = cfg.step || 1;
+  m = Math.ceil(m / st - 1e-9) * st;
+  return Math.round(m * 1e6) / 1e6;
+}
+
 /**
  * Кесте бойынша күтілетін/орындалған көрсеткіш (ағымдағы ай үшін).
  * Күндік нормаларда күтілетін мән бүтінге дейін кішірейтіледі (бір бірлік толмай жазаланбайды).
@@ -162,9 +184,17 @@ export function completion(norm, month, days) {
   return Math.min(1, doneInMonth(norm, month, days) / t);
 }
 
-/** Норманың өсуі 0..1: айлардың орташасы (келешек айлар = 0). */
-export function growth(norm, months, days) {
-  const vals = months.map((m) => completion(norm, m, days)).filter((v) => v != null);
+/**
+ * Норманың өсуі 0..1: айлардың орташасы (келешек айлар = 0).
+ * upToMonthIdx берілсе, сол айдан кейінгі айлар 0 болып саналады (уақыт саяхаты).
+ */
+export function growth(norm, months, days, upToMonthIdx) {
+  const lim = upToMonthIdx == null ? months.length - 1 : upToMonthIdx;
+  const vals = [];
+  months.forEach((m, i) => {
+    const c = completion(norm, m, days);
+    if (c != null) vals.push(i <= lim ? c : 0);
+  });
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
 }
 
@@ -194,18 +224,30 @@ export function monthProgress(month, days) {
 }
 
 export function memoStats(memo) {
-  const j = (memo && memo.juz30) || {};
-  let surahs = 0, ayahs = 0, learning = 0;
-  for (const [num, , ay] of JUZ30) {
-    const s = Number(j[num]) || 0;
-    if (s === 2) { surahs++; ayahs += ay; } else if (s === 1) learning++;
+  const m = memo || {};
+  const total = JUZ30.length;
+  let learning = 0;
+  let surahs;
+  if (m.juz30Count != null && Number.isFinite(Number(m.juz30Count))) {
+    surahs = Math.max(0, Math.min(total, Math.round(Number(m.juz30Count))));
+  } else {
+    // v1 деректері: бұрынғы сүре күйлері (2 = жатталды)
+    const j = m.juz30 || {};
+    surahs = 0;
+    for (const [num] of JUZ30) {
+      const s = Number(j[num]) || 0;
+      if (s === 2) surahs++; else if (s === 1) learning++;
+    }
   }
+  // аят саны жуықтап: қысқа сүрелерден (114-тен кері қарай) жатталады деп есептеледі
+  let ayahs = 0;
+  for (let i = 0; i < surahs; i++) ayahs += JUZ30[total - 1 - i][2];
   return {
     surahs, ayahs, learning,
-    totalSurahs: JUZ30.length,
+    totalSurahs: total,
     totalAyahs: JUZ30.reduce((a, r) => a + r[2], 0),
-    juz30Done: surahs === JUZ30.length,
-    yfkDone: Object.entries(YFK_TARGET).every(([k, v]) => (Number(memo && memo[k]) || 0) >= v),
+    juz30Done: surahs === total,
+    yfkDone: Object.entries(YFK_TARGET).every(([k, v]) => (Number(m[k]) || 0) >= v),
   };
 }
 
@@ -272,16 +314,19 @@ export function streaks(today, state) {
   return { current, best, logged };
 }
 
-/** Барлық 14 норманың өсуі. */
-export function growthMap(state) {
+/** Барлық 14 норманың өсуі. upToMonthIdx — сол айдан кейінгі айлар 0 (уақыт саяхаты). */
+export function growthMap(state, upToMonthIdx) {
   const months = getMonths(state.settings);
-  return Object.fromEntries(NORMS.map((n) => [n.id, growth(n, months, state.days)]));
+  return Object.fromEntries(NORMS.map((n) => [n.id, growth(n, months, state.days, upToMonthIdx)]));
 }
 
-/** Барлық 14 норманың денсаулығы (ағымдағы ай бойынша). */
-export function healthMap(state, today) {
+/**
+ * Барлық 14 норманың денсаулығы. Әдепкіде ағымдағы ай бойынша; monthIdx берілсе, сол ай бойынша:
+ * ағымдағы айда — кесте (pace), өткен айда — орындалу үлесі, келесі айда — 1.
+ */
+export function healthMap(state, today, monthIdx) {
   const months = getMonths(state.settings);
-  const month = currentMonth(today, months);
+  const month = monthIdx == null ? currentMonth(today, months) : months[Math.max(0, Math.min(months.length - 1, monthIdx))];
   return Object.fromEntries(NORMS.map((n) => {
     const p = paceInfo(n, month, today, state.days);
     return [n.id, p ? health(p.pace) : 1];

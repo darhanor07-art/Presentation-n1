@@ -8,7 +8,7 @@ export const KEYFRAMES = [
   { s: 0.0, pos: [4.2, 8.2, 14.5], target: [0.0, 9.9, 0.0], fov: 40, w: 5.4, h: 4.2 }, // hero: crown against the night sky
   { s: 0.17, pos: [4.6, 8.9, 10.8], target: [0.2, 9.3, 0.0], fov: 40, w: 4.8, h: 3.8 }, // crown detail
   { s: 0.38, pos: [7.0, 5.8, 19.5], target: [0.0, 6.2, 0.0], fov: 40, w: 4.4, h: 7.0 }, // whole trunk
-  { s: 0.58, pos: [9.0, -0.6, 31.0], target: [0.0, 2.6, 0.0], fov: 40, w: 10.2, h: 10.4 }, // full view crown to roots
+  { s: 0.58, pos: [8.0, -1.2, 37.5], target: [0.0, 2.6, 0.0], fov: 40, w: 7.1, h: 13.0 }, // full view crown to roots
   { s: 0.8, pos: [0.8, -2.2, 15.5], target: [0.0, -2.5, 0.0], fov: 40, w: 9.0, h: 3.8 }, // lateral roots
   { s: 1.0, pos: [0.0, -3.6, 13.0], target: [0.0, -4.9, 0.0], fov: 40, w: 4.5, h: 3.6 }, // deep taproot + water
 ];
@@ -24,6 +24,14 @@ const FOCUS = {
   sky: { off: [0.0, 0.0, 1], dist: 12, w: 8, h: 6 },
 };
 
+const MAX_YAW = THREE.MathUtils.degToRad(40);
+const SWAY_YAW = THREE.MathUtils.degToRad(25);
+const SWAY_PERIOD = 20; // s
+const SWAY_IDLE = 3000; // ms without input before the turntable starts
+/** view 0 = crown close-up (s .17), .5 = full view (s .58), 1 = deep roots + water (s 1) */
+export const viewToS = (v) => (v <= 0.5 ? 0.17 + (v / 0.5) * 0.41 : 0.58 + ((v - 0.5) / 0.5) * 0.42);
+const sToView = (s) => (s <= 0.58 ? clamp(((s - 0.17) / 0.41) * 0.5) : clamp(0.5 + ((s - 0.58) / 0.42) * 0.5));
+
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
 export class CameraRig {
@@ -33,8 +41,18 @@ export class CameraRig {
     this.fine = typeof matchMedia === 'function' ? matchMedia('(pointer: fine)').matches : false;
     this.getAnchor = opts.getAnchor || (() => new THREE.Vector3());
     this.keys = KEYFRAMES.map((k) => ({ s: k.s, pos: v3(k.pos), target: v3(k.target), fov: k.fov, w: k.w, h: k.h }));
-    this.s = 0; // requested
-    this.sSmooth = 0;
+    this.view = 0.5;
+    this.s = viewToS(0.5); // requested spline parameter
+    this.sSmooth = this.s;
+    this.yaw = 0; // user yaw (rad), within +-MAX_YAW
+    this.yawSmooth = 0;
+    this.yawVel = { v: 0 };
+    this.sway = 0; // current turntable yaw (rad)
+    this.swayAmt = 0;
+    this.swayVel = { v: 0 };
+    this.swayT = 0;
+    this.dragging = false;
+    this.lastInput = -1e9;
     this.sVel = { v: 0 };
     this.focusPart = null;
     this.focusBlend = 0;
@@ -54,8 +72,8 @@ export class CameraRig {
     this._fov = 40;
     this.moving = true;
     this.pose = { pos: new THREE.Vector3(), target: new THREE.Vector3(), fov: 40 };
-    this.smoothTime = 0.6;
-    this.evalSpline(0, this.pose);
+    this.smoothTime = 0.35;
+    this.evalSpline(this.s, this.pose);
     this.fit(this.pose);
     this.apply(this.pose);
     this._onPointer = (e) => {
@@ -88,8 +106,7 @@ export class CameraRig {
     const cam = this.camera;
     const W = this.W, H = this.H;
     let ox = -this.left / 2;
-    let oy = 0;
-    if (this.aspect < 0.8) oy = H * 0.2 * (1 - smoothstep(0.0, 0.13, s)); // portrait hero: crown ~30% from top
+    const oy = 0;
     const key = ox.toFixed(1) + ',' + oy.toFixed(1) + ',' + W + ',' + H;
     if (key === this._vo) return;
     this._vo = key;
@@ -102,6 +119,25 @@ export class CameraRig {
     s = clamp(s);
     if (Math.abs(s - this.s) > 0.002 && this.focusPart) this.focus(null);
     this.s = s;
+    this.view = sToView(s);
+    this.moving = true;
+  }
+
+  /** v in [0,1]: 0 crown close-up, .5 full view, 1 deep roots. Does not touch focus. */
+  setView(v) {
+    this.view = clamp(Number(v) || 0);
+    this.s = viewToS(this.view);
+    this.moving = true;
+  }
+
+  setYaw(rad) {
+    this.yaw = clamp(Number(rad) || 0, -MAX_YAW, MAX_YAW);
+    this.moving = true;
+  }
+
+  /** gesture activity: pauses the turntable for SWAY_IDLE ms */
+  touch() {
+    this.lastInput = performance.now();
     this.moving = true;
   }
 
@@ -199,9 +235,27 @@ export class CameraRig {
       pose.w += (fp.w - pose.w) * k;
       pose.h += (fp.h - pose.h) * k;
     }
+    // portrait: bring the authored camera closer (the palm is tall and narrow), fit() pulls back if w/h need it
+    if (this.aspect < 0.8) {
+      const k = 1 - 0.17 * clamp((0.8 - this.aspect) / 0.3) * (1 - clamp(this.focusBlend));
+      pose.pos.sub(pose.target).multiplyScalar(k).add(pose.target);
+    }
     // portrait fit: wider fov for narrow screens, then pull back
     if (this.aspect < 0.8) pose.fov = Math.min(54, pose.fov * (1 + (0.8 - this.aspect) * 0.6));
     this.fit(pose);
+    // yaw: user yaw + idle turntable, rotating the camera offset about Y (never beyond +-50 deg: the soil cut-away is front-only)
+    const idle = !this.dragging && !this.focusPart && !reduced && performance.now() - this.lastInput > SWAY_IDLE;
+    this.swayAmt = smoothDamp(this.swayAmt, idle ? 1 : 0, this.swayVel, 1.2, dt);
+    if (this.swayAmt > 0.001) this.swayT += dt;
+    this.sway = Math.sin((this.swayT / SWAY_PERIOD) * Math.PI * 2) * SWAY_YAW * this.swayAmt;
+    this.yawSmooth = reduced ? this.yaw : smoothDamp(this.yawSmooth, this.yaw, this.yawVel, 0.25, dt);
+    const yawTotal = clamp(this.yawSmooth + this.sway, -0.87, 0.87);
+    if (Math.abs(yawTotal) > 1e-4) {
+      const dx = pose.pos.x - pose.target.x, dz = pose.pos.z - pose.target.z;
+      const c = Math.cos(yawTotal), sn = Math.sin(yawTotal);
+      pose.pos.x = pose.target.x + dx * c + dz * sn;
+      pose.pos.z = pose.target.z - dx * sn + dz * c;
+    }
     // pointer parallax (fine pointers only)
     let px = 0, py = 0;
     if (this.fine && !reduced) {
@@ -222,7 +276,9 @@ export class CameraRig {
       cam.updateProjectionMatrix();
     }
     this.applyViewOffset(this.sSmooth);
+    this.swaying = this.swayAmt > 0.001 || (idle && !reduced);
     this.moving =
+      Math.abs(this.yawSmooth - this.yaw) > 1e-4 || Math.abs(this.yawVel.v) > 1e-4 ||
       Math.abs(this.sSmooth - this.s) > 5e-4 || Math.abs(this.sVel.v) > 5e-4 ||
       Math.abs(this.focusBlend - (this.focusPart ? 1 : 0)) > 1e-3 ||
       (this.fine && !reduced && (Math.abs(this.pointerS.x - this.pointer.x) > 2e-3 || Math.abs(this.pointerS.y - this.pointer.y) > 2e-3));

@@ -5,7 +5,11 @@ import { normDoc, mergeDoc, sameBody } from './merge.js';
 const LS_KEY = 'goldMarathon.v1';
 const DEBOUNCE = 700;
 
-const emptyMemo = () => ({ juz30: {}, yasin: 0, fath: 0, kahf: 0 });
+const JUZ_TOTAL = 37;
+const emptyMemo = () => ({ juz30Count: 0, yasin: 0, fath: 0, kahf: 0 });
+/** v1 'juz30' картасынан ({нөмір: 0|1|2}) жатталған сүре санын шығарады. */
+const legacyJuzCount = (map) => Object.values(map || {}).filter((v) => num(v) === 2).length;
+const clampJuz = (x) => Math.max(0, Math.min(JUZ_TOTAL, Math.round(num(x))));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const num = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
 
@@ -50,7 +54,7 @@ export function createStore(opts = {}) {
       if (o.meta) {
         Object.assign(meta.days, o.meta.days || {});
         Object.assign(meta.ft, o.meta.ft || {});
-        Object.assign(meta.memoFt, o.meta.memoFt || {});
+        for (const [k, t] of Object.entries(o.meta.memoFt || {})) if (!k.startsWith('juz30.')) meta.memoFt[k] = t; // v1 'juz30.<нөмір>' кілттері тасталады
         meta.settings = num(o.meta.settings);
         meta.memo = num(o.meta.memo);
       }
@@ -72,12 +76,9 @@ export function createStore(opts = {}) {
   }
   function cleanMemo(m) {
     const out = emptyMemo();
-    if (m.juz30 && typeof m.juz30 === 'object') {
-      for (const [k, v] of Object.entries(m.juz30)) {
-        const s = num(v);
-        if (s === 1 || s === 2) out.juz30[k] = s;
-      }
-    }
+    // көшу: juz30Count жоқ, бірақ v1 juz30 картасы бар болса — статусы 2 сүрелер саны
+    if (m.juz30Count != null) out.juz30Count = clampJuz(m.juz30Count);
+    else if (m.juz30 && typeof m.juz30 === 'object') out.juz30Count = clampJuz(legacyJuzCount(m.juz30));
     for (const k of ['yasin', 'fath', 'kahf']) out[k] = Math.max(0, Math.round(num(m[k])));
     return out;
   }
@@ -86,15 +87,14 @@ export function createStore(opts = {}) {
 
   // ---------- docs ----------
   const memoFlat = () => {
-    const v = { yasin: state.memo.yasin, fath: state.memo.fath, kahf: state.memo.kahf };
-    for (const [k, x] of Object.entries(state.memo.juz30)) v['juz30.' + k] = x;
-    for (const k of Object.keys(meta.memoFt)) if (!(k in v)) v[k] = 0;
+    const v = { juz30Count: state.memo.juz30Count, yasin: state.memo.yasin, fath: state.memo.fath, kahf: state.memo.kahf };
+    for (const k of Object.keys(meta.memoFt)) if (!(k in v) && !k.startsWith('juz30.')) v[k] = 0;
     return v;
   };
   const flatToMemo = (v) => {
     const m = emptyMemo();
     for (const [k, x] of Object.entries(v)) {
-      if (k.startsWith('juz30.')) { if (num(x) === 1 || num(x) === 2) m.juz30[k.slice(6)] = num(x); }
+      if (k === 'juz30Count') m.juz30Count = clampJuz(x);
       else if (k in m) m[k] = Math.max(0, Math.round(num(x)));
     }
     return m;
@@ -125,9 +125,12 @@ export function createStore(opts = {}) {
   function remoteDoc(id, data) {
     if (id === 'memo') {
       const v = {};
-      for (const k of ['yasin', 'fath', 'kahf']) if (k in data) v[k] = num(data[k]);
-      for (const [k, x] of Object.entries(data.juz30 || {})) v['juz30.' + k] = num(x);
-      return { v, ft: data.ft || {}, t: num(data.t) };
+      for (const k of ['juz30Count', 'yasin', 'fath', 'kahf']) if (k in data) v[k] = num(data[k]);
+      // v1 бұлт құжаты: juz30Count жоқ, бірақ juz30 картасы бар — көшіреміз (ft уақыты құжат t-на тең)
+      if (!('juz30Count' in data) && data.juz30 && typeof data.juz30 === 'object') v.juz30Count = clampJuz(legacyJuzCount(data.juz30));
+      const ft = {};
+      for (const [k, t] of Object.entries(data.ft || {})) if (!k.startsWith('juz30.')) ft[k] = t;
+      return { v, ft, t: num(data.t) };
     }
     return { v: data.v || {}, ft: data.ft || {}, t: num(data.t) };
   }
@@ -332,7 +335,7 @@ export function createStore(opts = {}) {
 
   function setMemo(patch) {
     const before = memoFlat();
-    state.memo = cleanMemo({ ...state.memo, ...patch, juz30: patch.juz30 ? patch.juz30 : state.memo.juz30 });
+    state.memo = cleanMemo({ ...state.memo, ...patch });
     const after = memoFlat();
     for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
       if ((before[k] || 0) !== (after[k] || 0)) meta.memoFt[k] = stamp(meta.memoFt[k] || 0);
