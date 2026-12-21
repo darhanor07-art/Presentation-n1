@@ -1,0 +1,113 @@
+/* Швейцарский лист: белое поле, сетка-клетка, один акцент (International Orange), один шрифт (Inter). */
+:root {
+  --ink: #141416; --muted: #6E6E76; --soft: #8A8A92; --grey: #B9B9C0; --line: #DDDDE3; --paper: #FFFFFF; --acc: #FF4F00;
+  --font: Inter, "DejaVu Sans", sans-serif; --display: "Inter Display", Inter, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0E0E10; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1, "case" 1; user-select: none; }
+::selection { background: var(--acc); color: #fff; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: var(--paper); }
+#world { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#hud { position: absolute; inset: 0; pointer-events: none; }
+html:not(.ready) #stage::after { content: "Загрузка…"; position: absolute; inset: 0; display: grid; place-items: center; font: 600 32px var(--font); color: var(--muted); background: var(--paper); }
+
+/* ── хром ── */
+#chrome .top { position: absolute; left: 96px; right: 96px; top: 34px; height: 44px; display: flex; align-items: center; gap: 28px; border-bottom: 1.5px solid var(--line); font-size: 22px; pointer-events: none; }
+#chrome .tag { color: var(--muted); font-weight: 500; white-space: nowrap; }
+#chrome .sec { color: var(--ink); font-weight: 600; white-space: nowrap; }
+#chrome .prog { margin-left: auto; display: flex; gap: 8px; }
+#chrome .prog i { width: 16px; height: 16px; border: 2px solid var(--ink); display: block; }
+#chrome .prog i.done { background: var(--ink); }
+#chrome .prog i.on { background: var(--acc); border-color: var(--acc); }
+#chrome .cnt { font-weight: 600; min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
+#chrome .no { position: absolute; left: 96px; bottom: 34px; width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font: 700 24px var(--font); color: var(--ink); cursor: pointer; pointer-events: auto; }
+#chrome .no:hover, #chrome .no:focus-visible { background: var(--ink); color: #fff; outline: none; }
+
+/* ── слой текста ── */
+.hs { position: absolute; inset: 0; will-change: opacity, transform; }
+.kl .w { display: inline; opacity: 0; transition: color .2s; }
+.kl .w.g { color: var(--grey); }
+.kl sub { font-size: 0.66em; vertical-align: -0.28em; line-height: 0; }
+.tk { position: relative; white-space: nowrap; }
+.tk .ul { position: absolute; left: 0; right: 0; bottom: -0.1em; height: 0.12em; background: var(--acc); transform: scaleX(0); transform-origin: 0 50%; }
+.tk-el .ul { height: 0.07em; bottom: -0.06em; }
+.tk-q .ul { height: 0; border-bottom: 0.07em dashed var(--soft); background: none; }
+.tk-q .qm { display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; margin-left: 0.2em; border: 0.07em solid var(--ink); border-radius: 50%; font-size: 0.72em; font-weight: 700; vertical-align: 0.1em; opacity: 0; }
+
+h1.ttl { position: absolute; left: 96px; top: 128px; width: 860px; margin: 0; font: 600 68px/1.04 var(--display); letter-spacing: -0.022em; text-wrap: balance; }
+
+/* теория: строки копятся, прошлые — серые */
+.hs-theory .lines { position: absolute; left: 96px; top: 300px; width: 840px; display: flex; flex-direction: column; gap: 26px; }
+.kl.th { font: 500 40px/1.24 var(--font); letter-spacing: -0.005em; }
+.kl.th.past { color: var(--soft); }
+.kl.th.past .tk .ul { background: var(--line); }
+.kl.th.cur { font-weight: 600; }
+
+/* вопрос урока и ответ */
+.hk { position: absolute; left: 96px; top: 130px; font: 700 30px var(--font); color: var(--acc); }
+.hlines { position: absolute; left: 96px; top: 190px; width: 860px; display: flex; flex-direction: column; gap: 30px; }
+.kl.q0 { font: 600 72px/1.06 var(--display); letter-spacing: -0.024em; text-wrap: balance; margin-bottom: 24px; }
+.kl.hl { font: 500 44px/1.22 var(--font); }
+.kl.hl.past { color: var(--soft); }
+
+/* пример */
+.exh { position: absolute; left: 96px; top: 112px; display: flex; align-items: flex-end; gap: 26px; }
+.exn { font: 700 112px/0.9 var(--display); letter-spacing: -0.04em; }
+.ext { padding-bottom: 8px; }
+.exk { font: 600 24px var(--font); color: var(--muted); }
+.exs { font: 600 30px/1.15 var(--font); max-width: 620px; }
+.rail { position: absolute; left: 96px; top: 252px; display: flex; gap: 0; font: 600 21px var(--font); color: var(--grey); }
+.rail .ri { padding: 7px 16px 7px 0; margin-right: 16px; border-top: 3px solid var(--line); }
+.rail .ri.on { color: var(--ink); border-top-color: var(--acc); }
+.cond { position: absolute; left: 96px; top: 312px; width: 860px; transform-origin: 0 0; }
+.kl.ct { font: 500 42px/1.27 var(--font); letter-spacing: -0.004em; }
+.cond.dim .kl.ct { color: var(--muted); }
+.dano { position: absolute; left: 96px; width: 860px; opacity: 0; font: 500 34px/1.3 var(--font); padding-bottom: 14px; border-bottom: 1.5px solid var(--line); }
+.dano .dl { margin-bottom: 6px; } .dano b { font-weight: 700; }
+.sol { position: absolute; left: 96px; width: 860px; font-size: 38px; }
+.srow { display: grid; grid-template-columns: 1.3em 1fr; gap: 0.35em; margin-bottom: 0.42em; align-items: baseline; }
+.srow .sn { font-weight: 700; color: var(--grey); font-size: 0.72em; }
+.srow.cur .sn { color: var(--acc); }
+.kl.sl { font: 500 1em/1.25 var(--font); }
+.srow.past .kl.sl { color: var(--muted); font-size: 0.8em; }
+.srow.past .sn { font-size: 0.6em; }
+.kl.sl.m { font-weight: 600; letter-spacing: -0.006em; }
+.ans { font: 700 1.12em/1.2 var(--font); margin-top: 0.3em; opacity: 0; }
+.opts { position: absolute; left: 96px; top: 912px; width: 860px; display: flex; flex-wrap: wrap; gap: 4px 30px; font: 500 32px/1.2 var(--font); }
+.opts .op b { font-weight: 700; margin-right: 0.15em; }
+.opts .op.win { color: var(--ink); }
+.opts .ring { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.opts .ring path { fill: none; stroke: var(--acc); stroke-width: 5; stroke-linecap: round; }
+
+/* самостоятельная работа */
+.hs-summary .rows { position: absolute; left: 96px; top: 232px; width: 860px; display: flex; flex-direction: column; gap: 16px; }
+.row { opacity: 0; border-top: 1.5px solid var(--line); padding-top: 12px; }
+.row .rn { font: 600 32px var(--font); }
+.row .rn i { font: italic 500 28px var(--font); color: var(--muted); }
+.row .rnums { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 6px; font: 700 34px var(--font); }
+.row .rnums span { border: 2.5px solid var(--ink); padding: 0 12px; }
+.row.cur .rnums span { border-color: var(--acc); }
+.row .rh { font: 500 23px/1.28 var(--font); color: var(--muted); }
+
+/* заметки, переход, тост */
+#notes { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: #fff; border-top: 2px solid var(--ink); padding: 26px 96px; transform: translateY(100%); transition: transform .25s; font: 500 28px/1.38 var(--font); pointer-events: none; }
+#notes.open { transform: none; }
+#notes .nh { display: flex; justify-content: space-between; font-size: 24px; color: var(--muted); margin-bottom: 10px; } #notes .nh b { color: var(--ink); }
+#notes p { margin: 0; max-width: 1500px; }
+#goto { position: absolute; inset: 0; display: none; }
+#goto.open { display: block; }
+#goto .gc { position: absolute; left: 96px; bottom: 110px; width: 620px; background: #fff; border: 2px solid var(--ink); padding: 26px 28px; font: 500 24px var(--font); }
+#goto label { display: block; color: var(--muted); margin-bottom: 12px; }
+#goto input { width: 100%; font: 700 56px var(--font); border: 0; border-bottom: 3px solid var(--ink); outline: none; padding: 4px 0; color: var(--ink); caret-color: var(--acc); }
+#goto .gp { min-height: 34px; margin-top: 10px; color: var(--muted); }
+#goto .gb { display: flex; gap: 14px; margin-top: 12px; }
+#goto button { font: 600 22px var(--font); padding: 12px 16px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+#goto button:hover, #goto button:focus-visible { background: var(--ink); color: #fff; outline: none; }
+#goto kbd { font: 500 16px var(--font); color: inherit; opacity: .7; margin-left: 6px; }
+#goto .ge { color: var(--acc); min-height: 30px; margin-top: 10px; font-weight: 600; }
+#goto .gc.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+#toast { position: absolute; left: 50%; bottom: 40px; transform: translate(-50%, 30px); opacity: 0; background: var(--ink); color: #fff; font: 600 28px var(--font); padding: 16px 26px; transition: .25s; pointer-events: none; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+html.cap #notes, html.cap #goto { display: none; }

@@ -142,7 +142,7 @@ keep(f)
 
 # ═════════════════════════ АТТ №1 · түсіндірме ═════════════════════════
 # 1. Үшбұрыш: анықтама, бұрыштар, сыртқы бұрыш
-f = Fig('t1_def', {'A': (0, 0), 'C': (7, 0), 'B': (2.4, 4.2), 'D': (9.6, 0)}, scale=9.5)
+f = Fig('t1_def', {'A': (0, 0), 'C': (7, 0), 'B': (2.4, 4.2), 'D': (9.6, 0)}, scale=10.5)
 for n in 'ABC': f.dotp('d' + n, n)
 V(f, 'ABC'); [f.els[-i - 1].__setitem__('id', f.els[-i - 1]['id']) for i in range(0)]
 f.base = [b for b in f.base if not b.startswith('v')]
@@ -150,14 +150,14 @@ f.seg('AB', 'A', 'B'); f.seg('BC', 'B', 'C'); f.seg('CA', 'C', 'A')
 f.slabel('la', 'B', 'C', 'a', role='side'); f.slabel('lb', 'C', 'A', 'b', role='side'); f.slabel('lc', 'A', 'B', 'c', role='side')
 f.ang('angA', 'B', 'A', 'C', 'α', r=0.9, role='c1'); f.ang('angB', 'A', 'B', 'C', 'β', r=0.8, role='c2'); f.ang('angC', 'A', 'C', 'B', 'γ', r=0.8, role='c3')
 f.seg('ext', 'C', 'D', role='aux'); f.ang('angExt', 'D', 'C', 'B', 'δ', r=0.65, role='c4')
-f.text('f1', (12.6, 3.4), 'α + β + γ = 180°', size=1.05, align='l', role='formula')
-f.text('f2', (12.6, 2.0), 'δ = α + β', size=1.05, align='l', role='formula')
-f.text('f3', (12.6, 0.6), 'δ + γ = 180°', size=1.05, align='l', role='formula')
+f.text('f1', (0.0, -1.7), 'α + β + γ = 180°', size=1.0, align='l', role='formula')
+f.text('f2', (0.0, -3.0), 'δ = α + β', size=1.0, align='l', role='formula')
+f.text('f3', (5.2, -3.0), 'δ + γ = 180°', size=1.0, align='l', role='formula')
 keep(f)
 
 # 2. Үшбұрыштың түрлері (кесте 3 × 3)
-f = Fig('t1_types', {'O': (0, 0), 'P': (17, 10)}, scale=19)
-W0, CW, RH, HH = 6.0, 4.9, 2.8, 1.5   # жол атауы бағаны, ұяшық ені, жол биіктігі, тақырып биіктігі
+f = Fig('t1_types', {'O': (0, 0), 'P': (26, 11)}, scale=21)
+W0, CW, RH, HH = 7.4, 6.2, 3.1, 1.6   # жол атауы бағаны, ұяшық ені, жол биіктігі, тақырып биіктігі
 x0, ytop = 0.0, 10.0
 cols = [L('Сүйірбұрышты', 'Остроугольный'), L('Тікбұрышты', 'Прямоугольный'), L('Доғалбұрышты', 'Тупоугольный')]
 rows = [L('Әртүрлі қабырғалы', 'Разносторонний'), L('Теңбүйірлі', 'Равнобедренный'), L('Теңқабырғалы', 'Равносторонний')]
@@ -186,13 +186,13 @@ for (r_, c_), (pts, eq, rt) in SH.items():
     if eq == 2: g(f.tick(nm + 't1', nm + '0', nm + '1', base=True), *grp); g(f.tick(nm + 't2', nm + '0', nm + '2', base=True), *grp)
     if eq == 3:
         for a_, b_ in ((0, 1), (1, 2), (0, 2)): g(f.tick(nm + 't%d%d' % (a_, b_), nm + str(a_), nm + str(b_), base=True), *grp)
-        g(f.text(nm + 'a', (cx + 1.75, cy - 0.3), '60°', size=0.5, role='angle'), *grp)
+        g(f.text(nm + 'a', (cx + 1.95, cy - 0.3), '60°', size=0.5, role='angle'), *grp)
     if eq in (1, 2):
         b0, b1, ap = P[0], P[1], P[2]
 for (r_, c_) in ((3, 2), (3, 3)):
     cx = x0 + W0 + (c_ - 0.5) * CW; cy = ytop - HH - (r_ - 0.5) * RH
     g(f.text('c%d%d' % (r_, c_), (cx, cy), '—', size=1.0, base=True), 'row3', 'col%d' % c_)
-keep(f)
+keep(f, textMin=19)
 
 # 3. Үшбұрыш теңсіздігі
 A = (0, 0); B = (6, 0); xC = (16 - 12.25 + 36) / 12; Cc = (xC, math.sqrt(16 - xC * xC))
@@ -384,9 +384,9 @@ def gridsq(nm, P0, u, w, n, role):
 gridsq('sqA', C, (1, 0), (0, -1), 3, 'c1'); g(f.text('sqAl', (1.5, -1.5), 'a² = 9', size=0.75), 'sqA')
 gridsq('sqB', C, (0, 1), (-1, 0), 4, 'c2'); g(f.text('sqBl', (-2, 2), 'b² = 16', size=0.75), 'sqB')
 gridsq('sqC', B, nrm(sub(A, B)), n_, 5, 'c3'); g(f.text('sqCl', cen(B, A, f.P['A1'], f.P['B1']), 'c² = 25', size=0.8), 'sqC')
-f.text('f1', (9.5, 3.0), 'c² = a² + b²', size=1.2, role='formula')
-f.text('f2', (9.5, 1.4), 'a² = c² − b²', size=1.0, role='formula')
-f.text('f3', (9.5, -0.2), '3-4-5 · 6-8-10 · 5-12-13', size=0.85, role='formula')
+f.text('f1', (-4.0, -4.6), 'c² = a² + b²', size=1.15, align='l', role='formula')
+f.text('f2', (-4.0, -6.0), 'a² = c² − b²', size=1.0, align='l', role='formula')
+f.text('f3', (2.6, -6.0), '3-4-5 · 6-8-10 · 5-12-13', size=0.85, align='l', role='formula')
 keep(f)
 
 # 2. Ерекше тікбұрышты үшбұрыштар
@@ -418,9 +418,9 @@ f.seg('AH', 'A', 'H', role='c1'); f.seg('HB', 'H', 'B', role='c2'); f.seg('BC', 
 f.text('ln', (1.8, 0.55), 'n', size=0.95, role='c1'); f.text('lm', (6.8, 0.55), 'm', size=0.95, role='c2')
 g(f.arrow('dimc1', (5, -1.25), (0, -1.25), role='aux'), 'dimc'); g(f.arrow('dimc2', (5, -1.25), (10, -1.25), role='aux'), 'dimc')
 g(f.text('lc', (5, -1.95), 'c', size=0.95), 'dimc')
-f.text('f1', (14.6, 3.8), 'h² = m·n', size=1.15, role='formula')
-f.text('f2', (14.6, 2.3), 'a² = m·c,  b² = n·c', size=1.0, role='formula')
-f.text('f3', (14.6, 0.8), 'a·b = h·c', size=1.1, role='formula')
+f.text('f1', (0, -3.3), 'h² = m·n', size=1.1, align='l', role='formula')
+f.text('f2', (4.0, -3.3), 'a² = m·c,  b² = n·c', size=1.0, align='l', role='formula')
+f.text('f3', (0, -4.7), 'a·b = h·c', size=1.1, align='l', role='formula')
 keep(f)
 
 # 4. Косинустар теоремасы
@@ -430,11 +430,11 @@ f.poly('tri', 'ABC', base=True); V(f, 'ABC')
 f.seg('a', 'B', 'C'); f.seg('b', 'A', 'C'); f.seg('c', 'A', 'B')
 f.slabel('la', 'B', 'C', 'a', role='side'); f.slabel('lb', 'A', 'C', 'b', role='side'); f.slabel('lc', 'A', 'B', 'c', role='side')
 f.ang('angA', 'B', 'A', 'C', 'α', r=0.9, role='c4')
-f.text('f1', (12.8, 4.2), 'a² = b² + c² − 2bc·cos α', size=1.0, role='formula')
-f.text('f2', (12.8, 2.8), 'cos α = (b² + c² − a²) / 2bc', size=0.95, role='formula')
-f.text('f3', (12.8, 1.4), 'α = 90° ⇒ a² = b² + c²', size=0.95, role='formula')
-g(f.text('tab1', (12.8, -0.4), 'cos 30° = √3/2    cos 45° = √2/2', size=0.85), 'tab')
-g(f.text('tab2', (12.8, -1.6), 'cos 60° = 1/2    cos 120° = −1/2', size=0.85), 'tab')
+f.text('f1', (-0.4, -1.6), 'a² = b² + c² − 2bc·cos α', size=0.95, align='l', role='formula')
+f.text('f2', (-0.4, -2.85), 'cos α = (b² + c² − a²) / 2bc', size=0.9, align='l', role='formula')
+f.text('f3', (-0.4, -4.1), 'α = 90° ⇒ a² = b² + c²', size=0.9, align='l', role='formula')
+g(f.text('tab1', (-0.4, -5.4), 'cos 30° = √3/2    cos 45° = √2/2', size=0.8, align='l'), 'tab')
+g(f.text('tab2', (-0.4, -6.5), 'cos 60° = 1/2    cos 120° = −1/2', size=0.8, align='l'), 'tab')
 keep(f)
 
 # 5. Синустар теоремасы
@@ -446,10 +446,10 @@ f.slabel('la', 'B', 'C', 'a', role='c1'); f.slabel('lb', 'A', 'C', 'b', role='c2
 f.circle('circ', 'O', Rr, role='aux'); f.dotp('dO', 'O'); f.vlabel('vO', 'O', dirdeg=-75, k=0.9, base=False)
 for nm_, p_ in (('rA', 'A'), ('rB', 'B'), ('rC', 'C')): g(f.seg(nm_, 'O', p_, role='c4', dash=True), 'radii')
 g(f.slabel('lR', 'O', 'A', 'R', side=-1, k=0.7, role='c4'), 'radii')
-f.text('f1', (9.6, 2.6), 'a/sin A = b/sin B = c/sin C', size=1.0, role='formula')
-f.text('f2', (9.6, 1.2), '= 2R', size=1.2, role='formula')
-g(f.text('tab1', (9.6, -0.6), 'sin 120° = sin 60° = √3/2', size=0.85), 'tab')
-g(f.text('tab2', (9.6, -1.8), 'sin 150° = sin 30° = 1/2', size=0.85), 'tab')
+f.text('f1', (-4.4, -5.3), 'a/sin A = b/sin B = c/sin C', size=0.95, align='l', role='formula')
+f.text('f2', (3.9, -5.3), '= 2R', size=0.95, align='l', role='formula')
+g(f.text('tab1', (-4.4, -6.6), 'sin 120° = sin 60° = √3/2', size=0.8, align='l'), 'tab')
+g(f.text('tab2', (-4.4, -7.7), 'sin 150° = sin 30° = 1/2', size=0.8, align='l'), 'tab')
 keep(f)
 
 # 6. Қай теорема? (шешім картасы)
@@ -471,7 +471,7 @@ f.P.update({'i3a': (3.5, 1.5), 'i3b': (7.1, 1.5), 'i3c': (4.5, 3.1)})
 g(f.poly('b3i', ['i3a', 'i3b', 'i3c']), 'b3'); g(f.ang('b3ia', 'i3b', 'i3a', 'i3c', r=0.5, role='c4'), 'b3')
 g(f.circle('b4c', (16.7, 2.35), 0.95, role='aux'), 'b4'); f.P.update({'i4a': add((16.7, 2.35), pol(0.95, 100)), 'i4b': add((16.7, 2.35), pol(0.95, 215)), 'i4c': add((16.7, 2.35), pol(0.95, 330))})
 g(f.poly('b4i', ['i4a', 'i4b', 'i4c']), 'b4')
-keep(f)
+keep(f, textMin=22)
 
 out = os.path.join(os.path.dirname(__file__), '..', 'content', 'figures.json')
 with open(out, 'w', encoding='utf-8') as fh: json.dump(FIGS, fh, ensure_ascii=False, separators=(',', ':'))

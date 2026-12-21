@@ -11,6 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const imp = async (p) => (await import(pathToFileURL(path.join(root, p)).href)).default;
 const SOL = await imp('content/solutions_kz.js');
 const DECKS = { att1: await imp('content/att1.js'), att2: await imp('content/att2.js') };
+const SHOWN = { att1: await imp('content/deck1.js'), att2: await imp('content/deck2.js') };   // нумерация слайдов — по готовым колодам
 const OUT_DIR = path.join(root, 'solutions');
 const BASE = 'ATT-geometriya-sheshimder';
 
@@ -20,7 +21,7 @@ const rich = (s) => esc(s).replace(/([A-Za-z])_(\{([^}]*)\}|([A-Za-z0-9]+))/g, (
 const LET = 'ABCDE';
 
 function deckIndex(key) {
-  const d = DECKS[key]; const map = {}; let ex = 0;
+  const d = SHOWN[key]; const map = {}; let ex = 0;
   d.slides.forEach((s, i) => { if (s.kind === 'example') { ex++; map[s.num] = { ex, slide: i + 1 }; } });
   return map;
 }
@@ -54,17 +55,18 @@ function problemBlock(key, p, exMap) {
 }
 
 function lessonPlan(key) {
-  const d = DECKS[key]; const N = d.slides.length; const k = d.num;
+  const d = SHOWN[key]; const N = d.slides.length; const k = d.num; const title = DECKS[key].title.kz;
   const firstCh = d.slides.findIndex((s) => s.kind === 'chapter') + 1; const sum = d.slides.findIndex((s) => s.kind === 'summary') + 1;
   const rest = Object.values(d.chapters).flatMap((c) => c.file.filter((n) => !c.ex.includes(n))).sort((a, b) => a - b);
   const rows = [
-    ['Ұйымдастыру, сабақтың мақсаты', '—', '2 мин', 'Тақырып: ' + d.title.kz + '. Оқушылардың алдында АТТ №' + k + ' файлы.'],
-    ['Түсіндірме («видеоролик»)', '1–' + (firstCh - 1), '10–12 мин', 'Әр басу — бір жол. Сызба тақтада өзі сызылады, мұғалім түсіндіреді (N — сөйлеу мәтіні).'],
-    ['Талдау: 5 тип × 2 мысал', firstCh + '–' + (sum - 1), '18–20 мин', 'Тип сайын: тарау картасы → шарты → сызба (B) → шешуі жол-жолымен → жауап нұсқасы.'],
-    ['Өз бетіңше', String(sum), '8–10 мин', 'Файлдағы қалған есептер: №' + rest.join(', ') + '. Аяқталмағаны — үйге.'],
-    ['Қорытынды, кері байланыс', String(sum), '1–2 мин', 'Қай тип қиын болды? Жауаптар — осы файлдағы кестеде.'],
+    ['Сабақтың сұрағы (ілмек)', '1', '2 мин', 'Тақырып: ' + title + '. Экрандағы сұраққа бірден жауап бермейміз — сабақтың соңында ораламыз.'],
+    ['Түсіндірме («видеоролик»)', '2–' + (firstCh - 1), '10 мин', 'Әр басу — бір жол. Сызба парақта өзі сызылады, мұғалім түсіндіреді (N — сөйлеу мәтіні).'],
+    ['Талдау: 5 тип × 2 мысал', firstCh + '–' + (sum - 2), '20 мин', 'Тип сайын: тип картасы → шарты → Дано/Найти → шешуі жол-жолымен → дұрыс нұсқа дөңгелектенеді.'],
+    ['Сұраққа жауап', String(sum - 1), '2 мин', 'Камера бүкіл парақты көрсетеді, сосын басындағы сұраққа жауап береміз.'],
+    ['Өз бетіңше', String(sum), '10 мин', 'Файлдағы қалған есептер: №' + rest.join(', ') + '. Аяқталмағаны — үйге.'],
+    ['Қорытынды', String(sum), '1 мин', 'Қай тип қиын болды? Жауаптар — осы файлдағы кестеде.'],
   ];
-  return `<div class="box plan"><div class="lbl">${k}-сабақтың жоспары (40 мин) · презентация: att${k}.html, ${N} слайд</div>
+  return `<div class="box plan"><div class="lbl">${k}-сабақтың жоспары (45 мин) · презентация: att${k}.html (орысша), ${N} слайд</div>
   <table class="pl"><tr><th>Кезең</th><th>Слайд</th><th>Уақыт</th><th>Не істейміз</th></tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 }
 
