@@ -1,0 +1,12 @@
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
+import { figToSvg } from './figsvg.mjs';
+const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const figs = JSON.parse(fs.readFileSync(path.join(root, 'content/figures.json'), 'utf8'));
+const out = process.argv[2]; const filt = process.argv[3] ? new RegExp(process.argv[3]) : null; const lang = process.argv[4] || 'kz';
+const ids = Object.keys(figs).filter((k) => !filt || filt.test(k));
+const html = `<html><body style="margin:0;background:#fff;display:flex;flex-wrap:wrap;width:1920px">${ids.map((k) => `<div style="width:470px;height:420px;border:1px solid #ccc;margin:4px;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font:600 18px Arial">${k}</div>${figToSvg(figs[k], { width: 440, lang }).replace(/height="\d+"/, 'height="370" preserveAspectRatio="xMidYMid meet"')}</div>`).join('')}</body></html>`;
+fs.writeFileSync('/tmp/claude-0/s/384581101929/scratchpad/figprev.html', html);
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 800 } });
+await p.goto(pathToFileURL('/tmp/claude-0/s/384581101929/scratchpad/figprev.html').href); await p.screenshot({ path: out, fullPage: true }); await b.close();
+console.log('ok', ids.length);

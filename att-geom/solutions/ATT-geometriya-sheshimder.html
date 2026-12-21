@@ -1,0 +1,505 @@
+<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>АТТ · Геометрия · 11-сынып — барлық есептердің шешімдері</title><style>
+@page { size: A4; margin: 13mm 13mm 14mm 13mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: Inter, 'DejaVu Sans', sans-serif; font-size: 10.4pt; line-height: 1.42; color: #17151f; }
+h1 { font: 800 21pt/1.15 Inter, sans-serif; margin: 0 0 2mm; letter-spacing: -0.01em; }
+h2 { font: 800 14.5pt/1.2 Inter, sans-serif; margin: 0 0 3mm; padding: 2.2mm 3.5mm; background: #1d1b33; color: #fff; border-radius: 2.5mm; }
+.sub { color: #4b4860; margin: 0 0 4mm; font-size: 10.5pt; }
+.legend { display: flex; gap: 4mm; flex-wrap: wrap; margin: 0 0 4mm; font-size: 9.2pt; color: #3b3850; }
+.lbl { font: 700 8.2pt/1 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #6d5bd0; margin: 2.2mm 0 1.2mm; }
+.key { width: 100%; border-collapse: separate; border-spacing: 1.2mm; margin: 0 0 3mm -1.2mm; }
+.key td { width: 10%; text-align: center; border: 0.35mm solid #d9d4f2; border-radius: 1.8mm; padding: 1.2mm 0.5mm 1.4mm; background: #faf9ff; vertical-align: top; }
+.kn { font-size: 7.8pt; color: #6b6880; } .kl { font: 800 14pt/1.1 Inter, sans-serif; color: #2b2066; } .kv { font-size: 7.6pt; color: #3b3850; }
+.keyh { font: 700 10.5pt Inter, sans-serif; margin: 3mm 0 0.5mm; }
+.sec { break-before: page; }
+.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3mm; margin: 0 0 3.5mm; }
+.box { border: 0.35mm solid #e2def5; border-radius: 2.5mm; padding: 0.5mm 3.5mm 2mm; background: #fbfaff; font-size: 9.2pt; }
+.box ul { margin: 0; padding-left: 4.5mm; } .box li { margin: 0.6mm 0; }
+.muted { color: #7c7894; }
+.plan { margin: 0 0 3.5mm; } .pl { width: 100%; border-collapse: collapse; font-size: 8.8pt; } .pl th { text-align: left; font-weight: 700; color: #4a3aa8; padding: 0.8mm 1.5mm; border-bottom: 0.35mm solid #d9d4f2; } .pl td { padding: 0.9mm 1.5mm; border-bottom: 0.25mm solid #ece9f7; vertical-align: top; } .pl td:nth-child(2), .pl td:nth-child(3) { white-space: nowrap; }
+.prob { break-inside: avoid; border: 0.35mm solid #e4e1ee; border-radius: 3mm; padding: 2.6mm 3.2mm 3mm; margin: 0 0 3.2mm; }
+.ph { display: flex; align-items: center; gap: 2mm; flex-wrap: wrap; margin-bottom: 1.5mm; }
+.pn { font: 800 15pt/1 Inter, sans-serif; color: #1d1b33; margin-right: 1mm; }
+.chip { font-size: 8.4pt; font-weight: 600; padding: 0.8mm 2.4mm; border-radius: 5mm; }
+.chip.type { background: #efeaff; color: #4a3aa8; }
+.chip.ex { background: #fff1d6; color: #8a5200; }
+.chip.self { background: #e8f6ec; color: #1d6b3a; }
+.pb { display: grid; grid-template-columns: 74mm 1fr; gap: 4mm; align-items: start; }
+figure { margin: 0; } figure img { width: 74mm; display: block; border: 0.3mm solid #eceaf3; border-radius: 1.5mm; }
+figcaption { font-size: 7.4pt; color: #8a879c; margin-top: 0.8mm; }
+.cond { margin: 0; }
+ol { margin: 0; padding-left: 5mm; } ol li { margin: 0.9mm 0; padding-left: 0.5mm; }
+.alt { margin-top: 1.6mm; padding: 1.4mm 2.4mm; border-left: 0.9mm solid #6d5bd0; background: #f6f4ff; border-radius: 1mm; font-size: 9.6pt; }
+.note { margin-top: 1.6mm; padding: 1.4mm 2.4mm; border-left: 0.9mm solid #e0a100; background: #fff8e1; border-radius: 1mm; font-size: 9.4pt; }
+.ans { margin-top: 2mm; display: inline-block; padding: 1.2mm 3mm; border-radius: 2mm; background: #e7f7ec; color: #145c2e; border: 0.35mm solid #9fd8b2; font-size: 10.6pt; }
+.ans b { font-weight: 800; }
+sub { font-size: 72%; }
+.foot { margin-top: 4mm; font-size: 8.4pt; color: #7c7894; }
+</style></head><body>
+<h1>АТТ · Геометрия · 11-сынып — барлық 40 есептің шешімдері</h1>
+<p class="sub">№1: үшбұрыштардың анықтамасы, түрлері, элементтері · №2: Пифагор, Евклид, синустар және косинустар теоремалары. Әр есептің жанында файлдағы түпнұсқа шарты, қазақша аудармасы және шешу жолы берілген.</p>
+<div class="legend"><span class="chip ex">Презентацияда: k-мысал</span> — сабақта бірге талданатын есеп <span class="chip self">Өз бетіңше — файлдан</span> — оқушылар өздері шығаратын есеп <span class="note" style="margin:0;padding:0.6mm 2mm">сары жолақ</span> — файлдағы баспа қатесі туралы ескерту</div>
+<div class="lbl">Жауаптар кестесі</div>
+<div class="keyh">АТТ №1</div><table class="key"><tr><td><div class="kn">№1</div><div class="kl">D</div><div class="kv">110°</div></td><td><div class="kn">№2</div><div class="kl">D</div><div class="kv">45°</div></td><td><div class="kn">№3</div><div class="kl">C</div><div class="kv">30°</div></td><td><div class="kn">№4</div><div class="kl">A</div><div class="kv">16/5</div></td><td><div class="kn">№5</div><div class="kl">B</div><div class="kv">80°</div></td><td><div class="kn">№6</div><div class="kl">B</div><div class="kv">28</div></td><td><div class="kn">№7</div><div class="kl">D</div><div class="kv">18</div></td><td><div class="kn">№8</div><div class="kl">B</div><div class="kv">5/3</div></td><td><div class="kn">№9</div><div class="kl">B</div><div class="kv">6</div></td><td><div class="kn">№10</div><div class="kl">B</div><div class="kv">21</div></td></tr><tr><td><div class="kn">№11</div><div class="kl">B</div><div class="kv">7 см</div></td><td><div class="kn">№12</div><div class="kl">C</div><div class="kv">10</div></td><td><div class="kn">№13</div><div class="kl">E</div><div class="kv">18</div></td><td><div class="kn">№14</div><div class="kl">B</div><div class="kv">4√2</div></td><td><div class="kn">№15</div><div class="kl">A</div><div class="kv">2√2</div></td><td><div class="kn">№16</div><div class="kl">D</div><div class="kv">6 см</div></td><td><div class="kn">№17</div><div class="kl">B</div><div class="kv">2 см</div></td><td><div class="kn">№18</div><div class="kl">C</div><div class="kv">48 см²</div></td><td><div class="kn">№19</div><div class="kl">D</div><div class="kv">60°</div></td><td><div class="kn">№20</div><div class="kl">E</div><div class="kv">3√5</div></td></tr></table>
+<div class="keyh">АТТ №2</div><table class="key"><tr><td><div class="kn">№1</div><div class="kl">C</div><div class="kv">2√10 см</div></td><td><div class="kn">№2</div><div class="kl">E</div><div class="kv">7 см</div></td><td><div class="kn">№3</div><div class="kl">E</div><div class="kv">12 см</div></td><td><div class="kn">№4</div><div class="kl">E</div><div class="kv">12 см</div></td><td><div class="kn">№5</div><div class="kl">A</div><div class="kv">4 см</div></td><td><div class="kn">№6</div><div class="kl">B</div><div class="kv">8√3 − 6 см</div></td><td><div class="kn">№7</div><div class="kl">D</div><div class="kv">√19 см</div></td><td><div class="kn">№8</div><div class="kl">A</div><div class="kv">√17 см</div></td><td><div class="kn">№9</div><div class="kl">D</div><div class="kv">8√3</div></td><td><div class="kn">№10</div><div class="kl">A</div><div class="kv">√5</div></td></tr><tr><td><div class="kn">№11</div><div class="kl">B</div><div class="kv">6√2 см</div></td><td><div class="kn">№12</div><div class="kl">C</div><div class="kv">2√13 см</div></td><td><div class="kn">№13</div><div class="kl">C</div><div class="kv">12 см</div></td><td><div class="kn">№14</div><div class="kl">C</div><div class="kv">20</div></td><td><div class="kn">№15</div><div class="kl">B</div><div class="kv">4√6</div></td><td><div class="kn">№16</div><div class="kl">C</div><div class="kv">4</div></td><td><div class="kn">№17</div><div class="kl">D</div><div class="kv">4 + 2√3</div></td><td><div class="kn">№18</div><div class="kl">A</div><div class="kv">2√6</div></td><td><div class="kn">№19</div><div class="kl">D</div><div class="kv">75°</div></td><td><div class="kn">№20</div><div class="kl">B</div><div class="kv">8/3</div></td></tr></table>
+<p class="foot">Барлық жауаптар сандық түрде қайта есептеліп тексерілді. Файлдағы баспа қателері: №1 файлда №5 (артық сөз), №18 («стругольников»); №2 файлда бірінші беттегі «c² = m·n» (дұрысы h² = m·n), №9 («AH = 6», суретте BH = 6), №11 («∠ACB = 45°», суретте ∠ABC = 45°).</p>
+<div class="sec">
+  <h2>АТТ №1 · Үшбұрыштар: анықтамасы, түрлері, элементтері</h2>
+  <div class="two">
+    <div class="box"><div class="lbl">Қажетті формулалар</div><ul><li>Ішкі бұрыштар: α + β + γ = 180°;  сыртқы бұрыш δ = α + β (іргелес емес екі ішкі бұрыштың қосындысы)</li><li>Теңбүйірлі үшбұрыштың табанындағы бұрыштары тең</li><li>Үшбұрыш теңсіздігі: |b − c| &lt; a &lt; b + c</li><li>Медианалар ауырлық центрінде 2 : 1 қатынасында бөлінеді;  m<sub>a</sub> = ½√(2b² + 2c² − a²)</li><li>Медиана үшбұрышты ауданы тең екі үшбұрышқа бөледі (үш медиана — тең 6 үшбұрышқа)</li><li>Биіктік:  a·h<sub>a</sub> = b·h<sub>b</sub> = c·h<sub>c</sub> = 2S</li><li>Биссектриса:  b : c = m : n;  l = √(bc − mn)</li></ul></div>
+    <div class="box"><div class="lbl">Есептердің типтері</div><ul><li><b>Бұрыштар:</b> №1, 2, 3, 5, 19 <span class="muted">(мысал: №1, №2)</span></li><li><b>Үшбұрыш теңсіздігі:</b> №6, 7 <span class="muted">(мысал: №6, №7)</span></li><li><b>Медиана:</b> №10, 12, 13, 14, 15, 18 <span class="muted">(мысал: №10, №15)</span></li><li><b>Биіктік:</b> №16, 17 <span class="muted">(мысал: №16, №17)</span></li><li><b>Биссектриса:</b> №4, 8, 9, 11, 20 <span class="muted">(мысал: №4, №9)</span></li></ul></div>
+  </div>
+  <div class="box plan"><div class="lbl">1-сабақтың жоспары (40 мин) · презентация: att1.html, 22 слайд</div>
+  <table class="pl"><tr><th>Кезең</th><th>Слайд</th><th>Уақыт</th><th>Не істейміз</th></tr><tr><td>Ұйымдастыру, сабақтың мақсаты</td><td>—</td><td>2 мин</td><td>Тақырып: Үшбұрыштар: анықтамасы, түрлері, элементтері. Оқушылардың алдында АТТ №1 файлы.</td></tr><tr><td>Түсіндірме («видеоролик»)</td><td>1–6</td><td>10–12 мин</td><td>Әр басу — бір жол. Сызба тақтада өзі сызылады, мұғалім түсіндіреді (N — сөйлеу мәтіні).</td></tr><tr><td>Талдау: 5 тип × 2 мысал</td><td>7–21</td><td>18–20 мин</td><td>Тип сайын: тарау картасы → шарты → сызба (B) → шешуі жол-жолымен → жауап нұсқасы.</td></tr><tr><td>Өз бетіңше</td><td>22</td><td>8–10 мин</td><td>Файлдағы қалған есептер: №3, 5, 8, 11, 12, 13, 14, 18, 19, 20. Аяқталмағаны — үйге.</td></tr><tr><td>Қорытынды, кері байланыс</td><td>22</td><td>1–2 мин</td><td>Қай тип қиын болды? Жауаптар — осы файлдағы кестеде.</td></tr></table></div>
+  <section class="prob" id="att1-1">
+  <div class="ph"><span class="pn">№1</span><span class="chip type">Бұрыштар</span><span class="chip ex">Презентацияда: 1-мысал · 8-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_01.png" alt="№1 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">Теңбүйірлі үшбұрыштың төбесіндегі бұрышы 40°. Табанындағы сыртқы бұрышты табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Теңбүйірлі үшбұрыштың табанындағы бұрыштары тең: ∠A = ∠C.</li><li>∠A + ∠B + ∠C = 180° ⇒ ∠A = ∠C = (180° − 40°) : 2 = 70°.</li><li>Табанындағы сыртқы бұрыш ішкі бұрышпен сыбайлас: 180° − 70° = 110°.</li><li>Тексеру: сыртқы бұрыш = іргелес емес екі ішкі бұрыштың қосындысы = 70° + 40° = 110°.</li></ol>
+      <div class="ans">Жауабы: <b>D) 110°</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-2">
+  <div class="ph"><span class="pn">№2</span><span class="chip type">Бұрыштар</span><span class="chip ex">Презентацияда: 2-мысал · 9-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_02.png" alt="№2 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында D нүктесі BC-да жатыр, ∠BAD = 25°, ∠ACD = 40° және AC = DC. x = ∠ABC-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>AC = DC ⇒ △ADC теңбүйірлі (табаны AD), сондықтан ∠DAC = ∠ADC.</li><li>∠ADC = (180° − 40°) : 2 = 70°.</li><li>∠ADC — △ABD-ның D төбесіндегі сыртқы бұрышы: ∠ADC = ∠B + ∠BAD.</li><li>70° = x + 25° ⇒ x = 45°.</li></ol>
+      <div class="ans">Жауабы: <b>D) 45°</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-3">
+  <div class="ph"><span class="pn">№3</span><span class="chip type">Бұрыштар</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_03.png" alt="№3 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">A төбесіндегі сыртқы бұрыш 110°, a — C төбесіндегі сыртқы бұрыш, b = ∠B, a + b = 130°. b-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>A төбесіндегі ішкі бұрыш: ∠A = 180° − 110° = 70°.</li><li>a — C төбесіндегі сыртқы бұрыш, ол іргелес емес екі ішкі бұрыштың қосындысына тең: a = ∠A + ∠B = 70° + b.</li><li>a + b = 130° ⇒ 70° + 2b = 130° ⇒ 2b = 60° ⇒ b = 30°.</li></ol>
+      <div class="ans">Жауабы: <b>C) 30°</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-4">
+  <div class="ph"><span class="pn">№4</span><span class="chip type">Биссектриса</span><span class="chip ex">Презентацияда: 9-мысал · 20-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_04.png" alt="№4 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында AC = 7, BC = 8, AB = 6 және CN — биссектриса. BN кесіндісін табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Биссектриса қасиеті: AN : NB = AC : BC = 7 : 8.</li><li>AN = 7k, NB = 8k ⇒ AB = 15k = 6 ⇒ k = 6/15 = 2/5.</li><li>BN = 8k = 8 · 2/5 = 16/5.</li></ol>
+      <div class="ans">Жауабы: <b>A) 16/5</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-5">
+  <div class="ph"><span class="pn">№5</span><span class="chip type">Бұрыштар</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_05.png" alt="№5 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">Үшбұрыштың табанындағы бұрыштарының қосындысы 80°. Төбесіндегі сыртқы бұрышты табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Төбедегі сыртқы бұрыш оған іргелес емес екі ішкі бұрыштың — дәл табанындағы бұрыштардың — қосындысына тең.</li><li>Демек, сыртқы бұрыш = 80°.</li><li>Тексеру: төбедегі ішкі бұрыш 180° − 80° = 100°, оған сыбайлас сыртқы бұрыш 180° − 100° = 80°.</li></ol><div class="note"><b>Мұғалімге ескерту.</b> Орысша мәтінде «Төбесіндегі» деген қазақша сөз қалып кеткен — баспа қатесі, мағынаға әсер етпейді.</div>
+      <div class="ans">Жауабы: <b>B) 80°</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-6">
+  <div class="ph"><span class="pn">№6</span><span class="chip type">Үшбұрыш теңсіздігі</span><span class="chip ex">Презентацияда: 3-мысал · 11-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_06.png" alt="№6 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABCD төртбұрышында AD = 3, BD = 5 (диагональ), BC = 7, барлық қабырғалары бүтін сандар. Ең үлкен периметрді табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>BD диагоналі төртбұрышты △ABD және △BCD үшбұрыштарына бөледі.</li><li>△ABD: AB &lt; AD + BD = 3 + 5 = 8 ⇒ AB-ның ең үлкен бүтін мәні 7.</li><li>△BCD: CD &lt; BC + BD = 7 + 5 = 12 ⇒ CD-ның ең үлкен бүтін мәні 11.</li><li>P = AB + BC + CD + DA = 7 + 7 + 11 + 3 = 28.</li></ol>
+      <div class="ans">Жауабы: <b>B) 28</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-7">
+  <div class="ph"><span class="pn">№7</span><span class="chip type">Үшбұрыш теңсіздігі</span><span class="chip ex">Презентацияда: 4-мысал · 12-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_07.png" alt="№7 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">AC = 2x − 3 қабырғасы екі үшбұрышқа ортақ: △ADC (AD = 5, DC = 7) және △ABC (AB = 6, BC = 12). x-тің барлық бүтін мәндерінің қосындысын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>△ADC: 7 − 5 &lt; 2x − 3 &lt; 7 + 5 ⇒ 2 &lt; 2x − 3 &lt; 12 ⇒ 2,5 &lt; x &lt; 7,5.</li><li>△ABC: 12 − 6 &lt; 2x − 3 &lt; 12 + 6 ⇒ 6 &lt; 2x − 3 &lt; 18 ⇒ 4,5 &lt; x &lt; 10,5.</li><li>Екі шарттың ортақ бөлігі: 4,5 &lt; x &lt; 7,5 ⇒ бүтін мәндері x = 5; 6; 7.</li><li>Қосындысы: 5 + 6 + 7 = 18.</li></ol>
+      <div class="ans">Жауабы: <b>D) 18</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-8">
+  <div class="ph"><span class="pn">№8</span><span class="chip type">Биссектриса</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_08.png" alt="№8 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC тікбұрышты үшбұрышында (∠B = 90°) BC = 2, D нүктесі AB-да, BD = 1 және CD — биссектриса. AD-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>AD = y деп белгілейміз, онда AB = y + 1.</li><li>Биссектриса қасиеті: AD : DB = AC : BC ⇒ y : 1 = AC : 2 ⇒ AC = 2y.</li><li>Пифагор теоремасы: AC² = AB² + BC² ⇒ (2y)² = (y + 1)² + 2².</li><li>4y² = y² + 2y + 5 ⇒ 3y² − 2y − 5 = 0 ⇒ y = (2 ± 8) / 6.</li><li>y &gt; 0 болуы керек, сондықтан AD = y = 10/6 = 5/3 (y = −1 жарамайды).</li></ol>
+      <div class="ans">Жауабы: <b>B) 5/3</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-9">
+  <div class="ph"><span class="pn">№9</span><span class="chip type">Биссектриса</span><span class="chip ex">Презентацияда: 10-мысал · 21-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_09.png" alt="№9 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында AB = 6, BC = 8, CN = 4, BN — биссектриса. BN-нің ұзындығын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Биссектриса қасиеті: AN : NC = AB : BC = 6 : 8 = 3 : 4 ⇒ NC = 4 болғандықтан AN = 3.</li><li>Биссектриса ұзындығы: l = √(bc − mn) = √(AB · BC − AN · NC).</li><li>BN = √(6 · 8 − 3 · 4) = √(48 − 12) = √36 = 6.</li></ol>
+      <div class="ans">Жауабы: <b>B) 6</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-10">
+  <div class="ph"><span class="pn">№10</span><span class="chip type">Медиана</span><span class="chip ex">Презентацияда: 5-мысал · 14-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_10.png" alt="№10 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында AN және BM медианалары G ауырлық центрінде қиылысады, AG = 6, GM = 4. AN + BM қосындысын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Ауырлық центрі әр медиананы төбеден бастап 2 : 1 қатынасында бөледі.</li><li>AG : GN = 2 : 1 ⇒ GN = 6 : 2 = 3 ⇒ AN = 6 + 3 = 9.</li><li>BG : GM = 2 : 1 ⇒ BG = 2 · 4 = 8 ⇒ BM = 8 + 4 = 12.</li><li>AN + BM = 9 + 12 = 21.</li></ol>
+      <div class="ans">Жауабы: <b>B) 21</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-11">
+  <div class="ph"><span class="pn">№11</span><span class="chip type">Биссектриса</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_11.png" alt="№11 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында AK — биссектриса, AC = 12 см, KC = 4 см, периметрі 44 см. x = BK-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Биссектриса қасиеті: BK : KC = AB : AC ⇒ x : 4 = AB : 12 ⇒ AB = 3x.</li><li>Периметр: P = AB + BC + AC = 3x + (x + 4) + 12 = 4x + 16.</li><li>4x + 16 = 44 ⇒ 4x = 28 ⇒ x = 7 см.</li></ol>
+      <div class="ans">Жауабы: <b>B) 7 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-12">
+  <div class="ph"><span class="pn">№12</span><span class="chip type">Медиана</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_12.png" alt="№12 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында AB = 7, BC = 9, BD = 2√10 және BD — медиана. AC қабырғасын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>BD — AC қабырғасына түсірілген медиана: BD = ½√(2AB² + 2BC² − AC²).</li><li>2√10 = ½√(2 · 49 + 2 · 81 − AC²) ⇒ 4√10 = √(260 − AC²).</li><li>160 = 260 − AC² ⇒ AC² = 100 ⇒ AC = 10.</li></ol>
+      <div class="ans">Жауабы: <b>C) 10</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-13">
+  <div class="ph"><span class="pn">№13</span><span class="chip type">Медиана</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_13.png" alt="№13 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">G — ABC үшбұрышының, K — BGC үшбұрышының ауырлық центрі. GK = 4 см болса, AD-ны табыңдар (D — BC-ның ортасы).</p>
+      <div class="lbl">Шешуі</div><ol><li>AD — △ABC-ның медианасы, G оның бойында жатыр және AG : GD = 2 : 1.</li><li>D — BC-ның ортасы, сондықтан GD — △BGC-ның да медианасы; K осы медиананы GK : KD = 2 : 1 қатынасында бөледі.</li><li>GK = 4 ⇒ KD = 2 ⇒ GD = 6.</li><li>AG = 2 · GD = 12 ⇒ AD = AG + GD = 12 + 6 = 18.</li></ol>
+      <div class="ans">Жауабы: <b>E) 18</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-14">
+  <div class="ph"><span class="pn">№14</span><span class="chip type">Медиана</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_14.png" alt="№14 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында BD = DC = AC, AB = 8, AD = 4. AC қабырғасын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>BD = DC ⇒ AD — BC-ға түсірілген медиана. AC = t десек, BD = DC = t және BC = 2t.</li><li>Медиана формуласы: AD² = (2AB² + 2AC² − BC²) / 4.</li><li>16 = (2 · 64 + 2t² − 4t²) / 4 ⇒ 64 = 128 − 2t² ⇒ t² = 32.</li><li>AC = t = √32 = 4√2.</li></ol>
+      <div class="ans">Жауабы: <b>B) 4√2</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-15">
+  <div class="ph"><span class="pn">№15</span><span class="chip type">Медиана</span><span class="chip ex">Презентацияда: 6-мысал · 15-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_15.png" alt="№15 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында BD = DC, AB = 3, AC = 5, BC = 6. AD медианасының ұзындығын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>AD — медиана: m<sub>a</sub> = ½√(2b² + 2c² − a²), мұнда a = BC = 6 (медиана түсетін қабырға), b = AC = 5, c = AB = 3.</li><li>AD = ½√(2 · 25 + 2 · 9 − 36) = ½√(50 + 18 − 36) = ½√32.</li><li>√32 = 4√2 ⇒ AD = ½ · 4√2 = 2√2.</li></ol>
+      <div class="ans">Жауабы: <b>A) 2√2</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-16">
+  <div class="ph"><span class="pn">№16</span><span class="chip type">Биіктік</span><span class="chip ex">Презентацияда: 7-мысал · 17-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_16.png" alt="№16 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында AD ⊥ BC, BE ⊥ AC, BE = 9 см, AC = 12 см, BC = 18 см. AD биіктігін табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Үшбұрыштың ауданын екі тәсілмен жазамыз: S = ½ · AC · BE = ½ · BC · AD.</li><li>AC · BE = BC · AD ⇒ 12 · 9 = 18 · AD.</li><li>AD = 108 : 18 = 6 см.</li></ol><div class="note"><b>Мұғалімге ескерту.</b> Нақты өлшемдерде A бұрышы доғал (~112°), сондықтан BE биіктігі CA қабырғасының созындысына түседі. Файлдағы сурет масштабсыз, бірақ жауапқа әсер етпейді.</div>
+      <div class="ans">Жауабы: <b>D) 6 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-17">
+  <div class="ph"><span class="pn">№17</span><span class="chip type">Биіктік</span><span class="chip ex">Презентацияда: 8-мысал · 18-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_17.png" alt="№17 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында AC = 6 см, BC = 9 см, AC-ға түсірілген биіктік 3 см. BC-ға түсірілген биіктікті табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Биіктік өз қабырғасына кері пропорционал: AC · h<sub>AC</sub> = BC · h<sub>BC</sub> (= 2S).</li><li>6 · 3 = 9 · h<sub>BC</sub> ⇒ h<sub>BC</sub> = 18 : 9 = 2 см.</li><li>Тексеру: ұзын қабырғаға (9) қысқа биіктік (2) сәйкес келеді.</li></ol>
+      <div class="ans">Жауабы: <b>B) 2 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-18">
+  <div class="ph"><span class="pn">№18</span><span class="chip type">Медиана</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_18.png" alt="№18 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">BE — ABC үшбұрышының, AD — ABE үшбұрышының медианасы. ADE үшбұрышының ауданы 12 см². ABC үшбұрышының ауданын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Медиана үшбұрышты ауданы тең екі үшбұрышқа бөледі (табандары тең, биіктігі ортақ).</li><li>AD — △ABE-нің медианасы ⇒ S(ABE) = 2 · S(ADE) = 24 см².</li><li>BE — △ABC-ның медианасы ⇒ S(ABC) = 2 · S(ABE) = 48 см².</li></ol><div class="note"><b>Мұғалімге ескерту.</b> Мәтіндегі «стругольников» — баспа қатесі («треугольников»).</div>
+      <div class="ans">Жауабы: <b>C) 48 см²</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-19">
+  <div class="ph"><span class="pn">№19</span><span class="chip type">Бұрыштар</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_19.png" alt="№19 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында D нүктесі AB-да, AC = DC және CD — биссектриса, ∠A = 80°. ∠B-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>AC = DC ⇒ △ADC теңбүйірлі (табаны AD): ∠CDA = ∠CAD = 80°.</li><li>∠ACD = 180° − 80° − 80° = 20°.</li><li>CD — биссектриса ⇒ ∠ACB = 2 · 20° = 40°.</li><li>∠B = 180° − 80° − 40° = 60°.</li></ol>
+      <div class="ans">Жауабы: <b>D) 60°</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att1-20">
+  <div class="ph"><span class="pn">№20</span><span class="chip type">Биссектриса</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att1_20.png" alt="№20 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC тікбұрышты үшбұрышында (∠B = 90°) AB = 6, AC = 10, AN — биссектриса. AN-нің ұзындығын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Пифагор теоремасы: BC = √(AC² − AB²) = √(100 − 36) = 8.</li><li>Биссектриса қасиеті: BN : NC = AB : AC = 6 : 10 = 3 : 5 ⇒ BN = 8 · 3/8 = 3.</li><li>△ABN тікбұрышты: AN = √(AB² + BN²) = √(36 + 9) = √45 = 3√5.</li></ol>
+      <div class="ans">Жауабы: <b>E) 3√5</b></div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="sec">
+  <h2>АТТ №2 · Үшбұрыштар: Пифагор, Евклид, синустар және косинустар теоремалары</h2>
+  <div class="two">
+    <div class="box"><div class="lbl">Қажетті формулалар</div><ul><li>Пифагор теоремасы: c² = a² + b²</li><li>30°–60°–90°: 30°-қа қарсы катет = c/2, 60°-қа қарсы катет = (c/2)·√3;  45°–45°–90°: гипотенуза = a√2</li><li>Евклид (тік бұрыштан гипотенузаға биіктік h, кесінділер m және n): h² = m·n,  a² = m·c,  b² = n·c,  ab = h·c</li><li>Косинустар теоремасы: a² = b² + c² − 2bc·cos α (α — b мен c арасындағы бұрыш)</li><li>Синустар теоремасы: a / sin A = b / sin B = c / sin C = 2R</li><li>sin 30° = cos 60° = 1/2;  sin 45° = cos 45° = √2/2;  sin 60° = cos 30° = √3/2;  sin 120° = √3/2, cos 120° = −1/2</li></ul></div>
+    <div class="box"><div class="lbl">Есептердің типтері</div><ul><li><b>Пифагор теоремасы:</b> №1, 2, 3, 4, 5 <span class="muted">(мысал: №1, №4)</span></li><li><b>Ерекше үшбұрыштар:</b> №15, 16 <span class="muted">(мысал: №15, №16)</span></li><li><b>Евклид теоремасы:</b> №9, 10, 14, 19, 20 <span class="muted">(мысал: №14, №20)</span></li><li><b>Косинустар теоремасы:</b> №6, 7, 8, 12, 13 <span class="muted">(мысал: №12, №13)</span></li><li><b>Синустар теоремасы:</b> №11, 17, 18 <span class="muted">(мысал: №18, №11)</span></li></ul></div>
+  </div>
+  <div class="box plan"><div class="lbl">2-сабақтың жоспары (40 мин) · презентация: att2.html, 22 слайд</div>
+  <table class="pl"><tr><th>Кезең</th><th>Слайд</th><th>Уақыт</th><th>Не істейміз</th></tr><tr><td>Ұйымдастыру, сабақтың мақсаты</td><td>—</td><td>2 мин</td><td>Тақырып: Үшбұрыштар: Пифагор, Евклид, синустар және косинустар теоремалары. Оқушылардың алдында АТТ №2 файлы.</td></tr><tr><td>Түсіндірме («видеоролик»)</td><td>1–6</td><td>10–12 мин</td><td>Әр басу — бір жол. Сызба тақтада өзі сызылады, мұғалім түсіндіреді (N — сөйлеу мәтіні).</td></tr><tr><td>Талдау: 5 тип × 2 мысал</td><td>7–21</td><td>18–20 мин</td><td>Тип сайын: тарау картасы → шарты → сызба (B) → шешуі жол-жолымен → жауап нұсқасы.</td></tr><tr><td>Өз бетіңше</td><td>22</td><td>8–10 мин</td><td>Файлдағы қалған есептер: №2, 3, 5, 6, 7, 8, 9, 10, 17, 19. Аяқталмағаны — үйге.</td></tr><tr><td>Қорытынды, кері байланыс</td><td>22</td><td>1–2 мин</td><td>Қай тип қиын болды? Жауаптар — осы файлдағы кестеде.</td></tr></table></div>
+  <section class="prob" id="att2-1">
+  <div class="ph"><span class="pn">№1</span><span class="chip type">Пифагор теоремасы</span><span class="chip ex">Презентацияда: 1-мысал · 8-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_01.png" alt="№1 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC тікбұрышты үшбұрышында AB ⊥ BC, BC = 3 см, AC = 7 см. x = AB-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>∠B = 90° ⇒ AC — гипотенуза, AB мен BC — катеттер.</li><li>Пифагор теоремасы: AB² = AC² − BC² = 49 − 9 = 40.</li><li>x = √40 = √(4 · 10) = 2√10 см.</li></ol>
+      <div class="ans">Жауабы: <b>C) 2√10 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-2">
+  <div class="ph"><span class="pn">№2</span><span class="chip type">Пифагор теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_02.png" alt="№2 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC (AB ⊥ AC) және BDC (BD ⊥ BC) тікбұрышты үшбұрыштарында BC ортақ, AC = √15 см, BD = 6 см, DC = 10 см. x = AB-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>△BDC (∠B = 90°, DC — гипотенуза): BC² = DC² − BD² = 100 − 36 = 64 ⇒ BC = 8.</li><li>△ABC (∠A = 90°, BC — гипотенуза): AB² = BC² − AC² = 64 − 15 = 49.</li><li>x = AB = 7 см.</li></ol>
+      <div class="ans">Жауабы: <b>E) 7 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-3">
+  <div class="ph"><span class="pn">№3</span><span class="chip type">Пифагор теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_03.png" alt="№3 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC тікбұрышты үшбұрышында AB ⊥ BC, D нүктесі AB-да, BD = 3 см, AD = 6 см, DC = 6√2 см. x = AC-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>△DBC (∠B = 90°): BC² = DC² − BD² = 72 − 9 = 63.</li><li>AB = AD + DB = 6 + 3 = 9.</li><li>△ABC: x² = AB² + BC² = 81 + 63 = 144 ⇒ x = 12 см.</li></ol>
+      <div class="ans">Жауабы: <b>E) 12 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-4">
+  <div class="ph"><span class="pn">№4</span><span class="chip type">Пифагор теоремасы</span><span class="chip ex">Презентацияда: 2-мысал · 9-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_04.png" alt="№4 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">AB ⊥ AC, CA = CD (D нүктесі BC-да), AB = 4 см, BD = 2 см. ABC тікбұрышты үшбұрышының периметрін табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>CA = CD = y деп белгілейміз. Онда BC = BD + DC = 2 + y.</li><li>∠A = 90° ⇒ BC² = AB² + AC²: (2 + y)² = 16 + y².</li><li>4 + 4y + y² = 16 + y² ⇒ 4y = 12 ⇒ y = 3.</li><li>AC = 3, BC = 5 ⇒ P = 4 + 3 + 5 = 12 см.</li></ol>
+      <div class="ans">Жауабы: <b>E) 12 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-5">
+  <div class="ph"><span class="pn">№5</span><span class="chip type">Пифагор теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_05.png" alt="№5 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABCD төртбұрышында AB ⊥ BC, AD ⊥ CD, BC = 4 см, AD = 6 см, AB = (x + 2) см, CD = x см. x-ті табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>AC диагоналі — екі тікбұрышты үшбұрыштың (ABC және ADC) ортақ гипотенузасы.</li><li>△ABC: AC² = (x + 2)² + 4²;  △ADC: AC² = 6² + x².</li><li>(x + 2)² + 16 = 36 + x² ⇒ x² + 4x + 20 = x² + 36 ⇒ 4x = 16.</li><li>x = 4 см.</li></ol>
+      <div class="ans">Жауабы: <b>A) 4 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-6">
+  <div class="ph"><span class="pn">№6</span><span class="chip type">Косинустар теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_06.png" alt="№6 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында ∠ACB = 30°, AB = 10 см, AC = 16 см. x = BC-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>30° бұрышы AC мен BC арасында, оған қарсы AB жатыр: AB² = AC² + BC² − 2 · AC · BC · cos 30°.</li><li>100 = 256 + x² − 2 · 16 · x · (√3/2) ⇒ x² − 16√3·x + 156 = 0.</li><li>D = (16√3)² − 4 · 156 = 768 − 624 = 144 ⇒ x = (16√3 ± 12) / 2 = 8√3 ± 6.</li><li>Суретте B бұрышы доғал, сондықтан BC — қысқа түбір: x = 8√3 − 6 см (8√3 + 6 нұсқаларда жоқ).</li></ol><div class="alt"><b>Басқа тәсіл.</b> A-дан BC түзуіне AH биіктігін түсіреміз. △AHC: AH = 16 · sin 30° = 8, CH = 16 · cos 30° = 8√3. △AHB: BH = √(100 − 64) = 6. B нүктесі H мен C арасында ⇒ BC = 8√3 − 6.</div>
+      <div class="ans">Жауабы: <b>B) 8√3 − 6 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-7">
+  <div class="ph"><span class="pn">№7</span><span class="chip type">Косинустар теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_07.png" alt="№7 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында ∠ABC = 30°, AB = 8 см, BC = 5√3 см. x = AC-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>30° бұрышы AB мен BC арасында ⇒ x² = AB² + BC² − 2 · AB · BC · cos 30°.</li><li>x² = 64 + 75 − 2 · 8 · 5√3 · (√3/2) = 139 − 120 = 19.</li><li>x = √19 см.</li></ol>
+      <div class="ans">Жауабы: <b>D) √19 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-8">
+  <div class="ph"><span class="pn">№8</span><span class="chip type">Косинустар теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_08.png" alt="№8 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында ∠ABC = 45°, AB = 5 см, BC = 4√2 см. x = AC-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>x² = AB² + BC² − 2 · AB · BC · cos 45°.</li><li>x² = 25 + 32 − 2 · 5 · 4√2 · (√2/2) = 57 − 40 = 17.</li><li>x = √17 см.</li></ol>
+      <div class="ans">Жауабы: <b>A) √17 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-9">
+  <div class="ph"><span class="pn">№9</span><span class="chip type">Евклид теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_09.png" alt="№9 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC тікбұрышты үшбұрышында (∠A = 90°) AH ⊥ BC, AC = 4, BH = 6 (суреттегідей). Үшбұрыштың ауданын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>HC = y деп белгілейміз. Евклид: AC² = HC · BC ⇒ 16 = y(6 + y).</li><li>y² + 6y − 16 = 0 ⇒ y = 2 (y = −8 жарамайды) ⇒ BC = 6 + 2 = 8.</li><li>AH² = BH · HC = 6 · 2 = 12 ⇒ AH = 2√3.</li><li>S = ½ · BC · AH = ½ · 8 · 2√3 = 8√3.</li></ol><div class="note"><b>Мұғалімге ескерту.</b> Мәтінде «|AH| = 6» деп басылған, ал суретте 6 саны BH кесіндісінің астында тұр. Биіктік катеттен (AC = 4) ұзын бола алмайды, сондықтан сурет бойынша BH = 6 деп шығарамыз. Оқушыларға алдын ала айтыңыз.</div>
+      <div class="ans">Жауабы: <b>D) 8√3</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-10">
+  <div class="ph"><span class="pn">№10</span><span class="chip type">Евклид теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_10.png" alt="№10 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">AD ⊥ BC, DE ⊥ AC, ∠BAC = 90° (суретте), AE = 2 см, EC = 8 см. BD кесіндісін табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>△ADC тікбұрышты (∠D = 90°), DE — гипотенузаға түсірілген биіктік, AC = 2 + 8 = 10.</li><li>Евклид: AD² = AE · AC = 2 · 10 = 20;  DC² = EC · AC = 8 · 10 = 80 ⇒ DC = 4√5.</li><li>△ABC тікбұрышты (∠A = 90°), AD — гипотенузаға биіктік: AD² = BD · DC.</li><li>20 = BD · 4√5 ⇒ BD = 20 / (4√5) = 5/√5 = √5.</li></ol>
+      <div class="ans">Жауабы: <b>A) √5</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-11">
+  <div class="ph"><span class="pn">№11</span><span class="chip type">Синустар теоремасы</span><span class="chip ex">Презентацияда: 10-мысал · 21-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_11.png" alt="№11 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында ∠ABC = 45° (суретте), ∠BAC = 15°, AC = 4√3 см. x = AB-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Үшінші бұрыш: ∠C = 180° − 45° − 15° = 120°.</li><li>Синустар теоремасы: AB / sin C = AC / sin B.</li><li>x = 4√3 · sin 120° / sin 45° = 4√3 · (√3/2) : (√2/2) = 12/√2.</li><li>x = 12/√2 = 6√2 см.</li></ol><div class="note"><b>Мұғалімге ескерту.</b> Мәтінде «∠ACB = 45°» деп басылған, бірақ суретте 45° B төбесінде. Мәтін бойынша шығарсақ, 4√2 шығады — ол нұсқаларда жоқ. Сондықтан сурет бойынша шығарамыз.</div>
+      <div class="ans">Жауабы: <b>B) 6√2 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-12">
+  <div class="ph"><span class="pn">№12</span><span class="chip type">Косинустар теоремасы</span><span class="chip ex">Презентацияда: 7-мысал · 17-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_12.png" alt="№12 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында ∠ABC = 60°, AB = 6 см, BC = 8 см. x = AC-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Екі қабырға және олардың арасындағы бұрыш ⇒ косинустар теоремасы.</li><li>x² = 36 + 64 − 2 · 6 · 8 · cos 60° = 100 − 48 = 52.</li><li>x = √52 = 2√13 см.</li></ol>
+      <div class="ans">Жауабы: <b>C) 2√13 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-13">
+  <div class="ph"><span class="pn">№13</span><span class="chip type">Косинустар теоремасы</span><span class="chip ex">Презентацияда: 8-мысал · 18-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_13.png" alt="№13 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында ∠ACB = α, AB = 8 см, BC = 10 см, cos α = 3/4. x = AC-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>α бұрышы x пен BC арасында, оған қарсы AB жатыр: AB² = x² + BC² − 2 · x · BC · cos α.</li><li>64 = x² + 100 − 2 · x · 10 · 3/4 ⇒ x² − 15x + 36 = 0.</li><li>Виет теоремасы: x₁ = 12, x₂ = 3.</li><li>Нұсқаларда тек 12 бар (суретте AC — ұзын қабырға) ⇒ x = 12 см.</li></ol><div class="note"><b>Мұғалімге ескерту.</b> x = 3 те үшбұрыш береді (3 + 8 &gt; 10), бірақ ол жауап нұсқаларында жоқ.</div>
+      <div class="ans">Жауабы: <b>C) 12 см</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-14">
+  <div class="ph"><span class="pn">№14</span><span class="chip type">Евклид теоремасы</span><span class="chip ex">Презентацияда: 5-мысал · 14-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_14.png" alt="№14 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC тікбұрышты үшбұрышында (∠A = 90°) AH ⊥ BC, HC = 8, BH = 2. Үшбұрыштың ауданын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Евклид: AH² = BH · HC = 2 · 8 = 16 ⇒ AH = 4.</li><li>BC = BH + HC = 10.</li><li>S = ½ · BC · AH = ½ · 10 · 4 = 20.</li></ol>
+      <div class="ans">Жауабы: <b>C) 20</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-15">
+  <div class="ph"><span class="pn">№15</span><span class="chip type">Ерекше үшбұрыштар</span><span class="chip ex">Презентацияда: 3-мысал · 11-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_15.png" alt="№15 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында ∠B = 90° (суретте), ∠ACB = 45°, ∠BAD = 30°, BD = 4 см (D нүктесі BC-да). x = AC-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>△ABD: ∠B = 90°, ∠BAD = 30° ⇒ BD — 30°-қа қарсы катет, AB — 60°-қа қарсы катет: AB = BD · √3 = 4√3.</li><li>△ABC: ∠B = 90°, ∠C = 45° ⇒ теңбүйірлі тікбұрышты үшбұрыш: BC = AB = 4√3.</li><li>x = AC = AB · √2 = 4√3 · √2 = 4√6.</li></ol>
+      <div class="ans">Жауабы: <b>B) 4√6</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-16">
+  <div class="ph"><span class="pn">№16</span><span class="chip type">Ерекше үшбұрыштар</span><span class="chip ex">Презентацияда: 4-мысал · 12-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_16.png" alt="№16 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC (AC ⊥ BC) және ABD (AB ⊥ BD) тікбұрышты үшбұрыштар, ∠BAD = ∠DAC = 30° (суретте), AC = 2√3 см. x = BD-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>∠BAC = 30° + 30° = 60°, △ABC-да ∠C = 90° ⇒ ∠ABC = 30°.</li><li>AC — 30°-қа қарсы катет ⇒ AB = 2 · AC = 4√3.</li><li>△ABD: ∠B = 90°, ∠BAD = 30° ⇒ BD — 30°-қа қарсы, AB — 60°-қа қарсы катет: AB = BD · √3.</li><li>x = BD = 4√3 : √3 = 4.</li></ol>
+      <div class="ans">Жауабы: <b>C) 4</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-17">
+  <div class="ph"><span class="pn">№17</span><span class="chip type">Синустар теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_17.png" alt="№17 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында AB = 2, ∠B = 60°, ∠C = 15° (суретте). BC қабырғасын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>A төбесінен BC-ға AH биіктігін түсіреміз.</li><li>△ABH (∠H = 90°, ∠B = 60°): BH = AB · cos 60° = 1, AH = AB · sin 60° = √3.</li><li>△AHC (∠H = 90°, ∠C = 15°): HC = AH / tg 15° = √3 / (2 − √3) = √3(2 + √3) = 2√3 + 3.</li><li>BC = BH + HC = 1 + 3 + 2√3 = 4 + 2√3.</li></ol><div class="alt"><b>Басқа тәсіл.</b> Синустар теоремасымен: ∠A = 180° − 60° − 15° = 105°; BC = AB · sin 105° / sin 15° = 2 · ((√6 + √2)/4) : ((√6 − √2)/4) = 2(√6 + √2) / (√6 − √2) = 2(8 + 4√3) / 4 = 4 + 2√3.</div>
+      <div class="ans">Жауабы: <b>D) 4 + 2√3</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-18">
+  <div class="ph"><span class="pn">№18</span><span class="chip type">Синустар теоремасы</span><span class="chip ex">Презентацияда: 9-мысал · 20-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_18.png" alt="№18 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC үшбұрышында ∠BAC = 45°, BC = 4√3. Сырттай сызылған шеңбердің радиусын табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>Синустар теоремасы: BC / sin A = 2R.</li><li>2R = 4√3 : (√2/2) = 8√3/√2 = 8√6/2 = 4√6.</li><li>R = 2√6 (суреттегі ∠C = 60° — артық дерек).</li></ol>
+      <div class="ans">Жауабы: <b>A) 2√6</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-19">
+  <div class="ph"><span class="pn">№19</span><span class="chip type">Евклид теоремасы</span><span class="chip self">Өз бетіңше — файлдан</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_19.png" alt="№19 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">ABC тікбұрышты үшбұрышында (∠B = 90°) гипотенуза AC = 12, гипотенузаға түсірілген биіктік BH = 3. ∠C-ны табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>AH = m, HC = n: m + n = 12 және Евклид бойынша m · n = BH² = 9.</li><li>n² − 12n + 9 = 0 ⇒ n = 6 ± 3√3.</li><li>Суретте BC — қысқа катет (C бұрышы үлкен), сондықтан HC = n = 6 − 3√3.</li><li>tg C = BH / HC = 3 / (6 − 3√3) = 1 / (2 − √3) = 2 + √3 = tg 75° ⇒ ∠C = 75°.</li></ol><div class="alt"><b>Басқа тәсіл.</b> AB = 12 · sin C, BC = 12 · cos C; аудан бойынша AB · BC = AC · BH = 36 ⇒ 144 sin C cos C = 36 ⇒ sin 2C = 1/2 ⇒ 2C = 150° (суреттегі үлкен бұрыш) ⇒ ∠C = 75°.</div>
+      <div class="ans">Жауабы: <b>D) 75°</b></div>
+    </div>
+  </div>
+</section>
+<section class="prob" id="att2-20">
+  <div class="ph"><span class="pn">№20</span><span class="chip type">Евклид теоремасы</span><span class="chip ex">Презентацияда: 6-мысал · 15-слайд</span></div>
+  <div class="pb">
+    <figure><img src="img/att2_20.png" alt="№20 түпнұсқа шарты"><figcaption>Файлдағы түпнұсқа шарты</figcaption></figure>
+    <div class="pt">
+      <div class="lbl">Шарты</div><p class="cond">∠BAD = 90°, ∠ABC = 90°, AK ⊥ BD (K нүктесі BD-да, A, K, C бір түзуде), AK = 6 см, KD = 9 см. KC кесіндісін табыңдар.</p>
+      <div class="lbl">Шешуі</div><ol><li>△ABD: ∠A = 90°, AK — гипотенузаға биіктік ⇒ AK² = BK · KD ⇒ 36 = BK · 9 ⇒ BK = 4.</li><li>△ABC: ∠B = 90°, BK ⊥ AC ⇒ BK — гипотенуза AC-ға түсірілген биіктік: BK² = AK · KC.</li><li>16 = 6 · KC ⇒ KC = 16/6 = 8/3 см.</li></ol>
+      <div class="ans">Жауабы: <b>B) 8/3</b></div>
+    </div>
+  </div>
+</section>
+</div>
+</body></html>
