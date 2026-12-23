@@ -9,7 +9,7 @@ CSS=f'''*{{box-sizing:border-box;margin:0;padding:0}}body{{position:relative;ove
 ul{{list-style:none;display:flex;flex-direction:column;justify-content:space-between}}li b{{display:block;font-weight:800;line-height:1.1;letter-spacing:-.012em;white-space:nowrap}}li span{{display:block;font-family:Inter;font-weight:500;line-height:1.25;letter-spacing:-.01em;color:#33415C}}'''
 os.makedirs('html',exist_ok=True)
 def save(n,w,h,body,css=''):
-    open(f'html/{n}.html','w',encoding='utf-8').write(f'<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Winter Camp</title><style>@page{{size:{w}mm {h}mm;margin:0}}html,body{{width:{w}mm;height:{h}mm}}{CSS}{css}</style></head><body data-w="{w}" data-h="{h}">{body}</body></html>')
+    open(f'html/{n}.html','w',encoding='utf-8').write(f'<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Winter Camp</title><style>@page{{size:{w}mm {h}mm;margin:0}}html{{overflow:hidden}}html,body{{width:{w}mm;height:{h-.3}mm}}html{{background:{OR if n.startswith("badge") else ICE}}}{CSS}{css}</style></head><body data-w="{w}" data-h="{h}">{body}</body></html>')
 box=lambda x,y,w,h,c:f'<div class="a" style="left:{x}mm;top:{y}mm;width:{w}mm;height:{h}mm;background:{c}"></div>'
 obj=lambda cx,cy,s:f'<img class="a" src="../ice.jpg" style="left:{cx-s/2}mm;top:{cy-s/2}mm;width:{s}mm;height:{s}mm">'
 def txt(tag,x,y,fs,s,cls='',w=None): return f'<{tag} class="a {cls}" style="left:{x}mm;top:{y}mm;font-size:{fs}mm;{f"width:{w}mm" if w else ""}">{s}</{tag}>'
