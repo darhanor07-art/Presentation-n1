@@ -124,13 +124,13 @@ export function drawKara(env: Env, c: Cap) {
       const h = s * 1.14, full = gr.w + s * 0.34, d = s * 0.22;
       const ph = lerp(d, h, Math.min(1, u * 1.6)), pw = lerp(d, full, u);
       const px = gr.x - s * 0.17 + (full - pw) * 0.12, py = gr.base - s * 0.32 - ph / 2 + ex.dy;
-      for (const w of gr.words) draw(w, null);
+      if (u < 1) for (const w of gr.words) draw(w, null);
       g.save();
       g.globalAlpha = ex.a;
       g.shadowColor = 'rgba(27,18,34,.5)'; g.shadowBlur = 16 * env.k; g.shadowOffsetY = 6 * env.k;
       g.fillStyle = AMBER; roundRect(g, px, py, pw, ph, ph / 2); g.fill();
       g.restore();
-      g.save(); roundRect(g, px, py, pw, ph, ph / 2); g.clip();
+      g.save(); if (u < 1) { roundRect(g, px, py, pw, ph, ph / 2); g.clip(); }   // full pill: the foot of a Д may poke out, in ink
       for (const w of gr.words) draw(w, INK);
       g.restore();
     } else if (c.hl === 'marker') {

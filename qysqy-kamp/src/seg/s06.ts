@@ -151,7 +151,7 @@ const RIM = { warm: { rim: 1.3 } };
 
 function frame(f: number): FrameSpec {
   const t = restT(f, FRAMES);
-  if (f < 128) {
+  if (f < 127.5) {      // the half frame before a cut already belongs to the new set-up, so the engine blurs nothing across it
     const props: Prop[] = [{ id: 'ball', item: 'ball', pos: BALL }];
     const sl = slipper(f);
     if (sl) props.push(sl);
@@ -168,7 +168,7 @@ function frame(f: number): FrameSpec {
     const extra = glow > 0 && sl ? [{ id: 'corner', pos: [sl.pos[0] - 0.35, sl.pos[1] + 0.25, sl.pos[2] + 0.45] as V3, col: '#fff2d8', i: 7 * glow, rim: 0 }] : [];
     return { set: 'turf', lights: RIM, state: { t, netU, netX: -1.22, netY: 1.7 }, cam: camera(f, cam1), actors: [hero1(f)], props, fx, extra };
   }
-  if (f < 184) {
+  if (f < 183.5) {
     const netU = track(f, [[151, 0], [154, 0.45, 'out'], [158, 0.28], [162, -0.12], [166, 0.25], [176, 0]]);
     const fx: Fx[] = [];
     if (f >= 142 && f < 152) fx.push({ kind: 'puff', pos: [BALL2[0], 0.05, BALL2[2]], u: (f - 142) / 10, s: 0.8, seed: 5 });

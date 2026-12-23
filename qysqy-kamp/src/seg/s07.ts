@@ -35,7 +35,7 @@ function walker(f: number): Actor {
     pose = blend(pose, proud, seg(f, 70, 79));
   }
   const face = after
-    ? faces(f, [[44, F('proud', [0.7, 0.3])], [66, F('proud', [0, 0])], [79, F('smile', [0, 0], 2)]])
+    ? faces(f, [[44, F('proud', [0.7, 0.3])], [66, F('proud', [0, 0])], [74, F('smile', [0, 0], 2)]])
     : faces(f, [[0, F('smile', [0.5, 0.1])], [14, F('smile', [-0.7, 0.6])], [28, F('smile', [0.8, 0.4])], [38, F('smile', [0.3, 0])]]);
   face.blink = blink(f, 71, [[36, 60]]);
   return {
@@ -48,9 +48,13 @@ function walker(f: number): Actor {
 }
 
 // ---------------------------------------------------------------- the front row
-const ready: Pose = { ...proud, hip: [0, 7], head: [0, 6] };
-const landed: Pose = { ...POSES.sitProud, sq: 0.16, head: [0, -3], tilt: 0 };
-const upright: Pose = { ...POSES.sitProud, sq: 0, head: [0, 8], tilt: -0.05 };
+// seated he is drawn a hand's width lower than standing, knees out toward the lens: from the front that is what reads as sitting
+const chair = (y: number): Pose => ({ ...POSES.sitProud, hip: [0, -y],
+  armL: { ...POSES.sitProud.armL, hand: [-30, 92 - y], elbow: [-70, 120 - y] }, armR: { ...POSES.sitProud.armR, hand: [30, 92 - y], elbow: [70, 120 - y] },
+  legL: { foot: [-37, 12], knee: [-42, 72] }, legR: { foot: [37, 12], knee: [42, 72] } });
+const ready: Pose = { ...proud, hip: [0, 8], head: [0, 6] };
+const landed: Pose = { ...chair(19), sq: 0.2, head: [0, -5], tilt: 0 };
+const upright: Pose = { ...chair(17), sq: 0, head: [0, 7], tilt: -0.05 };
 const notbad: Pose = { ...upright, turn: 0.34, head: [3, 8], tilt: -0.08 };
 const nodDown: Pose = { ...notbad, head: [5, -10], tilt: 0.04, sq: 0.03 };
 
@@ -61,7 +65,7 @@ function sitter(f: number): Actor {
     { at: 143, pose: notbad },
   ]);
   const face = faces(f, [
-    [84, F('smile', [0, 0])], [93, F('focus', [0, -0.3])], [99, F('proud', [0, 0])], [111, F('notbad', [0.9, 0.1], 2)], [134, F('smile', [0.5, 0])],
+    [84, F('smile', [0, 0])], [93, F('calm', [0, -0.3])], [99, F('proud', [0, 0])], [111, F('notbad', [0.9, 0.1], 2)], [134, F('smile', [0.5, 0])],
   ]);
   face.blink = blink(f, 72, [[90, 143]]);
   const z = track(f, [[91, -0.6], [96, SEAT[2], 'in']]);
@@ -77,8 +81,8 @@ function cam1(f: number) {
   const a = trackCam(Math.min(f, 46));
   const keys: CamKey[] = [
     { at: 46, ...a, fd: 3.0, ap: 8 },
-    { at: 62, p: [0.25, 1.32, 4.0], l: [-0.02, 1.58, -0.6], f: 40.5, fd: 4.15, ap: 8, ease: 'io' },
-    { at: 83, p: [0.38, 1.34, 4.12], l: [0.02, 1.59, -0.6], f: 39.5, fd: 4.25, ap: 8, ease: 'out' },
+    { at: 62, p: [0.25, 1.3, 4.35], l: [-0.02, 1.46, -0.6], f: 40.5, fd: 4.5, ap: 8, ease: 'io' },
+    { at: 83, p: [0.38, 1.3, 4.5], l: [0.02, 1.48, -0.6], f: 39.5, fd: 4.65, ap: 8, ease: 'out' },
   ];
   return f < 46 ? { ...a, fd: 3.0, ap: 8 } : camera(f, keys);
 }
@@ -90,7 +94,7 @@ const cam2: CamKey[] = [
 
 function frame(f: number): FrameSpec {
   const t = restT(f, FRAMES);
-  if (f < 84) {
+  if (f < 83.5) {       // the half frame before a cut already belongs to the new set-up, so the engine blurs nothing across it
     const fx: Fx[] = [];
     if (f >= 52 && f < 70) {
       fx.push({ kind: 'spark', pos: [xAt(f) + 0.36, 1.78, 0.02], u: (f - 52) / 16, s: 0.9, seed: 7 });
@@ -98,7 +102,7 @@ function frame(f: number): FrameSpec {
     }
     return { set: 'lecture', state: { t }, cam: cam1(f), actors: [walker(f)], fx };
   }
-  if (f < 144) return { set: 'lecture', state: { t }, cam: camera(f, cam2), actors: [sitter(f)] };
+  if (f < 143.5) return { set: 'lecture', state: { t }, cam: camera(f, cam2), actors: [sitter(f)] };
   // flat-lay on the wooden table: the bag cut by the left edge, two shirts side by side, equal gaps
   const d = drops('s07', f, LAY, {
     whiteShirt: { x: -0.137, z: -0.02 },
@@ -107,7 +111,11 @@ function frame(f: number): FrameSpec {
   const landedN = (f >= 152 ? 1 : 0) + (f >= 176 ? 1 : 0);
   const bag: Prop = { id: 'bag', item: 'bag', pos: [LAY[0] - 0.72, LAY[1], LAY[2] + 0.0], rot: [0, 0.12, 0], s: 0.95, state: { open: 1, fill: 0.55 + 0.15 * landedN } };
   const cam = flatLay(f, FRAMES, LAY, { w: 1.25, from: 144, kick: d.kick, to: 214 });
-  return { set: 'lecture', state: { t }, cam, props: [bag, ...d.props], fx: d.fx };
+  // the table stands away from the set's lamps: a warm reading lamp over it, and less of the violet fill
+  return {
+    set: 'lecture', state: { t }, cam, props: [bag, ...d.props], fx: d.fx,
+    pal: { hemiTop: '#C9B8E8', hemiBot: '#6A4038' }, extra: [{ id: 'reading', pos: [LAY[0] - 0.55, LAY[1] + 1.1, LAY[2] - 0.35], col: '#FFE3B4', i: 4.2 }],
+  };
 }
 
 const mod: SegmentMod = { id: 's07', frame };

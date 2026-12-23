@@ -39,7 +39,7 @@ const mod: SegmentMod = {
       { at: 148, pose: bed, hit: 7 }, { at: 164, pose: thumb, hit: 7 },
     ]);
     const face = faces(f, [
-      [CUT, { name: 'calm', look: [0.5, -0.6] }], [40, { name: 'smile', look: [0.7, -0.8] }], [53, { name: 'grin', look: [0, 0] }],
+      [CUT, { name: 'smile', look: [0, 0] }], [40, { name: 'smile', look: [0.7, -0.8] }], [53, { name: 'grin', look: [0, 0] }],
       [84, { name: 'smile', look: [0.8, 0.5] }], [94, { name: 'smile', look: [0.9, 0.3] }], [103, { name: 'grin', look: [0.9, 0.15] }],
       [112, { name: 'smile', look: [0.9, -0.05] }], [120, { name: 'smile', look: [0.9, -0.25] }], [130, { name: 'smile', look: [0.3, 0] }],
       [143, { name: 'smile', look: [-0.9, -0.2] }], [159, { name: 'grin', look: [0, 0] }], [168, { name: 'smile', look: [0, 0] }],

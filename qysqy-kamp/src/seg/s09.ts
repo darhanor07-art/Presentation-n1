@@ -81,8 +81,8 @@ function night(f: number): FrameSpec {
   return {
     set: 'room', state: { t: restT(f, FRAMES), night: 1 },
     cam: camera(f, [
-      { at: CUT, p: [-0.34, 1.16, 2.3], l: [-0.29, 1.03, -0.9], f: 40, ap: 8, fd: 3.1 },
-      { at: FRAMES - 1, p: [-0.4, 1.14, 2.08], l: [-0.36, 1.02, -0.9], f: 40, ap: 8, fd: 2.89, ease: 'out' },
+      { at: CUT, p: [-0.4, 1.2, 2.75], l: [-0.35, 1.13, -0.9], f: 40, ap: 8, fd: 3.6 },
+      { at: FRAMES - 1, p: [-0.46, 1.18, 2.52], l: [-0.42, 1.12, -0.9], f: 40, ap: 8, fd: 3.36, ease: 'out' },
     ]),
     actors: [{
       id: 'hero', pos: AT,

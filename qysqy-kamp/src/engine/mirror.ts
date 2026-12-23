@@ -4,6 +4,10 @@ import * as THREE from 'three';
 
 export class Mirror {
   rt: THREE.WebGLRenderTarget;
+  private raw: THREE.WebGLRenderTarget;
+  private clean: THREE.ShaderMaterial;
+  private pass = new THREE.Scene();
+  private flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private cam = new THREE.PerspectiveCamera();
   private plane = new THREE.Plane();
   uniforms = {
@@ -13,8 +17,16 @@ export class Mirror {
   private patched = new WeakSet<THREE.Material>();
 
   constructor(w: number, h: number) {
-    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(w, h) });
-    this.uniforms.tRefl.value = this.rt.texture; this.uniforms.tReflD.value = this.rt.depthTexture;
+    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+    this.raw = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(w, h) });
+    // one broken or white-hot texel would spread over whole blocks of the blurred levels, so the picture is cleaned before they are made
+    this.clean = new THREE.ShaderMaterial({
+      uniforms: { t: { value: this.raw.texture } }, depthTest: false, depthWrite: false, toneMapped: false,
+      vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: 'uniform sampler2D t; varying vec2 v; void main() { vec3 c = texture2D(t, v).rgb; bvec3 ok = lessThan(abs(c), vec3(1000.0)); gl_FragColor = vec4(ok.r && ok.g && ok.b ? clamp(c, 0.0, 4.0) : vec3(0.0), 1.0); }',
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.clean); quad.frustumCulled = false; this.pass.add(quad);
+    this.uniforms.tRefl.value = this.rt.texture; this.uniforms.tReflD.value = this.raw.depthTexture;
   }
   patch(m: THREE.Material) {
     if (this.patched.has(m)) return;
@@ -29,10 +41,12 @@ export class Mirror {
           float d = texture2D(tReflD, ruv).x;
           vec4 h = uReflInv * vec4(ruv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); h.xyz /= h.w;
           float dist = d >= 0.99999 ? 6.0 : max(0.0, distance(h.xyz, uReflPos) - distance(vMirW, uReflPos));
+          if (!(dist < 60.0)) dist = 60.0;
           float lod = clamp(0.6 + log2(1.0 + dist * 9.0) * 1.25 + roughnessFactor * 1.2, 0.0, 6.0);
           vec2 o = exp2(lod) * 0.6 / vec2(textureSize(tRefl, 0));
           vec3 rc = (textureLod(tRefl, ruv + vec2(o.x, o.y * 1.8), lod).rgb + textureLod(tRefl, ruv + vec2(-o.x, o.y * 0.6), lod).rgb
                    + textureLod(tRefl, ruv + vec2(o.x, -o.y * 0.6), lod).rgb + textureLod(tRefl, ruv + vec2(-o.x, -o.y * 1.8), lod).rgb) * 0.25;
+          if (!(dot(rc, rc) < 400.0)) rc = vec3(0.0); rc = min(rc, vec3(3.0));   // a broken texel must not flood the floor
           vec3 V = normalize(cameraPosition - vMirW);
           float F = (0.22 + 0.75 * pow(1.0 - clamp(V.y, 0.0, 1.0), 3.0)) * uReflK * (1.0 - 0.6 * roughnessFactor);
           F *= 1.0 / (1.0 + dist * 0.25);
@@ -59,9 +73,10 @@ export class Mirror {
     r.clippingPlanes = [this.plane];
     // the floor must not sample the target it is not part of: unbind while drawing into it
     this.uniforms.tRefl.value = null; this.uniforms.tReflD.value = null;
-    r.setRenderTarget(this.rt); r.clear(); r.render(scene, c);
+    r.setRenderTarget(this.raw); r.clear(); r.render(scene, c);
     r.clippingPlanes = [];
-    this.uniforms.tRefl.value = this.rt.texture; this.uniforms.tReflD.value = this.rt.depthTexture;
+    r.setRenderTarget(this.rt); r.render(this.pass, this.flat);
+    this.uniforms.tRefl.value = this.rt.texture; this.uniforms.tReflD.value = this.raw.depthTexture;
     floors.forEach((o, i) => { o.visible = was[i]; });
   }
 }
