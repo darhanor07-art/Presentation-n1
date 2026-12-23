@@ -1,7 +1,7 @@
 // The page side of the tools: a stage plus a 2D canvas on which the finished frame (picture + captions) is composed.
 import { Stage, standinCanvas, type HeroMod } from './stage';
 import { tableSet, tableSpec } from './table';
-import type { ItemBuilder, SegmentMod, SetBuilder, FrameSpec, HeroSpec } from '../types';
+import type { Cam, ItemBuilder, SegmentMod, SetBuilder, FrameSpec, HeroSpec } from '../types';
 
 export interface Registry {
   sets: Record<string, SetBuilder>; items: Record<string, ItemBuilder>; hero?: HeroMod | null; segs?: Record<string, SegmentMod>;
@@ -43,13 +43,18 @@ export function boot(reg: Registry) {
     if (o.time) { const now = performance.now(); const n = drew ? 'compose+jpeg' : 'reused frame'; times[n] = (times[n] ?? 0) + now - last; }
     return url.slice(url.indexOf(',') + 1);
   }
+  /** a jump of the lens inside one set is a cut: no motion blur across it */
+  const isCut = (a: Cam, b: Cam, c: Cam) => {
+    const d = (p: Cam, q: Cam) => Math.hypot(...[0, 1, 2].map(i => p.p[i] - q.p[i])) + Math.hypot(...[0, 1, 2].map(i => p.l[i] - q.l[i]));
+    return d(a, b) > 0.12 + 4 * d(b, c);
+  };
   async function frame(segId: string, f: number, o: Opts) {
     if (reg.overlay?.loadFonts) await (fonts ??= reg.overlay.loadFonts());
     const seg = reg.segs?.[segId];
     if (!seg) throw new Error(`segment ${segId} is not available: ${reg.missing?.['seg/' + segId] ?? 'src/seg/' + segId + '.ts is missing'}`);
     if (!reg.overlay && !o.nocaps) console.warn('no captions: ' + (reg.missing?.overlay ?? 'src/overlay is missing'));
     const spec = seg.frame(f), prev = f > 0 ? seg.frame(f - 0.5) : null;
-    return compose(spec, f, o, segId, prev && prev.set === spec.set ? prev.cam : null);
+    return compose(spec, f, o, segId, prev && prev.set === spec.set && !isCut(prev.cam, spec.cam, seg.frame(f + 0.5).cam) ? prev.cam : null);
   }
   /** the harness also takes a pose by name and a face by name: {"pose":"pant","face":"smile"} */
   const named = (s: any) => {
