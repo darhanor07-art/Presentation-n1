@@ -17,7 +17,7 @@ I={
 'tray':E(24,31,21,8,'#8FA1BA')+E(24,29,21,8,'#DDE6F0')+E(24,29,15,5,'#C6D2E2')+P('M15 15H27V22Q27 28 21 28T15 22Z','#EA580C')+P('M27 17H31V22H27','none','#EA580C',2.2)+P('M19 11Q17 8 19 5M24 11Q22 8 24 5','none','#8FA1BA',1.8),
 'dishes':f'<circle cx="25" cy="24" r="14" fill="#fff"/><circle cx="25" cy="24" r="14" fill="none" stroke="#7DD3FC" stroke-width="3"/><circle cx="25" cy="24" r="7" fill="#E0F2FE"/>'+P('M5 9V17M8 9V41M11 9V17M5 17H11','none','#7588A3',2.4)+P('M43 41V9Q38 14 40 26H43','#7588A3','#7588A3',2),
 'ext':P('M31 30Q44 30 42 19T30 9H26','none',N,3)+R(18,5,9,8,N,2)+P('M18 7.5H13M18 11H13','none','#8FA1BA',2)+R(3,23,31,14,'#fff',4)+R(3,34,31,4,'#A9B8CC',2)+''.join(f'<circle cx="{x}" cy="29" r="3.6" fill="#24324F"/>' for x in (9,18.5,28)),
-'bag':P('M16 17V12Q16 5 24 5T32 12V17','none','#0C6FA0',3)+P('M8 15H40L43 43H5Z','#0EA5E9')+P('M8 15H40L40.6 21H7.4Z','#7DD3FC'),
+'bag':P('M20 13Q12 5 16 4T24 9Q28 2 32 4T28 13Z','#4B5B78')+P('M20 13H28Q30 18 36 22Q44 28 42 37Q41 44 33 44H15Q7 44 6 37Q4 28 12 22Q18 18 20 13Z','#33415C')+R(18,11.5,12,4,'#EA580C',2)+P('M14 27Q10 32 12 38M21 21Q19 24 18 27M31 24Q36 28 36 33','none','#8FA1BA',2.2),
 'paper':R(13,5,26,34,'#A9B8CC',2)+R(9,9,26,34,'#fff',2)+P('M14 17H30M14 23H30M14 29H30M14 35H24','none','#8FA1BA',2),
 'fairy':P('M15 19Q15 15 20 14H28Q33 15 33 19V40Q33 44 29 44H19Q15 44 15 40Z','#22C55E')+R(20,8,8,7,'#EA580C',1)+R(22,3,4,6,'#FDBA74',1)+R(15,24,18,11,'#fff',1)+f'<circle cx="24" cy="29.5" r="3.5" fill="#38BDF8"/><circle cx="39" cy="12" r="3" fill="#BAE6FD"/><circle cx="36" cy="5.5" r="2" fill="#BAE6FD"/>',
 'sponge':R(5,15,38,22,'#FACC15',5)+P('M5 20Q5 13 11 13H37Q43 13 43 20V21H5Z','#16A34A')+E(14,29,2.6,2,'#CA9A04')+E(25,31,3,2.2,'#CA9A04')+E(35,27,2.4,1.8,'#CA9A04'),
@@ -26,7 +26,7 @@ I={
 }
 G=(('Экран',(('tv','ТВ'),('board','Тақта'),('-marker','Маркер'),('-cloth','Тряпка'),('hdmi','HDMI'),('adapter','Переходник'))),
 ('Жабдық',(('table','Сехба'),('boiler','Бойлер'),('thermos','Термос (4 л)'),('toaster','Тостер'),('tray','Поднос'),('dishes','Ыдыс-аяқ'),('ext','Удлинитель'))),
-('Хозтовар',(('bag','Пакет'),('paper','Бумага'),('fairy','Фейри'),('sponge','Губка'),('napkin','Салфетка'),('towel','Бумажные полотенца'))))
+('Хозтовар',(('paper','Бумага'),('fairy','Фейри'),('sponge','Губка'),('bag','Пакет (қоқыс пакеті)'),('napkin','Салфетка'),('towel','Бумажные полотенца'))))
 def group(t,items,cls=''):
     return f'<section class="{cls}"><h2>{t}</h2><ul>'+''.join(f'<li{" class=sub" if k[0]=="-" else ""}><svg viewBox="-3 -3 54 54">{I[k.strip("-")]}</svg>{n}</li>' for k,n in items)+'</ul></section>'
 open('html/tizim-zattar.html','w',encoding='utf-8').write('''<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Семинарға керек заттар</title><style>
