@@ -17,7 +17,7 @@ for a,t,f,c,tl,w in ((0,'Hello!','#FFFFFF','#0C4A6E',0,170),(60,'Speak up','#EA5
 dots=''.join(f'<circle cx="{x}" cy="{y}" r="{q}"/>' for x,y,q in ((70,470,6),(135,415,4),(250,455,4),(700,430,6),(760,500,4),(575,440,4),(60,690,5),(750,700,6),(95,840,4),(710,835,4)))
 items=(('Ағылшын сабақтары','Сөйлеу тәжірибесі және тілдік ойындар'),('Нетворкинг','Жаңа таныстар, болашақ серіктестер'),('Ораторлық өнер','Көпшілік алдында сенімді сөйлеуге жаттығу'),('Ойындар мен квесттер','Командамен орындалатын тапсырмалар'),('Қонақ спикерлер','Шақырылған қонақтармен ашық әңгіме'))
 li=''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a,b in items)
-open('banner.html','w',encoding='utf-8').write(f'''<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Winter Camp — X-баннер 80×180 см</title><style>
+page=f'''<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Winter Camp — X-баннер 80×180 см</title><style>
 @page{{size:810mm 1810mm;margin:0}}*{{box-sizing:border-box;margin:0;padding:0}}html,body{{width:810mm;height:1810mm}}
 body{{position:relative;overflow:hidden;background:#F0F9FF;color:#0C4A6E;font-family:"Inter Display",Inter,sans-serif;-webkit-print-color-adjust:exact}}
 svg{{position:absolute;left:0;top:0;width:810mm;height:1000mm}}
@@ -33,4 +33,10 @@ li span{{display:block;font-family:Inter;font-weight:500;font-size:25mm;line-hei
 <svg viewBox="0 0 810 1000" font-family="Inter Display"><rect width="810" height="1000" fill="#0C4A6E"/><g fill="#7DD3FC">{dots}</g><g fill="none" stroke="#BAE6FD" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">{g}</g>{B}</svg>
 <h1>WINTER<br>CAMP</h1>
 <div class="when"><b>27 желтоқсан – 7 қаңтар</b><span>Атырау қаласы. Студенттерге арналған күндізгі кемп</span></div>
-<ul>{li}</ul></body></html>''')
+<ul>{li}</ul></body></html>'''
+open('banner.html','w',encoding='utf-8').write(page)
+# 3-нұсқа: қар ұшқынының орнына FLUX.2-klein (Hugging Face) жасаған фото
+a,b=page.index('<svg'),page.index('</svg>')+6
+photo=page[:a]+'<div class="ph"></div>'+page[b:]
+photo=photo.replace('</style>','.ph{position:absolute;left:0;top:0;width:810mm;height:886mm;background:#0C4A6E url(photo.jpg) 50% 100%/cover no-repeat}h1{top:66mm;font-size:163mm}</style>')
+open('banner-photo.html','w',encoding='utf-8').write(photo)
