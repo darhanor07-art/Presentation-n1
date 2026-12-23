@@ -31,7 +31,7 @@ function actor(f: number): { a: Actor; extra: SetLight } | null {
       pose: alive(poses(f, [{ at: 0, pose: reading }, { at: 110, pose: readingUp, hit: 7 }]), f, 1) };
     lamp = { id: 'room', pos: [3.3, F1 + 2.0, -0.2], col: '#ffb46a', i: 5, rim: 1.0 };
   } else if (room === 2) {
-    const face = faces(f, [[0, { name: 'smile', look: [-0.6, 0.15] }], [138, { name: 'notbad', look: [-0.4, 0] }], [153, { name: 'smile', look: [-0.3, 0] }]]);
+    const face = faces(f, [[0, { name: 'smile', look: [-0.6, 0.15] }], [138, { name: 'proud', look: [-0.4, 0] }], [153, { name: 'smile', look: [-0.3, 0] }]]);
     face.blink = blink(f, 9, [[138, 156]]);
     pos = [10.05, F1, -0.98];
     spec = { outfit: 'shirt', feetL: 'slippers', feetR: 'slippers', face, hair: { sweep: 0.7 }, shade: -1,

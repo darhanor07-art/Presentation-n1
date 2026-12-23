@@ -65,7 +65,7 @@ function sitter(f: number): Actor {
     { at: 143, pose: notbad },
   ]);
   const face = faces(f, [
-    [84, F('smile', [0, 0])], [93, F('calm', [0, -0.3])], [99, F('proud', [0, 0])], [111, F('notbad', [0.9, 0.1], 2)], [134, F('smile', [0.5, 0])],
+    [84, F('smile', [0, 0])], [93, F('calm', [0, -0.3])], [99, F('proud', [0, 0])], [111, F('proud', [0.9, 0.1])], [134, F('smile', [0.5, 0])],
   ]);
   face.blink = blink(f, 72, [[90, 143]]);
   const z = track(f, [[91, -0.6], [96, SEAT[2], 'in']]);
