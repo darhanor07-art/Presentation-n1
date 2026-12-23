@@ -1,42 +1,28 @@
-"""Winter Camp X-баннері: 800×1800 мм + 5 мм кесу шеті → banner.html"""
-import math
-CX,CY=405,692
-def bubble(x,y,w,h,txt,fill,col,tail):
-    # tail: құйрықтың бағыты (қар ұшқынының ортасына қарай)
-    tx,ty=x+tail*w*.26,y+h/2-1
-    return (f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="20" fill="{fill}"/><path d="M{tx-15} {ty}h30l{-15+tail*-14} 26z" fill="{fill}"/>'
-            f'<text x="{x}" y="{y+13}" text-anchor="middle" font-size="39" font-weight="800" fill="{col}">{txt}</text>')
-g=''
-for a in range(0,360,60):
-    s=f'<g transform="rotate({a} {CX} {CY})"><path d="M{CX} {CY}V{CY-262}'
-    for d,l in ((95,46),(150,62)): s+=f'M{CX-l*.87} {CY-d-l*.5}L{CX} {CY-d}L{CX+l*.87} {CY-d-l*.5}'
-    g+=s+'"/></g>'
-B=''
-for a,t,f,c,tl,w in ((0,'Hello!','#FFFFFF','#0C4A6E',0,170),(60,'Speak up','#EA580C','#FFFFFF',-1,204),(300,'Сәлем!','#38BDF8','#062F49',1,176)):
-    r=math.radians(a); B+=bubble(CX+math.sin(r)*262,CY-math.cos(r)*262,w,84,t,f,c,tl)
-dots=''.join(f'<circle cx="{x}" cy="{y}" r="{q}"/>' for x,y,q in ((70,470,6),(135,415,4),(250,455,4),(700,430,6),(760,500,4),(575,440,4),(60,690,5),(750,700,6),(95,840,4),(710,835,4)))
-items=(('Ағылшын сабақтары','Сөйлеу тәжірибесі және тілдік ойындар'),('Нетворкинг','Жаңа таныстар, болашақ серіктестер'),('Ораторлық өнер','Көпшілік алдында сенімді сөйлеуге жаттығу'),('Ойындар мен квесттер','Командамен орындалатын тапсырмалар'),('Қонақ спикерлер','Шақырылған қонақтармен ашық әңгіме'))
-li=''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a,b in items)
-page=f'''<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Winter Camp — X-баннер 80×180 см</title><style>
-@page{{size:810mm 1810mm;margin:0}}*{{box-sizing:border-box;margin:0;padding:0}}html,body{{width:810mm;height:1810mm}}
-body{{position:relative;overflow:hidden;background:#F0F9FF;color:#0C4A6E;font-family:"Inter Display",Inter,sans-serif;-webkit-print-color-adjust:exact}}
-svg{{position:absolute;left:0;top:0;width:810mm;height:1000mm}}
-h1{{position:absolute;left:60mm;top:74mm;margin-left:-5mm;color:#fff;font-weight:900;font-size:167mm;line-height:.87;letter-spacing:-.008em}}
-.when{{position:absolute;left:0;right:0;top:880mm;height:212mm;padding:27mm 60mm 0;background:#EA580C;color:#fff}}
-.when b{{display:block;font-weight:800;font-size:59.5mm;line-height:1.08;letter-spacing:-.018em;white-space:nowrap}}
-.when span{{display:block;font-weight:600;font-size:36mm;line-height:1.15;margin-top:12mm;letter-spacing:-.012em}}
-ul{{position:absolute;left:60mm;right:60mm;top:1122mm;list-style:none}}
-li{{padding:15mm 0 18mm;border-top:1.6mm solid #0C4A6E}}li:first-child{{border-top:0}}
-li b{{display:block;font-weight:800;font-size:48mm;line-height:1.1;letter-spacing:-.012em}}
-li span{{display:block;font-family:Inter;font-weight:500;font-size:25mm;line-height:1.25;letter-spacing:-.01em;margin-top:3mm;color:#23506B}}
-</style></head><body>
-<svg viewBox="0 0 810 1000" font-family="Inter Display"><rect width="810" height="1000" fill="#0C4A6E"/><g fill="#7DD3FC">{dots}</g><g fill="none" stroke="#BAE6FD" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">{g}</g>{B}</svg>
-<h1>WINTER<br>CAMP</h1>
-<div class="when"><b>27 желтоқсан – 7 қаңтар</b><span>Атырау қаласы. Студенттерге арналған күндізгі кемп</span></div>
-<ul>{li}</ul></body></html>'''
-open('banner.html','w',encoding='utf-8').write(page)
-# 3-нұсқа: қар ұшқынының орнына FLUX.2-klein (Hugging Face) жасаған фото
-a,b=page.index('<svg'),page.index('</svg>')+6
-photo=page[:a]+'<div class="ph"></div>'+page[b:]
-photo=photo.replace('</style>','.ph{position:absolute;left:0;top:0;width:810mm;height:886mm;background:#0C4A6E url(photo.jpg) 50% 100%/cover no-repeat}h1{top:66mm;font-size:163mm}</style>')
-open('banner-photo.html','w',encoding='utf-8').write(photo)
+"""Winter Camp: X-баннер 80×180 см, баннер 2×3 м (тік және көлденең), бейдж A6 → html/*.html. Өлшемдер мм."""
+import os
+NAVY,ICE,OR='#0C1529','#F0F9FF','#EA580C'
+DATE='27 желтоқсан – 7 қаңтар'; PLACE='Атырау қаласы. Студенттерге арналған семинар'
+ITEMS=(('Ағылшын сабақтары','Сөйлеу тәжірибесі және тілдік ойындар'),('Нетворкинг','Жаңа таныстар, болашақ серіктестер'),('Ораторлық өнер','Көпшілік алдында сенімді сөйлеуге жаттығу'),('Ойындар мен активитилер','Командамен орындалатын тапсырмалар'),('Қонақ спикерлер','Шақырылған қонақтармен ашық әңгіме'))
+CSS=f'''*{{box-sizing:border-box;margin:0;padding:0}}body{{position:relative;overflow:hidden;background:{NAVY};color:{NAVY};font-family:"Inter Display",Inter,sans-serif;-webkit-print-color-adjust:exact}}
+.a{{position:absolute}}h1{{color:#fff;font-weight:900;line-height:.87;letter-spacing:-.008em;white-space:nowrap}}
+.d{{font-weight:800;line-height:1.08;letter-spacing:-.018em;white-space:nowrap;color:#fff}}.p{{font-weight:600;line-height:1.15;letter-spacing:-.012em;color:#fff}}
+ul{{list-style:none;display:flex;flex-direction:column;justify-content:space-between}}li b{{display:block;font-weight:800;line-height:1.1;letter-spacing:-.012em;white-space:nowrap}}li span{{display:block;font-family:Inter;font-weight:500;line-height:1.25;letter-spacing:-.01em;color:#33415C}}'''
+os.makedirs('html',exist_ok=True)
+def save(n,w,h,body,css=''):
+    open(f'html/{n}.html','w',encoding='utf-8').write(f'<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Winter Camp</title><style>@page{{size:{w}mm {h}mm;margin:0}}html,body{{width:{w}mm;height:{h}mm}}{CSS}{css}</style></head><body data-w="{w}" data-h="{h}">{body}</body></html>')
+box=lambda x,y,w,h,c:f'<div class="a" style="left:{x}mm;top:{y}mm;width:{w}mm;height:{h}mm;background:{c}"></div>'
+obj=lambda cx,cy,s:f'<img class="a" src="../ice.jpg" style="left:{cx-s/2}mm;top:{cy-s/2}mm;width:{s}mm;height:{s}mm">'
+def txt(tag,x,y,fs,s,cls='',w=None): return f'<{tag} class="a {cls}" style="left:{x}mm;top:{y}mm;font-size:{fs}mm;{f"width:{w}mm" if w else ""}">{s}</{tag}>'
+def lst(x,y,w,h,b,s):
+    li=''.join(f'<li><b style="font-size:{b}mm">{t}</b><span style="font-size:{s}mm;margin-top:{b*.07:.1f}mm">{u}</span></li>' for t,u in ITEMS)
+    return f'<ul class="a" style="left:{x}mm;top:{y}mm;width:{w}mm;height:{h}mm">{li}</ul>'
+T='WINTER<br>CAMP'
+save('banner-80x180',810,1810, obj(405,630,580)+txt('h1',55,66,163,T)+box(0,905,810,212,OR)+txt('b',60,932,59.5,DATE,'d')+txt('p',60,1010,36,PLACE.replace('. ','.<br>'),'p',690)+box(0,1117,810,693,ICE)+lst(60,1160,690,575,48,25))
+# 2×3 м, кесу шеті 10 мм
+save('banner-2x3m',2020,3020, obj(1010,1480,1290)+txt('h1',118,120,436,T)+box(0,1480,2020,370,OR)+txt('b',130,1533,150,DATE,'d')+txt('p',130,1716,76,PLACE,'p')+box(0,1850,2020,1170,ICE)+lst(130,1930,1760,960,84,46))
+save('banner-3x2m',3020,2020, obj(755,1330,1230)+txt('h1',118,120,316,T)+box(1510,0,1510,520,OR)+txt('b',1630,162,109,DATE,'d')+txt('p',1630,312,55,PLACE,'p')+box(1510,520,1510,1500,ICE)+lst(1630,660,1260,1210,98,54))
+def badge(x,y): # A6, 105×148; координаталар кесілген жиектен
+    return obj(x+52.5,y+121,122)+txt('h1',x+8.4,y+17,22,T)+box(x-3,y+121,111,36,OR)+txt('b',x+9,y+126.5,7.5,DATE,'d')+txt('p',x+9,y+136,5.2,'Атырау қаласы','p')
+save('badge-a6',111,154, badge(3,3))
+cell=lambda x,y:f'<div class="a" style="left:{x}mm;top:{y}mm;width:105mm;height:148.5mm;overflow:hidden;background:{NAVY}">{badge(0,0)}</div>'
+save('badge-a4-4up',210,297,''.join(cell(x,y) for x in (0,105) for y in (0,148.5)))
