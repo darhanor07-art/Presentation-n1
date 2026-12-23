@@ -1,0 +1,6 @@
+{
+  "name": "qysqy-kamp",
+  "private": true,
+  "type": "module",
+  "description": "Winter camp packing deck: 11 rendered clips in one PPTX. Uses the three.js helpers of ../jan-sezedi/src; node_modules is a local symlink to ../jan-sezedi/node_modules."
+}

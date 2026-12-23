@@ -1,0 +1,1237 @@
+{
+ "fps": 30,
+ "beat": 16,
+ "w": 1920,
+ "h": 1080,
+ "segments": [
+  {
+   "id": "s01",
+   "title": "Кампқа қалай дайындаламыз?",
+   "frames": 192,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "exterior",
+     "what": "Snowy blue-hour evening. The big four-storey cottage stands on the right, windows warm. The lens rises slowly past a snowy spruce branch and pushes in. the hero, small, runs along the lantern path from the left with a messy bag and stops on the porch, catching his breath."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "title",
+     "f0": 16,
+     "x": 120,
+     "y": 330,
+     "size": 122,
+     "text": "КАМПҚА ҚАЛАЙ|ДАЙЫНДАЛАМЫЗ?",
+     "snow": true
+    },
+    {
+     "kind": "kara",
+     "f0": 84,
+     "x": 124,
+     "y": 590,
+     "size": 66,
+     "text": "Өзіңмен бірге|*не алу керек?*",
+     "hl": "pill"
+    }
+   ],
+   "sfx": [
+    {
+     "f": 0,
+     "name": "wind_bed"
+    },
+    {
+     "f": 0,
+     "name": "snow_steps",
+     "f1": 126
+    },
+    {
+     "f": 16,
+     "name": "title_hit"
+    },
+    {
+     "f": 108,
+     "name": "pill"
+    },
+    {
+     "f": 132,
+     "name": "pant"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "title": "Камп деген не?",
+   "frames": 256,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "exterior",
+     "what": "The facade closer. Then the lens swoops to one lit window after another: the hero reading in an armchair, the hero on a chair before a lectern and a board, the hero in a football kit with the ball. It ends wide with all three rooms lit."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "kara",
+     "f0": 2,
+     "f1": 40,
+     "x": 120,
+     "y": 500,
+     "size": 120,
+     "text": "Камп *деген не?*",
+     "hl": "scale"
+    },
+    {
+     "kind": "chips",
+     "f0": 48,
+     "x": 120,
+     "y": 250,
+     "size": 60,
+     "step": 16,
+     "items": [
+      "Үлкен коттедж",
+      "10–15 адам",
+      "Бір апта"
+     ],
+     "col": true,
+     "f1": 88
+    },
+    {
+     "kind": "kara",
+     "f0": 94,
+     "f1": 124,
+     "x": 960,
+     "y": 930,
+     "size": 96,
+     "align": "c",
+     "text": "*Кітап*",
+     "hl": "marker"
+    },
+    {
+     "kind": "kara",
+     "f0": 128,
+     "f1": 158,
+     "x": 960,
+     "y": 930,
+     "size": 96,
+     "align": "c",
+     "text": "*Спикерлер*",
+     "hl": "marker"
+    },
+    {
+     "kind": "kara",
+     "f0": 162,
+     "f1": 192,
+     "x": 960,
+     "y": 930,
+     "size": 96,
+     "align": "c",
+     "text": "*Футбол*",
+     "hl": "marker"
+    },
+    {
+     "kind": "chips",
+     "f0": 204,
+     "x": 120,
+     "y": 250,
+     "size": 60,
+     "step": 5,
+     "items": [
+      "Үлкен коттедж",
+      "10–15 адам",
+      "Бір апта",
+      "Кітап, спикерлер, футбол"
+     ],
+     "col": true
+    }
+   ],
+   "marks": {
+    "win1": 90,
+    "win2": 124,
+    "win3": 158,
+    "wide": 192
+   },
+   "sfx": [
+    {
+     "f": 0,
+     "name": "wind_bed"
+    },
+    {
+     "f": 48,
+     "name": "chip"
+    },
+    {
+     "f": 64,
+     "name": "chip"
+    },
+    {
+     "f": 80,
+     "name": "chip"
+    },
+    {
+     "f": 88,
+     "name": "whoosh"
+    },
+    {
+     "f": 92,
+     "name": "window_on"
+    },
+    {
+     "f": 122,
+     "name": "whoosh"
+    },
+    {
+     "f": 126,
+     "name": "window_on"
+    },
+    {
+     "f": 156,
+     "name": "whoosh"
+    },
+    {
+     "f": 160,
+     "name": "window_on"
+    },
+    {
+     "f": 190,
+     "name": "whoosh"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "title": "Асығыс жиналған сөмке",
+   "frames": 224,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "hall",
+     "what": "The entrance hall, quiet, many pairs of shoes on the rack. The door bangs open, snow blows in, the hero rushes to the mat with his messy bag, stops, pulls his boots off. His sock has a hole and a toe looks out: it is simply there, nobody looks at it, the lens does not go to it."
+    },
+    {
+     "f0": 88,
+     "set": "hall",
+     "what": "Closer. He looks into the bag, his face falls, and he sighs: shoulders drop, a puff of breath. Then he looks into the lens, hopeful."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "kara",
+     "f0": 34,
+     "f1": 86,
+     "x": 1050,
+     "y": 330,
+     "size": 72,
+     "text": "Сөмкеңді|*асығыс* жинасаң…",
+     "hl": "shake"
+    },
+    {
+     "kind": "kara",
+     "f0": 100,
+     "f1": 148,
+     "x": 1050,
+     "y": 330,
+     "size": 72,
+     "text": "біраз затың|*ұмыт қалады*",
+     "hl": "marker"
+    },
+    {
+     "kind": "kara",
+     "f0": 160,
+     "x": 1050,
+     "y": 330,
+     "size": 80,
+     "text": "Қане, бірге|*дұрыстап*|жинайық!",
+     "hl": "pill"
+    }
+   ],
+   "marks": {
+    "door": 14,
+    "arrive": 36,
+    "boot1": 50,
+    "boot2": 66,
+    "look": 92,
+    "sigh": 112,
+    "hope": 158
+   },
+   "sfx": [
+    {
+     "f": 0,
+     "name": "room_bed"
+    },
+    {
+     "f": 14,
+     "name": "door_bang"
+    },
+    {
+     "f": 14,
+     "name": "gust",
+     "f1": 60
+    },
+    {
+     "f": 16,
+     "name": "steps_run",
+     "f1": 36
+    },
+    {
+     "f": 50,
+     "name": "boot_drop"
+    },
+    {
+     "f": 66,
+     "name": "boot_drop"
+    },
+    {
+     "f": 92,
+     "name": "bag_open"
+    },
+    {
+     "f": 112,
+     "name": "sigh"
+    },
+    {
+     "f": 160,
+     "name": "hope_chord"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "title": "Бір аптаға не аламыз?",
+   "frames": 192,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "hall",
+     "what": "REWIND: s03 runs backwards at about four times the speed (s03 frame 150 to frame 0 in 36 frames), tape lines over the picture."
+    },
+    {
+     "f0": 36,
+     "set": "room",
+     "what": "the hero at home in his room in the evening, the empty teal bag open on the rug. He rubs his hands, smiles, ready to pack. From here on he goes around smiling."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "rewind",
+     "f0": 0,
+     "f1": 36
+    },
+    {
+     "kind": "kara",
+     "f0": 44,
+     "x": 1040,
+     "y": 225,
+     "size": 84,
+     "text": "Бір аптаға|*не аламыз?*",
+     "hl": "pill"
+    },
+    {
+     "kind": "chips",
+     "f0": 88,
+     "x": 1040,
+     "y": 450,
+     "size": 52,
+     "step": 8,
+     "items": [
+      "Гигиена",
+      "Футбол",
+      "Жағалы киім",
+      "Техника",
+      "Күнделікті киім"
+     ],
+     "col": true,
+     "num": true
+    },
+    {
+     "kind": "note",
+     "f0": 144,
+     "x": 1040,
+     "y": 982,
+     "size": 44,
+     "text": "Төсек-орын кампта бар",
+     "icon": "bed"
+    }
+   ],
+   "sfx": [
+    {
+     "f": 0,
+     "name": "rewind",
+     "f1": 36
+    },
+    {
+     "f": 36,
+     "name": "tape_stop"
+    },
+    {
+     "f": 56,
+     "name": "clap"
+    },
+    {
+     "f": 88,
+     "name": "chip"
+    },
+    {
+     "f": 96,
+     "name": "chip"
+    },
+    {
+     "f": 104,
+     "name": "chip"
+    },
+    {
+     "f": 112,
+     "name": "chip"
+    },
+    {
+     "f": 120,
+     "name": "chip"
+    },
+    {
+     "f": 144,
+     "name": "note"
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "title": "Гигиена",
+   "frames": 304,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "bath",
+     "what": "Seen from the mirror: the hero in a T-shirt, towel round his neck, dries his big hair with the dryer, then runs his hand through it and sweeps it back, pleased. A calm moment, no joke."
+    },
+    {
+     "f0": 88,
+     "set": "room",
+     "what": "Flat-lay on the rug beside the open bag, seen from above. Nine things land one per beat, each gets a tape label. At the end the dryer and the shampoo are circled with a marker."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "title",
+     "f0": 4,
+     "f1": 86,
+     "x": 110,
+     "y": 330,
+     "size": 190,
+     "text": "ГИГИЕНА"
+    },
+    {
+     "kind": "head",
+     "f0": 90,
+     "text": "Гигиена"
+    },
+    {
+     "kind": "kara",
+     "f0": 240,
+     "x": 960,
+     "y": 970,
+     "size": 72,
+     "align": "c",
+     "text": "*Фен* мен *шампуньді* ұмытпа!",
+     "hl": "pill"
+    },
+    {
+     "kind": "circle",
+     "f0": 246,
+     "on": "dryer"
+    },
+    {
+     "kind": "circle",
+     "f0": 256,
+     "on": "shampoo"
+    }
+   ],
+   "drops": [
+    {
+     "f": 96,
+     "item": "toothbrush",
+     "label": "тіс щеткасы"
+    },
+    {
+     "f": 112,
+     "item": "toothpaste",
+     "label": "тіс пастасы"
+    },
+    {
+     "f": 128,
+     "item": "towel",
+     "label": "сүлгі"
+    },
+    {
+     "f": 144,
+     "item": "shampoo",
+     "label": "шампунь"
+    },
+    {
+     "f": 160,
+     "item": "gel",
+     "label": "душ гелі"
+    },
+    {
+     "f": 176,
+     "item": "razor",
+     "label": "ұстара"
+    },
+    {
+     "f": 192,
+     "item": "clipper",
+     "label": "тырнақ алғыш"
+    },
+    {
+     "f": 208,
+     "item": "comb",
+     "label": "тарақ"
+    },
+    {
+     "f": 224,
+     "item": "dryer",
+     "label": "фен"
+    }
+   ],
+   "sfx": [
+    {
+     "f": 0,
+     "name": "bath_bed",
+     "f1": 88
+    },
+    {
+     "f": 0,
+     "name": "dryer_hum",
+     "f1": 58
+    },
+    {
+     "f": 4,
+     "name": "title_hit"
+    },
+    {
+     "f": 62,
+     "name": "hair_sweep"
+    },
+    {
+     "f": 246,
+     "name": "marker"
+    },
+    {
+     "f": 256,
+     "name": "marker"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "title": "Футбол",
+   "frames": 304,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "turf",
+     "what": "Indoor hall, artificial turf. the hero in hoodie and slippers, very confident, runs at the ball and kicks: the ball stays where it was, the slipper flies into the top corner of the goal. He throws his arms up anyway. No text about it."
+    },
+    {
+     "f0": 128,
+     "set": "turf",
+     "what": "From behind the net: now in full kit, he strikes; the ball hits the net and bulges it toward the lens; he pumps his fist."
+    },
+    {
+     "f0": 184,
+     "set": "turf",
+     "what": "Flat-lay on the turf from above: four things land."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "kara",
+     "f0": 4,
+     "f1": 44,
+     "x": 960,
+     "y": 950,
+     "size": 76,
+     "align": "c",
+     "text": "Камп кезінде *екі рет* ойнаймыз",
+     "hl": "pill"
+    },
+    {
+     "kind": "title",
+     "f0": 132,
+     "f1": 182,
+     "x": 960,
+     "y": 300,
+     "size": 230,
+     "align": "c",
+     "text": "ФУТБОЛ"
+    },
+    {
+     "kind": "head",
+     "f0": 186,
+     "text": "Футбол"
+    },
+    {
+     "kind": "kara",
+     "f0": 258,
+     "x": 960,
+     "y": 970,
+     "size": 72,
+     "align": "c",
+     "text": "Жасанды газонға *сороконожка* ал",
+     "hl": "pill"
+    },
+    {
+     "kind": "circle",
+     "f0": 264,
+     "on": "turfShoes"
+    }
+   ],
+   "drops": [
+    {
+     "f": 192,
+     "item": "turfShoes",
+     "label": "сороконожка"
+    },
+    {
+     "f": 208,
+     "item": "thermal",
+     "label": "подштанник"
+    },
+    {
+     "f": 224,
+     "item": "jerseyShorts",
+     "label": "футболка мен шорты"
+    },
+    {
+     "f": 240,
+     "item": "footballSocks",
+     "label": "гетры"
+    }
+   ],
+   "marks": {
+    "runup": 22,
+    "kick": 46,
+    "slipperHit": 72,
+    "armsUp": 94,
+    "kick2": 142,
+    "netHit": 152
+   },
+   "sfx": [
+    {
+     "f": 0,
+     "name": "hall_bed"
+    },
+    {
+     "f": 22,
+     "name": "slipper_steps",
+     "f1": 44
+    },
+    {
+     "f": 46,
+     "name": "swing_miss"
+    },
+    {
+     "f": 46,
+     "name": "slipper_fly",
+     "f1": 72
+    },
+    {
+     "f": 72,
+     "name": "net"
+    },
+    {
+     "f": 94,
+     "name": "yay"
+    },
+    {
+     "f": 132,
+     "name": "title_hit"
+    },
+    {
+     "f": 142,
+     "name": "ball_kick"
+    },
+    {
+     "f": 152,
+     "name": "net_big"
+    },
+    {
+     "f": 264,
+     "name": "marker"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "title": "Жағалы киім",
+   "frames": 256,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "lecture",
+     "what": "The lens tracks along with the hero as he strolls in a hoodie through the lecture room. He passes behind a pillar and comes out in a navy sweater over a white collar, hair neat, chin up."
+    },
+    {
+     "f0": 84,
+     "set": "lecture",
+     "what": "He sits down in the middle of the front row, bolt upright, makes his \"not bad\" face and nods."
+    },
+    {
+     "f0": 144,
+     "set": "lecture",
+     "what": "Flat-lay on a wooden table: a white shirt and a second collared shirt land, collars crisp."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "kara",
+     "f0": 6,
+     "f1": 46,
+     "x": 120,
+     "y": 250,
+     "size": 84,
+     "text": "*Спикерлер*|келеді",
+     "hl": "marker"
+    },
+    {
+     "kind": "title",
+     "f0": 50,
+     "f1": 84,
+     "x": 960,
+     "y": 290,
+     "size": 190,
+     "align": "c",
+     "text": "ЖАҒАЛЫ КИІМ"
+    },
+    {
+     "kind": "kara",
+     "f0": 98,
+     "f1": 142,
+     "x": 120,
+     "y": 300,
+     "size": 92,
+     "text": "*Жинақы*|жүреміз",
+     "hl": "pill"
+    },
+    {
+     "kind": "head",
+     "f0": 146,
+     "text": "Жағалы киім"
+    },
+    {
+     "kind": "kara",
+     "f0": 208,
+     "x": 960,
+     "y": 970,
+     "size": 72,
+     "align": "c",
+     "text": "Спикерлер келеді, *жинақы* жүреміз",
+     "hl": "pill"
+    }
+   ],
+   "drops": [
+    {
+     "f": 152,
+     "item": "whiteShirt",
+     "label": "ақ көйлек"
+    },
+    {
+     "f": 176,
+     "item": "checkShirt",
+     "label": "рубашка"
+    }
+   ],
+   "marks": {
+    "pillar": 44,
+    "sit": 92,
+    "notbad": 112,
+    "nod": 122
+   },
+   "sfx": [
+    {
+     "f": 0,
+     "name": "room_bed"
+    },
+    {
+     "f": 0,
+     "name": "steps_walk",
+     "f1": 88
+    },
+    {
+     "f": 44,
+     "name": "sparkle"
+    },
+    {
+     "f": 50,
+     "name": "title_hit"
+    },
+    {
+     "f": 96,
+     "name": "chair"
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "title": "Техника мен блокнот",
+   "frames": 320,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "room",
+     "what": "At his desk in the evening. The phone on a stand shows 1 %, then goes black, and the light on his face goes out with it. A charger plugs in: the screen and the hero light up again, he smiles."
+    },
+    {
+     "f0": 96,
+     "set": "lecture",
+     "what": "Over his shoulder in the armchair by the fire: a book page on the tablet, a page turns."
+    },
+    {
+     "f0": 144,
+     "set": "lecture",
+     "what": "In the front row he listens, then writes in his notebook."
+    },
+    {
+     "f0": 196,
+     "set": "room",
+     "what": "Flat-lay on the desk: laptop, tablet, phone, charger, notebook, pen."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "title",
+     "f0": 4,
+     "f1": 44,
+     "x": 110,
+     "y": 300,
+     "size": 190,
+     "text": "ТЕХНИКА"
+    },
+    {
+     "kind": "kara",
+     "f0": 54,
+     "f1": 94,
+     "x": 110,
+     "y": 300,
+     "size": 84,
+     "text": "*Зарядчикті*|ұмытпа!",
+     "hl": "pill"
+    },
+    {
+     "kind": "kara",
+     "f0": 100,
+     "f1": 142,
+     "x": 960,
+     "y": 960,
+     "size": 76,
+     "align": "c",
+     "text": "Планшеттен *кітап оқисың*",
+     "hl": "marker"
+    },
+    {
+     "kind": "kara",
+     "f0": 148,
+     "f1": 194,
+     "x": 120,
+     "y": 300,
+     "size": 84,
+     "text": "Спикердің сөзін|*жазып ал*",
+     "hl": "marker"
+    },
+    {
+     "kind": "head",
+     "f0": 198,
+     "text": "Техника"
+    }
+   ],
+   "drops": [
+    {
+     "f": 204,
+     "item": "laptop",
+     "label": "ноутбук"
+    },
+    {
+     "f": 220,
+     "item": "tablet",
+     "label": "не планшет"
+    },
+    {
+     "f": 236,
+     "item": "phone",
+     "label": "телефон"
+    },
+    {
+     "f": 252,
+     "item": "charger",
+     "label": "зарядчик"
+    },
+    {
+     "f": 268,
+     "item": "notebook",
+     "label": "блокнот"
+    },
+    {
+     "f": 276,
+     "item": "pen",
+     "label": "қалам"
+    }
+   ],
+   "marks": {
+    "dead": 30,
+    "plug": 52,
+    "write": 156
+   },
+   "sfx": [
+    {
+     "f": 0,
+     "name": "room_bed"
+    },
+    {
+     "f": 4,
+     "name": "title_hit"
+    },
+    {
+     "f": 12,
+     "name": "low_batt"
+    },
+    {
+     "f": 30,
+     "name": "power_down"
+    },
+    {
+     "f": 52,
+     "name": "plug_click"
+    },
+    {
+     "f": 54,
+     "name": "charge_chime"
+    },
+    {
+     "f": 96,
+     "name": "fire_bed",
+     "f1": 144
+    },
+    {
+     "f": 118,
+     "name": "page"
+    },
+    {
+     "f": 156,
+     "name": "pencil",
+     "f1": 190
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "title": "Күнделікті киім",
+   "frames": 272,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "room",
+     "what": "Flat-lay on the bed cover: T-shirt, trousers, a small folded stack of underwear, a pair of whole socks."
+    },
+    {
+     "f0": 144,
+     "set": "room",
+     "what": "Night: only the bedside lamp and the moon. the hero in pyjamas on the edge of the bed stretches and yawns happily, then hugs his pillow and smiles."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "head",
+     "f0": 2,
+     "text": "Күнделікті киім"
+    },
+    {
+     "kind": "kara",
+     "f0": 96,
+     "f1": 142,
+     "x": 960,
+     "y": 970,
+     "size": 72,
+     "align": "c",
+     "text": "Кір жуғыш машина *кампта бар*",
+     "hl": "pill"
+    },
+    {
+     "kind": "kara",
+     "f0": 156,
+     "x": 1080,
+     "y": 300,
+     "size": 88,
+     "text": "Ұйықтайтын|киім де *маңызды!*",
+     "hl": "pill"
+    },
+    {
+     "kind": "ticks",
+     "f0": 204,
+     "x": 1080,
+     "y": 560,
+     "size": 48,
+     "step": 6,
+     "items": [
+      "футболка",
+      "шалбар",
+      "іш киім",
+      "бүтін нәски",
+      "ұйықтайтын киім"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "f": 16,
+     "item": "tshirt",
+     "label": "футболка"
+    },
+    {
+     "f": 32,
+     "item": "trousers",
+     "label": "шалбар"
+    },
+    {
+     "f": 48,
+     "item": "underwear",
+     "label": "іш киім"
+    },
+    {
+     "f": 64,
+     "item": "socks",
+     "label": "бүтін нәски"
+    }
+   ],
+   "marks": {
+    "night": 144,
+    "stretch": 152,
+    "hug": 188
+   },
+   "sfx": [
+    {
+     "f": 0,
+     "name": "room_bed"
+    },
+    {
+     "f": 144,
+     "name": "lamp_click"
+    },
+    {
+     "f": 152,
+     "name": "yawn"
+    },
+    {
+     "f": 188,
+     "name": "pillow"
+    },
+    {
+     "f": 204,
+     "name": "tick"
+    },
+    {
+     "f": 210,
+     "name": "tick"
+    },
+    {
+     "f": 216,
+     "name": "tick"
+    },
+    {
+     "f": 222,
+     "name": "tick"
+    },
+    {
+     "f": 228,
+     "name": "tick"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "title": "Сөмкең дайын ба?",
+   "frames": 256,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "room",
+     "what": "The bag is overfull. the hero drops onto it, it squashes, he strains and pulls the zip shut in two pulls, then beams."
+    },
+    {
+     "f0": 112,
+     "set": "room",
+     "what": "He stands on the left with the neat bag on his shoulder, thumb up. The whole checklist fills the right two thirds, ticks rattling in. Hold it: people photograph this one."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "kara",
+     "f0": 8,
+     "f1": 110,
+     "x": 1060,
+     "y": 280,
+     "size": 96,
+     "text": "Сөмкең|*дайын ба?*",
+     "hl": "pill"
+    },
+    {
+     "kind": "checklist",
+     "f0": 116,
+     "x": 570,
+     "y": 70,
+     "w": 1300,
+     "h": 940,
+     "step": 4,
+     "sections": [
+      {
+       "title": "Гигиена",
+       "items": [
+        "тіс щеткасы",
+        "тіс пастасы",
+        "сүлгі",
+        "шампунь",
+        "душ гелі",
+        "ұстара",
+        "тырнақ алғыш",
+        "тарақ",
+        "фен"
+       ]
+      },
+      {
+       "title": "Футбол",
+       "items": [
+        "сороконожка",
+        "подштанник",
+        "футболка мен шорты",
+        "гетры"
+       ]
+      },
+      {
+       "title": "Жағалы киім",
+       "items": [
+        "ақ көйлек",
+        "рубашка"
+       ]
+      },
+      {
+       "title": "Техника",
+       "items": [
+        "ноутбук не планшет",
+        "телефон",
+        "зарядчик",
+        "блокнот",
+        "қалам"
+       ]
+      },
+      {
+       "title": "Күнделікті киім",
+       "items": [
+        "футболка",
+        "шалбар",
+        "іш киім",
+        "бүтін нәски",
+        "ұйықтайтын киім"
+       ]
+      }
+     ]
+    }
+   ],
+   "marks": {
+    "jump": 14,
+    "land": 22,
+    "zip1": 44,
+    "zip2": 66,
+    "closed": 86,
+    "list": 112
+   },
+   "sfx": [
+    {
+     "f": 0,
+     "name": "room_bed"
+    },
+    {
+     "f": 22,
+     "name": "bag_thump"
+    },
+    {
+     "f": 44,
+     "name": "zip",
+     "f1": 58
+    },
+    {
+     "f": 66,
+     "name": "zip",
+     "f1": 86
+    },
+    {
+     "f": 88,
+     "name": "yay"
+    },
+    {
+     "f": 116,
+     "name": "ticks",
+     "f1": 222
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "title": "Кампта кездескенше!",
+   "frames": 160,
+   "shots": [
+    {
+     "f0": 0,
+     "set": "hall",
+     "what": "The same entrance hall, calm this time. the hero walks in smiling with the neat bag, slips off a boot: the sock is whole, with an ornament. Proud, he wiggles his toes."
+    }
+   ],
+   "caps": [
+    {
+     "kind": "kara",
+     "f0": 88,
+     "x": 1000,
+     "y": 330,
+     "size": 104,
+     "text": "Кампта|*кездескенше!*",
+     "hl": "pill"
+    }
+   ],
+   "marks": {
+    "arrive": 34,
+    "boot": 48,
+    "wiggle": 66,
+    "proud": 60
+   },
+   "sfx": [
+    {
+     "f": 0,
+     "name": "room_bed"
+    },
+    {
+     "f": 0,
+     "name": "door_soft"
+    },
+    {
+     "f": 4,
+     "name": "steps_walk",
+     "f1": 34
+    },
+    {
+     "f": 52,
+     "name": "boot_drop"
+    },
+    {
+     "f": 66,
+     "name": "toe"
+    },
+    {
+     "f": 74,
+     "name": "toe"
+    },
+    {
+     "f": 88,
+     "name": "final_chord"
+    }
+   ]
+  }
+ ],
+ "title": "Кампқа қалай дайындаламыз?"
+}
