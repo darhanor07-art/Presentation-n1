@@ -21,8 +21,12 @@ save('banner-80x180',810,1810, obj(405,630,580)+txt('h1',55,66,163,T)+box(0,905,
 # 2×3 м, кесу шеті 10 мм
 save('banner-2x3m',2020,3020, obj(1010,1480,1290)+txt('h1',118,120,436,T)+box(0,1480,2020,370,OR)+txt('b',130,1533,150,DATE,'d')+txt('p',130,1716,76,PLACE,'p')+box(0,1850,2020,1170,ICE)+lst(130,1930,1760,960,84,46))
 save('banner-3x2m',3020,2020, obj(755,1330,1230)+txt('h1',118,120,316,T)+box(1510,0,1510,520,OR)+txt('b',1630,162,109,DATE,'d')+txt('p',1630,312,55,PLACE,'p')+box(1510,520,1510,1500,ICE)+lst(1630,660,1260,1210,98,54))
-def badge(x,y): # A6, 105×148; координаталар кесілген жиектен
-    return obj(x+52.5,y+121,122)+txt('h1',x+8.4,y+17,22,T)+box(x-3,y+121,111,36,OR)+txt('b',x+9,y+126.5,7.5,DATE,'d')+txt('p',x+9,y+136,5.2,'Атырау қаласы','p')
-save('badge-a6',111,154, badge(3,3))
-cell=lambda x,y:f'<div class="a" style="left:{x}mm;top:{y}mm;width:105mm;height:148.5mm;overflow:hidden;background:{NAVY}">{badge(0,0)}</div>'
-save('badge-a4-4up',210,297,''.join(cell(x,y) for x in (0,105) for y in (0,148.5)))
+# Бейдж A6, 105×148; екі түрі төменгі жолақтың түсімен ажыратылады. Координаталар кесілген жиектен
+ROLES=(('qatysushy','Қатысушы',OR,'#fff'),('uiymdastyrushy','Ұйымдастырушы',ICE,NAVY))
+def badge(x,y,role,bg,fg):
+    return (obj(x+52.5,y+114,126)+txt('h1',x+8.4,y+15,22.4,T)+box(x-3,y+114,111,40,bg)
+        +f'<b class="a d" style="left:{x+9}mm;top:{y+120.5}mm;font-size:10.2mm;color:{fg}">{role}</b><p class="a p" style="left:{x+9}mm;top:{y+133}mm;font-size:5.2mm;color:{fg}">Атырау қаласы</p>')
+for n,role,bg,fg in ROLES:
+    save(f'badge-{n}-a6',111,154,badge(3,3,role,bg,fg),f'html{{background:{bg}!important}}')
+    cell=lambda x,y:f'<div class="a" style="left:{x}mm;top:{y}mm;width:105mm;height:148.5mm;overflow:hidden;background:{NAVY}">{badge(0,0,role,bg,fg)}</div>'
+    save(f'badge-{n}-a4-4up',210,297,''.join(cell(x,y) for x in (0,105) for y in (0,148.5)),f'html{{background:{bg}!important}}')
