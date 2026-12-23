@@ -24,12 +24,12 @@ I={
 'napkin':P('M14 24Q17 6 24 13Q31 4 34 24Z','#fff')+P('M24 13V23','none','#C6D2E2',1.8)+R(6,22,36,20,'#0EA5E9',4)+E(24,24,12,3.2,'#0C4A6E')+P('M12 34H36','none','#7DD3FC',2.4),
 'towel':R(12,9,22,32,'#fff',2)+E(23,41,11,3.5,'#DDE6F0')+P('M34 12H42V36L39 34L37 37L34 35Z','#E8EEF5')+E(23,9,11,4.5,'#DDE6F0')+E(23,9,4,1.8,'#B08457')+P('M13 20H33M13 30H33','none','#7DD3FC',1.8),
 }
-G=(('Экран',(('tv','ТВ'),('board','Тақта'),('hdmi','HDMI'),('adapter','Переходник'),('marker','Маркер'),('cloth','Тряпка'))),
+G=(('Экран',(('tv','ТВ'),('board','Тақта'),('-marker','Маркер'),('-cloth','Тряпка'),('hdmi','HDMI'),('adapter','Переходник'))),
 ('Жабдық',(('table','Сехба'),('boiler','Бойлер'),('thermos','Термос (4 л)'),('toaster','Тостер'),('tray','Поднос'),('dishes','Ыдыс-аяқ'),('ext','Удлинитель'))),
 ('Хозтовар',(('bag','Пакет'),('paper','Бумага'),('fairy','Фейри'),('sponge','Губка'),('napkin','Салфетка'),('towel','Бумажные полотенца'))))
 def group(t,items,cls=''):
-    return f'<section class="{cls}"><h2>{t}</h2><ul>'+''.join(f'<li><svg viewBox="-3 -3 54 54">{I[k]}</svg>{n}</li>' for k,n in items)+'</ul></section>'
-open('html/tizim-zattar.html','w',encoding='utf-8').write('''<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Кемпке керек заттар</title><style>
+    return f'<section class="{cls}"><h2>{t}</h2><ul>'+''.join(f'<li{" class=sub" if k[0]=="-" else ""}><svg viewBox="-3 -3 54 54">{I[k.strip("-")]}</svg>{n}</li>' for k,n in items)+'</ul></section>'
+open('html/tizim-zattar.html','w',encoding='utf-8').write('''<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Семинарға керек заттар</title><style>
 @page{size:210mm 297mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}html{overflow:hidden;background:#0C1529}html,body{width:210mm;height:296.7mm}
 body{position:relative;overflow:hidden;background:#0C1529;color:#fff;font-family:"Inter Display",Inter,sans-serif;-webkit-print-color-adjust:exact}
 img{position:absolute;width:112mm;right:-38mm;top:-42mm}
@@ -37,5 +37,6 @@ h1{position:absolute;left:16mm;top:15mm;font-weight:900;font-size:19mm;line-heig
 section{position:absolute;left:16mm}h2{font-weight:800;font-size:8.6mm;line-height:1;color:#FF7A2F;letter-spacing:-.01em;margin-bottom:4.5mm}
 ul{list-style:none}li{display:flex;align-items:center;height:14.6mm;font-weight:600;font-size:8.2mm;letter-spacing:-.01em;white-space:nowrap}
 li svg{width:11.5mm;height:11.5mm;margin-right:4mm;flex:none;filter:drop-shadow(.35mm 0 0 #fff) drop-shadow(-.35mm 0 0 #fff) drop-shadow(0 .35mm 0 #fff) drop-shadow(0 -.35mm 0 #fff)}
+li.sub{margin-left:15.5mm;height:11.6mm;font-size:6.6mm;color:#CFE3F5}li.sub svg{width:9mm;height:9mm;margin-right:3mm}
 .g0,.g1{top:72mm}.g1{left:94mm}.g2{top:215mm}.g2 ul{columns:2;width:156mm;column-gap:0}
-</style></head><body data-w="210" data-h="297"><img src="../ice.jpg"><h1>Кемпке<br>керек заттар</h1>'''+''.join(group(t,i,f'g{n}') for n,(t,i) in enumerate(G))+'</body></html>')
+</style></head><body data-w="210" data-h="297"><img src="../ice.jpg"><h1>Семинарға<br>керек заттар</h1>'''+''.join(group(t,i,f'g{n}') for n,(t,i) in enumerate(G))+'</body></html>')
