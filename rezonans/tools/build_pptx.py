@@ -69,7 +69,7 @@ TIMING = (
 
 
 def timing(videos):
-    """The timing tree for [(shape id, length in ms)]: one clip, or the action followed by the loop on top of it."""
+    """The timing tree for [(shape id, length in ms)], bottom one first: one clip, or the loop underneath and the action on top of it."""
     target = lambda spid: f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
     start = lambda delay: f'<p:stCondLst><p:cond delay="{delay}"/></p:stCondLst>'
 
@@ -84,22 +84,24 @@ def timing(videos):
         return effect(n, "mediacall", node, f'<p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="{n + 1}" dur="{ms}" fill="hold"/>'
                                             f'{target(spid)}</p:cBhvr></p:cmd>')
 
-    def show(n, spid):
-        return effect(n, "entr", "afterEffect", f'<p:set><p:cBhvr><p:cTn id="{n + 1}" dur="1" fill="hold">{start(0)}</p:cTn>{target(spid)}'
-                                                '<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
-                                                '<p:to><p:strVal val="visible"/></p:to></p:set>')
+    def disappear(n, spid):                    # an exit, not an entrance of the loop: a player that ignores it still shows the whole action
+        return effect(n, "exit", "withEffect", f'<p:set><p:cBhvr><p:cTn id="{n + 1}" dur="1" fill="hold">{start(0)}</p:cTn>{target(spid)}'
+                                               '<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
+                                               '<p:to><p:strVal val="hidden"/></p:to></p:set>'
+                                               f'<p:cmd type="call" cmd="stop"><p:cBhvr><p:cTn id="{n + 2}" dur="1">{start(0)}</p:cTn>'
+                                               f'{target(spid)}</p:cBhvr></p:cmd>')
 
     def media(n, spid, repeat=""):
         return (f'<p:video><p:cMediaNode vol="100000"><p:cTn id="{n}"{repeat} fill="hold" display="0">{start("indefinite")}'
                 f'</p:cTn>{target(spid)}</p:cMediaNode></p:video>')
 
-    (v1, d1), *rest = videos
+    *under, (v1, d1) = videos                   # the action is the topmost video
     steps = step(4, 0, play(5, "afterEffect", v1, d1))
-    if not rest:
+    if not under:
         return TIMING.format(steps=steps, media=media(7, v1))
-    (v2, d2), = rest
-    steps += step(7, d1, show(8, v2) + play(10, "withEffect", v2, d2))
-    return TIMING.format(steps=steps, media=media(12, v1) + media(13, v2, ' repeatCount="indefinite"'))
+    (v2, d2), = under
+    steps += step(7, d1, play(8, "afterEffect", v2, d2) + disappear(10, v1))
+    return TIMING.format(steps=steps, media=media(13, v1) + media(14, v2, ' repeatCount="indefinite"'))
 
 
 def xml(text):
@@ -187,7 +189,7 @@ def clip_ms(mp4):
 
 def video_names(seg, count):
     """(shape name, alt text) of the videos of a slide, bottom one first."""
-    return [(f"Клип {seg['id']}", seg["title"]), (f"Клип {seg['id']}, фон", seg["title"] + " (фон)")][:count]
+    return [(f"Клип {seg['id']}, фон", seg["title"] + " (фон)"), (f"Клип {seg['id']}", seg["title"])][-count:]
 
 
 def add_video(shapes, mp4, poster, name, descr):
@@ -288,7 +290,7 @@ def inputs(root, only=None, spare=False):
             continue
         first = root / "clips" / f"{sid}_poster.jpg"
         if spare:
-            videos = [(root / "spare" / f"{sid}_1.mp4", first), (root / "spare" / f"{sid}_2.mp4", root / "spare" / f"{sid}_2_poster.jpg")]
+            videos = [(root / "spare" / f"{sid}_2.mp4", root / "spare" / f"{sid}_2_poster.jpg"), (root / "spare" / f"{sid}_1.mp4", first)]
         else:
             videos = [(root / "clips" / f"{sid}.mp4", first)]
         for f in (f for pair in videos for f in pair):
@@ -296,7 +298,7 @@ def inputs(root, only=None, spare=False):
                 sys.exit(f"missing {f} (run tools/encode.py)")
         if not s["notes"].strip():
             sys.exit(f"no speaker note for {sid}")
-        for (mp4, _), pictures in zip(videos, (A, 2 * L) if spare else (A + 2 * L,)):
+        for (mp4, _), pictures in zip(videos, (2 * L, A) if spare else (A + 2 * L,)):
             ms, want = clip_ms(mp4), round(pictures * 1000 / 30)
             if ms < want or (spare and ms != want):                    # the long clip may (and does) go on much longer
                 sys.exit(f"{mp4} does not match the timeline: encode it again")
@@ -309,7 +311,7 @@ def build(root, out, only=None, spare=False):
     prs, layout = prepare_template()
     for item in items:
         add_slide(prs, layout, *item)
-    set_properties(prs, items[0][2][0][1])
+    set_properties(prs, items[0][2][-1][1])            # the topmost poster: picture 0 of the film
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp")
     prs.save(str(tmp))
