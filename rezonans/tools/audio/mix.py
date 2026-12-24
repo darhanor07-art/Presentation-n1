@@ -94,7 +94,7 @@ def action_bed(sid, na):
     for env, ls in groups.items():
         sub = np.zeros((n, 2))
         for l in ls:
-            sub += beds.layer(l['name'], n) * db(l['g'])
+            sub += np.roll(beds.layer(l['name'], n), fs(l['shift']), axis=0) * db(l['g'])
         sub = shape_bed(sid, sub)[idx]
         x += sub if env is None else sub * envelope(list(env), na)[:, None]
     x *= tail_bed(sid)[1]
@@ -120,20 +120,24 @@ def joined(sid, own, na):
 
 
 def events(sid, na):
+    """(the sounds the level solver may scale, the sounds at a fixed level, the list of hard events for check.py)."""
     s = slides.Shot(sid, na)
     s.die = None
     slides.SHOTS[sid](s)
-    y = s.render()
-    y = hp(y, 40, 2)
-    y = lp(y, 7500, 2)
-    if sid not in THIN_NOT:
-        y = peak_eq(y, 2400, 0.8, -3.0)
     a = seg_info(sid)['A']
     f = np.arange(na) * 30 / SR
-    if s.die:                                              # a sound that must be gone before the action ends
-        y *= np.cos(sm(f, *s.die) * np.pi / 2)[:, None] ** 2 if sid != 's15' else (1 - sm(f, *s.die))[:, None]
-    y *= np.cos(sm(f, a - 24, a - 4) * np.pi / 2)[:, None] ** 2
-    return y
+    out = {}
+    for cls in (None, 'keep', 'fixed'):
+        y = s.render(cls)
+        y = hp(y, 40, 2)
+        y = lp(y, 7500 if cls != 'fixed' else 11000, 2)
+        if sid not in THIN_NOT:
+            y = peak_eq(y, 2400, 0.8, -3.0)
+        if cls is None and s.die:                          # a sound that must be gone before the action ends
+            y *= np.cos(sm(f, *s.die) * np.pi / 2)[:, None] ** 2 if sid != 's15' else (1 - sm(f, *s.die))[:, None]
+        y *= np.cos(sm(f, *((a - 24, a - 4) if cls is None else (a - 8, a - 2))) * np.pi / 2)[:, None] ** 2
+        out[cls] = y
+    return out[None] + 0, out['keep'], out['fixed'], s.log
 
 
 def build(sid):
@@ -141,10 +145,12 @@ def build(sid):
     na = seg['A'] * SR // 30
     tail = np.array(tail_bed(sid)[0])
     own, hump = action_bed(sid, na)
-    ev = events(sid, na)
+    ev, keep, fixed, _ = events(sid, na)
+    ev = ev + keep
     target = LEVELS[sid][0]
     info = {}
-    bed_at = lambda h: joined(sid, own * db(hump * h)[:, None], na)
+    duck = envelope(slides.DUCK[sid], na) if sid in slides.DUCK else np.ones(na)
+    bed_at = lambda h: joined(sid, own * db(hump * h)[:, None], na) * duck[:, None] + fixed
     if sid == 's01':                                       # here the storm itself is the action: solve its rise
         lo, hi = 0.0, 2.5
         for _ in range(14):
@@ -157,7 +163,7 @@ def build(sid):
         for _ in range(16):
             g = (lo + hi) / 2
             lo, hi = (g, hi) if lufs(bed + ev * db(g)) < target else (lo, g)
-        for _ in range(3):                                 # the limiter takes a little loudness back
+        for _ in range(8):                                 # the limiter takes a little loudness back
             action = bed + ev * db(g)
             out = limit(np.concatenate([action, tail[:SR]]), CEILING)[:na]
             err = target - lufs(out)

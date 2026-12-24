@@ -9,7 +9,7 @@ import { cell } from '../film/column';
 import { clock, saw } from '../lib/loop';
 import { clamp, hash } from '../lib/geo';
 import { MIL, march } from '../people/poses_military';
-import { br, mix, mix3, wrap, s01State, marching, MEN, stoodAt, stopFrame, isFront, isSecond } from '../film/bridge_men';
+import { br, mix, mix3, wrap, s01State, marching, MEN, stoodAt, stopFrame, isFront, isSecond, FRONT } from '../film/bridge_men';
 import type { Man } from '../film/column';
 import s01, { cam01 } from './s01';
 
@@ -130,7 +130,8 @@ function fallen(g: number, s: State, fx: Fx[]): CrowdMan[] {
   const out: CrowdMan[] = [];
   for (const m of MEN) {
     const q = place(m, CUT), seed = m.n * 4 + (m.id % 4) + 900;
-    const x = q.x, z = clamp(q.z, -3.1, 3.1);
+    // behind the hard cut the ranks that had hurried past the lens close up again: no empty deck in the wide
+    const closed = m.n > FRONT, x = closed ? q.x - 9.5 : q.x, z = clamp(closed ? m.z : q.z, -3.1, 3.1);
     const w = manAt(x, z, seed, s);
     if (w.where === 'air' && w.p[1] < 0.5 && w.hit > -0.12 && w.hit < 0.55 && hash(seed, 71) < 0.45) fx.push({ kind: 'drops', pos: [w.p[0], 0.15, w.p[2] + 0.4], u: (w.hit + 0.12) / 0.67, s: 1.5, seed: seed % 91 + 1 });
     if (w.where === 'gone' || w.p[1] < -0.45) continue;

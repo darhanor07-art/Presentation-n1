@@ -94,6 +94,7 @@ const seg05: SegmentMod = {
   frame(f) {
     const base = yardSpec('s05', f, { keys: [
       { at: 0, p: [0.3, 1.9, 9.4], l: [-0.6, 1.75, 0], f: 38, ap: 7 },
+      { at: 156, p: [0.8, 1.6, 6.75], l: [0.5, 1.53, 0], f: 38, ap: 7 },
       { at: 340, p: [0.97, 1.5, 6.1], l: [0.75, 1.48, 0], f: 38, ap: 7 },
     ] });
     const g = theGirl(f);

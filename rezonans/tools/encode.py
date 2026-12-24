@@ -6,6 +6,7 @@
 Reads  <root>/frames/<seg>/%05d.jpg : A pictures of the action, then L pictures of the living loop (src/timeline.json)
        <root>/audio/<seg>.wav       : 48 kHz stereo, the action's sound (A / 30 s), then exactly ONE period of the loop's sound (tail_samples below), seamless end to start
 Writes <root>/clips/<seg>.mp4 and <root>/clips/<seg>_poster.jpg
+       <root>/plain/<seg>.mp4       : the same pictures without the long tail (action + one loop, then it ends), for the spare deck
 """
 import argparse
 import json
@@ -141,9 +142,26 @@ def encode(seg, root, crf, tail, silent):
         info = mp4loop.repeat(tmp / "one.mp4", tmp / "long.mp4", A, L, tail, FPS, start, period)
         check(sid, tmp / "one.mp4", tmp / "long.mp4", fdir, A, L, info)
         os.replace(tmp / "long.mp4", mp4)
+        plain(tmp, x[:frames * RATE // FPS], root / "plain" / f"{sid}.mp4", frames)
     Image.fromarray(decode_frame(mp4, 0)).save(poster, quality=95, subsampling=0)
     print(f"{sid}: {A / FPS:.1f} s + {L / FPS:.1f} s x {info['cycles']} = {info['seconds'] / 60:.1f} min, {mp4.stat().st_size / 1e6:.2f} MB "
           f"(index {info['index'] / 1e3:.0f} kB)  diff/255 pixel {info['worst'][0]:.2f} block {info['worst'][1]:.2f} shift {info['worst'][2]:.2f}", flush=True)
+
+
+def plain(tmp, x, out, frames):
+    """An ordinary clip: action and one loop, the sound fading out over the last half second."""
+    x, n = x.astype(np.float32), RATE // 2
+    x[-n:] *= np.linspace(1, 0, n, dtype=np.float32)[:, None] ** 2
+    with wave.open(str(tmp / "p.wav"), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(RATE)
+        w.writeframes(np.round(x).astype(np.int16).tobytes())
+    out.parent.mkdir(parents=True, exist_ok=True)
+    run(["ffmpeg", "-v", "error", "-y", "-i", tmp / "v.mp4", "-i", tmp / "p.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+         "-movflags", "+faststart", tmp / "p.mp4"])
+    v = next(s for s in probe(tmp / "p.mp4")["streams"] if s["codec_type"] == "video")
+    if v["nb_frames"] != str(frames):
+        raise Fail(f"{out}: {v['nb_frames']} pictures, want {frames}")
+    os.replace(tmp / "p.mp4", out)
 
 
 def check(sid, one, mp4, fdir, A, L, info):

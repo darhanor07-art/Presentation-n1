@@ -3,6 +3,7 @@
 
   python3 tools/build_pptx.py                 build out/Резонанс.pptx
   python3 tools/build_pptx.py --check         verify the built file
+  python3 tools/build_pptx.py --plain [--check]   the spare deck: ordinary clips that end after one loop and stand still
   python3 tools/build_pptx.py --root out/test [--out FILE] [--check [FILE]] [--only s03 s18]
 
 Reads <root>/clips/<seg>.mp4 and <seg>_poster.jpg (tools/encode.py) and src/timeline.json (titles, speaker notes).
@@ -33,7 +34,7 @@ from pptx.util import Emu, Pt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from encode import H, PROJ, W, colour_diff, decode_frame, probe, timeline  # noqa: E402
 
-FILENAME = "Резонанс.pptx"
+FILENAME, SPARE = "Резонанс.pptx", "Резонанс (запасной).pptx"
 TITLE = "Резонанс. Понемногу. Каждый день."
 LANG = "ru-RU"
 COVER = "Следующий слайд"
@@ -239,25 +240,25 @@ def set_properties(prs, first_poster):
             prs.part.drop_rel(rid)
 
 
-def inputs(root, only=None):
+def inputs(root, only=None, plain=False):
     out = []
     for s in timeline()["segments"]:
         if only and s["id"] not in only:
             continue
-        mp4, poster = root / "clips" / f"{s['id']}.mp4", root / "clips" / f"{s['id']}_poster.jpg"
+        mp4, poster = root / ("plain" if plain else "clips") / f"{s['id']}.mp4", root / "clips" / f"{s['id']}_poster.jpg"
         for f in (mp4, poster):
             if not f.is_file():
                 sys.exit(f"missing {f} (run tools/encode.py)")
         if not s["notes"].strip():
             sys.exit(f"no speaker note for {s['id']}")
-        if clip_ms(mp4) < round((s["A"] + 2 * s["L"]) * 1000 / 30):
+        if clip_ms(mp4) < round((s["A"] + (1 if plain else 2) * s["L"]) * 1000 / 30):
             sys.exit(f"{mp4} is shorter than the timeline: encode it again")
         out.append((s, s["notes"], mp4, poster))
     return out
 
 
-def build(root, out, only=None):
-    items = inputs(root, only)
+def build(root, out, only=None, plain=False):
+    items = inputs(root, only, plain)
     prs, layout = prepare_template()
     for item in items:
         add_slide(prs, layout, *item)
@@ -448,10 +449,10 @@ def check_render(path, posters):
     return bad
 
 
-def check(root, path, only=None):
+def check(root, path, only=None, plain=False):
     if not path.is_file():
         sys.exit(f"no such file: {path}")
-    items = inputs(root, only)
+    items = inputs(root, only, plain)
     problems, posters = [], []
 
     def step(name, found):
@@ -499,14 +500,15 @@ def main():
     ap.add_argument("--root", default=str(PROJ / "out"), help="folder holding clips/ (default: out)")
     ap.add_argument("--out", help=f"pptx to write (default: <root>/{FILENAME})")
     ap.add_argument("--only", nargs="+", help="these slides only (tests)")
+    ap.add_argument("--plain", action="store_true", help=f"the spare deck of ordinary clips ({SPARE})")
     ap.add_argument("--check", nargs="?", const="", metavar="FILE", help="verify a finished file instead of building")
     args = ap.parse_args()
     root = Path(args.root).resolve()
-    out = Path(args.out).resolve() if args.out else root / FILENAME
+    out = Path(args.out).resolve() if args.out else root / (SPARE if args.plain else FILENAME)
     if args.check is None:
-        build(root, out, args.only)
+        build(root, out, args.only, args.plain)
     else:
-        check(root, Path(args.check).resolve() if args.check else out, args.only)
+        check(root, Path(args.check).resolve() if args.check else out, args.only, args.plain)
 
 
 if __name__ == "__main__":

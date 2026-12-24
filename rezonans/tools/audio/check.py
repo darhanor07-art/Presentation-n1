@@ -3,6 +3,7 @@
 
   python3 tools/audio/check.py [seg ...]          one row per slide (all 18 by default); '!' marks a failed requirement
   python3 tools/audio/check.py --pic s02 [...]    spectrogram with frame ruler: out/audio/pics/<seg>.png
+  python3 tools/audio/check.py --cues [seg ...]   measured onsets of the hard cues, and the crack of s02 against everything else
 
 Columns: len = samples against the contract; act / tail = BS.1770 LUFS of the two parts; TP = true peak dBTP;
 A-/A+ = loudness of the 0.5 s before and after A (limit 1.5 dB apart; s04: 1 s, one knock on each side); last/first = dB RMS of the tail's last and first
@@ -137,6 +138,72 @@ def picture(sid, segs):
     return path
 
 
+def onsets(sid, verbose=False):
+    """Where each hard event of a slide (slides.py marks them with hard=) starts in the FINISHED wav. The event's own dry sound is
+    slid along the file (matched filter, +-12 frames); its onset (first sample within 20 dB of its peak) at the best place is the
+    measured onset. r = correlation there, 1 = nothing else is sounding."""
+    import mix
+    log = mix.events(sid, mix.seg_info(sid)['A'] * SR // 30)[3]
+    y = read(sid).mean(axis=1)
+    sos = signal.butter(2, (70, 5000), 'bandpass', fs=SR, output='sos')
+    y = signal.sosfilt(sos, y)
+    y2 = np.concatenate([[0.0], np.cumsum(y ** 2)])
+    rows = []
+    for name, f, tpl in log:
+        t = np.asarray(tpl, float)
+        e = np.abs(t)
+        first = int(np.argmax(e > 0.1 * e.max()))
+        h = signal.sosfilt(sos, t[:first + int(0.12 * SR)])
+        reach = int((7 if name == 'radio beat' else 12) * 1600)        # radio beats are 15 frames apart
+        lo = max(0, int(round(f * 1600)) - reach)
+        hi = min(len(y) - len(h), int(round(f * 1600)) + reach)
+        if hi <= lo:
+            continue
+        c = signal.fftconvolve(y[lo:hi + len(h)], h[::-1], mode='valid')
+        nrm = np.sqrt(np.maximum(y2[lo + len(h):lo + len(h) + len(c)] - y2[lo:lo + len(c)], 1e-12) * np.sum(h ** 2))
+        score = c / nrm * np.sqrt(np.sqrt(np.maximum(nrm, 1e-12)))     # favour the loud match over a chance likeness in a quiet spot
+        i = int(np.argmax(score))
+        on = (lo + i + first) / 1600
+        rows.append((name, f, on, on - f, float((c / nrm)[i])))
+    return rows
+
+
+def show_onsets(order):
+    print('seg  event               frame   onset   diff     r')
+    worst = []
+    for sid in order:
+        for name, f, on, d, r in onsets(sid):
+            early = 6.0 if name == 'groan' else 2.0
+            ok = -early <= d <= 2.0
+            worst.append(ok)
+            print(f'{sid}  {name:18s} {f:6d} {on:7.1f} {d:+6.1f} {r:6.2f}{"" if ok else "  !"}', flush=True)
+    print(f'{sum(worst)}/{len(worst)} within tolerance')
+
+
+def loudest(order):
+    """Momentary loudness (400 ms, K-weighted) and the loudest 50 ms of every file; s02's crack must beat everything."""
+    res = []
+    for sid in order:
+        y = read(sid)
+        k = signal.lfilter(_KB2, _KA2, signal.lfilter(_KB1, _KA1, y, axis=0), axis=0)
+        c = np.concatenate([[0.0], np.cumsum((k ** 2).sum(axis=1))])
+        out = []
+        for win in (int(0.4 * SR), int(0.05 * SR)):
+            v = -0.691 + 10 * np.log10((c[win:] - c[:-win]) / win + 1e-12)
+            if sid == 's02':
+                a, b = 270 * 1600 - win // 4, 270 * 1600 + 16000
+                crack = v[a:b].max()
+                rest = np.concatenate([v[:a - win], v[292 * 1600:]])
+                out.append((crack, rest.max()))
+            else:
+                out.append((None, v.max()))
+        res.append((sid, out))
+    cr = dict(res)['s02']
+    for j, label in enumerate(('400 ms', ' 50 ms')):
+        others = sorted(((o[j][1], sid) for sid, o in res), reverse=True)
+        print(f'loudest {label}: s02 crack at 270 {cr[j][0]:6.1f} LUFS; next loudest anywhere {others[0][0]:6.1f} ({others[0][1]}); margin {cr[j][0] - others[0][0]:+.1f} LU')
+
+
 def main():
     args = sys.argv[1:]
     tl = timeline()
@@ -145,6 +212,11 @@ def main():
     if '--pic' in args:
         for sid in [a for a in args if a != '--pic']:
             print(picture(sid, segs))
+        return
+    if '--cues' in args:
+        args = [a for a in args if a != '--cues']
+        show_onsets(args or order)
+        loudest(order)
         return
     print(HEAD)
     for sid in args or order:

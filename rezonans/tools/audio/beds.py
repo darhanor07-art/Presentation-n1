@@ -4,9 +4,10 @@ are circular. Layers come out at a common reference loudness (-30 LUFS), so a sl
 from functools import lru_cache
 
 import numpy as np
-from dsp import SR, db, sm, lp, hp, bp, noise, rg, reverb, cfilt, lufs, modes, burst, tn, compress
+from dsp import SR, db, sm, lp, hp, bp, noise, rg, reverb, cfilt, lufs, modes, burst, tn, compress, mixp
 import synth as S
 import music
+from cues import C
 from synth import place, shaped, life, fs
 
 REF = -30.0
@@ -267,6 +268,28 @@ def static(n):
     return cfilt(lambda v: lp(v, 3200, 2), x)
 
 
+def static_drop(n):
+    """The radio in the cabin: twice in every 4 s it loses the station altogether (the dial goes dark with it)."""
+    f = (np.arange(n) * 30 / SR) % 120
+    gate = 1 - 0.92 * (sm(f, 35.5, 36.5) * (1 - sm(f, 42, 43.5)) + sm(f, 87, 88) * (1 - sm(f, 92, 93)))
+    return static(n) * gate[:, None]
+
+
+def grey_thuds(n):
+    """The grey girl's wrong shoves, going on in the loop: 33, 68 and 139 frames into every 188."""
+    out = np.zeros((n, 2))
+    for k in range(n // fs(188)):
+        for i, f in enumerate(C['s08']['loop_thuds']):
+            place(out, grey_thud(i), k * fs(188) + fs(f), (1.0, 0.8, 0.9)[i], -0.8, wrap=True)
+    return out
+
+
+@lru_cache(maxsize=16)
+def grey_thud(i):
+    """A shove that goes nowhere: a dull blow with a little wooden slap."""
+    return S.unit(mixp(S.thump(70 + 9 * (i % 3), 0.07, ('dull', i), 700, 1.0), burst(0.06, 180, 800, 0.012, ('dulls', i)) * 0.6))
+
+
 def space_pad(n):
     """Deep still space: open fifths of whole cycles that breathe."""
     a = drone(n, (87.31, 130.81, 196.0, 261.63, 392.0), (0.9, 0.7, 0.45, 0.3, 0.1), 'space')
@@ -367,7 +390,7 @@ MAKERS = {
     'river': river, 'lapping': lapping, 'boots_far': boots_far, 'boots_planks': boots_planks,
     'boots_loose': lambda n: boots_planks(n, 22, 'loose'), 'bridge_creak': bridge_creak,
     'slow_creak': lambda n: bridge_creak(n, 'slow', 0.13), 'cables_far': cables_far, 'drone': drone, 'field_drum': field_drum,
-    'leaves': leaves, 'crickets': crickets, 'birds': birds, 'yard_creak': yard_creak, 'spruces': spruces, 'static': static,
+    'leaves': leaves, 'crickets': crickets, 'birds': birds, 'yard_creak': yard_creak, 'spruces': spruces, 'static': static, 'static_drop': static_drop, 'grey_thuds': grey_thuds,
     'space_pad': space_pad, 'pings': pings, 'night_city': night_city, 'lamp_hum': lamp_hum, 'murmur': murmur, 'knock': knock,
     'radio': radio_theme, 'radio_small': lambda n: radio_theme(n, 550, 2200, 'small'),
 }
