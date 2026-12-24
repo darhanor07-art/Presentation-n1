@@ -10,7 +10,7 @@ export interface Env { g: G; k: number; f: number; A: number; L: number; proj: P
 export interface Row { f: number; tex: string; size?: number; style?: string; step?: string; pulse?: number; flash?: [number, string] }
 export interface Cap {
   kind: string; f0: number; f1?: number; x?: number; y?: number; size?: number; align?: string; style?: string; text?: string; sub?: string;
-  len?: number; period?: number; to?: string; y0?: number; y1?: number; at?: string; at0?: string; at1?: string; side?: number;
+  len?: number; period?: number; to?: string; y0?: number; y1?: number; at?: string; at0?: string; at1?: string; side?: number; lab?: number;
   row?: number; glow?: boolean; rows?: Row[]; r?: number; first?: number; count?: number; flash?: number; keys?: [number, number][]; col?: string;
 }
 

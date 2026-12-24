@@ -26,8 +26,8 @@ seg('s05','3А','Большой папа, маленькая дочка',376,188
 [dict(kind='fobGrow',f0=0,f1=46,x=470,len=600,size=150,to='fobTo')])
 seg('s06','3Б','Когда толкать',376,188,'yard',
 "Формула та же. Верёвка два с половиной метра. Ответ: 3,14 секунды.\n\nА теперь найдите в этой формуле вес папы.\n\n[Пауза]\n\nЕго там нет! Ритму всё равно, сколько весит папа. Важно, когда толкать.\n\n[Клик]",
-[dict(kind='measure',f0=92,at0='rope0',at1='rope1',text='2,5 м',side=1),
- dict(kind='formula',f0=40,x=1120,y=230,size=112,row=170,glow=True,rows=[
+[dict(kind='measure',f0=92,at0='rope0',at1='rope1',text='2,5 м',side=1,lab=0.31),
+ dict(kind='formula',f0=40,x=1180,y=230,size=112,row=170,glow=True,rows=[
    dict(f=40,tex=r'T = 2\pi\sqrt{\frac{l}{g}}',step='symbols'),
    dict(f=140,tex=r'T = 2\pi\sqrt{\frac{2{,}5}{10}}',size=104),
    dict(f=214,tex=r'T = 3{,}14\ \text{с}',size=150,style='result')])])

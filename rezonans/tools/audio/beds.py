@@ -360,6 +360,10 @@ def knock(n):
 
 
 # ------------------------------------------------------------------ the radio's music
+def radio_tap():
+    return S.unit(mixp(burst(0.03, 1200, 3200, 0.006, 'rtap'), modes(0.05, [820, 1350], [.6, .4], [.012, .008], phase_key='rtap')))
+
+
 def radio_theme(n, lo=190, hi=3600, key='full'):
     """The theme on the old radio, two rounds of 16 beats (15 frames a beat) to 16 s. Round 1: piano and bass; round 2: celesta joins.
     Placed so that a round begins on frame 390 of s15 (150 frames into the loop), just after the set clicks on at 375."""
@@ -369,6 +373,8 @@ def radio_theme(n, lo=190, hi=3600, key='full'):
         at = start + rnd * fs(240)
         music.arrange(out, at, fs(15), melody=('felt',) if rnd % 2 == 0 else ('felt', 'celesta'),
                       chords='pizz', bass=True, pad=True, wrap=True)
+    for k in range(n // fs(15)):
+        place(out, radio_tap(), fs(150 % 15) + k * fs(15), 0.32 if k % 2 == 0 else 0.24, 0.0, wrap=True)
     y = cfilt(lambda v: hp(lp(v, hi, 2), lo, 2), out)
     peak = np.abs(y).max()
     y = np.tanh(1.3 * y / peak) * peak

@@ -96,6 +96,11 @@ def drum_low(f0=62.0, tau=0.5, key=0):
     return unit(mixp(y, burst(0.25, 90, 900, 0.035, ('skin', key)) * 0.5))
 
 
+def palm(key):
+    """Small hands meeting a big back: a soft slap with its own grain."""
+    return unit(mixp(burst(0.035, 900, 5000, 0.006, ('palm', key)), thump(170, 0.022, ('palmt', key), 900) * 0.7))
+
+
 def wood_knock(key=0, f=330.0):
     return unit(mixp(modes(0.22, [f, f * 2.31, f * 3.9], [1, .45, .18], [.045, .024, .012], attack=0.0015, phase_key=('knock', key)),
                      thump(f / 2.6, 0.035, ('kn', key), 900) * 0.5, burst(0.02, 900, 2600, 0.003, ('knk', key)) * 0.15))

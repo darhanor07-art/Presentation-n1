@@ -1,4 +1,4 @@
-// `measure`: a thin dimension line that draws itself from the top down, its value beside the middle.
+// `measure`: a thin dimension line that draws itself from the top down, its value beside the middle (or `lab` of the way down).
 import { CREAM, Cap, Env, INK, exit, font, ink, measure, outCubic, prog } from './util';
 import { fobAmp } from './fob';
 
@@ -46,7 +46,7 @@ export function drawMeasure(env: Env, c: Cap) {
   const t = outCubic(prog(f, c.f0 + 10, 10));
   if (t <= 0) return;
   const size = 58, fnt = font('Inter', 800, size), w = measure(fnt, c.text!);
-  const mx = (p0[0] + p1[0]) / 2 + nx * 26, my = (p0[1] + p1[1]) / 2 + ny * 26;
+  const v = c.lab ?? 0.5, mx = p0[0] + (p1[0] - p0[0]) * v + nx * 26, my = p0[1] + (p1[1] - p0[1]) * v + ny * 26;
   g.globalAlpha *= t; g.font = fnt;
   ink(g, k, c.text!, (nx >= 0 ? mx : mx - w) + (1 - t) * -14 * Math.sign(nx || 1), my + size * 0.36, CREAM, size);
 }

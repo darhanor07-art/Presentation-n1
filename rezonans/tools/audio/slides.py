@@ -210,7 +210,8 @@ def s02(s):
     for i, f in enumerate(c['groans']):
         g = -8 + 1.8 * i
         side = (-0.5, 0.5)[i % 2]
-        s.add(iron_knock(i), f - 2, g - 1, side, 'open', 0.4, hard='groan')
+        s.add(iron_knock(i), f - 2, g + 3, side, 'open', 0.4)
+        s.log.append(('groan', f, iron_knock(i)))
         s.add(S.creak(1.2, 46 - 3 * i, 24, S.IRON_RES, ('groan', i), tone=0.45), f - 4, g, side, 'open', 0.5)
         s.add(S.creak(0.9, 80, 34, S.WOOD_RES, ('timbergroan', i)), f - 1, g - 4, -side, 'open', 0.4)
     for i in range(10):
@@ -227,17 +228,18 @@ def s02(s):
         s.add(S.swish(0.35, 400, 1200, 0.9, ('throw', i), 0.6), a + (b - a - 8) * i / 7, -17, r.uniform(-0.8, 0.8))
     for i, f in enumerate(c['hands']):
         pan = (-0.6, 0.7, -0.2, 0.4, 0.0)[i % 5]
-        s.add(S.thump(110, 0.04, ('grab', i), 1400, 1.0), f, -6, pan, 'open', 0.3, hard='hands')
+        slap = S.unit(mixp(S.thump(110, 0.04, ('grab', i), 1400, 1.0), burst(0.06, 900, 5000, 0.012, ('slap', i)) * 0.9))
+        s.add(slap, f, -2, pan, 'open', 0.3, hard='hands')
         s.add(S.creak(0.5, 80, 140, S.ROPE_RES, ('grabr', i)), f + 2, -13, pan, 'open', 0.3)
     sizzle = S.unit(mixp(burst(0.09, 1200, 6000, 0.022, 'zap'), burst(0.3, 500, 3000, 0.09, 'zap2') * 0.4))
-    s.add(sizzle, c['lightning'], -9, 0.4, 'far', 0.4, hard='lightning')
+    s.add(sizzle, c['lightning'], -2, 0.4, 'far', 0.4, hard='lightning')
     s.add(S.swish((c['crack'] - c['lash']) / 30 + 0.02, 500, 4200, 1.3, 'lash', 0.96), c['lash'], -9, 0.0)
     f = c['crack']
-    s.add(great_crack(), f, 4.0, 0.0, 'far', 0.3, cls='fixed', hard='crack')
+    s.add(great_crack(), f, -4.0, 0.0, 'far', 0.3, cls='fixed', hard='crack')
     s.add(S.singing_wire(0, 3.2), f + 3, -5, -0.2, 'far', 0.6)
     s.add(S.thunder(2.8, 1.0, 's02'), f + 6, -10, 0.2, 'far', 0.4)
     f = c['slab']                                                                    # the first slab lets go
-    s.add(S.timber_break('slab'), f, -3, -0.3, 'open', 0.4, hard='slab')
+    s.add(S.timber_break('slab'), f, 2, -0.3, 'open', 0.4, hard='slab')
     s.add(S.creak(1.1, 70, 22, S.IRON_RES, 'slabg', tone=0.4), f - 3, -7, -0.3, 'open', 0.4)
     for i, ff in enumerate((303, 316, 329, 345, 364)):
         s.add(S.timber_break(('tb', i)), ff, -8 - 0.5 * i, (0.4, 0.0, -0.3, 0.6, -0.6)[i], 'open', 0.4)
@@ -245,7 +247,7 @@ def s02(s):
         s.add(S.creak(1.5, 60, 24, S.IRON_RES, ('fallg', i), tone=0.4), ff, -12, (-0.5, 0.2)[i], 'open', 0.4)
     sizes = (0.5, 0.8, 1.0, 0.6, 0.9, 0.7, 1.0, 0.5, 0.9, 1.0, 0.8)
     for i, ff in enumerate(c['splashes']):
-        s.add(S.splash(sizes[i], ('sp', i)), ff, -3 + 5 * (sizes[i] - 0.7) + (7 if ff > c['silence'] else 0), r.uniform(-0.8, 0.8), 'open', 0.35, hard='splash')
+        s.add(S.splash(sizes[i], ('sp', i)), ff, -3 + 5 * (sizes[i] - 0.7) + (-2 if ff > c['silence'] else 0), r.uniform(-0.8, 0.8), 'open', 0.35, hard='splash')
     n = int(2.6 * SR)
     t = np.arange(n) / SR
     roar = S.shaped(n, [(80, -14), (200, 0), (600, -3), (1500, -10), (3000, -22)], 'roar') * sm(t, 0, 1.6) * sm(2.6 - t, 0, 0.5)
@@ -368,7 +370,7 @@ def s07(s):
     beat = fs(23.5)
     for i, f in enumerate(c['pushes']):
         ting(s, f, -13 + 1.0 * i, 0.3, (84, 86, 89, 91, 93)[i])
-        s.log.append(('contact', f, tone('celesta', (84, 86, 89, 91, 93)[i], 1.0)))
+        s.add(S.palm(('s07', i)), f, -5, 0.1 if 's07' == 's07' else 0.5, 'open', 0.2, hard='contact')
         s.add(tone('pizz', (41, 41, 46, 36, 41)[i], 0.7), f, -11 + 0.6 * i, -0.2, 'warm', 0.3)
         s.add(S.thump(90, 0.05, ('p7', i), 600), f, -20 + i, -0.2)
         s.add(S.swish(1.7 + 0.1 * i, 220, 500 + 130 * i, 1.0, ('air7', i), 0.5), f + 4, -22 + 3.0 * i, 0.2 * (-1) ** i)
@@ -416,7 +418,7 @@ def s08(s):
     s.log += [('grey shove (loop)', 376 + f, beds.grey_thud(i)) for i, f in enumerate(c['loop_thuds'])]
     for i, f in enumerate(c['pushes']):
         ting(s, f, -12, 0.55, (86, 89, 91)[i])
-        s.log.append(('contact', f, tone('celesta', (86, 89, 91)[i], 1.0)))
+        s.add(S.palm(('s08', i)), f, -2, 0.5 if 's08' else 0.5, 'open', 0.2, hard='contact')
     for i, f in enumerate(c['labels']):
         s.add(S.tick_dry(('lab', i), 1600 + 500 * i), f, -14, (-0.6, 0.6)[i], 'warm', 0.2)
     w = c['word']
@@ -432,7 +434,7 @@ def s09(s):
     s.add(tone('felt', 77, 0.6), c['label'], -14, -0.3, 'music', 0.4)
     for i, f in enumerate(c['tings']):
         ting(s, f, -11 + i, 0.45, (86, 89, 91)[i])
-        s.log.append(('contact', f, tone('celesta', (86, 89, 91)[i], 1.0)))
+        s.add(S.palm(('s09', i)), f, -5, 0.5, 'open', 0.2, hard='contact')
         s.add(tone('pizz', 53, 0.5), f, -12, 0.4, 'warm', 0.3)
     chord(s, c['bell'], (65, 72), 2.0, -8, 'bell', spread=0.2)
     pent = (65, 67, 69, 72, 74, 77, 79, 81, 84, 86)
@@ -466,6 +468,7 @@ def s10(s):
         k += 1
     s.add(S.drum_low(54, 0.6, 'ask'), c['hit'], -3, 0.0, 'far', 0.4)
     chord(s, c['hit'], (38, 45, 50), 0.9, -10)
+    s.die = (210, 232)
 
 
 def s11(s):
@@ -504,8 +507,8 @@ def s12(s):
             s.add(tone('strings', roots[i] + iv, dur, j), f - 2, -14 + 11 * u - 2 * j, (-0.3, 0.3, -0.6, 0.6)[j], 'music', 0.4)
     chord(s, turns[-1], (69, 74, 81), 0.7, -13)
     y = S.creak(0.55, 24, 16, S.IRON_RES, 'held', tone=0.3)                            # the last, farthest tilt: arrives and holds
-    s.add(y, c['held'] - 20, -27, 0.55, cls='keep')
-    s.die = (330, 353)
+    s.add(y, c['held'] - 20, -36, 0.55, cls='keep')
+    s.die = (327, 346)
 
 
 def radio_scrap(kind, dur, key):
@@ -583,7 +586,8 @@ def s14(s):
     order = (0, 6, 11, 3, 14, 8, 1, 12, 5, 9, 2, 13, 7, 10)
     for k, f in enumerate(c['pings']):
         i = order[k]
-        s.add(beds.one_ping(i), f, -11, -0.85 + 1.7 * ((i * 7) % 15) / 14, 'wide', 0.6, hard='signal')
+        s.add(beds.one_ping(i), f, -11, -0.85 + 1.7 * ((i * 7) % 15) / 14, 'wide', 0.6)
+        s.add(S.unit(burst(0.02, 1500, 6000, 0.004, ('sig', k))), f, -13, -0.85 + 1.7 * ((i * 7) % 15) / 14, hard='signal')
     ting(s, c['ours'], -9, 0.25, 89)                                                  # ours, gold: the station, then the tower
     s.add(tone('bell', 65, 1.2), c['ours'], -12, 0.25, 'wide', 0.5)
     ting(s, c['tower'], -10, -0.2, 89)
@@ -647,24 +651,22 @@ def s15(s):
     s.add(S.swish((b - a) / 30, 1100, 220, 0.8, 'down15', 0.6), a, -19, 0.0)
     s.add(S.unit(mixp(burst(0.02, 700, 3000, 0.003, 'on'), modes(0.08, [380, 940], [1, .5], [.015, .01], phase_key='on'))), c['radio'] - 3, -20, 0.1, 'warm', 0.4)
     s.die = (ch + 40, c['radio'] + 28)
-    import beds, synth
+    import beds
     for k in range(12):                                                              # the radio's beats round A, for the check
-        f = 390 + 15 * k
-        rnd_beat = (k % 16)
-        if rnd_beat < 16:
-            root = music.CHORDS[rnd_beat // 2][0] + (7 if rnd_beat % 2 else 0)
-            s.log.append(('radio beat', f, tone('bass', root, (15 / 30) * (0.6 if rnd_beat % 2 else 0.9))))
+        s.log.append(('radio beat', 390 + 15 * k, beds.radio_tap()))
 
 
 def s16(s):
     c = C['s16']
     for i, f in enumerate(c['calls']):
         for j, (m, d, at) in enumerate(((57, 0.3, 0), (60, 0.3, 8), (62, 0.75, 16))):
-            s.add(tone('cello', m, d), f + at, -8 + i, -0.05, 'far', 0.5, hard='call' if j == 0 else None)
+            s.add(tone('cello', m, d), f + at - 1, -8 + i, -0.05, 'far', 0.5)
+            if j == 0:                                                              # the bow catches
+                s.add(S.unit(burst(0.05, 900, 3500, 0.01, ('bow', i))), f, -12 + 3 * i, -0.05, 'far', 0.3, hard='call')
     s.add(S.swish(1.3, 500, 1500, 2.0, 'rings', 0.6), c['rings'], -20, 0.0, 'far', 0.6)
     f = c['answer']
     s.add(S.unit(mixp(burst(0.015, 800, 3000, 0.002, 'latch'), modes(0.1, [520, 1380], [1, .5], [.016, .01], phase_key='latch'),
-                      (0.09, burst(0.02, 500, 2000, 0.004, 'latch2')))), f, -5, 0.55, 'far', 0.3, hard='first window')
+                      (0.09, burst(0.02, 500, 2000, 0.004, 'latch2')))), f, 1, 0.55, 'far', 0.3, hard='first window')
     for j, m in enumerate((81, 84, 86)):
         s.add(tone('celesta', m, 0.7), f + j * 3, -11, 0.55, 'far', 0.5)
     r = rg('ten')

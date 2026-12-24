@@ -16,7 +16,8 @@ ROOT = Path(__file__).parent.parent
 TL = json.load(open(ROOT / 'src/timeline.json'))
 SEG = {s['id']: s for s in TL['segments']}
 ORDER = [s['id'] for s in TL['segments']]
-CUTS = {}                                   # {'s02': [385]}: frames where a hard cut or a flash is meant
+# frames where a hard cut or a flash is meant
+CUTS = {'s01': range(230, 245), 's02': [262, 263, 264, 270], 's10': [118, 193], 's14': [293], 's15': [338]}
 
 def load(p):
     try:

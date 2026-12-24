@@ -145,11 +145,14 @@ def onsets(sid, verbose=False):
     import mix
     log = mix.events(sid, mix.seg_info(sid)['A'] * SR // 30)[3]
     y = read(sid).mean(axis=1)
-    sos = signal.butter(2, (70, 5000), 'bandpass', fs=SR, output='sos')
-    y = signal.sosfilt(sos, y)
-    y2 = np.concatenate([[0.0], np.cumsum(y ** 2)])
+    bands = {}
+    for name, bd in (('low', (70, 5000)), ('high', (900, 7000))):     # claps and cracks are told apart by their top end
+        sos = signal.butter(2, bd, 'bandpass', fs=SR, output='sos')
+        yy = signal.sosfilt(sos, y)
+        bands[name] = (sos, yy, np.concatenate([[0.0], np.cumsum(yy ** 2)]))
     rows = []
     for name, f, tpl in log:
+        sos, y, y2 = bands['high' if name in ('hands', 'lightning', 'slab', 'contact', 'signal', 'first window', 'radio beat', 'call') else 'low']
         t = np.asarray(tpl, float)
         e = np.abs(t)
         first = int(np.argmax(e > 0.1 * e.max()))
@@ -176,7 +179,7 @@ def show_onsets(order):
             early = 6.0 if name == 'groan' else 2.0
             ok = -early <= d <= 2.0
             worst.append(ok)
-            print(f'{sid}  {name:18s} {f:6d} {on:7.1f} {d:+6.1f} {r:6.2f}{"" if ok else "  !"}', flush=True)
+            print(f'{sid}  {name:18s} {f:6.0f} {on:7.1f} {d:+6.1f} {r:6.2f}{"" if ok else "  !"}', flush=True)
     print(f'{sum(worst)}/{len(worst)} within tolerance')
 
 
