@@ -210,7 +210,7 @@ def loudest(order):
 def main():
     args = sys.argv[1:]
     tl = timeline()
-    segs = {s['id']: s for s in tl['segments']}
+    segs = {s['id']: s for s in tl['segments'] if s['set'] != 'logo'}     # the logo film brings its own sound
     order = list(segs)
     if '--pic' in args:
         for sid in [a for a in args if a != '--pic']:

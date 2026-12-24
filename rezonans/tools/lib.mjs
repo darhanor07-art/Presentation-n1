@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const EXE = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 export const TL = JSON.parse(readFileSync(path.join(ROOT, 'src/timeline.json'), 'utf8'));
-export const SEGS = TL.segments.map(s => s.id);
+export const SEGS = TL.segments.filter(s => s.set !== 'logo').map(s => s.id);   // the logo film has no 3D scene: it comes from tools/intro.py
 export const SETS = ['bridge', 'yard', 'tower', 'earth', 'city'];
 const LOADERS = { '.woff2': 'dataurl', '.png': 'dataurl', '.jpg': 'dataurl', '.svg': 'dataurl' };
 const rel = p => './' + path.relative(ROOT, p).replace(/\\/g, '/').replace(/\.ts$/, '');

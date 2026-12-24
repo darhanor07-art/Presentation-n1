@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack the eighteen clips into one PowerPoint that plays like a film: every slide is one clip that acts once and then lives on until the next click.
+"""Pack the nineteen clips into one PowerPoint that plays like a film: every slide is one clip that acts once and then lives on until the next click.
 
   python3 tools/build_pptx.py                 build out/Резонанс.pptx
   python3 tools/build_pptx.py --check         verify the built file
@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +34,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from encode import H, PROJ, W, colour_diff, decode_frame, probe, timeline  # noqa: E402
+from encode import FPS, H, PROJ, W, colour_diff, decode_frame, probe, timeline  # noqa: E402
 
 FILENAME, SPARE = "Резонанс.pptx", "Резонанс (запасной).pptx"
 TITLE = "Резонанс. Понемногу. Каждый день."
@@ -184,7 +185,7 @@ def prepare_template():
 
 def clip_ms(mp4):
     v = next(s for s in probe(mp4)["streams"] if s["codec_type"] == "video")
-    return round(int(v["nb_frames"]) * 1000 / 30)
+    return round(int(v["nb_frames"]) * 1000 / Fraction(v["avg_frame_rate"]))   # the clip's own rate: the logo film has 60
 
 
 def video_names(seg, count):
@@ -249,7 +250,7 @@ def add_slide(prs, layout, seg, note, videos):
             run._r.get_or_add_rPr().set("lang", LANG)
 
 
-def set_properties(prs, first_poster):
+def set_properties(prs, icon_poster):
     cp = prs.core_properties
     cp.title, cp.language = TITLE, LANG
     for field in ("author", "last_modified_by", "subject", "keywords", "comments", "category"):
@@ -263,9 +264,9 @@ def set_properties(prs, first_poster):
         '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
         '<Application>Microsoft Office PowerPoint</Application></Properties>').encode()
 
-    # The stock thumbnail shows in file managers: use the first picture of the film.
+    # The stock thumbnail shows in file managers: the finished logo (the film itself begins on an empty board).
     buf = io.BytesIO()
-    with Image.open(first_poster) as im:
+    with Image.open(icon_poster) as im:
         im.resize((256, 144), Image.LANCZOS).save(buf, "JPEG", quality=90)
     part(prs, "/docProps/thumbnail.jpeg")._blob = buf.getvalue()
 
@@ -299,7 +300,7 @@ def inputs(root, only=None, spare=False):
         if not s["notes"].strip():
             sys.exit(f"no speaker note for {sid}")
         for (mp4, _), pictures in zip(videos, (2 * L, A) if spare else (A + 2 * L,)):
-            ms, want = clip_ms(mp4), round(pictures * 1000 / 30)
+            ms, want = clip_ms(mp4), round(pictures * 1000 / s.get("fps", FPS))
             if ms < want or (spare and ms != want):                    # the long clip may (and does) go on much longer
                 sys.exit(f"{mp4} does not match the timeline: encode it again")
         out.append((s, s["notes"], videos))
@@ -311,7 +312,7 @@ def build(root, out, only=None, spare=False):
     prs, layout = prepare_template()
     for item in items:
         add_slide(prs, layout, *item)
-    set_properties(prs, items[0][2][-1][1])            # the topmost poster: picture 0 of the film
+    set_properties(prs, items[:2][-1][2][-1][1])       # the topmost poster of the second slide: picture 0 of s01 is the logo
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp")
     prs.save(str(tmp))

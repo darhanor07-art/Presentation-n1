@@ -1,8 +1,13 @@
 # The script: slides, lengths, speaker notes, captions. Writes src/timeline.json.   python3 tools/timeline.py
 import json
 S=[]
-def seg(id,slide,title,A,L,set_,notes,caps,**k):
+def seg(id,slide,title,A,L,set_,notes,caps,fps=None,**k):
     S.append(dict(id=id,slide=slide,title=title,A=A,L=L,set=set_,notes=notes,caps=caps,sfx=k.get('sfx',[]),marks=k.get('marks',{})))
+    if fps: S[-1]['fps']=fps
+# the logo film: no 3D scene (tools/intro.py makes its frames and sound), its own 60 pictures a second
+seg('s00','0','MDSG – Mugalim Development Scholarship Group',390,720,'logo',
+"[Логотип играет сам: 6,5 секунды, со звуком. Потом он остаётся на экране сколько нужно: пусть зал рассядется.]\n\n[Когда стало тихо – клик. Камера влетает сквозь логотип прямо в бурю, и сразу первая фраза, без приветствия.]",
+[],fps=60)
 seg('s01','1А','Анже, 1850',360,120,'bridge',
 "[Без приветствия. Сразу.]\n\n1850 год. Франция, город Анже. Буря. По подвесному мосту идёт батальон: почти пятьсот солдат.\n\n[Клик]",
 [dict(kind='stamp',f0=36,x=120,y=880,size=120,text='Анже',sub='1850')])
@@ -82,4 +87,4 @@ seg('s18','8Б','Понемногу. Каждый день.',188,188,'yard',
 json.dump(dict(fps=30,w=1920,h=1080,title='Понемногу. Каждый день.',segments=S),open(__import__('pathlib').Path(__file__).parent.parent/'src/timeline.json','w'),ensure_ascii=False,indent=1)
 print(sum(s['A'] for s in S),sum(s['L'] for s in S))
 for s in S:
-    assert s['A']%s['L']==0 or s['id'] in('s16','s17'),(s['id'],s['A']%s['L'])
+    assert s['A']%s['L']==0 or s['id'] in('s00','s16','s17'),(s['id'],s['A']%s['L'])

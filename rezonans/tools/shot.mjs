@@ -55,7 +55,7 @@ try {
   } else {
     const id = rest[0], i = TL.segments.indexOf(seg);
     if (!seg) throw new Error(`no segment ${id}`);
-    want = { segs: [id], sets: [...new Set([seg.set, ...(TL.segments[i - 1] ? [TL.segments[i - 1].set] : []), ...SETS])], itemFiles: allItemFiles(), hero: true, overlay: true };
+    want = { segs: [id], sets: [...new Set([seg.set, ...(TL.segments[i - 1] && TL.segments[i - 1].set !== 'logo' ? [TL.segments[i - 1].set] : []), ...SETS])], itemFiles: allItemFiles(), hero: true, overlay: true };
     for (const f of frames(rest.slice(1).length ? rest.slice(1) : ['0'])) jobs.push({ file: `${name ?? id}_${String(f).padStart(4, '0')}`, run: ['seg', id, f] });
   }
   const script = await bundle(want);

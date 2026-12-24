@@ -3,6 +3,7 @@
 
   python3 tools/audio/mix.py all | s01 s02 ...     writes out/audio/<seg>.wav: the ACTION (A/30 s) then ONE period of the TAIL
   python3 tools/audio/check.py [seg ...] [--pic s02]
+(s00, the logo film, gets its sound from tools/intro.py.)
 
 cues.py: every frame number and level.  beds.py: the looping layers.  synth.py, instruments.py, music.py: sounds.
 slides.py: what each slide is made of.  Everything is seeded, so the output is the same on every run."""
@@ -23,6 +24,7 @@ sys.path.insert(0, str(HERE.parent))
 import numpy as np
 
 from encode import tail_samples, timeline
+from intro import FLIGHT, way
 from dsp import SR, db, sm, lp, hp, cfilt, peak_eq, lufs, limit, true_peak_env, rg
 from cues import LEVELS, JOIN
 from synth import fs
@@ -40,7 +42,7 @@ def seg_info(sid):
 
 
 def ids():
-    return [s['id'] for s in timeline()['segments']]
+    return [s['id'] for s in timeline()['segments'] if s['set'] != 'logo']     # the logo film brings its own sound (intro.py)
 
 
 def thin(x):
@@ -140,6 +142,16 @@ def events(sid, na):
     return out[None] + 0, out['keep'], out['fixed'], s.log
 
 
+def window(y):
+    """s01 starts with the flight through the logo: the storm is heard dull, and opens as the lens passes the window."""
+    n = FLIGHT * 1600
+    dull = y[:n + SR]                                      # a second more, for the backward pass to settle
+    dull = lp(lp(dull, 420)[::-1], 420)[::-1][:n]
+    u = np.minimum(way(np.arange(n) / 1600) / 0.92, 1)[:, None]
+    y[:n] = dull + u * (y[:n] - dull)
+    return y
+
+
 def build(sid):
     seg = seg_info(sid)
     na = seg['A'] * SR // 30
@@ -174,6 +186,8 @@ def build(sid):
         info['bed'] = lufs(bed)
     y = np.concatenate([action, tail, tail[:SR]])
     y = limit(y, CEILING)[:na + len(tail)]
+    if sid == 's01':
+        y = window(y)
     return y, na, info
 
 

@@ -3,6 +3,7 @@
 #  loop       the step from the last loop frame back to the first one, against the usual step inside the loop (about 1 = no seam)
 #  join       the step from the slide before (its first loop frame) to frame 0 of this one, against the usual step (about 1 = seamless)
 #  alive      share of the picture's 16 x 9 tiles that visibly move during the living hold, and the quietest corner
+#             (s00, the logo film: only dust moves there, so a tile's most changed pixel counts, not its 90th percentile)
 #  jumps      frames in the action whose step stands out from its neighbours: planned cuts are named in CUTS, everything else has to be looked at
 #  light      mean brightness at the start, at A, darkest and brightest
 # Works on 240 x 135 pictures (the JPEG decoder's own 1/8 size), so the whole film takes seconds.
@@ -49,7 +50,7 @@ def one(args):
         out['seam'] = step(prev, a0)
         r = (hi - lo).max(axis=2)            # how much each pixel changed during the loop
         t = r[:135, :240].reshape(9, 15, 16, 15).transpose(0, 2, 1, 3).reshape(9, 16, -1)
-        out['tiles'] = np.percentile(t, 90, axis=2)
+        out['tiles'] = t.max(axis=2) if s['set'] == 'logo' else np.percentile(t, 90, axis=2)      # a mote covers a few pixels of its tile
     return out
 
 def main():
@@ -83,7 +84,8 @@ def main():
             if len(twin) < 2 or r['seam'] > 1.1 * twin[0]: warn.append('SEAM')
             else: note = f'(a beat: {r["seam"]:.1f}, others in the loop {twin[0]:.1f} and {twin[1]:.1f})'
         if join > 3 : warn.append('JOIN')
-        if alive < 0.3: warn.append('STILL')
+        # the logo film: 53 % of its tiles hold moving dust (none under the lockup, which stays clean), so 40 % is asked for
+        if alive < (0.4 if SEG[x]['set'] == 'logo' else 0.3): warn.append('STILL')
         bad += bool(warn)
         print(f'{x:6}{len(r["miss"]):9d}{loop:7.2f}{join:7.2f}{alive:7.0%}{l[0]:10.0f}{l[A] if len(l) > A else np.nan:6.0f}{np.nanmin(l):6.0f}{np.nanmax(l):6.0f}   {", ".join(jumps[:10]) or "-"}   {" ".join(warn)}{note}')
     print('all good' if not bad else f'{bad} slides to look at'); return bad

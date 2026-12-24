@@ -31,7 +31,7 @@ for (const id of want) {
     for (const n of [0, 7, Math.floor(s.L / 2)]) { const d = diff(seg.frame(s.A + n), seg.frame(s.A + s.L + n)); if (d.length) { fail(`the loop does not close at +${n}: ${show(d)}`); break; } }
     if (seg.frame(s.A).under || seg.frame(s.A).caps) fail('the picture of the slide before is still there when the loop starts');
     const jump = diff(seg.frame(s.A - 1), seg.frame(s.A + s.L - 1)); if (jump.length && jump[0][1] > 0.02) console.log(`  note: the last frame of the action is not the last frame of the loop: ${show(jump)}`);
-    if (i > 0) {
+    if (i > 0 && TL.segments[i - 1].set !== 'logo') {      // after the logo film there is no 3D scene to compare with: qa.py compares the pictures
       const p = segs[TL.segments[i - 1].id], a = TL.segments[i - 1].A, first = seg.frame(0);
       if (!p) console.log('  (the slide before is missing)');
       else {

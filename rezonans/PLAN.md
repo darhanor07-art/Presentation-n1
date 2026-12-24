@@ -1,9 +1,15 @@
 # «Понемногу. Каждый день.» : a talk about resonance that plays like a film
 
-The deliverable is ONE `.pptx` of 18 slides for a ten-minute live talk in Russian. Each slide is a full-screen rendered clip (1920x1080, 30 fps): it plays its ACTION once, then goes on
+The deliverable is ONE `.pptx` of 19 slides for a ten-minute live talk in Russian. Each slide is a full-screen rendered clip (1920x1080, 30 fps; s00 has 60): it plays its ACTION once, then goes on
 breathing in a LIVING LOOP until the speaker clicks. No voice in the film; the speaker talks over it. Text on screen is Russian and short.
 
 `src/timeline.json` is the script and the clock. `src/types.ts` is the contract. Read both first, then this file: the general part and your own part.
+
+## s00, the logo film, and the flight into s01
+s00 (`set: "logo"`, 60 fps) has no 3D scene and no mix of its own: `tools/intro.py` (run with `../mdsg-logo/requirements.txt`) makes it from the finished logo film in `../mdsg-logo`, which it only reads.
+390 frames are the film (6.5 s, its sound at -19.5 LUFS), then 720 frames of the finished logo with chalk dust, the living loop (silent).
+The join: s01 frame 0 is that very picture (dust at phase 0). The white plate turns into a window onto the storm and the lens flies through it in 34 frames (`intro.FLIGHT`, `intro.way`);
+`tools/audio/mix.py` lets the storm be heard dull at first and opens it as the lens passes. The fresh renders under those frames are kept in `out/frames/s01_plain`.
 
 ## The two promises (the person who ordered the film asked for exactly these; they come before everything else)
 1. **Nothing ever freezes.** When the main action of a slide has ended, the people come to rest, but the world lives on: trees sway, the river runs, rain falls, a rope still swings a little, hair and
