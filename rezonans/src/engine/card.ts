@@ -56,6 +56,7 @@ export class Card {
   twin = new THREE.Group();       // the shadow caster
   private mat: THREE.ShaderMaterial; private depth: THREE.ShaderMaterial;
   private colorMesh: THREE.Mesh; private depthMesh: THREE.Mesh; private twinMesh: THREE.Mesh;
+  private twinMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, forceSinglePass: true });
   private dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, side: THREE.DoubleSide });
   private distm = new THREE.MeshDistanceMaterial({ alphaTest: 0.5, side: THREE.DoubleSide });
 
@@ -72,7 +73,7 @@ export class Card {
     this.depth = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: DEPTHF, uniforms, transparent: true, colorWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
     this.colorMesh = new THREE.Mesh(geo, this.mat); this.depthMesh = new THREE.Mesh(geo, this.depth);
     this.group.add(this.colorMesh, this.depthMesh);
-    this.twinMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, side: THREE.DoubleSide, forceSinglePass: true }));
+    this.twinMesh = new THREE.Mesh(geo, this.twinMat);
     this.twinMesh.castShadow = true; this.twinMesh.customDepthMaterial = this.dm; this.twinMesh.customDistanceMaterial = this.distm;
     this.twin.add(this.twinMesh);
     this.group.rotation.order = this.twin.rotation.order = 'YXZ';
@@ -82,7 +83,8 @@ export class Card {
     const u = this.mat.uniforms, s = a.s ?? 1;
     const img = tex.image as HTMLCanvasElement;
     u.map.value = tex; u.uTexel.value.set(1 / img.width, 1 / img.height);
-    if (this.dm.map !== tex) { this.dm.map = tex; this.distm.map = tex; if (!this.dm.userData.init) { this.dm.needsUpdate = this.distm.needsUpdate = true; this.dm.userData.init = true; } }
+    // three copies map and alphaTest of the visible material into the shadow material, so the silhouette has to sit on the twin's own material
+    if (this.twinMat.map !== tex) { this.twinMat.map = this.dm.map = this.distm.map = tex; if (!this.dm.userData.init) { this.twinMat.needsUpdate = this.dm.needsUpdate = this.distm.needsUpdate = true; this.dm.userData.init = true; } }
     const pos = new THREE.Vector3(...a.pos);
     const yaw = a.yaw ?? Math.atan2(cam.position.x - pos.x, cam.position.z - pos.z);
     this.group.position.copy(pos); this.group.rotation.set(a.tilt ?? 0, yaw, a.roll ?? 0); this.group.scale.setScalar(s); this.group.updateMatrixWorld(true);
@@ -133,7 +135,8 @@ export class Card {
     const sl = lamps.find(l => l.shadow);
     this.twin.visible = !!sl && a.shadow !== false && (a.opacity ?? 1) > 0.5;
     if (sl) {
-      this.twin.position.copy(pos); this.twin.rotation.set(a.tilt ?? 0, Math.atan2(sl.pos.x - pos.x, sl.pos.z - pos.z), a.roll ?? 0); this.twin.scale.setScalar(s); this.twin.updateMatrixWorld(true);
+      let ty = Math.atan2(sl.pos.x - pos.x, sl.pos.z - pos.z); if (Math.cos(ty - yaw) < 0) ty += Math.PI;      // edge to edge with the card, not mirrored
+      this.twin.position.copy(pos); this.twin.rotation.set(a.tilt ?? 0, ty, a.roll ?? 0); this.twin.scale.setScalar(s); this.twin.updateMatrixWorld(true);
     }
   }
 }

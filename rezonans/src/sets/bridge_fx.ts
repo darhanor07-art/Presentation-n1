@@ -33,10 +33,10 @@ void main(){
   float band = floor(aP.y / 10.0) * 10.0, y = band + mod(aP.y - band - uFall, 10.0);
   vec3 C = vec3(aP.x + (15.0 - y) * uSlant, y, aP.z);
   vec3 A = normalize(vec3(uSlant, -1.0, 0.06)), E = cameraPosition - C; float d = length(E);
-  float w = max(aK.y, d * 0.00085);
+  float w = max(aK.y, d * 0.0014);
   vec3 side = normalize(cross(A, E));
   vec3 p = C + A * position.y * aK.x + side * position.x * w;
-  vA = aK.z * clamp(aK.y / w * 1.6, 0.4, 1.0) * smoothstep(2.0, 9.0, d); vUv = uv;
+  vA = aK.z * clamp(aK.y / w * 1.7, 0.36, 1.0) * smoothstep(2.0, 9.0, d); vUv = uv;
   vec4 mvPosition = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
 }`,
@@ -131,10 +131,10 @@ uniform sampler2D uT; varying vec3 vA; varying vec2 vP, vW;
 void main(){
   float r = length(vP), n = texture2D(uT, vW * 0.23 + vA.z).r, n2 = texture2D(uT, vW * 0.61 - vA.z).r;
   float a;
-  if (vA.y < 0.5) { float q = r + (n - 0.5) * 0.14; float arc = smoothstep(0.34, 0.66, texture2D(uT, vP * 0.34 + vA.z * 3.7).r);   // broken arcs, never a drawn circle
+  if (vA.y < 0.5) { float q = r + (n - 0.5) * 0.14; float arc = smoothstep(0.25, 0.56, texture2D(uT, vP * 0.34 + vA.z * 3.7).r);   // broken arcs, never a drawn circle
     a = (smoothstep(0.55, 0.88, q) * smoothstep(1.0, 0.9, q) * (0.2 + n2) + 0.6 * smoothstep(0.3, 0.5, q) * smoothstep(0.62, 0.52, q) * n2) * arc; }
   else a = smoothstep(1.0, 0.3, r + (n - 0.5) * 0.9) * smoothstep(0.42, 0.78, n2 * 0.7 + n * 0.4);
-  gl_FragColor = vec4(vec3(0.50, 0.61, 0.80), min(a * 1.25, 1.0) * vA.x);
+  gl_FragColor = vec4(vec3(0.50, 0.61, 0.80), min(a * 1.6, 1.0) * vA.x);
   #include <fog_fragment>
 }`,
     });
@@ -265,7 +265,7 @@ export function flotsam(root: THREE.Group) {
     make(shako, [...nearHats, ...spread(28, 701, -0.05).map((p, i) => i % 3 === 0 ? { ...p, rz: 1.45, y: 0.09 } : p)]),
     make(plank, [{ x: -21.1, z: 66.9, ry: 0.5, rx: 0, rz: 0.04, y: 0.02, s: 1 }, { x: -18.2, z: 59, ry: -0.9, rx: 0, rz: 0, y: 0.02, s: 1.1 }, ...spread(24, 711, 0.01)]),
     make(rail, [{ x: -14.5, z: 57, ry: 2.2, rx: 0.08, rz: 0.1, y: 0.03, s: 1 }, ...spread(8, 721, 0.02)]),
-    make(drum, [{ x: -20.9, z: 64.6, ry: 0.7, rx: 1.15, rz: 0.3, y: 0.02, s: 1.1 }]),
+    make(drum, [{ x: -20.9, z: 64.6, ry: 0.7, rx: -0.28, rz: 0.42, y: -0.04, s: 1.15 }]),
   ];
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), S = new THREE.Vector3();
   return (s: State) => {

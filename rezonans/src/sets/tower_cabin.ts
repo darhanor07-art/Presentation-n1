@@ -115,11 +115,11 @@ export function cabin(): { root: THREE.Group; update: (s: State) => number } {
 
   // ------------------------------------------------------------ the table and what lies on it
   const T = 0.78;
-  for (let i = 0; i < 4; i++) bin.add(boards, rbox(1.08, 0.045, 0.165, 0.008).translate(0.97, T - 0.0225, -0.69 + i * 0.172), ['#fff2e4', '#e8d8cc', '#fff8ee', '#ead6c4'][i]);
-  for (const x of [0.5, 1.44]) for (const z of [-0.68, -0.18]) L([x, 0, z], [x, T - 0.04, z], 0.036, 340 + x * 9 + z);
-  for (const z of [-0.68, -0.18]) bin.add(timber, box(0.94, 0.07, 0.025, 0.97, T - 0.08, z), '#e8d0b8');
-  for (const x of [0.5, 1.44]) bin.add(timber, box(0.025, 0.07, 0.5, x, T - 0.08, -0.43), '#e8d0b8');
-  L([0.52, 0.2, -0.43], [1.42, 0.2, -0.43], 0.022, 345);
+  for (let i = 0; i < 4; i++) bin.add(boards, rbox(1.3, 0.045, 0.19, 0.008).translate(1.0, T - 0.0225, -0.73 + i * 0.197), ['#fff2e4', '#e8d8cc', '#fff8ee', '#ead6c4'][i]);
+  for (const x of [0.42, 1.58]) for (const z of [-0.74, -0.1]) L([x, 0, z], [x, T - 0.04, z], 0.036, 340 + x * 9 + z);
+  for (const z of [-0.74, -0.1]) bin.add(timber, box(1.16, 0.07, 0.025, 1.0, T - 0.08, z), '#e8d0b8');
+  for (const x of [0.42, 1.58]) bin.add(timber, box(0.025, 0.07, 0.64, x, T - 0.08, -0.42), '#e8d0b8');
+  L([0.44, 0.2, -0.42], [1.56, 0.2, -0.42], 0.022, 345);
   // the map, unrolled, hanging a little over the front edge
   const mapT = (key: string) => canvasTex(key, 512, 384, (g, rnd) => {
     g.fillStyle = '#e8d6a8'; g.fillRect(0, 0, 512, 384);
@@ -132,14 +132,14 @@ export function cabin(): { root: THREE.Group; update: (s: State) => number } {
   const paper = mat('tw_map', { map: mapT('tw_mapT'), rough: 0.85, side: THREE.DoubleSide });
   { const g = new THREE.PlaneGeometry(0.34, 0.3, 12, 12); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const z = p.getZ(i) - 0.19; p.setY(i, z > -0.1 ? -((z + 0.1) ** 2) * 14 : 0.003 * Math.sin(p.getX(i) * 30)); p.setZ(i, z > -0.1 ? -0.1 + (z + 0.1) * 0.6 : z); }
-    g.computeVertexNormals(); g.rotateY(0.16); bin.add(paper, g.translate(0.66, T + 0.004, -0.02)); }
+    g.computeVertexNormals(); g.rotateY(0.16); bin.add(paper, g.translate(0.6, T + 0.004, 0.06)); }
   // notebook and pencil
-  bin.add(paintM, rbox(0.17, 0.022, 0.22, 0.006).rotateY(-0.35).translate(1.14, T + 0.011, -0.2), '#35607a');
-  bin.add(paintM, rbox(0.158, 0.012, 0.208, 0.003).rotateY(-0.35).translate(1.14, T + 0.026, -0.2), '#f4ead0');
-  for (let i = 0; i < 6; i++) bin.add(paintM, box(0.11, 0.0008, 0.002, 0, 0, -0.07 + i * 0.028).rotateY(-0.35).translate(1.14, T + 0.0325, -0.2), '#8a94b8');
-  bin.add(paintM, at(cyl(0.006, 0.006, 0.17, 6), 0, 0, 0, 0, 0, Math.PI / 2).rotateY(0.6).translate(1.25, T + 0.038, -0.17), '#e8a030');
+  bin.add(paintM, rbox(0.17, 0.022, 0.22, 0.006).rotateY(-0.35).translate(1.27, T + 0.011, -0.1), '#35607a');
+  bin.add(paintM, rbox(0.158, 0.012, 0.208, 0.003).rotateY(-0.35).translate(1.27, T + 0.026, -0.1), '#f4ead0');
+  for (let i = 0; i < 6; i++) bin.add(paintM, box(0.11, 0.0008, 0.002, 0, 0, -0.07 + i * 0.028).rotateY(-0.35).translate(1.27, T + 0.0325, -0.1), '#8a94b8');
+  bin.add(paintM, at(cyl(0.006, 0.006, 0.17, 6), 0, 0, 0, 0, 0, Math.PI / 2).rotateY(0.6).translate(1.38, T + 0.038, -0.07), '#e8a030');
   // the mug
-  const MUG: V3 = [1.36, T, -0.31];
+  const MUG: V3 = [1.5, T, -0.24];
   bin.add(paintM, lathe([[0, 0], [0.042, 0], [0.047, 0.01], [0.047, 0.1], [0.043, 0.104], [0.04, 0.1], [0.04, 0.02], [0, 0.02]], 24).translate(...MUG), '#3a86a0');
   bin.add(paintM, new THREE.TorusGeometry(0.028, 0.008, 8, 16, Math.PI).rotateZ(-Math.PI / 2).translate(MUG[0] + 0.046, T + 0.055, MUG[2]), '#3a86a0');
   bin.add(paintM, cyl(0.04, 0.04, 0.002, 20).translate(MUG[0], T + 0.088, MUG[2]), '#4a2410');
@@ -153,17 +153,17 @@ export function cabin(): { root: THREE.Group; update: (s: State) => number } {
     }
     for (const g of parts) bin.add(paintM, at(g, x, y + s * 0.4 * lie, z, 0, x * 9, lie * 1.4), '#8a5634', 0.8 + 0.4 * R());
   };
-  cone(0.55, T, -0.62, 0.075, 1); cone(0.63, T, -0.55, 0.06, 0); cone(1.45, T, -0.62, 0.065, 1); cone(-1.52, 0, 0.62, 0.08, 1); cone(-1.38, 0, 0.7, 0.07, 0); cone(1.68, 0.978, 0.72, 0.07, 1);
+  cone(0.48, T, -0.66, 0.075, 1); cone(0.52, T, -0.56, 0.06, 0); cone(1.54, T, -0.66, 0.065, 1); cone(-1.52, 0, 0.62, 0.08, 1); cone(-1.38, 0, 0.7, 0.07, 0); cone(1.68, 0.978, 0.72, 0.07, 1);
   // stool with a folded blanket
   const plaidT = canvasTex('tw_plaid', 256, 256, g => {
     g.fillStyle = '#a8443a'; g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 256; i += 64) { g.fillStyle = 'rgba(40,60,90,0.6)'; g.fillRect(i, 0, 24, 256); g.fillRect(0, i, 256, 24); g.fillStyle = 'rgba(240,200,130,0.85)'; g.fillRect(i + 40, 0, 4, 256); g.fillRect(0, i + 40, 256, 4); }
   }, { repeat: [2, 2] });
   const plaid = mat('tw_plaidm', { map: plaidT, rough: 0.95, side: THREE.DoubleSide });
-  for (const [dx, dz] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]]) L([1.5 + dx * 1.2, 0, 0.34 + dz * 1.2], [1.5 + dx, 0.43, 0.34 + dz], 0.025, 360 + dx * 20 + dz);
-  bin.add(boards, cyl(0.2, 0.2, 0.045, 20).translate(1.5, 0.42, 0.34), '#e8d4c0');
-  bin.add(plaid, rbox(0.33, 0.055, 0.3, 0.025).rotateY(0.3).translate(1.5, 0.492, 0.34)); bin.add(plaid, rbox(0.31, 0.05, 0.26, 0.022).rotateY(0.22).translate(1.49, 0.54, 0.33));
-  for (let i = 0; i < 14; i++) bin.add(paintM, at(cyl(0.004, 0.002, 0.07, 4), 1.36 + i * 0.019, 0.42, 0.51 - i * 0.004, 0.25, 0, 0), i % 3 ? '#c86a4a' : '#e8c890');
+  for (const [dx, dz] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]]) L([1.5 + dx * 1.2, 0, 0.42 + dz * 1.2], [1.5 + dx, 0.43, 0.42 + dz], 0.025, 360 + dx * 20 + dz);
+  bin.add(boards, cyl(0.2, 0.2, 0.045, 20).translate(1.5, 0.42, 0.42), '#e8d4c0');
+  bin.add(plaid, rbox(0.33, 0.055, 0.3, 0.025).rotateY(0.3).translate(1.5, 0.492, 0.42)); bin.add(plaid, rbox(0.31, 0.05, 0.26, 0.022).rotateY(0.22).translate(1.49, 0.54, 0.41));
+  for (let i = 0; i < 14; i++) bin.add(paintM, at(cyl(0.004, 0.002, 0.07, 4), 1.36 + i * 0.019, 0.42, 0.59 - i * 0.004, 0.25, 0, 0), i % 3 ? '#c86a4a' : '#e8c890');
   // binoculars on a hook
   { const bx = 1.6, by = 1.28, bz = -1.5;
     bin.add(iron, at(cyl(0.008, 0.008, 0.08, 8), bx, by + 0.27, bz - 0.06, Math.PI / 2, 0, 0));
@@ -176,8 +176,8 @@ export function cabin(): { root: THREE.Group; update: (s: State) => number } {
     bin.add(brass, box(0.05, 0.016, 0.016, bx, by + 0.03, bz)); }
   // a map and two postcards pinned to the wall
   { const m = mat('tw_wallmap', { map: mapT('tw_mapW'), rough: 0.9 });
-    bin.add(m, at(new THREE.PlaneGeometry(0.46, 0.34), 1.17, 1.46, -1.57, 0, 0, -0.035));
-    for (const [x, y] of [[0.96, 1.61], [1.37, 1.6]]) bin.add(brass, new THREE.SphereGeometry(0.012, 8, 6).translate(x, y, -1.565)); }
+    bin.add(m, at(new THREE.PlaneGeometry(0.46, 0.34), 1.1, 1.64, -1.57, 0, 0, -0.035));
+    for (const [x, y] of [[0.89, 1.79], [1.3, 1.78]]) bin.add(brass, new THREE.SphereGeometry(0.012, 8, 6).translate(x, y, -1.565)); }
   // spare boots
   for (const [x, z, a] of [[-1.52, -1.28, 0.3], [-1.3, -1.3, -0.15]]) {
     bin.add(paintM, rbox(0.12, 0.09, 0.27, 0.042).rotateY(a).translate(x + Math.sin(a) * 0.05, 0.055, z + 0.05), '#7a4a2c');

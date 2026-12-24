@@ -4,7 +4,7 @@ are circular. Layers come out at a common reference loudness (-30 LUFS), so a sl
 from functools import lru_cache
 
 import numpy as np
-from dsp import SR, db, sm, lp, hp, bp, noise, rg, reverb, cfilt, lufs, modes, burst, tn
+from dsp import SR, db, sm, lp, hp, bp, noise, rg, reverb, cfilt, lufs, modes, burst, tn, compress
 import synth as S
 import music
 from synth import place, shaped, life, fs
@@ -105,7 +105,7 @@ def river(n):
 def lapping(n):
     """Small waves against stone: each one swells, slaps, and chuckles away."""
     out = np.zeros((n, 2))
-    at, r = scatter(n, 0.75, 'lap')
+    at, r = scatter(n, 1.4, 'lap')
     for i, k in enumerate(at):
         d = r.uniform(0.7, 1.3)
         m = int(d * SR)
@@ -116,7 +116,7 @@ def lapping(n):
         place(out, w, k, r.uniform(0.5, 1.0), pan, wrap=True)
         for j in range(int(r.integers(4, 11))):
             place(out, S.bubble(r.uniform(300, 1100), ('lapb', i, j)), k + int((d * 0.3 + r.gamma(2, 0.09)) * SR), r.uniform(0.08, 0.35), pan + r.uniform(-.2, .2), wrap=True)
-    bed = stereo_noise(n, [(90, -18), (180, -4), (420, -8), (1000, -20), (2500, -36)], 'lapbed', 0.7) * (0.05 * life(n, 'lapl', 0.5, 4))[:, None]
+    bed = stereo_noise(n, [(90, -18), (180, -4), (420, -8), (1000, -20), (2500, -36)], 'lapbed', 0.7) * (0.22 * life(n, 'lapl', 0.5, 2))[:, None]
     return room(out + bed, 'open', 0.3)
 
 
@@ -193,7 +193,7 @@ def leaves(n):
     """A great crown in a light wind: a soft rustle that comes and goes, with single leaves ticking."""
     x = stereo_noise(n, [(350, -30), (800, -10), (1600, -4), (3000, -5), (5000, -12), (8000, -28)], 'leaves', 0.9)
     for ch in range(2):
-        g = life(n, 'leafgust', 0.22, 7.0) * life(n, ('leafg2', ch), 0.9, 3.0)
+        g = life(n, 'leafgust', 0.22, 4.0) * life(n, ('leafg2', ch), 0.9, 2.0)
         x[:, ch] *= g
     at, r = scatter(n, 22, 'leaftick')
     protos = [S.unit(burst(0.014, 1500, 5000, 0.003, ('lt', i))) for i in range(10)]
@@ -253,7 +253,7 @@ def spruces(n):
 def static(n):
     """A weak, restless radio: band noise that stumbles, crackle, two whistles that wander."""
     x = stereo_noise(n, [(350, -26), (600, -6), (1200, -5), (2500, -10), (3800, -30)], 'static', 0.25)
-    x *= (life(n, 'st1', 1.7, 6) * life(n, 'st2', 7.0, 3))[:, None]
+    x *= (life(n, 'st1', 1.7, 2.3) * life(n, 'st2', 7.0, 2))[:, None]
     at, r = scatter(n, 9, 'crackle')
     for i, k in enumerate(at):
         place(x, burst(0.008, 700, 3500, 0.0015, ('ck', i % 16)), k, r.pareto(2.0) * 1.2 + 0.3, r.uniform(-0.3, 0.3), wrap=True)
@@ -339,9 +339,9 @@ def knock(n):
 # ------------------------------------------------------------------ the radio's music
 def radio_theme(n, lo=190, hi=3600, key='full'):
     """The theme on the old radio, two rounds of 16 beats (15 frames a beat) to 16 s. Round 1: piano and bass; round 2: celesta joins.
-    Placed so that a round begins on frame 375 of s15 (135 frames into the loop)."""
+    Placed so that a round begins on frame 390 of s15 (150 frames into the loop), just after the set clicks on at 375."""
     out = np.zeros((n, 2))
-    start = fs(135)
+    start = fs(150)
     for rnd in range(n // fs(240)):
         at = start + rnd * fs(240)
         music.arrange(out, at, fs(15), melody=('felt',) if rnd % 2 == 0 else ('felt', 'celesta'),
@@ -349,6 +349,8 @@ def radio_theme(n, lo=190, hi=3600, key='full'):
     y = cfilt(lambda v: hp(lp(v, hi, 2), lo, 2), out)
     peak = np.abs(y).max()
     y = np.tanh(1.3 * y / peak) * peak
+    level = 10 * np.log10(np.mean(y ** 2) + 1e-12)
+    y = cfilt(lambda v: compress(v, level - 9, 4.5, 0.015, 0.6), y)              # the radio evens everything out
     t = np.arange(n) / SR
     wow = 0.0016 * np.sin(2 * np.pi * 9 * t / (n / SR)) * SR * 0.6              # a tired motor, whole cycles
     idx = (np.arange(n) + wow) % n

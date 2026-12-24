@@ -112,11 +112,12 @@ export class Stage {
       if (l instanceof THREE.SpotLight) scene.add(l.target);
       if (i === shadow) {
         l.castShadow = true;
-        const sz = (this.o.shadowSize ?? 1024) / (d.target ? 1 : 2);
+        const sz = d.sh?.size ?? (this.o.shadowSize ?? 1024) / (d.target ? 1 : 2);
         l.shadow!.mapSize.set(sz, sz);
-        l.shadow!.bias = -0.0003; l.shadow!.normalBias = 0.007;
+        l.shadow!.bias = -0.0003; l.shadow!.normalBias = d.sh?.nb ?? 0.007;
+        if (d.sh?.focus && l instanceof THREE.SpotLight) l.shadow.focus = d.sh.focus;
         const cam = l.shadow!.camera as THREE.PerspectiveCamera;
-        cam.near = 0.15; cam.far = 60;
+        cam.near = d.sh?.near ?? 0.15; cam.far = d.sh?.far ?? 60;
       }
       return l;
     });

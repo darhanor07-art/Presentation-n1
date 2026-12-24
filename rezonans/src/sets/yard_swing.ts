@@ -9,6 +9,7 @@ import { Bin, V, limb, noise3 } from './yard_kit';
 import type { V3 } from '../types';
 
 const LIMB_Y = 3.128, LIMB_Z = -0.12, LIMB_R = 0.093;
+const DROP = 0.062;      // the plank's middle hangs this far below seatAt(): its top then meets the underside of the father's painted thighs
 const ROPES: { dx: number; z: number }[] = [{ dx: 0.117, z: -0.02 }, { dx: 0.055, z: -0.23 }];
 
 const ropeTex = () => {
@@ -83,14 +84,14 @@ export function makeSwings(root: THREE.Group) {
       ROPES.forEach(({ dx, z }, k) => {
         // parallel to the line from the pivot to the seat, dx forward of it
         const top: V3 = [pv[0] + dx * c, pv[1] + dx * sn, z];
-        const seat = seatAt(pv, a, ROPE);
+        const seat = seatAt(pv, a, ROPE + DROP);
         const bot: V3 = [seat[0] + dx * c, seat[1] + dx * sn, z];
         const d = V(bot[0] - top[0], bot[1] - top[1], 0), len = d.length();
         d.normalize();
         M.compose(V(top[0] - d.x * 0.03, top[1] - d.y * 0.03, z), Q.setFromUnitVectors(V(0, -1, 0), d), V(1, len + 0.03, 1)); s.ropes.setMatrixAt(k, M);
       });
       s.ropes.instanceMatrix.needsUpdate = true;
-      const p = seatAt(pv, a); s.seat.position.set(p[0], p[1], 0); s.seat.rotation.z = a;
+      const p = seatAt(pv, a, ROPE + DROP); s.seat.position.set(p[0], p[1], 0); s.seat.rotation.z = a;
       if (i) {
         const o = Math.min(1, Math.max(0, left));
         s.g.visible = o > 0.005;

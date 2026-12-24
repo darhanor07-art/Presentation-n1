@@ -27,18 +27,11 @@ export default function yard(): SetHandle {
 
   const l0 = yardLight(19.6);
   const lights: SetLight[] = [
-    { id: 'sun', pos: [0, 10, -10], target: [0, 0, 0], col: '#ffffff', i: 1, angle: 0.43, pen: 0.45, shadow: true, rim: 2, ...l0.lights.sun },
+    { id: 'sun', pos: [0, 10, -10], target: [0, 0, 0], col: '#ffffff', i: 1, angle: 0.43, pen: 0.45, shadow: true, rim: 2, sh: { near: 18, far: 80, focus: 0.62, size: 2048, nb: 0.03 }, ...l0.lights.sun },
     { id: 'fill', pos: FILL_LAMP, col: '#ffffff', i: 1, rim: 0.5, ...l0.lights.fill },
     { id: 'house', pos: HOUSE_LAMP, col: '#ffb060', i: 1, rim: 1.2, ...l0.lights.house },
   ];
   const pal = { ...l0.pal } as Pal;
-
-  let tris = 0;
-  root.traverse(o => { const m = o as THREE.InstancedMesh; if (m.isMesh) { const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); } });
-  let calls = 0; const by: [string, number][] = [];
-  root.traverse(o => { const m = o as THREE.InstancedMesh; if (m.isMesh) { calls++; by.push([(m.material as THREE.Material).name, Math.round((m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1))]); } });
-  console.log(by.sort((a, b) => b[1] - a[1]).map(b => b.join(':')).join(' '));
-  console.log(`yard: ${Math.round(tris)} triangles, ${calls} draw calls, ${tree.leaves} crown sprigs`);
 
   const update = (s: State) => {
     const h = s.h ?? 19.6, c = clock(s), md = mood(h), l = yardLight(h);
@@ -51,7 +44,7 @@ export default function yard(): SetHandle {
 
   const marks: Record<string, V3> = {
     trunk: TRUNK, pivotR: SWING_R, pivotL: SWING_L, seatR: seatAt(SWING_R, 0), seatL: seatAt(SWING_L, 0), girl: [-1.1, 0, 0], girlL: [-7.5, 0, 0],
-    ropeTop: [0.117, 3.05, -0.02], ropeBottom: [0.117, 0.55, -0.02], underR: [0, 0, 0.1], underL: [-6.4, 0, 0.1],
+    ropeTop: [0.117, 3.05, -0.02], ropeBottom: [0.117, 0.49, -0.02], underR: [0, 0, 0.1], underL: [-6.4, 0, 0.1],
     formula: [1.9, 2.0, 0], house: [-11.4, 1.6, -10.4], table: [-4.95, 0.75, -2.5], bicycle: [4.55, 0.5, -3.9], cat: [5.75, 1.4, -5.14], birdhouse: [-2.93, 2.02, -0.33],
   };
   return { root, lights, pal, marks, update };

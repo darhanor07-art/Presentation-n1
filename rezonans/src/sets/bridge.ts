@@ -26,7 +26,7 @@ export default function bridge(): SetHandle {
 
   const lights: SetLight[] = [
     // a soft cool key from the lens side (the one that casts shadows)
-    { id: 'key', pos: [-15, 30, 32], target: [-1, 4, -2], col: '#c3d2ff', i: 4300, angle: 1.05, pen: 0.9, shadow: true, rim: 0.25 },
+    { id: 'key', pos: [-15, 30, 32], target: [-1, 4, -2], col: '#c3d2ff', i: 4300, angle: 1.05, pen: 0.9, shadow: true, rim: 0.25, sh: { near: 14, far: 160, focus: 0.7, size: 2048, nb: 0.05 } },
     // the torn bright slit behind the bridge: rims
     { id: 'slit', pos: [20, 30, -62], target: [-4, 5, 0], col: '#dfe4ff', i: 15000, angle: 0.95, pen: 0.8, rim: 2.6 },
     // amber lantern on the near road, where the commander stands

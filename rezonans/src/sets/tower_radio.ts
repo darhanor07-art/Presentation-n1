@@ -1,24 +1,24 @@
-// THE RADIO, the hero object. REAL SIZES (m): case 0.52 x 0.34 x 0.2 with rounded corners, on four feet 0.018; glass dial 0.45 x 0.112;
+// THE RADIO, the hero object. Modelled at 0.52 x 0.34 x 0.2 and shown at SCALE 1.3, so REAL SIZES (m): case 0.68 x 0.44 x 0.26. Model: case 0.52 x 0.34 x 0.2 with rounded corners, on four feet 0.018; glass dial 0.45 x 0.112;
 // tuning knob 0.075 across, 0.032 deep; two small knobs 0.03; woven grille 0.315 x 0.15; telescopic antenna about 0.6; a wire to the roof.
 // PARTS: walnut case, brass edge beading, dial (painted scale, red needle, glass, brass bezel), big ribbed knob with a brass cap, two small
 // knobs, grille cloth over two glowing tubes, brass grille bars, screws, wear and scratches, feet, carry strap, antenna, wire, sound arcs.
 import * as THREE from 'three';
-import { at, box, cyl, mesh, merge, rbox, tube } from '../lib/geo';
+import { at, box, cyl, hash, mesh, merge, rbox, tube } from '../lib/geo';
 import { canvasTex, chrome, leather, mat, soft, wood } from '../lib/tex';
 import { clock, cyc, saw, type Clock } from '../lib/loop';
 import { Bin } from './tower_kit';
 import type { State, V3 } from '../types';
 
-const ry = -0.25, BASE: V3 = [0.95, 0.78, -0.45];
+const ry = -0.25, BASE: V3 = [0.95, 0.78, -0.45], SCALE = 1.3;
 const CY = 0.188;                                  // centre of the case above the table
 const DW = 0.448, DH = 0.112, DY = CY + 0.083;     // the dial
 const KX = -0.17, KY = CY - 0.048, KR = 0.0375;    // the big knob
 const FZ = 0.1;                                    // front face
-const world = (x: number, y: number, z: number): V3 => [BASE[0] + x * Math.cos(ry) + z * Math.sin(ry), BASE[1] + y, BASE[2] - x * Math.sin(ry) + z * Math.cos(ry)];
+const world = (x: number, y: number, z: number): V3 => [BASE[0] + SCALE * (x * Math.cos(ry) + z * Math.sin(ry)), BASE[1] + SCALE * y, BASE[2] + SCALE * (-x * Math.sin(ry) + z * Math.cos(ry))];
 export const radioMarks: Record<string, V3> = {
   knob: world(KX, KY, FZ + 0.036),
   dial: world(0, DY, FZ + 0.012),
-  dialNormal: world(0, DY, FZ + 1.012),
+  dialNormal: world(0, DY, FZ + 0.012 + 1 / SCALE),
   radio: world(0, CY, 0),
   radioTop: world(0, CY + 0.17, 0),
 };
@@ -106,17 +106,82 @@ function knobGeo(r: number, d: number, flutes: number) {
 
 export interface Radio { root: THREE.Group; update: (s: State) => number }
 
-/** how much of the backlight is left: several irregular dips in a loop, closed */
+/** the connection breaks off: 1 in two short holes of every 4 seconds (6 and 4 frames), never on the first frame of the loop */
+export function dropout(c: Clock): number {
+  const u = saw(c, 4, 0);
+  return (u >= 0.3 && u < 0.35) || (u >= 0.73 && u < 0.766) ? 1 : 0;
+}
+/** how much of the backlight is left: several irregular dips in a loop and the two holes, closed */
 export function flicker(c: Clock, noise: number): number {
   const a = cyc(c, 1.33, 0.11) + cyc(c, 0.58, 0.43) + cyc(c, 0.37, 0.77);
   const dip = Math.min(1, Math.max(0, (a - 0.9) / 0.7));
   const buzz = Math.max(0, cyc(c, 0.21, 0.3) * cyc(c, 0.8, 0.6));
-  return 1 - noise * (0.78 * dip + 0.3 * buzz);
+  return (1 - noise * (0.55 * dip + 0.32 * buzz)) * (1 - 0.95 * Math.min(1, noise * 1.3) * dropout(c));
+}
+
+/** SOUND THAT IS ONLY NOISE: torn zigzag strokes and little sparks, rebuilt every frame from the place in the loop (one mesh) */
+function ragged() {
+  const MAX = 3600, pos = new Float32Array(MAX * 3), col = new Float32Array(MAX * 4);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  m.position.set(0, CY + 0.01, FZ + 0.025); m.renderOrder = 3; m.frustumCulled = false;
+  const ink = new THREE.Color('#2a1a48'), pale = new THREE.Color('#e6efff'), blue = new THREE.Color('#9fc0ff');
+  let n = 0;
+  const tri = (pts: [number, number][], c: THREE.Color, a: number) => {
+    if (n + 3 > MAX) return;
+    for (const [x, y] of pts) { pos[n * 3] = x; pos[n * 3 + 1] = y; pos[n * 3 + 2] = 0; col[n * 4] = c.r; col[n * 4 + 1] = c.g; col[n * 4 + 2] = c.b; col[n * 4 + 3] = a; n++; }
+  };
+  /** a broken line with thick middle and sharp ends */
+  const stroke = (p: [number, number][], w: number, c: THREE.Color, a: number) => {
+    const edge = p.map(([x, y], i) => {
+      const q = p[Math.min(p.length - 1, i + 1)], o = p[Math.max(0, i - 1)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1;
+      const k = w / 2 * (i === 0 || i === p.length - 1 ? 0.25 : 1);
+      return [[x - dy / l * k, y + dx / l * k], [x + dy / l * k, y - dx / l * k]] as [number, number][];
+    });
+    for (let i = 0; i < p.length - 1; i++) { tri([edge[i][0], edge[i][1], edge[i + 1][1]], c, a); tri([edge[i][0], edge[i + 1][1], edge[i + 1][0]], c, a); }
+  };
+  return {
+    mesh: m,
+    update(c: Clock, k: number) {
+      n = 0;
+      m.visible = k > 0.02;
+      if (m.visible) {
+        const steps = Math.max(1, Math.round(c.T * 9)), step = Math.floor(c.ph * steps + 1e-6) % steps, lost = dropout(c);
+        const h = (i: number, j: number) => hash(step * 97 + i * 13 + j, 71);
+        for (let w = 0; w < 3; w++) {
+          const u = saw(c, 1.33, w / 3), r0 = 0.3 + 0.29 * u, fade = Math.min(1, u * 5) * (1 - u * u * 0.55);
+          // right, left, upper right, upper left
+          [[-8, 62], [188, 62], [55, 30], [125, 30]].forEach(([mid, span], side) => {
+            const id = w * 7 + side;
+            if (lost || h(id, 0) < 0.22) return;                 // this one drops out
+            const len = span * (0.35 + 0.8 * h(id, 1)), from = mid - len / 2 + (h(id, 2) - 0.5) * 26, r = r0 + (h(id, 3) - 0.5) * 0.055;
+            const seg = 3 + Math.floor(h(id, 4) * 5), pts: [number, number][] = [];
+            for (let i = 0; i <= seg; i++) {
+              const a = (from + len * i / seg) * Math.PI / 180, z = r + (i % 2 ? 1 : -1) * (0.012 + 0.022 * h(id, 5 + i));
+              pts.push([Math.cos(a) * z, Math.sin(a) * z * 0.86]);
+            }
+            const al = k * fade * (0.7 + 0.3 * h(id, 12));
+            stroke(pts, 0.033, ink, al * 0.55);
+            stroke(pts, 0.019, h(id, 13) < 0.3 ? blue : pale, al);
+          });
+        }
+        // sparks between the strokes
+        for (let i = 0; i < (lost ? 3 : 11); i++) {
+          if (h(i, 40) < 0.3) continue;
+          const side = h(i, 41) < 0.5 ? 0 : Math.PI, a = side + (h(i, 42) - 0.5) * 2.2, r = 0.31 + 0.27 * h(i, 43), x = Math.cos(a) * r, y = Math.sin(a) * r * 0.86, s = 0.016 + 0.024 * h(i, 44), t = h(i, 45) * 1.5;
+          for (const [w, len, cc, al] of [[0.017, 1.25, ink, 0.5], [0.009, 1, pale, 1]] as [number, number, THREE.Color, number][]) for (const d of [t, t + Math.PI / 2]) stroke([[x - Math.cos(d) * s * len, y - Math.sin(d) * s * len], [x, y], [x + Math.cos(d) * s * len, y + Math.sin(d) * s * len]], w, cc, k * al);
+        }
+      }
+      g.setDrawRange(0, n);
+      g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
+    },
+  };
 }
 
 export function radio(): Radio {
   const root = new THREE.Group();
-  root.position.set(...BASE); root.rotation.y = ry;
+  root.position.set(...BASE); root.rotation.y = ry; root.scale.setScalar(SCALE);
   // static parts: one mesh per material
   const bin = new Bin(), noCast = new Set<THREE.Material>();
   const add = (g: THREE.BufferGeometry, m: THREE.Material, cast = true) => { bin.add(m, g); if (!cast) noCast.add(m); };
@@ -188,7 +253,7 @@ export function radio(): Radio {
   for (const dy of [-0.033, 0.033]) add(rbox(GW + 0.004, 0.0055, 0.006, 0.0022).translate(GX, GY + dy, FZ + 0.0105), brass);
 
   // telescopic antenna from the back of the lid, a wire up to the roof
-  const a0: V3 = [0.19, CY + 0.17, -0.06], a1: V3 = [0.37, CY + 0.66, -0.12];
+  const a0: V3 = [0.19, CY + 0.17, -0.06], a1: V3 = [0.29, CY + 0.47, -0.1];
   add(cyl(0.02, 0.016, 0.016, 12).translate(a0[0], a0[1] - 0.006, a0[2]), brass);
   const dir = new THREE.Vector3(a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2]), len = dir.length();
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
@@ -197,7 +262,7 @@ export function radio(): Radio {
     const g = cyl(r, r, len * (u1 - u0), 8).translate(0, len * u0, 0); g.applyQuaternion(q); g.translate(...a0); add(g, rod);
   });
   add(new THREE.SphereGeometry(0.008, 10, 8).translate(...a1), rod);
-  add(tube([a1, [0.44, CY + 0.78, -0.2], [0.42, CY + 1.05, -0.45], [0.44, CY + 1.45, -0.62]], 0.0028, 5), mat('tw_wire', { color: '#201418', rough: 0.6 }), false);
+  add(tube([a1, [0.33, CY + 0.6, -0.17], [0.3, CY + 0.88, -0.36], [0.31, CY + 1.2, -0.46]], 0.0025, 5), mat('tw_wire', { color: '#201418', rough: 0.6 }), false);
 
   noCast.forEach(m => bin.shadow(m, false));
   bin.flush(root);
@@ -210,17 +275,18 @@ export function radio(): Radio {
   // the warmth the woken set throws round itself, seen across the room
   const halo = new THREE.Sprite(soft('tw_radiohalo', '#ff9a30', 0, true)); halo.position.set(0, CY + 0.04, -0.16); halo.scale.set(1.25, 0.95, 1); root.add(halo);
 
-  // little painted signs of sound: thin broken arcs leaving the set
-  const arcGeo = () => {
-    const parts: THREE.BufferGeometry[] = [];
-    for (const [a, l] of [[-34, 24], [-4, 40], [182 - 40, 24], [172, 40], [62, 17], [101, 17]]) parts.push(new THREE.RingGeometry(0.978, 1, 16, 1, a * Math.PI / 180, l * Math.PI / 180));
-    return merge(parts);
-  };
-  const ag = arcGeo();
+  // little painted signs of sound. Music: smooth round golden arcs; noise: torn ones (ragged above)
+  const ring = (w: number) => merge([[-48, 96], [132, 96], [62, 56]].map(([a, l]) => new THREE.RingGeometry(1 - w, 1, 40, 1, a * Math.PI / 180, l * Math.PI / 180)));
+  const core = ring(0.042), halo2 = ring(0.11);
   const arcs = [0, 1, 2].map(() => {
-    const m = new THREE.Mesh(ag, new THREE.MeshBasicMaterial({ color: '#ffcf62', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-    m.position.set(0.0, CY + 0.01, FZ + 0.02); m.renderOrder = 3; root.add(m); return m;
+    const make = (g: THREE.BufferGeometry, col: string, add2: boolean, order: number) => {
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, blending: add2 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      m.position.set(0, CY + 0.01, FZ + 0.02); m.renderOrder = order; root.add(m); return m;
+    };
+    return [make(halo2, '#ff9a20', true, 3), make(core, '#ffd455', false, 4)];
   });
+  const torn = ragged();
+  root.add(torn.mesh);
 
   return {
     root,
@@ -234,22 +300,26 @@ export function radio(): Radio {
       clothM.emissiveIntensity = on * fl * (0.3 + 0.42 * music + 0.26 * beat);
       cloth.scale.z = 0.004 + 0.0055 * beat + 0.0012 * noise * on * cyc(c, 0.23, 0.2);
       needleM.emissiveIntensity = 0.25 + 0.4 * k;
-      const tremble = noise * 0.3 * (0.65 * cyc(c, 0.19, 0.2) + 0.35 * cyc(c, 0.31, 0.55));
+      const tremble = noise * 0.55 * (0.65 * cyc(c, 0.19, 0.2) + 0.35 * cyc(c, 0.31, 0.55));
       const tune = (s.tune ?? 88) + tremble;
       needle.position.x = (scaleU(tune) - 0.5) * DW;
       knob.rotation.z = -((s.tune ?? 88) - 98) / 20 * 4.4;
       glowS.material.opacity = 0.07 * k;
       halo.material.opacity = on * fl * (0.2 + 0.05 * music + 0.08 * beat);
       spill.material.opacity = on * fl * (0.05 + 0.07 * music + 0.1 * beat);
-      arcs.forEach((m, i) => {
-        const u = saw(c, 1.33, i / 3), env = Math.sin(Math.PI * u);
-        const jit = noise * cyc(c, 0.27, i * 0.31);
-        const r = 0.285 + 0.33 * u + 0.012 * jit;
-        m.scale.set(r, r * 0.86, 1);
-        m.rotation.z = 0.09 * jit + (i - 1) * 0.04;
-        m.material.opacity = on * env * (music * 0.85 + (1 - music) * noise * 0.6 * Math.max(0, fl - 0.25) * (0.7 + 0.3 * cyc(c, 0.4, i * 0.2)));
-        m.visible = m.material.opacity > 0.004;
+      arcs.forEach((pair, i) => {
+        const u = saw(c, 1.33, i / 3), env = Math.min(1, u * 4) * (1 - u), r = 0.29 + 0.31 * u;
+        pair.forEach((m, j) => {
+          m.scale.set(r * (j ? 1 : 1.033), r * 0.86 * (j ? 1 : 1.033), 1);
+          (m.material as THREE.MeshBasicMaterial).opacity = on * music * Math.min(1, env * (j ? 1.7 : 0.55));
+          m.visible = (m.material as THREE.MeshBasicMaterial).opacity > 0.004;
+        });
       });
+      torn.update(c, on * Math.min(1, noise * 1.2) * (1 - music));
+      // the set shivers a millimetre or two while it hears only noise
+      const shake = on * noise * (1 - music) * (1 - dropout(c));
+      root.position.set(BASE[0] + 0.0018 * shake * cyc(c, 0.13, 0.1), BASE[1], BASE[2] + 0.0008 * shake * cyc(c, 0.11, 0.4));
+      root.rotation.z = 0.0035 * shake * cyc(c, 0.17, 0.7);
       return k;
     },
   };

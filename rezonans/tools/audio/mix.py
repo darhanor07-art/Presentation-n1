@@ -1,171 +1,210 @@
 #!/usr/bin/env python3
-# Soundtrack of «Кампқа қалай дайындаламыз?»: one wav per segment, all synthesised here (no samples, no downloads).
-#
-#   python3 tools/audio/mix.py [s01 s02 ...]        writes out/audio/<seg>.wav (48 kHz stereo 16 bit, segment + 1.6 s)
-#   python3 tools/audio/check.py [s01 ...]          loudness, peaks, tail, onsets, notes, spectrograms
-#
-# All times come from src/timeline.json, read on every run. Seeds are fixed, so the output is deterministic.
-# Parts: dsp.py (filters, rooms, meter, dynamics), instruments.py, music.py (theme and arrangements),
-# effects.py (one function per cue name), clip.py (buses of one segment).
-import json
+"""Soundtrack of «Понемногу. Каждый день.»: one wav per slide, all synthesised here (no samples, no downloads).
+
+  python3 tools/audio/mix.py all | s01 s02 ...     writes out/audio/<seg>.wav: the ACTION (A/30 s) then ONE period of the TAIL
+  python3 tools/audio/check.py [seg ...] [--pic s02]
+
+cues.py: every frame number and level.  beds.py: the looping layers.  synth.py, instruments.py, music.py: sounds.
+slides.py: what each slide is made of.  Everything is seeded, so the output is the same on every run."""
 import os
 import sys
 import time
 import wave
+from functools import lru_cache
 from multiprocessing import Pool
+from pathlib import Path
 
 for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
     os.environ[_v] = '1'
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 
 import numpy as np
 
-import effects
-import music
-from clip import Clip, ROOM_NAMES
-from dsp import SR, db, sm, lp, hp, bp, noise, rg, reverb, lufs, compress, limit, true_peak_env, fade
+from encode import tail_samples, timeline
+from dsp import SR, db, sm, lp, hp, cfilt, peak_eq, lufs, limit, true_peak_env, rg
+from cues import LEVELS, JOIN
+from synth import fs
+import beds
+import slides
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, 'out', 'audio')
-TARGET = -16.0
-CEILING = -1.8           # true-peak ceiling of the limiter (the requirement is -1 dBTP)
-MUSIC_PEAK = -14.0       # about 8 dB under the big effects (-5 to -9)
-
-
-def timeline():
-    with open(os.path.join(ROOT, 'src', 'timeline.json'), encoding='utf-8') as f:
-        return json.load(f)
+OUT = HERE.parent.parent / 'out' / 'audio'
+CEILING = -1.9                      # limiter ceiling; the requirement is -1.5 dBTP
+THIN_NOT = {'s02'}                  # elsewhere the 1-4 kHz band is kept thin for the speaker
 
 
-def build(seg_id, tl):
-    """Arrange and place everything of one segment. Returns the clip with its buses filled."""
-    seg = next(s for s in tl['segments'] if s['id'] == seg_id)
-    c = Clip(seg, tl)
-    score = music.compose(c)
-
-    def run(name, frame, fn):
-        c.cue = np.zeros((c.n, 2)) if name not in effects.BEDS else None
-        fn()
-        if c.cue is not None:
-            c.cues.append((name, frame, c.cue[:, 0].astype(np.float32)))
-        c.cue = None
-
-    for e in c.sfx:
-        if e['name'] not in effects.FX:
-            print(f'WARNING {seg_id}: no effect for cue "{e["name"]}"', file=sys.stderr)
-            continue
-        run(e['name'], e['f'], lambda: effects.FX[e['name']](c, score, e))
-    for k, d in enumerate(c.drops):
-        run('drop:' + d['item'], d['f'], lambda: effects.drop(c, score, d, k))
-        run('label:' + d['item'], d['f'] + 5, lambda: effects.label(c, d, k))
-
-    if any(e['name'] == 'rewind' for e in c.sfx):
-        add_rewind(c, tl)
-    return c
+@lru_cache(maxsize=None)
+def seg_info(sid):
+    return next(s for s in timeline()['segments'] if s['id'] == sid)
 
 
-def add_rewind(c, tl):
-    """The previous segment's real sound, run backwards at about six times the speed, with tape flutter."""
-    e = next(e for e in c.sfx if e['name'] == 'rewind')
-    ids = [s['id'] for s in tl['segments']]
-    src_id = ids[ids.index(c.id) - 1]
-    src = premix(build(src_id, tl))
-    t0, t1 = c.t(e['f']), c.t(e.get('f1', 36))
-    n = int((t1 - t0) * SR)
-    t = np.arange(n) / SR
-    u = t / (t1 - t0)
-    # the same curve as the picture (src/seg/s04.ts): s03 runs from its last frame, 223, back to 0; slow start, then faster and faster
-    travel = u ** 1.4
-    end = min(223 / c.fps, len(src) / SR)
-    pos = end * (1 - travel) + 0.0030 * np.sin(2 * np.pi * 8.5 * t) + 0.0012 * np.sin(2 * np.pi * 23 * t)
-    y = np.stack([np.interp(pos * SR, np.arange(len(src)), src[:, ch]) for ch in (0, 1)], axis=1)
-    y = hp(lp(y, 6500, 3), 250)
-    y *= (1 + 0.18 * np.sin(2 * np.pi * 13 * t))[:, None]
-    y = fade(y, 0.008, 0.02)
-    y *= db(-9) / np.abs(y).max()
-    c.fx[int(t0 * SR):int(t0 * SR) + n] += y
+def ids():
+    return [s['id'] for s in timeline()['segments']]
 
 
-def music_bus(c):
-    m = c.music + reverb(c.msend, 'music')
-    t = np.arange(c.n) / SR
-    for a, b in c.gates:                                   # the music stops dead
-        g = 1 - sm(t, a - 0.012, a) * (1 - sm(t, b - 0.004, b))
-        m *= g[:, None]
-    gain_db = np.zeros(c.n)
-    for at, depth, length in c.ducks:
-        g = -depth * sm(t, at - 0.02, at) * (1 - sm(t, at + 0.05, at + length))
-        gain_db = np.minimum(gain_db, g)
-    m *= db(gain_db)[:, None]
-    peak = np.percentile(np.abs(m).max(axis=1), 99.95)
-    return m * (db(MUSIC_PEAK) / peak if peak > 1e-6 else 1.0)
+def thin(x):
+    return peak_eq(x, 2200, 0.8, -4.0)
 
 
-def fx_bus(c):
-    f = c.fx.copy()
-    for r in ROOM_NAMES:
-        f += reverb(c.sends[r], r)
-    return f
+def envelope(curve, n):
+    f = np.arange(n) * 30 / SR
+    return np.interp(f, [p[0] for p in curve], [p[1] for p in curve])
 
 
-def premix(c):
-    return music_bus(c) + fx_bus(c)
+def shape_bed(sid, x):
+    """Filters of a whole bed, applied round the loop."""
+    sc = slides.SCENES[sid]
+    x = cfilt(lambda v: hp(v, 35, 2), x)
+    if 'lp' in sc:
+        x = cfilt(lambda v: lp(v, sc['lp'], 2), x)
+    if sid not in THIN_NOT:
+        x = cfilt(thin, x)
+    return x
 
 
-def end_fade(c):
-    """Fade to true silence: the last 150 ms are zero."""
-    t = np.arange(c.n) / SR
-    a, b = c.dur - 1.25, c.dur - 0.15
-    u = np.clip((t - a) / (b - a), 0, 1)
-    return (np.cos(u * np.pi / 2) ** 2 * (u < 1))[:, None]
+@lru_cache(maxsize=None)
+def tail_bed(sid):
+    """(one period of the slide's tail, the gain that brought it to its level)."""
+    n = tail_samples(seg_info(sid)['L'])
+    x = np.zeros((n, 2))
+    for l in slides.SCENES[sid]['layers']:
+        if l['tail']:
+            x += beds.layer(l['name'], n) * db(l['g'])
+    x = shape_bed(sid, x)
+    k = db(LEVELS[sid][1] - lufs(x))
+    x = x * k
+    x.setflags(write=False)
+    return x, k
 
 
-def master(c, y):
-    y = hp(y, 55, 2)                                       # nothing boomy
-    y = lp(y, 11500, 2)                                    # nothing harsh
-    y = y - 0.25 * hp(y, 8500, 2)
-    y *= db(TARGET - lufs(y))
-    y = compress(y, thresh_db=-19, ratio=2.2)
-    gain = db(TARGET - lufs(y))
-    fadeout = end_fade(c)
-    for _ in range(5):                                     # the limiter takes some loudness back: iterate
-        out = limit(y * gain, CEILING) * fadeout
-        err = TARGET - lufs(out)
-        if abs(err) < 0.1:
-            break
-        gain *= db(err * 1.15)
-    return out
+def action_bed(sid, na):
+    """(the slide's own bed run backwards from A with its level curves, the hump envelope in dB)."""
+    n = tail_samples(seg_info(sid)['L'])
+    x = np.zeros((na, 2))
+    idx = (np.arange(na) - na) % n
+    groups = {}
+    for l in slides.SCENES[sid]['layers']:
+        env = l['env']
+        if env is None:
+            assert l['tail'], l
+        else:
+            assert abs(env[-1][1] - (1.0 if l['tail'] else 0.0)) < 1e-9 and env[-1][0] <= seg_info(sid)['A'] - 6, (sid, l)
+        groups.setdefault(tuple(env) if env else None, []).append(l)
+    for env, ls in groups.items():
+        sub = np.zeros((n, 2))
+        for l in ls:
+            sub += beds.layer(l['name'], n) * db(l['g'])
+        sub = shape_bed(sid, sub)[idx]
+        x += sub if env is None else sub * envelope(list(env), na)[:, None]
+    x *= tail_bed(sid)[1]
+    hump = envelope(slides.HUMP[sid], na) if sid in slides.HUMP else np.zeros(na)
+    return x, hump
 
 
-def write(path, y):
-    r = rg('dither', os.path.basename(path))
+def joined(sid, own, na):
+    order = ids()
+    k = order.index(sid)
+    if k == 0:
+        return own * sm(np.arange(na) / SR, 0, 0.4)[:, None]
+    prev = tail_bed(order[k - 1])[0]
+    a, b = JOIN[sid]
+    u = sm(np.arange(na) * 30 / SR, a, b)
+    old = prev[np.arange(na) % len(prev)]
+    w0, w1 = np.cos(u * np.pi / 2), np.sin(u * np.pi / 2)
+    span = slice(fs(a), fs(b))                          # two gardens share their rhythm: do not let the cross-fade add up
+    p, q = old[span], own[span]
+    rho = max(0.0, float(np.sum(p * q) / np.sqrt(np.sum(p * p) * np.sum(q * q) + 1e-20)))
+    norm = np.sqrt(1 + 2 * rho * w0 * w1)
+    return (old * w0[:, None] + own * w1[:, None]) / norm[:, None]
+
+
+def events(sid, na):
+    s = slides.Shot(sid, na)
+    s.die = None
+    slides.SHOTS[sid](s)
+    y = s.render()
+    y = hp(y, 40, 2)
+    y = lp(y, 7500, 2)
+    if sid not in THIN_NOT:
+        y = peak_eq(y, 2400, 0.8, -3.0)
+    a = seg_info(sid)['A']
+    f = np.arange(na) * 30 / SR
+    if s.die:                                              # a sound that must be gone before the action ends
+        y *= np.cos(sm(f, *s.die) * np.pi / 2)[:, None] ** 2 if sid != 's15' else (1 - sm(f, *s.die))[:, None]
+    y *= np.cos(sm(f, a - 24, a - 4) * np.pi / 2)[:, None] ** 2
+    return y
+
+
+def build(sid):
+    seg = seg_info(sid)
+    na = seg['A'] * SR // 30
+    tail = np.array(tail_bed(sid)[0])
+    own, hump = action_bed(sid, na)
+    ev = events(sid, na)
+    target = LEVELS[sid][0]
+    info = {}
+    bed_at = lambda h: joined(sid, own * db(hump * h)[:, None], na)
+    if sid == 's01':                                       # here the storm itself is the action: solve its rise
+        lo, hi = 0.0, 2.5
+        for _ in range(14):
+            h = (lo + hi) / 2
+            lo, hi = (h, hi) if lufs(bed_at(h) + ev) < target else (lo, h)
+        action, info['hump'], info['gain'] = bed_at(h) + ev, h, 0.0
+    else:
+        bed = bed_at(1.0)
+        lo, hi = -30.0, 24.0
+        for _ in range(16):
+            g = (lo + hi) / 2
+            lo, hi = (g, hi) if lufs(bed + ev * db(g)) < target else (lo, g)
+        for _ in range(3):                                 # the limiter takes a little loudness back
+            action = bed + ev * db(g)
+            out = limit(np.concatenate([action, tail[:SR]]), CEILING)[:na]
+            err = target - lufs(out)
+            if err < 0.15:
+                break
+            g += err
+        info['gain'] = g
+        info['bed'] = lufs(bed)
+    y = np.concatenate([action, tail, tail[:SR]])
+    y = limit(y, CEILING)[:na + len(tail)]
+    return y, na, info
+
+
+def write(path, y, key):
+    r = rg('dither', key)
     d = (r.random(y.shape) - r.random(y.shape)) / 32768.0
-    live = np.abs(y).max(axis=1, keepdims=True) > 0        # true zero stays zero
-    pcm = np.clip(np.round((y + d * live) * 32767), -32768, 32767).astype('<i2')
-    with wave.open(path, 'wb') as w:
+    pcm = np.clip(np.round((y + d) * 32767), -32768, 32767).astype('<i2')
+    with wave.open(str(path), 'wb') as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
 
 
-def render(seg_id):
+def render(sid):
     t0 = time.time()
-    tl = timeline()
-    c = build(seg_id, tl)
-    y = master(c, premix(c))
-    write(os.path.join(OUT, seg_id + '.wav'), y)
+    y, na, info = build(sid)
+    write(OUT / f'{sid}.wav', y, sid)
+    seg = seg_info(sid)
+    assert len(y) == seg['A'] * 1600 + tail_samples(seg['L']), sid
     tp = 20 * np.log10(true_peak_env(y).max() + 1e-12)
-    return f'{seg_id}: {c.dur:6.2f} s   {lufs(y):6.2f} LUFS   {tp:6.2f} dBTP   ({time.time() - t0:.1f} s)'
+    note = ' '.join(f'{k} {v:+.1f}' for k, v in info.items())
+    return (f'{sid}: {len(y)} samples  action {lufs(y[:na]):6.2f}  tail {lufs(y[na:]):6.2f} LUFS  TP {tp:5.2f}   [{note}]  ({time.time() - t0:.1f} s)')
 
 
 if __name__ == '__main__':
     start = time.time()
-    ids = sys.argv[1:] or [s['id'] for s in timeline()['segments']]
-    os.makedirs(OUT, exist_ok=True)
-    # longest first, so the four workers finish together
-    frames = {s['id']: s['frames'] for s in timeline()['segments']}
-    with Pool(min(4, len(ids))) as pool:
-        lines = pool.map(render, sorted(ids, key=lambda i: -frames[i]), chunksize=1)
-    print('\n'.join(sorted(lines)))
+    args = sys.argv[1:]
+    want = ids() if not args or 'all' in args else args
+    unknown = [a for a in want if a not in ids()]
+    if unknown:
+        sys.exit(f'unknown segment(s): {unknown}')
+    OUT.mkdir(parents=True, exist_ok=True)
+    if len(want) == 1:
+        print(render(want[0]))
+    else:
+        with Pool(2) as pool:
+            for line in pool.imap(render, want):
+                print(line, flush=True)
     print(f'total {time.time() - start:.1f} s')

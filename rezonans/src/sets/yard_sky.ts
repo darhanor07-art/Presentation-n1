@@ -106,7 +106,7 @@ void main(){
   });
   m.name = 'yardSky';
   const dome = new THREE.Mesh(new THREE.SphereGeometry(140, 48, 32), m);
-  dome.renderOrder = 8;                 // after the garden: only the sky that shows is painted dome.frustumCulled = false; root.add(dome);
+  dome.renderOrder = 8; dome.frustumCulled = false; root.add(dome);   // after the garden: only the sky that shows is painted
 
   // ---------------- hills: three rings behind the garden, each with a tree line
   const hills: { m: THREE.MeshBasicMaterial; k: number }[] = [];

@@ -188,6 +188,7 @@ export function makeTree(root: THREE.Group) {
     leaves: list.length,
     update(md: Mood) {
       lm.emissive.copy(md.leaf).multiplyScalar(md.leafK);
+      lm.color.setScalar(1 - 0.2 * smooth((md.sunDir.y - 0.45) / 0.35));      // a high sun would bleach the crown
       bm.emissive.copy(md.hemiT).multiplyScalar(0.035);
     },
   };

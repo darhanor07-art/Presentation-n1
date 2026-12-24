@@ -11,7 +11,7 @@ import { Bin, V, join, paint, type G } from './tower_kit';
 
 const GY = -9;
 export const riverX = (z: number) => -16 + 13 * Math.sin(z * 0.045) + 5 * Math.sin(z * 0.12 + 1);
-const riverW = (z: number) => 4.2 + 1.4 * Math.sin(z * 0.07 + 2) + Math.max(0, -z - 40) * 0.012;
+const riverW = (z: number) => 4.2 + 1.4 * Math.sin(z * 0.07 + 2) + Math.max(0, -z - 40) * 0.012 + 7 * Math.exp(-(((z + 62) / 13) ** 2));
 /** where the sun went: a little left of straight back */
 const SUN = V(-0.34, 0, -0.94).normalize();
 
@@ -66,21 +66,61 @@ function nearTree(seed: number): G {
   const g = geom(pos, col); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
   return join([g, trunk, top]);
 }
-/** mid and far: stacked ragged cones */
-function coneTree(seed: number, tiers: number, sides: number): G {
+/** mid: four or five skirts of branches with torn lower edges, dark under the tier above, light at the tips */
+function tierTree(seed: number, tiers: number, sides: number, broad: number): G {
   const pos: number[] = [], col: number[] = [];
+  const tri = (p: [THREE.Vector3, THREE.Color][]) => { for (const [v, c] of p) { pos.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); } };
   for (let t = 0; t < tiers; t++) {
-    const u = t / tiers, r = 0.26 * (1 - u * 0.86), y0 = 0.08 + 0.74 * u, h = (0.92 - y0) * (t === tiers - 1 ? 1.35 : 0.62) + 0.06, tone = 0.88 + 0.24 * hash(t, seed);
-    const rim: [THREE.Vector3, number, number][] = [];
+    const u = t / tiers, r = broad * (1 - u * 0.8) * (0.9 + 0.2 * hash(t, seed + 3)), y0 = 0.13 + 0.77 * u, gap = 0.77 / tiers, top = Math.min(1.02, y0 + gap * (t === tiers - 1 ? 1.9 : 1.45));
+    const apex: [THREE.Vector3, THREE.Color] = [V(0, top, 0), needle(u, 0, 1.6, 0.55)];
+    const rim: [THREE.Vector3, THREE.Color][] = [];
     for (let k = 0; k < sides; k++) {
-      const a = (k + hash(t * 5, seed)) / sides * TAU, rr = r * (k % 2 ? 0.66 : 1.08) * (0.85 + 0.3 * hash(t * 17 + k, seed));
-      rim.push([V(Math.cos(a) * rr, y0 + (k % 2 ? 0.05 : -0.012), Math.sin(a) * rr), a, k % 2 ? 0.6 : 1]);
+      const tip = k % 2 === 0, a = (k + 0.5 * hash(t * 5 + k, seed) + t * 0.4) / sides * TAU;
+      const rr = r * (tip ? 0.9 + 0.35 * hash(t * 17 + k, seed) : 0.52), yy = y0 + (tip ? -0.04 * hash(t + k * 3, seed) - 0.012 : gap * 0.3);
+      const c = needle(u + 0.25, tip ? 1.15 : 0.45, a, tip ? 1.18 : 0.72);
+      const sun = Math.cos(a) * SUN.x + Math.sin(a) * SUN.z;
+      if (tip && sun > 0) c.lerp(new THREE.Color('#e8a270'), sun * 0.45);
+      if (sun < -0.2) c.multiplyScalar(0.82);
+      rim.push([V(Math.cos(a) * rr, yy, Math.sin(a) * rr), c]);
     }
-    const apex = V(0, Math.min(1, y0 + h), 0);
-    for (let k = 0; k < sides; k++) {
-      const [p, a, o] = rim[k], [q, b, o2] = rim[(k + 1) % sides];
-      for (const [v, c] of [[apex, needle(u + 0.3, 0.15, (a + b) / 2, tone * 1.05)], [q, needle(u, o2, b, tone)], [p, needle(u, o, a, tone)]] as [THREE.Vector3, THREE.Color][]) { pos.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); }
-    }
+    for (let k = 0; k < sides; k++) tri([apex, rim[(k + 1) % sides], rim[k]]);
+  }
+  return geom(pos, col);
+}
+/** far: three ragged cones */
+function coneTree(seed: number, tiers: number, sides: number): G { return tierTree(seed, tiers, sides, 0.27); }
+
+/** the path from the foot of the ladder round to the river */
+const PATH: [number, number][] = [[3.4, 0.9], [4.6, 4], [3, 8], [-1, 9.5], [-4.5, 8], [-6.5, 10], [-9, 9.5], [-12, 11]];
+function toPath(x: number, z: number) {
+  let d = 1e9;
+  for (let i = 1; i < PATH.length; i++) {
+    const [ax, az] = PATH[i - 1], [bx, bz] = PATH[i], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    d = Math.min(d, Math.hypot(x - ax - dx * t, z - az - dz * t));
+  }
+  return d;
+}
+/** clearings: x, z, radius */
+const GLADES: [number, number, number][] = [[0, 0, 7], [15, 9, 5.5], [-3, -34, 6], [22, -18, 6.5], [13, 27, 5], [-27, 12, 6], [31, -46, 7]];
+const gladeAt = (x: number, z: number) => Math.max(0, ...GLADES.map(([gx, gz, r]) => 1 - Math.hypot(x - gx, z - gz) / r));
+
+/** undergrowth: a fern (a fan of bent blades) and a bush (a lumpy dome) */
+function fern(): G {
+  const pos: number[] = [], col: number[] = [];
+  const dark = new THREE.Color('#12403c'), lit = new THREE.Color('#2e6e5e');
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * TAU, dx = Math.cos(a), dz = Math.sin(a), mid = V(dx * 0.5, 0.55, dz * 0.5), tip = V(dx, 0.22, dz), w = 0.18;
+    for (const [p, c] of [[V(0, 0.1, 0), dark], [V(mid.x + dz * w, mid.y, mid.z - dx * w), lit], [tip, lit], [V(0, 0.1, 0), dark], [tip, lit], [V(mid.x - dz * w, mid.y - 0.08, mid.z + dx * w), dark]] as [THREE.Vector3, THREE.Color][]) { pos.push(p.x, p.y, p.z); col.push(c.r, c.g, c.b); }
+  }
+  return geom(pos, col);
+}
+function bush(): G {
+  const g = new THREE.IcosahedronGeometry(1, 0), p = g.attributes.position, pos: number[] = [], col: number[] = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.4 * (hash(Math.round(x * 9) * 31 + Math.round(z * 9) * 7 + Math.round(y * 9), 4) - 0.5);
+    pos.push(x * k, Math.max(-0.1, y * 0.7 + 0.3) * k, z * k);
+    const c = mix('#0f3236', '#37705c', y * 0.7 + 0.35); if (x < -0.3) c.lerp(new THREE.Color('#8a7a62'), 0.35);
+    col.push(c.r, c.g, c.b);
   }
   return geom(pos, col);
 }
@@ -134,12 +174,23 @@ export function forest(): Forest {
     const m = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true, depthWrite: false });
     const im = new THREE.InstancedMesh(starG, m, 110), M = new THREE.Matrix4();
     for (let i = 0; i < 110; i++) {
-      const j = i * 3 + k, a = hash(j, 81) * TAU, e = 0.13 + 1.3 * hash(j, 82) ** 1.4, s = 0.075 + 0.2 * hash(j, 83) ** 5;
+      const j = i * 3 + k, a = hash(j, 81) * TAU, e = 0.13 + 1.3 * hash(j, 82) ** 1.4, s = 0.17 + 0.42 * hash(j, 83) ** 4;
       M.makeScale(s, s, s).setPosition(Math.cos(a) * Math.cos(e) * 190, Math.sin(e) * 190, Math.sin(a) * Math.cos(e) * 190);
       im.setMatrixAt(i, M); im.setColorAt(i, new THREE.Color(['#cfd8ff', '#ffffff', '#ffe6c8'][j % 3]));
     }
     im.frustumCulled = false; root.add(im); return m;
   });
+
+  // a thin young moon low on the right
+  {
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, 3.4, -Math.PI / 2, Math.PI / 2, false);
+    shape.quadraticCurveTo(4.6, 0, 0, -3.4);
+    const az = 0.45, el = 0.118, at3 = V(Math.sin(az) * Math.cos(el) * 182, Math.sin(el) * 182, -Math.cos(az) * Math.cos(el) * 182);
+    const moon = new THREE.Mesh(new THREE.ShapeGeometry(shape, 32), new THREE.MeshBasicMaterial({ color: '#fff3d0', fog: false, side: THREE.DoubleSide }));
+    moon.position.copy(at3); moon.lookAt(0, 1.35, 0); moon.rotateZ(-0.5); still(moon); moon.lookAt(0, 1.35, 0); moon.rotateZ(-0.5); moon.updateMatrix();
+    const halo = new THREE.Sprite(soft('tw_moonglow', '#cfd8ff', 0.3, true)); halo.material.fog = false; halo.position.copy(at3).multiplyScalar(0.99); halo.scale.set(20, 20, 1); root.add(halo);
+  }
 
   // ------------------------------------------------------------ hills
   const vn = (x: number, s: number) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i, s) * (1 - u) + hash(i + 1, s) * u; };
@@ -170,10 +221,12 @@ export function forest(): Forest {
   hills.shadow(hillM, false, false); hills.flush(root);
 
   // ------------------------------------------------------------ ground and river
-  const gp: number[] = [], gc: number[] = [], step = 7;
+  const gp: number[] = [], gc: number[] = [], step = 5;
   const gcol = (x: number, z: number) => {
     const n = vn(x * 0.11 + 40, 3) * vn(z * 0.13 + 40, 4) + 0.5 * vn(x * 0.37 + z * 0.21 + 90, 5);
     const c = mix('#0b2430', '#1a4648', n);
+    if (vn(x * 0.06 + 5, 14) * vn(z * 0.07 + 5, 15) > 0.42) c.lerp(new THREE.Color('#2c4a3a'), 0.7);
+    c.lerp(new THREE.Color('#3b6a52'), Math.min(1, gladeAt(x, z) * 2.5) * (0.6 + 0.4 * vn(x * 0.5 + 9, 16)));
     const bank = Math.abs(x - riverX(z)) - riverW(z);
     if (bank < 3) c.lerp(new THREE.Color('#2b5a5c'), 1 - Math.max(0, bank) / 3);
     return c;
@@ -183,6 +236,14 @@ export function forest(): Forest {
     for (const [px, pz] of [[x, z], [x, z + step], [x + step, z + step], [x, z], [x + step, z + step], [x + step, z]]) { const c = gcol(px, pz); gp.push(px, GY, pz); gc.push(c.r, c.g, c.b); }
   }
   still(new THREE.Mesh(geom(gp, gc), flat('tw_ground')));
+  // the trodden path
+  {
+    const pp: number[] = [], pc: number[] = [];
+    const curve = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => V(x, GY + 0.05, z))), n = 80;
+    const edge = (i: number, s: number) => { const q = curve.getPoint(i / n), t = curve.getTangent(i / n), w = 0.55 + 0.2 * vn(i * 0.4, 17); return V(q.x + t.z * w * s, q.y, q.z - t.x * w * s); };
+    for (let i = 0; i < n; i++) for (const p of [edge(i, -1), edge(i, 1), edge(i + 1, 1), edge(i, -1), edge(i + 1, 1), edge(i + 1, -1)]) { pp.push(p.x, p.y, p.z); const c = mix('#4a4a48', '#74665a', vn(p.x * 0.9 + 3, 18)); pc.push(c.r, c.g, c.b); }
+    still(new THREE.Mesh(geom(pp, pc), flat('tw_path', { side: THREE.DoubleSide })));
+  }
   // the river: a ribbon that keeps the last light of the sky, ripples running down it
   const ripple = canvasTex('tw_ripple', 256, 512, (g, rnd) => {
     g.fillStyle = '#b4b4b4'; g.fillRect(0, 0, 256, 512);
@@ -213,10 +274,15 @@ export function forest(): Forest {
   const treeM = windy(flat('tw_tree', { side: THREE.DoubleSide }) as any, { k: 0.09, h0: 0.15, h1: 1 }) as unknown as THREE.MeshBasicMaterial;
   type Spot = [number, number, number];
   const near: Spot[] = [], mid: Spot[] = [], far: Spot[] = [];
-  const free = (x: number, z: number) => Math.abs(x - riverX(z)) > riverW(z) + 1.2 && Math.hypot(x, z) > 6 && !(z > -1 && z < 16 && Math.abs(x) < 6.5);
+  const free = (x: number, z: number) => Math.abs(x - riverX(z)) > riverW(z) + 1.2 && Math.hypot(x, z) > 6 && !(z > -1 && z < 16 && Math.abs(x) < 6.5) && toPath(x, z) > 1.7 && gladeAt(x, z) < 0.12;
+  // a cut through the wood, so that the water glints at the lantern's height: nothing there stands higher than the line of sight
+  const tallest = (x: number, z: number) => {
+    const d = 3.5 - z, k = (x - 0.25) / Math.max(1, d);
+    return z < -6 && k > -0.47 && k < -0.2 && d < 68 ? 10.35 * (1 - d / 70) - 0.6 : 99;
+  };
   // a few chosen tall ones frame the view through the back of the cabin
   const chosen: Spot[] = [[-9.5, -15, 9.4], [-3.4, -24, 7.6], [-14.5, -23, 10], [3.5, -17, 8.8], [9, -12, 10.2], [13, -26, 9], [-12, -8, 7.4], [8, -4, 8], [-9, 3, 7.6], [10, 6, 7]];
-  near.push(...chosen);
+  near.push(...chosen.map(([x, z, h]) => [x, z, Math.min(h, tallest(x, z))] as Spot).filter(q => q[2] > 1.6));
   const cell = (r0: number, r1: number, d: number, list: Spot[], seed: number, hmin: number, hmax: number) => {
     for (let x = -r1; x <= r1; x += d) for (let z = -r1; z <= r1; z += d) {
       const i = Math.round(x * 31 + z * 977 + seed * 7919), px = x + (hash(i, seed) - 0.5) * d * 1.5, pz = z + (hash(i, seed + 1) - 0.5) * d * 1.5, r = Math.hypot(px, pz);
@@ -225,7 +291,8 @@ export function forest(): Forest {
       if (pz > 55 || (pz > 30 && hash(i, seed + 4) < 0.4)) continue;
       const clump = vn(px * 0.09 + 30, 8) + vn(pz * 0.08 + 30, 9);
       if (clump < 0.62 && hash(i, seed + 6) < 0.45) continue;
-      list.push([px, pz, (hmin + (hmax - hmin) * hash(i, seed + 2) ** 1.4) * (0.8 + clump * 0.2)]);
+      const h = Math.min(tallest(px, pz), (hmin + (hmax - hmin) * hash(i, seed + 2) ** 1.4) * (0.8 + clump * 0.2));
+      if (h > 1.6) list.push([px, pz, h]);
     }
   };
   cell(9, 26, 5, near, 1, 4, 7);
@@ -246,7 +313,19 @@ export function forest(): Forest {
     im.frustumCulled = false; im.matrixAutoUpdate = false; root.add(im);
   };
   for (let v = 0; v < 3; v++) place(nearTree(v * 7 + 1), near.filter((_, i) => i % 3 === v), 40 + v);
-  for (let v = 0; v < 2; v++) place(coneTree(v * 5 + 2, 5, 9), mid.filter((_, i) => i % 2 === v), 50 + v);
+  const close = mid.filter(([x, z]) => Math.hypot(x, z) < 40), off = mid.filter(([x, z]) => Math.hypot(x, z) >= 40);
+  ([[5, 14, 0.25], [4, 14, 0.31], [5, 12, 0.2]] as const).forEach(([t, n, w], v) => place(tierTree(v * 5 + 2, t, n, w), close.filter((_, i) => i % 3 === v), 50 + v));
+  ([[4, 10, 0.27], [4, 10, 0.22]] as const).forEach(([t, n, w], v) => place(tierTree(v * 7 + 3, t, n, w), off.filter((_, i) => i % 2 === v), 55 + v));
+  // undergrowth round the tower
+  const ferns: Spot[] = [], bushes: Spot[] = [];
+  for (let i = 0; i < 2600; i++) {
+    const r = 4 + 44 * Math.sqrt(hash(i, 91)) * (0.4 + 0.6 * hash(i, 94)), a = hash(i, 92) * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (Math.abs(x - riverX(z)) < riverW(z) + 0.8 || toPath(x, z) < 1.1) continue;
+    // in patches
+    if (vn(x * 0.22 + 7, 12) + vn(z * 0.22 + 7, 13) < 0.95) continue;
+    (hash(i, 93) < 0.6 ? ferns : bushes).push([x, z, 0.3 + 0.45 * hash(i, 95)]);
+  }
+  place(fern(), ferns, 70); place(bush(), bushes, 71);
   for (let v = 0; v < 2; v++) place(coneTree(v * 3 + 9, 3, 7), far.filter((_, i) => i % 2 === v), 60 + v);
 
   // ------------------------------------------------------------ mist between the trees: two drifting copies

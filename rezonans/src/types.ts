@@ -9,7 +9,8 @@ export const FPS = 30;
 // ---------------------------------------------------------------- the 3D stage
 // A practical light. With `target` it is a spot (angle = half cone, radians), without it a point light. i = candela, decay 2.
 // Only ONE light of a set may have shadow: true (a spot if at all possible). rim 0..4 = how strongly it edges the characters.
-export interface SetLight { id: string; pos: V3; col: string; i: number; target?: V3; angle?: number; pen?: number; shadow?: boolean; rim?: number }
+export interface SetLight { id: string; pos: V3; col: string; i: number; target?: V3; angle?: number; pen?: number; shadow?: boolean; rim?: number;
+  sh?: { near?: number; far?: number; focus?: number; size?: number; nb?: number } }   // the shadow lamp when it stands far away: depth range (near close to the first caster!), the middle share of the cone that gets shadows, map size, normal bias in metres
 export interface Pal {
   bg: string; hemiTop: string; hemiBot: string; hemi: number;             // the violet-blue fill
   amb: string; ambI: number; level: number;                                 // the characters: ambient tint, its strength, and how bright the lead reads (1 = paint as drawn)
