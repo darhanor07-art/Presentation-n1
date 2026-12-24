@@ -2,12 +2,12 @@
 // deck rolls; 170-262 the edge men hold on to the hangers; 262 lightning, the cable lashes across the lens; 270 cut to the wide: the bridge goes down;
 // 385-450 silence; 450-520 one man stands up out of the river; 520-600 his face, and behind him no bridge.
 import * as THREE from 'three';
-import type { Actor, Cam, CrowdMan, Face, FrameSpec, Fx, Pose, Prop, SegmentMod, State, V3 } from '../types';
+import type { Actor, Cam, CrowdMan, Face, FrameSpec, Fx, Pose, Prop, SegmentMod, State, V2, V3 } from '../types';
 import { alive, amb, armTo, join, poses, seg, track, type PoseKey } from '../film/kit';
-import { cableAt, deckAt, manAt, roadY, rollAt } from '../lib/bridge_motion';
+import { cableAt, deckAt, manAt, pieceAt, pieceOf, pieceX, roadY, rollAt, PIECES, PILE_Z, SPAN } from '../lib/bridge_motion';
 import { cell } from '../film/column';
 import { clock, saw } from '../lib/loop';
-import { clamp, hash } from '../lib/geo';
+import { clamp, hash, smooth } from '../lib/geo';
 import { MIL, march } from '../people/poses_military';
 import { br, mix, mix3, wrap, s01State, marching, MEN, stoodAt, stopFrame, isFront, isSecond, FRONT } from '../film/bridge_men';
 import type { Man } from '../film/column';
@@ -38,14 +38,19 @@ export function state02(g: number, base: State): State {
 const actorMen = MEN.filter(m => isFront(m) || isSecond(m));
 const isActor = (m: Man) => isFront(m) || isSecond(m);
 const grabSide = (m: Man): 1 | -1 | 0 => (!isFront(m) ? 0 : m.id % 4 === 0 ? -1 : m.id % 4 === 3 ? 1 : 0);   // 1 = the hanger near the drone's side (screen left on the deck)
-const HANG_X = 4.5;
+const HANG_X = 4.5, POST_X = 4.57;
+// the railing is solid: its inner face is 3.33 m across the deck, its top 1.2 m up
+const RAIL_IN = 3.33, GRAB_Z = 2.78;
+/** |z| no more than lim, by the share u */
+const keepZ = (z: number, lim: number, u: number) => (Math.abs(z) > lim ? Math.sign(z) * mix(Math.abs(z), lim, u) : z);
 /** when fear reaches him: startled, then panic */
 const t1 = (m: Man) => 74 + Math.floor(hash(m.n * 9 + m.id, 41) * 18);
 const t2 = (m: Man) => t1(m) + 22 + Math.floor(hash(m.n * 9 + m.id, 42) * 14);
 
 function place(m: Man, f: number): { x: number; z: number; ph: number } {
   const p = stoodAt(m, f), side = grabSide(m);
-  if (side) { const d = side > 0 ? 6 : 0, u = seg(f, 168 + d, 188 + d); p.x = mix(p.x, HANG_X, u); p.z = mix(p.z, side * 3.16, u); }
+  if (side) { const d = side > 0 ? 6 : 0, u = seg(f, 168 + d, 188 + d); p.x = mix(p.x, HANG_X, u); p.z = mix(p.z, side * GRAB_Z, u); }
+  else p.z = keepZ(p.z, 2.7, seg(f, 60, 100));        // room for flung arms
   return p;
 }
 
@@ -53,6 +58,20 @@ function place(m: Man, f: number): { x: number; z: number; ph: number } {
 function onHanger(x: number, side: 1 | -1, h: number, s: State): V3 {
   const b = deckAt(x, side * 3.6, s).p, a = cableAt(x, side, s);
   return mix3(b, a, clamp(h / (a[1] - b[1])));
+}
+
+/** no hand and no elbow of a card goes into the railing: low down they are held inside it, only above its top may they reach over */
+function inside(pose: Pose, pos: V3, yaw: number, roll: number, x: number, s: State): Pose {
+  const r = rollAt(x, s), y0 = roadY(x, s), c = Math.cos(roll), n = Math.sin(roll), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  const R: V3 = [c * rx, n, c * rz], U: V3 = [-n * rx, c, -n * rz];
+  const keep = (p: V2): V2 => {
+    const wy = pos[1] + (p[0] * R[1] + p[1] * U[1]) / 200 - y0, wz = pos[2] + (p[0] * R[2] + p[1] * U[2]) / 200;
+    const z = wz * Math.cos(r) - wy * Math.sin(r), h = wy * Math.cos(r) + wz * Math.sin(r);       // in the deck's own frame
+    const lim = 3.24 + seg(h, 1.22, 1.34), per = (R[2] * Math.cos(r) - R[1] * Math.sin(r)) / 200;
+    return Math.abs(z) <= lim || Math.abs(per) < 1e-4 ? p : [p[0] - (z - Math.sign(z) * lim) / per, p[1]];
+  };
+  const arm = (a: Pose['armL']) => ({ ...a, hand: keep(a.hand), elbow: a.elbow && keep(a.elbow) });
+  return { ...pose, armL: arm(pose.armL), armR: arm(pose.armR) };
 }
 
 function actor(m: Man, g: number, s: State, cam: Cam): Actor {
@@ -73,25 +92,32 @@ function actor(m: Man, g: number, s: State, cam: Cam): Actor {
     pose = poses(g, keys);
   }
   let roll = -0.85 * r * seg(g, 60, 90);
+  const yaw = Math.atan2(cam.p[0] - at.p[0], cam.p[2] - at.p[2]);
   if (side) {
     const d = side > 0 ? 6 : 0, on = seg(g, 180 + d, 191 + d, 'out');
     if (on > 0) {
-      const grab = side > 0 ? MIL.grabL : MIL.grabR;
-      const hi = armTo(at.p, 1, onHanger(HANG_X, side, 1.34, s), cam.p), lo = armTo(at.p, 1, onHanger(HANG_X, side, 1.1, s), cam.p);
-      // the far arm reaches higher than the near one
-      const near = side > 0 ? { ...grab.armL, hand: lo } : { ...grab.armR, hand: lo };
-      const far = side > 0 ? { ...grab.armR, hand: hi, front: true } : { ...grab.armL, hand: hi, front: true };
-      const held: Pose = { ...grab, armL: side > 0 ? near : far, armR: side > 0 ? far : near };
-      const lerpArm = (x: Pose['armL'], y: Pose['armL']) => ({ ...y, hand: [mix(x.hand[0], y.hand[0], on), mix(x.hand[1], y.hand[1], on)] as [number, number] });
-      pose = on >= 1 ? held : { ...held, armL: lerpArm(pose.armL, held.armL), armR: lerpArm(pose.armR, held.armR), lean: mix(pose.lean, held.lean, on) };
-      roll = mix(roll, 0, on);
+      const grab = side > 0 ? MIL.grabL : MIL.grabR, sx = -side;       // sx: toward the railing, on the card
+      roll = mix(roll, r * Math.sin(yaw), on);                          // he stands as the posts do
+      // a point of the world as the lens sees it, on his rolled card
+      const to = (w: V3): V2 => { const [X, Y] = armTo(at.p, 1, w, cam.p); return [X * Math.cos(roll) + Y * Math.sin(roll), Y * Math.cos(roll) - X * Math.sin(roll)]; };
+      const hi = to(onHanger(HANG_X, side, 1.46, s)), lo = to(deckAt(POST_X, side * 3.27, s, 0.7).p);
+      const outer: Pose['armL'] = { hand: hi, elbow: [sx * 80, Math.max(260, hi[1] - 28)], shape: 'grip', front: false, rot: 0 };
+      const inner: Pose['armL'] = { hand: lo, elbow: [sx * 4, 112], shape: 'grip', front: true, rot: 0 };
+      const held: Pose = { ...grab, armL: side > 0 ? outer : inner, armR: side > 0 ? inner : outer };
+      const lv = (p: V2, q: V2, ux: number, uy: number): V2 => [mix(p[0], q[0], ux), mix(p[1], q[1], uy)];
+      // the outer hand goes up first and only then out, over the rail
+      const lerpArm = (p: Pose['armL'], q: Pose['armL'], out: boolean) => {
+        const ux = out ? smooth((on - 0.3) / 0.7) : on, uy = out ? smooth(on * 1.8) : on;
+        return { ...q, hand: lv(p.hand, q.hand, ux, uy), elbow: p.elbow && q.elbow ? lv(p.elbow, q.elbow, ux, uy) : q.elbow };
+      };
+      pose = on >= 1 ? held : { ...held, armL: lerpArm(pose.armL, held.armL, side > 0), armR: lerpArm(pose.armR, held.armR, side < 0), lean: mix(pose.lean, held.lean, on) };
     }
   }
   const face: Face = g < a - 3 ? { name: 'calm', look: [0.5, 0] } : g < b - 3 ? { name: 'startled', look: [hash(m.id, 6) < 0.5 ? -0.8 : 0.8, -0.3] }
     : side && g > 184 ? { name: k === 0 ? 'effort' : 'panic', look: [side > 0 ? -0.6 : 0.6, 0.1] } : { name: k === 2 && g > 150 && g < 225 ? 'startled' : 'panic', look: [(Math.floor(g / 34 + k) % 2 ? -0.7 : 0.6), -0.4] };
   if (!side && face.name === 'panic' && Math.floor((g + m.id * 17) / 38) % 3 === 1) face.name = k % 2 ? 'effort' : 'scrunch';
   if (hash(m.id + m.n, 61) < 0.5 && g >= stop && g < a - 3) face.name = 'think';
-  return { id, pos: at.p, roll, contact: true, spec: { who: 'soldier', v: m.v, gear, hat: g < b + 30 || k % 2 === 0, face, pose: g > b ? alive(pose, 's02', g, m.id) : pose, res: 3 } };
+  return { id, pos: at.p, roll, contact: true, spec: { who: 'soldier', v: m.v, gear, hat: g < b + 30 || k % 2 === 0, face, pose: inside(g > b ? alive(pose, 's02', g, m.id) : pose, at.p, yaw, roll, q.x, s), res: 3 } };
 }
 
 /** the small men of the column before the snap */
@@ -110,7 +136,8 @@ function standing(g: number, s: State): CrowdMan[] {
     const at0 = 150 + 60 * hash(seed, 3);
     if (edge) h = seg(g, at0, at0 + 20);
     const r = rollAt(x, s);
-    if (h > 0) { x = mix(x, -36 + 1.5 * Math.round((x + 36) / 1.5), h); z = mix(z, Math.sign(z) * 3.14, h); }
+    z = keepZ(z, 2.6, seg(g, a - 12, a + 2));
+    if (h > 0) { x = mix(x, -36 + 1.5 * Math.round((x + 36) / 1.5), h); z = mix(z, Math.sign(z) * GRAB_Z, seg(h, 0.6, 1)); }
     if (g < stop - 2 || (m.x >= 36 && g < a)) name = cell('w', m.v, q.ph);
     else if (g < a) name = `s${m.v}`;
     else if (h > 0.6) { name = `g${m.v}`; flip = z > 0; }
@@ -120,18 +147,23 @@ function standing(g: number, s: State): CrowdMan[] {
       name = hash(seed, 5) < 0.5 ? `p${m.v}.${beat % 2}` : `l${m.v}.${r > 0 ? 0 : 1}`;
     }
     const at = deckAt(x, z, s);
-    out.push({ cell: name, pos: at.p, up: at.up, roll: -0.8 * r * (g > a ? 1 : 0), flip });
+    out.push({ cell: name, pos: at.p, up: at.up, roll: -0.8 * r * (g > a ? 1 : 0) * (1 - seg(h, 0.3, 0.7)), flip });   // who holds on stands as the posts do
   }
   return out;
 }
 
 // ---------------------------------------------------------------- after the snap
-function fallen(g: number, s: State, fx: Fx[]): CrowdMan[] {
+/** how much deeper (or higher) the neighbouring slabs have gone than the one under x */
+function step(x: number, s: State): number {
+  const i = pieceOf(x), sunk = (j: number) => deckAt(pieceX(j), 0, s).p[1] - pieceAt(j, s).p[1];
+  return Math.max(...[i - 1, i + 1].filter(j => j >= 0 && j < PIECES).map(j => Math.abs(sunk(j) - sunk(i))));
+}
+function fallen(g: number, s: State, cam: Cam, fx: Fx[]): CrowdMan[] {
   const out: CrowdMan[] = [];
   for (const m of MEN) {
     const q = place(m, CUT), seed = m.n * 4 + (m.id % 4) + 900;
     // behind the hard cut the ranks that had hurried past the lens close up again: no empty deck in the wide
-    const closed = m.n > FRONT, x = closed ? q.x - 9.5 : q.x, z = clamp(closed ? m.z : q.z, -3.1, 3.1);
+    const closed = m.n > FRONT, x = closed ? q.x - 9.5 : q.x, z = clamp(closed ? m.z : q.z, -PILE_Z, PILE_Z);
     const w = manAt(x, z, seed, s);
     if (w.where === 'air' && w.p[1] < 0.5 && w.hit > -0.12 && w.hit < 0.55 && hash(seed, 71) < 0.45) fx.push({ kind: 'drops', pos: [w.p[0], 0.15, w.p[2] + 0.4], u: (w.hit + 0.12) / 0.67, s: 1.5, seed: seed % 91 + 1 });
     if (w.where === 'gone' || w.p[1] < -0.45) continue;
@@ -139,7 +171,17 @@ function fallen(g: number, s: State, fx: Fx[]): CrowdMan[] {
     if (w.where === 'air') { name = `f${m.v}.${Math.floor(g / 5 + seed) % 2}`; roll = w.turn; flip = hash(seed, 72) < 0.5; }
     else if (Math.abs(x) > 36) { name = `s${m.v}`; flip = x > 0; }
     else name = `p${m.v}.${Math.floor((g + seed * 7) / 9) % 2}`;
-    out.push({ cell: name, pos: w.p, up: w.up, roll, flip, contact: w.where === 'deck' });
+    let yaw: number | undefined, front = 0;
+    if (Math.abs(x) <= SPAN) {
+      // on the deck: not turned so far that a shoulder goes into the railing
+      const toLens = Math.atan2(cam.p[0] - w.p[0], cam.p[2] - w.p[2]), most = Math.asin(clamp((RAIL_IN - Math.abs(w.across)) / 0.72));
+      yaw = mix(clamp(toLens, -most, most), toLens, clamp(w.air / 0.15));
+      // the neighbouring slab has moved: he is in front of its planks, not in them
+      if (w.across < 2.2) front = 0.5 * clamp((step(x, s) - 0.03) / 0.25) * clamp((2.2 - w.across) / 0.4);
+      // thrown: up and over everything
+      if (w.air > 0) front = Math.max(front, 1.2 * clamp(w.air / 0.15) * clamp((w.p[1] - 0.3) / 1));
+    }
+    out.push({ cell: name, pos: w.p, up: w.up, roll, flip, yaw, front, contact: w.where === 'deck' });
   }
   return out;
 }
@@ -228,7 +270,7 @@ const module: SegmentMod = {
       if (g > SNAP_AT && g < CUT + 1) spec.props = [whip(g, cam)];
       if (g >= CUT - 1) spec.look = { white: 0.3 };
     } else {
-      spec.crowd = fallen(g, s, fx);
+      spec.crowd = fallen(g, s, cam, fx);
       if (g < CUT + 4) spec.look = { white: [0.5, 0.28, 0.12, 0.05][Math.floor(g - CUT)] };
       if (g >= RISE - 3) {
         spec.actors = [survivor(g, s)];

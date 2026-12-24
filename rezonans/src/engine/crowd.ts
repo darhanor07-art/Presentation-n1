@@ -7,9 +7,10 @@ import { HERO_SIZE, crowdLight, makeTexture, type LampAt } from './card';
 export interface CrowdMod { CELLS: Record<string, Partial<PersonSpec>>; RES?: number }
 const MAX = 700, COLS = 12;
 
-const VERT = `attribute vec4 aCell; attribute vec2 aExtra; uniform float uPx; uniform vec2 uCell; varying vec2 vUv, vMin, vMax; varying vec3 vW; varying float vDim, vOff;
+const VERT = `attribute vec4 aCell; attribute vec3 aExtra; uniform float uPx; uniform vec2 uCell; varying vec2 vUv, vMin, vMax; varying vec3 vW; varying float vDim, vOff;
 void main(){ vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vW = w.xyz; vUv = aCell.xy + vec2(aCell.z > 0.0 ? uv.x : 1.0 - uv.x, uv.y) * uCell; vMin = aCell.xy; vMax = aCell.xy + uCell;
-  vDim = aExtra.x; float px = distance(w.xyz, cameraPosition) * uPx; vOff = clamp(2.3 * aExtra.y / px * 0.011, 1.0, 8.0) * px / aExtra.y; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  vDim = aExtra.x; float px = distance(w.xyz, cameraPosition) * uPx; vOff = clamp(2.3 * aExtra.y / px * 0.011, 1.0, 8.0) * px / aExtra.y; gl_Position = projectionMatrix * viewMatrix * w;
+  if (aExtra.z > 0.0) { vec4 n = projectionMatrix * viewMatrix * vec4(w.xyz + normalize(cameraPosition - w.xyz) * aExtra.z, 1.0); gl_Position.z = n.z / n.w * gl_Position.w; } }`;     // front: depth only
 const FRAG = `uniform sampler2D map; uniform vec3 uAmb, uL[3], uDir[3], uRim[3], uFog; uniform vec2 uRd[3], uTexel, uCell; uniform float uExpo, uFogNear, uFogFar;
 varying vec2 vUv, vMin, vMax; varying vec3 vW; varying float vDim, vOff;
 vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
@@ -52,7 +53,7 @@ export class CrowdLayer {
       uAmb: { value: new THREE.Vector3() }, uL: { value: v() }, uDir: { value: v() }, uRim: { value: v() }, uRd: { value: [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()] },
       uFog: { value: new THREE.Vector3() }, uExpo: { value: 1 }, uFogNear: { value: 0 }, uFogFar: { value: 0 } };
     const geo = new THREE.PlaneGeometry(HERO_SIZE.W, HERO_SIZE.H).translate(0, HERO_SIZE.CY, 0);
-    this.cell = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.extra = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 2);
+    this.cell = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.extra = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
     geo.setAttribute('aCell', this.cell); geo.setAttribute('aExtra', this.extra);
     const mk = (m: THREE.Material, order: number) => { const x = new THREE.InstancedMesh(geo, m, MAX); x.frustumCulled = false; x.renderOrder = order; this.group.add(x); return x; };
     this.mesh = mk(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
@@ -81,7 +82,7 @@ export class CrowdLayer {
       M.compose(P.set(...m.pos), q.setFromEuler(e), S.setScalar(s));
       this.mesh!.setMatrixAt(n, M);
       this.cell.setXYZW(n, (i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / this.rows, m.flip ? -1 : 1, 0);
-      this.extra.setXY(n, m.dim ?? 1, s);
+      this.extra.setXYZ(n, m.dim ?? 1, s, m.front ?? 0);
       mid.add(P); n++;
       if (m.contact !== false) { qp.setFromUnitVectors(Y, up); M.compose(P.addScaledVector(up, 0.012), qp, S.set(0.74 * s, 1, 0.42 * s)); this.pools.setMatrixAt(np++, M); }
     }

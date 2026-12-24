@@ -53,15 +53,17 @@ export function pieceAt(i: number, s: State): { p: V3; rot: V3; sunk: number; hi
   if (hit > 0) y = 0.2 - 2.6 * (1 - Math.exp(-hit * (0.5 + 0.5 * hash(i, 7)))) + 0.12 * Math.sin(hit * 5) * Math.exp(-hit * 1.6);
   return { p: [x + w * 0.5 * k, y, 0.9 * lead * lead + 1.6 * k], rot: [d.roll + swing + 0.5 * k * (0.4 + hash(i, 9)), w * 0.25 * k, w * 0.55 * k], sunk: clamp((0.2 - y) / 2.2), hit: t < 0 ? -1 : hit };
 }
+/** how far across the deck a sliding man gets: there the railing holds him */
+export const PILE_Z = 3.05;
 /** a man who stood at (x, z) of the deck when the cable snapped. where: on the deck still, in the air, or under water; v = how he turns in the air (rad) */
-export function manAt(x: number, z: number, seed: number, s: State): { p: V3; up: V3; where: 'deck' | 'air' | 'gone'; turn: number; hit: number } {
+export function manAt(x: number, z: number, seed: number, s: State): { p: V3; up: V3; where: 'deck' | 'air' | 'gone'; turn: number; hit: number; across: number; air: number } {
   const t = s.brk ?? -1;
-  if (t < 0 || Math.abs(x) > SPAN) { const d = deckAt(x, z, s); return { p: d.p, up: d.up, where: 'deck', turn: 0, hit: -1 }; }
+  if (t < 0 || Math.abs(x) > SPAN) { const d = deckAt(x, z, s); return { p: d.p, up: d.up, where: 'deck', turn: 0, hit: -1, across: z, air: 0 }; }
   const i = pieceOf(x), t0 = releaseAt(i) + 0.1 * hash(seed, 2), q = pieceAt(i, { ...s, brk: Math.min(t, t0) });
   const r = q.rot[0], slide = clamp((t - 0.25) / Math.max(0.2, t0 - 0.25)) ** 2 * (0.6 + 0.8 * hash(seed, 4));
-  const zz = Math.min(HALF_W + 0.2, z + slide * 1.6), start: V3 = [x + (q.p[0] - pieceX(i)), q.p[1] - zz * Math.sin(r), q.p[2] + zz * Math.cos(r)];
-  if (t <= t0) return { p: start, up: [0, Math.cos(r), Math.sin(r)], where: 'deck', turn: 0, hit: -1 };
-  const a = t - t0, vx = (hash(seed, 6) - 0.5) * 2.4, vz = 0.8 + 2.2 * hash(seed, 8), vy = 0.6 + 1.6 * hash(seed, 10);
+  const zz = Math.min(PILE_Z, z + slide * 1.6), start: V3 = [x + (q.p[0] - pieceX(i)), q.p[1] - zz * Math.sin(r), q.p[2] + zz * Math.cos(r)];
+  if (t <= t0) return { p: start, up: [0, Math.cos(r), Math.sin(r)], where: 'deck', turn: 0, hit: -1, across: zz, air: 0 };
+  const a = t - t0, vx = (hash(seed, 6) - 0.5) * 2.4, vz = 1.2 + 2 * hash(seed, 8), vy = 2.2 + 1.6 * hash(seed, 10);     // up and over the railing
   const y = start[1] + vy * a - 0.5 * G * a * a, th = (vy + Math.sqrt(vy * vy + 2 * G * start[1])) / G;
-  return { p: [start[0] + vx * Math.min(a, th), y, start[2] + vz * Math.min(a, th)], up: [0, 1, 0], where: a >= th + 0.12 ? 'gone' : 'air', turn: (hash(seed, 12) - 0.5) * 3.4 * Math.min(a, th), hit: a - th };
+  return { p: [start[0] + vx * Math.min(a, th), y, start[2] + vz * Math.min(a, th)], up: [0, 1, 0], where: a >= th + 0.12 ? 'gone' : 'air', turn: (hash(seed, 12) - 0.5) * 3.4 * Math.min(a, th), hit: a - th, across: zz, air: a };
 }

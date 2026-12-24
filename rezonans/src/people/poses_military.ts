@@ -56,8 +56,10 @@ export function mirrorPose(p: Pose): Pose {
   return { hip: m(p.hip), lean: -p.lean, sq: p.sq, head: m(p.head), tilt: -p.tilt, turn: -p.turn, armL: arm(p.armR), armR: arm(p.armL), legL: leg(p.legR), legR: leg(p.legL) };
 }
 
-const grabR = P({ hip: [14, -9], lean: 0.15, sq: 0.08, head: [-25, -2], tilt: 0.07, turn: 0.4,
-  armL: A(88, 205, 30, 152, 'grip', true), armR: A(88, 160, 102, 122, 'grip'), legL: Lg(-36, ANKLE, -30, 47), legR: Lg(46, ANKLE, 45, 45) });
+// Holding on, from INSIDE the bridge's railing: the outer (right) hand goes OVER the top rail to the hanger, elbow high, so the forearm is above
+// h 1.2 m where it crosses the rail; the other grips the railing post below the chin. Feet stay close: the kerb is just beyond them.
+const grabR = P({ hip: [10, -9], lean: 0.12, sq: 0.08, head: [-25, -2], tilt: 0.07, turn: 0.4,
+  armL: A(82, 142, 4, 112, 'grip', true), armR: A(142, 292, 82, 262, 'grip'), legL: Lg(-36, ANKLE, -30, 47), legR: Lg(36, ANKLE, 38, 45) });
 const leanR = P({ hip: [-10, -8], sq: 0.1, lean: 0.23, head: [2, 0], tilt: 0.1, turn: 0.15,
   armL: A(-112, 124, -82, 130, 'open'), armR: A(122, 150, 94, 128, 'open'), legL: Lg(-52, ANKLE, -46, 47), legR: Lg(30, ANKLE, 37, 45) });
 

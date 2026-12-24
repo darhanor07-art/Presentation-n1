@@ -17,8 +17,9 @@ import s13 from './s13';
 const SWITCH = 293;
 const { knob, radio } = radioMarks;
 const STAND: V3 = [-0.5, 0, -0.35];
+const YAW = 0.02;                       // how the card stands at the set: nearly square to the table
 /** the close shot: his hand, the knob, the whole lit set */
-const CLOSE: Cam = { p: [knob[0] - 0.12, knob[1] + 0.33, knob[2] + 1.84], l: [knob[0] - 0.09, knob[1] + 0.15, knob[2]], f: 32, fd: 1.84, ap: 6 };
+const CLOSE: Cam = { p: [knob[0] - 0.12, knob[1] + 0.33, knob[2] + 1.93], l: [knob[0] - 0.09, knob[1] + 0.15, knob[2]], f: 32, fd: 1.76, ap: 6 };
 
 export const tuneAt = (f: number) => track(f, [[70, 88], [96, 89.7], [106, 89.9, 'lin'], [127, 92], [136, 92.2, 'lin'], [157, 94.4], [166, 94.6, 'lin'], [195, 96.9], [200, 97]]);
 const clear = (f: number) => [96, 127, 157, 195].reduce((a, t) => Math.max(a, Math.exp(-(((f - t) / 7) ** 2))), 0);
@@ -70,6 +71,7 @@ const module: SegmentMod = {
     const cam = cabinCam(f);
     const go = seg(f, 6, 46, 'lin'), k = go * go * (3 - 2 * go);
     const pos = mixV(STAND, AT_RADIO, k);
+    pos[2] = STAND[2] + (AT_RADIO[2] - STAND[2]) * seg(f, 6, 30);      // out in front of the table before he comes up to it
     const turned = (state.tune - 88) / 20 * 4.4;            // the knob's own turn
     const hand: V3 = [knob[0] - 0.085 - 0.006 * Math.sin(turned * 2), knob[1] - 0.03 + 0.008 * Math.sin(turned * 1.4), knob[2] + 0.02];
     const old = tail(s13, f).actors![0].spec.pose!;
@@ -81,7 +83,7 @@ const module: SegmentMod = {
     }
     const reach = seg(f, 34, 66);
     if (reach > 0) {
-      const at = atRadio(hand, pos, cam.p, { yaw: 0.1, rot: -0.25 - 0.55 * (turned - 0.66 * seg(f, 60, 72)), head: [6, -5 - 2 * clr], tilt: 0.09 + 0.05 * clr, turn: 0.6 });
+      const at = atRadio(hand, pos, cam.p, { yaw: YAW, rot: -0.25 - 0.55 * (turned - 0.66 * seg(f, 60, 72)), head: [6, -5 - 2 * clr], tilt: 0.09 + 0.05 * clr, turn: 0.6 });
       at.armR.rot = -0.2 + 0.5 * turned;
       pose = blend(pose, alive(at, 's14', f, 3), reach);
     }
@@ -91,7 +93,7 @@ const module: SegmentMod = {
     const man = hero(pos, pose, face, breeze(state));
     // the card turns from facing the lens to nearly square to the table, so that his fingers stay in front of the set
     const u = seg(f, 6, 40);
-    if (u > 0) man.yaw = yawTo(pos, cam.p) * (1 - u) + 0.1 * u;
+    if (u > 0) man.yaw = yawTo(pos, cam.p) * (1 - u) + YAW * u;
     const spec: FrameSpec = { set: 'tower', state, cam, actors: [man] };
     if (clouds) spec.clouds = clouds;
     return spec;

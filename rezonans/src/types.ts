@@ -37,7 +37,7 @@ export interface Actor { id: string; spec: Partial<PersonSpec>; pos: V3; s?: num
 export interface Prop { id: string; item: string; pos: V3; rot?: V3; s?: number; state?: State; contact?: boolean }  // rot = Euler XYZ in radians
 export interface Fx { kind: 'puff' | 'breath' | 'dust' | 'spark' | 'drops' | 'ring'; pos: V3; u: number; s?: number; seed?: number; dir?: V3; col?: string }  // u 0..1 = life
 /** One small figure of a crowd: a cell of the atlas (src/people/crowd.ts) on an instanced card. pos = between the feet. up = the ground's normal (a tilting deck). */
-export interface CrowdMan { cell: string; pos: V3; s?: number; up?: V3; roll?: number; yaw?: number; dim?: number; flip?: boolean; contact?: boolean }
+export interface CrowdMan { cell: string; pos: V3; s?: number; up?: V3; roll?: number; yaw?: number; dim?: number; flip?: boolean; contact?: boolean; front?: number }  // front = metres: drawn in depth as if that much nearer the lens (same place and size on screen)
 /** what happens to the finished 3D picture before the captions: blur in px at 1080p, dim 0..1 toward black-violet, tint = a colour and its strength, zoom 1 = none, gray 0..1, white 0..1 = a flash */
 export interface Look { blur?: number; dim?: number; tint?: [string, number]; zoom?: number; gray?: number; white?: number }
 /** the cloud passage painted over the picture: u 0..1 (the frame is fully covered around 0.5), dir 1 = the lens rises, -1 = it sinks; a, b = the tone it starts and ends in */

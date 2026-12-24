@@ -32,7 +32,7 @@ function spaceCam(f: number): Cam {
 }
 
 /** the portrait he ends in: his face large, the playing radio beside it */
-const END: Cam = { p: [0.1, 1.42, 2.55], l: [0.36, 1.19, -0.3], f: 34, fd: 2.72, ap: 6 };
+const END: Cam = { p: [0.1, 1.42, 2.64], l: [0.36, 1.19, -0.3], f: 34, fd: 2.71, ap: 6 };
 function cabinCam(f: number): Cam {
   const x = seg(f, SWITCH - 24, 446, 'lin'), u = 1 - (1 - x) ** 2.7;
   const p = bez([-4, 30, 46], [-3.2, 17, 28], [0.2, 1.6, 8], END.p, u);
