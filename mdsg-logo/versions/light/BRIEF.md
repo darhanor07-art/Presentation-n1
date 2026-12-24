@@ -15,7 +15,7 @@ letter, its word to the right on the same baseline.
 | Time | Picture | Sound |
 |---|---|---|
 | 0.00 | the lamp has just come on: a soft glow, no shape yet; full light by 0.25 | switch click; the chord starts, dull |
-| 0.30-1.20 | the lens is turned: the blur falls from 70 px, passes the sharp point at 0.95 to 7 px on the other side, comes back to 0 at 1.20 | the sound opens as the picture sharpens |
+| 0.20-1.20 | the lens is turned: the blur falls from 120 px, passes the sharp point at 0.95 to 7 px on the other side, comes back to 0 at 1.20 | the sound opens as the picture sharpens |
 | 1.00 | M, MUGALIM | D4 |
 | 1.60-1.92 | the film is pulled up one frame: D, DEVELOPMENT | ratchet of the knob, film sliding; F#4 as it stops |
 | 2.42-2.74 | S, SCHOLARSHIP | the same, A4 |
