@@ -122,9 +122,14 @@ def opened(r, t):
     return 1 - (1 - _clip((t - STRIP_START[r]) / UNFOLD)) ** 3.2
 
 
+def appears(r):
+    """The first instant strip r is there: one frame before it starts, still out of sight behind the plate."""
+    return STRIP_START[r] - 1 / FPS
+
+
 def strip(r, t):
-    """(left end, angle of the panels) of strip r, or None while it still waits out of sight behind the plate."""
-    if t < STRIP_START[r] - 1 / FPS:
+    """(left end, angle of the panels) of strip r, or None before it is there."""
+    if t < appears(r):
         return None
     age = t - STRIP_START[r]
     e = opened(r, t) if age < SPRING[0] else 1 - (1 - opened(r, STRIP_START[r] + SPRING[0])) * (

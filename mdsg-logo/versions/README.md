@@ -45,4 +45,4 @@ takes the better part of an hour for each; it can be stopped at any time and goe
 
 `check` compares the last picture with the exact logo, looks for frozen stretches, measures the file, the loudness and the start of every sound
 against its picture, and runs the rules of the film itself: whole words inside the frame, cards in alphabetical order, nothing passing through
-anything else. The sound was measured, not judged by ear.
+anything else, nothing that flashes up in a single frame. The sound was measured, not judged by ear.

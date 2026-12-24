@@ -12,7 +12,7 @@ paper-engineered: the plate stays parallel to the page and hangs on four tabs th
 
 | Time | Picture | Sound |
 |---|---|---|
-| 0.00 | the closed book from above; the pressed logo catches the light; the camera already moves in | |
+| 0.00 | the whole closed book on the desk; the pressed logo catches the light; the camera already moves in | |
 | 0.30-1.55 | the cover opens to 90 degrees; the plate rises with it; the camera comes round to the front | cloth and board creak, pages; low harp D |
 | 1.55-1.80 | the page stands; the plate trembles once, like card | a soft paper knock, D4 |
 | 1.75 | MUGALIM unfolds from behind the plate (0.55 s) | paper strip, D4 |
@@ -21,4 +21,4 @@ paper-engineered: the plate stays parallel to the page and hangs on four tabs th
 | 2.65 | GROUP | D5 |
 | 2.90 | the camera has arrived; the page fills the frame | |
 | 3.25 | the last panel lies flat | the chord, harp and strings |
-| 3.30-6.60 | nothing moves | the chord rings out |
+| 3.25-6.60 | nothing moves | the chord rings out |

@@ -271,12 +271,10 @@ class Book:
             web.rotation_euler = Vector((0, 0, 1)).rotation_difference(along.normalized()).to_euler()
             web.scale.z = along.length
         for r, (tape, cards) in enumerate(self.strips):
-            state = film.strip(r, t)
             for obj in [tape] + [o for _, leaf, glyph in cards for o in (leaf, glyph)]:
-                obj.hide_render = state is None
-            if state is None:
-                continue
-            left, angle = state
+                obj.hide_render = film.strip(r, t) is None
+            # it lies in its place before it is seen: the shutter of its first picture opens earlier than it appears
+            left, angle = film.strip(r, max(t, film.appears(r)))
             y = film.row_y(r, t)
             tape.location.x, tape.location.y, tape.scale.x = film.TAPE_FROM, y, left - film.TAPE_FROM
             for (hinge_obj, _, _), (x, z, theta, _) in zip(cards, film.panels(r, left, angle)):

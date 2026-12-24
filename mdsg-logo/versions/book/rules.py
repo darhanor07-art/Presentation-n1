@@ -5,6 +5,7 @@ bound of the distance of two such bodies, so a passed limit is proved and a fail
 """
 from math import cos, sin
 
+import cv2
 import numpy as np
 
 import logo
@@ -13,6 +14,7 @@ from versions.book import film
 CLEAR = 0.002  # smallest allowed distance between parts that can be seen, units
 HIDDEN = 0.04  # a waiting pack ends at least this far inside the plate's right edge, as the camera sees it
 SHUTTER_TIMES = (-0.25 / film.FPS, 0.0, 0.25 / film.FPS)  # what a half-open shutter sees of each frame
+FLASH_LEVELS, FLASH_CELLS = 0.8, 60  # a brightness counts as new from here on; cells of 240x135 that may have it
 
 
 def _rotation(axis, angle):
@@ -214,6 +216,26 @@ def lockup_error():
     return float(max(np.linalg.norm(d) for d in found))
 
 
+def flash():
+    """(cells, frame) of the frame with most brightness that neither neighbour has anywhere near that place.
+
+    What moves is also in the frames beside it, a little further on; what is there for one frame only is a mistake.
+    Not looked at: the rim of the picture, where things come in and go out.
+    """
+    near = np.ones((11, 11), np.uint8)
+    seen = []
+    for i in range(film.REST_FROM):
+        soft = cv2.GaussianBlur(film.frame(i).astype(np.float32), (0, 0), 5)
+        x = cv2.resize(soft, (240, 135), interpolation=cv2.INTER_AREA)
+        seen.append((x, cv2.erode(x, near), cv2.dilate(x, near)))
+    counts = []
+    for (_, low0, high0), (x, _, _), (_, low1, high1) in zip(seen, seen[1:], seen[2:]):
+        new = np.maximum(x - np.maximum(high0, high1), np.minimum(low0, low1) - x).max(axis=2)
+        counts.append(int((new[4:-4, 4:-4] > FLASH_LEVELS).sum()))
+    worst = int(np.argmax(counts))
+    return counts[worst], worst + 1
+
+
 def run():
     found = [(f"smallest distance, {what} (frame {i})", f"{d:.4f}", CLEAR, d >= CLEAR - 1e-9)
              for what, (d, i) in distances().items()]
@@ -225,4 +247,8 @@ def run():
     found.append(("waiting packs clear of the G's hole on screen", f"{left:.4f}", 0, left >= 0))
     error = lockup_error()
     found.append(("plate corners and strip starts against the lockup, px", f"{error:.3f}", 0.5, error <= 0.5))
+    if (film.FRAMES / "0000.png").exists():  # the pictures of the film are rendered
+        cells, i = flash()
+        what = f"cells of brightness seen in one frame only (frame {i})"
+        found.append((what, cells, FLASH_CELLS, cells <= FLASH_CELLS))
     return found
