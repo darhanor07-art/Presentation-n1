@@ -76,13 +76,16 @@ def main():
         for f in range(2, A + 1):
             w = np.r_[st[max(1, f - 6):f], st[f + 1:min(len(st), f + 7)]]; w = w[~np.isnan(w)]
             if len(w) > 4 and st[f] > 6 and st[f] > 3.2 * np.median(w) and not any(abs(f - c) <= 1 for c in CUTS.get(x, [])): jumps.append(f'{f} ({st[f]:.0f})')
-        l = r['light']; warn = []
+        l = r['light']; warn = []; note = ''
         if r['miss']: warn.append('MISSING')
-        if loop > 1.8: warn.append('SEAM')
+        if loop > 1.8:                       # a beat that comes back several times in the loop may fall on its first frame (s04: the result flashes every second)
+            twin = np.sort(st[A + 1:][~np.isnan(st[A + 1:])])[-2:]
+            if len(twin) < 2 or r['seam'] > 1.1 * twin[0]: warn.append('SEAM')
+            else: note = f'(a beat: {r["seam"]:.1f}, others in the loop {twin[0]:.1f} and {twin[1]:.1f})'
         if join > 3 : warn.append('JOIN')
         if alive < 0.3: warn.append('STILL')
         bad += bool(warn)
-        print(f'{x:6}{len(r["miss"]):9d}{loop:7.2f}{join:7.2f}{alive:7.0%}{l[0]:10.0f}{l[A] if len(l) > A else np.nan:6.0f}{np.nanmin(l):6.0f}{np.nanmax(l):6.0f}   {", ".join(jumps[:10]) or "-"}   {" ".join(warn)}')
+        print(f'{x:6}{len(r["miss"]):9d}{loop:7.2f}{join:7.2f}{alive:7.0%}{l[0]:10.0f}{l[A] if len(l) > A else np.nan:6.0f}{np.nanmin(l):6.0f}{np.nanmax(l):6.0f}   {", ".join(jumps[:10]) or "-"}   {" ".join(warn)}{note}')
     print('all good' if not bad else f'{bad} slides to look at'); return bad
 
 if __name__ == '__main__': sys.exit(1 if main() else 0)
