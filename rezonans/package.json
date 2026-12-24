@@ -1,0 +1,8 @@
+{
+  "name": "rezonans",
+  "private": true,
+  "type": "module",
+  "description": "A talk about resonance: 18 rendered clips in one PPTX. three.js in headless Chromium for the picture, Python for the sound, the encoding and the deck.",
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "@types/three": "0.180.0", "esbuild": "0.28.1", "typescript": "5.9.2" }
+}
