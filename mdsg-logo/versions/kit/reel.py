@@ -103,6 +103,8 @@ def picture(film):
     moving = total if film.STILL_FROM is None else film.STILL_FROM
     path = _fresh(OUT / folder(film) / "picture.mp4")
     pending = _fresh(path.with_name("picture_part.mp4"))
+    # a key frame where the picture comes to rest, else the encoder refreshes it a moment later and its edges twitch
+    rest = [] if film.STILL_FROM is None else ["-force_key_frames", f"{(film.STILL_FROM - 0.5) / film.FPS:.5f}"]
     # the encoder and colour flags of ../../build.py
     command = [
         "ffmpeg", "-hide_banner", "-v", "error", "-n",
@@ -111,7 +113,8 @@ def picture(film):
         "-vf", "scale=in_range=full:out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1,"
                "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
         "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-        "-c:v", "libx264", "-threads", "4", "-preset", "slow", "-crf", "13", "-movflags", "+faststart", str(pending),
+        "-c:v", "libx264", "-threads", "4", "-preset", "slow", "-crf", "13", *rest, "-movflags", "+faststart",
+        str(pending),
     ]
     encoder = sp.Popen(command, stdin=sp.PIPE)
     try:
