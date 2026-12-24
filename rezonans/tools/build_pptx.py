@@ -37,7 +37,8 @@ FILENAME = "Резонанс.pptx"
 TITLE = "Резонанс. Понемногу. Каждый день."
 LANG = "ru-RU"
 COVER = "Следующий слайд"
-FADE_MS = 350                                # the joins are drawn into the clips; this short fade only hides which moment of the living loop the click fell on
+# No slide transition: the joins are drawn into the clips (each one starts as the last picture of the one before). During a transition such as
+# Fade PowerPoint shows a playing video as its poster, i.e. as its FIRST picture, so a fade would flash a wrong picture at every click.
 BG = "1B1222"
 SLIDE_W, SLIDE_H = 12192000, 6858000
 MAX_MB = 95
@@ -47,8 +48,7 @@ THEME = {"dk1": BG, "lt1": "FFF4E0", "dk2": BG, "lt2": "FFF4E0", "accent1": "FFB
 NS = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main",
       "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
       "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
-      "p14": "http://schemas.microsoft.com/office/powerpoint/2010/main",
-      "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006"}
+      "p14": "http://schemas.microsoft.com/office/powerpoint/2010/main"}
 MEDIA_EXT = "{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}"
 CTRLS_EXT = "{2FDB2607-1784-4EEB-B798-7EB5836EED8A}"
 
@@ -71,12 +71,6 @@ TIMING = (
     '<p:video><p:cMediaNode vol="100000"><p:cTn id="7" fill="hold" display="0"><p:stCondLst>'
     '<p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
     '</p:cMediaNode></p:video></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>')
-
-TRANSITION = (
-    f'<mc:AlternateContent xmlns:mc="{NS["mc"]}" xmlns:p="{NS["p"]}"><mc:Choice xmlns:p14="{NS["p14"]}" Requires="p14">'
-    f'<p:transition spd="fast" p14:dur="{FADE_MS}"><p:fade/></p:transition></mc:Choice>'
-    '<mc:Fallback><p:transition spd="fast"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>')
-
 
 def xml(text):
     return etree.fromstring(text)
@@ -201,11 +195,10 @@ def add_slide(prs, layout, seg, note, mp4, poster):
         el.remove(old)
     timing = xml(TIMING.format(dur=clip_ms(mp4), spid=movie.shape_id))
     ext = el.find(qn("p:extLst"))
-    for node in (xml(TRANSITION), timing):
-        if ext is None:
-            el.append(node)
-        else:
-            ext.addprevious(node)
+    if ext is None:
+        el.append(timing)
+    else:
+        ext.addprevious(timing)
 
     notes = slide.notes_slide.notes_text_frame
     notes.text = note
@@ -369,11 +362,8 @@ def check_slide(slide, seg, note, mp4):
     want = xml(TIMING.format(dur=clip_ms(mp4), spid=movie.shape_id))
     if len(timing) != 1 or canon(timing[0]) != canon(want):
         bad.append("timing tree wrong")
-    if order(el) not in (["cSld", "clrMapOvr", "AlternateContent", "timing"], ["cSld", "clrMapOvr", "AlternateContent", "timing", "extLst"]):
-        bad.append(f"slide children {order(el)}")
-    fade = el.find("mc:AlternateContent", NS)
-    if fade is None or canon(fade) != canon(xml(TRANSITION)):
-        bad.append("transition wrong")
+    if order(el) not in (["cSld", "clrMapOvr", "timing"], ["cSld", "clrMapOvr", "timing", "extLst"]):
+        bad.append(f"slide children {order(el)} (a transition must not be there)")
     ids = [s.shape_id for s in shapes]
     if len(set(ids)) != len(ids):
         bad.append("duplicate shape ids")
@@ -399,7 +389,7 @@ def check_package(path, count):
             if not n.endswith(".xml"):
                 continue
             data = z.read(n)
-            if b"<p:transition" in data and not re.match(r"ppt/slides/slide\d+\.xml$", n):
+            if b"<p:transition" in data:
                 bad.append(f"transition in {n}")
             if re.match(r"ppt/(slideMasters|slideLayouts)/[^/]+\.xml$", n) and f'val="{BG}"'.encode() not in data:
                 bad.append(f"no dark background in {n}")
