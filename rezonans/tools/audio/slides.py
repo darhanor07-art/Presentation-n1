@@ -300,8 +300,8 @@ def s07(s):
     beat = fs(23.5)
     for i, f in enumerate(c['pushes']):
         ting(s, f, -15 + 1.0 * i, 0.3, (84, 86, 89, 91, 93)[i])
-        s.add(tone('pizz', (41, 41, 46, 36, 41)[i], 0.7), f, -8 + 0.6 * i, -0.2, 'warm', 0.3)
-        s.add(S.thump(90, 0.05, ('p7', i), 600), f, -16 + i, -0.2)
+        s.add(tone('pizz', (41, 41, 46, 36, 41)[i], 0.7), f, -11 + 0.6 * i, -0.2, 'warm', 0.3)
+        s.add(S.thump(90, 0.05, ('p7', i), 600), f, -20 + i, -0.2)
         s.add(S.swish(1.7 + 0.1 * i, 220, 500 + 130 * i, 1.0, ('air7', i), 0.5), f + 4, -22 + 3.0 * i, 0.2 * (-1) ** i)
         if i:
             s.add(S.swish(1.4, 500 + 100 * i, 220, 1.0, ('air7b', i), 0.5), f - 44, -25 + 3.0 * i, -0.2)
@@ -417,12 +417,12 @@ def s12(s):
         side = (-0.55, 0.55)[i % 2]
         s.add(S.creak(1.0 + 0.5 * u, 52 - 24 * u, 26 - 6 * u, S.IRON_RES, ('deck', i), tone=0.3), f - 20, -15 + 9 * u, side, 'open', 0.5)
         s.add(S.creak(0.9, 70 - 30 * u, 34, S.WOOD_RES, ('deckw', i)), f - 10, -18 + 8 * u, -side, 'open', 0.3)
-        s.add(mass_step(i, u), f - 1, -13 + 10 * u, side * 0.5, 'far', 0.35)
+        s.add(mass_step(i, u), f - 1, -7 + 10 * u, side * 0.5, 'far', 0.35)
         dur = (turns[i + 1] - f) / 30 if i + 1 < len(turns) else 0.9
         for j, iv in enumerate((0, 7) if i < 4 else (0, 7, 12, 15)):
-            s.add(tone('strings', roots[i] + iv, dur, j), f - 2, -17 + 10 * u - 2 * j, (-0.3, 0.3, -0.6, 0.6)[j], 'music', 0.4)
+            s.add(tone('strings', roots[i] + iv, dur, j), f - 2, -14 + 11 * u - 2 * j, (-0.3, 0.3, -0.6, 0.6)[j], 'music', 0.4)
     chord(s, turns[-1], (69, 74, 81), 0.7, -13)
-    s.die = (326, 345)
+    s.die = (330, 353)
 
 
 def radio_scrap(kind, dur, key):
@@ -588,6 +588,8 @@ def s16(s):
         chord(s, at, notes, (b + 30 - at) / 30, -13 + k, 'strings', 'wide', 0.6, 0.85)
     chord(s, b, (41, 48, 53, 57, 60, 65, 67, 72), 1.2, -8, 'strings', 'wide', 0.6, 0.95)
     chord(s, b, (65, 77), 2.0, -13, 'bell', 'wide', 0.5, 0.4)
+    chord(s, c['title'], (65, 72, 77), 1.8, -12, 'bell', 'wide', 0.5, 0.4)                # the title lands
+    s.add(S.drum_low(60, 0.45, 'public'), c['title'], -15, 0.0, 'wide', 0.3)
     s.die = (b + 30, c['city'][1] + 76)
 
 

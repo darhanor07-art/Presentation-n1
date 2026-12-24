@@ -85,7 +85,7 @@ const module: SegmentMod = {
       at.armR.rot = -0.2 + 0.5 * turned;
       pose = blend(pose, alive(at, 's14', f, 3), reach);
     }
-    const face = faces(f, [[0, tail(s13, 0).actors![0].spec.face!], [20, { name: 'think', look: [1, -0.25] }], [64, { name: 'focus', look: [1, -0.3] }], [124, { name: 'think', look: [0.9, -0.3] }], [190, { name: 'hopeful', look: [1, -0.15] }]]);
+    const face = faces(f, [[0, tail(s13, 0).actors![0].spec.face!], [20, { name: 'think', look: [1, -0.25] }], [64, { name: 'focus', look: [1, -0.3] }], [124, { name: 'think', look: [0.9, -0.3] }], [190, { name: 'think', look: [1, -0.1], brow: 2 }]]);
     face.blink = f < 30 ? tail(s13, 0).actors![0].spec.face!.blink : blink('s14', f, 8, [[88, 100], [120, 132]]);
 
     const man = hero(pos, pose, face, breeze(state));

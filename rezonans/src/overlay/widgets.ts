@@ -133,7 +133,7 @@ export function drawGain(env: Env, c: Cap) {
     return { a, big, w1, arrow, w2, w3, gap, w: w1 + arrow + w2 + gap * 1.2 + w3 };
   };
   let W = words(size);
-  if (W.w > 1000) { size = (size * 1000) / W.w; W = words(size); }
+  if (W.w > 930) { size = (size * 930) / W.w; W = words(size); }
   g.globalAlpha *= ex.a;
   g.translate(0, ex.dy);
   const R = 30, step = (W.w - R * 2) / 9;

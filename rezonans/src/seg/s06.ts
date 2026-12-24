@@ -8,12 +8,12 @@ import s05 from './s05';
 import type { Pose, SegmentMod, V3 } from '../types';
 
 const HOME = -1.2;
-export const CAM06 = { p: [0.8, 1.46, 5.95] as V3, l: [0.6, 1.5, 0] as V3, f: 38, ap: 7 };
+export const CAM06 = { p: [0.95, 1.46, 5.95] as V3, l: [0.75, 1.5, 0] as V3, f: 38, ap: 7 };
 
 const seg06: SegmentMod = {
   id: 's06',
   frame(f) {
-    const base = yardSpec('s06', f, { keys: [{ at: 0, p: [0.82, 1.5, 6.1], l: [0.6, 1.48, 0], f: 38, ap: 7 }, { at: 360, ...CAM06 }] });
+    const base = yardSpec('s06', f, { keys: [{ at: 0, p: [0.97, 1.5, 6.1], l: [0.75, 1.48, 0], f: 38, ap: 7 }, { at: 360, ...CAM06 }] });
     const c = clock(base.state);
     const end = waitX('s07', 94);
     const x = (g: number) => HOME + (end - HOME) * seg(g, 340, 358);

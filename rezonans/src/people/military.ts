@@ -297,9 +297,8 @@ function wetEpaulettes(g: G, s: PersonSpec) {
   // viewer's left: still buttoned on, sodden
   const a = torsoPoint(p, -53, 76);
   g.save(); g.translate(a[0], a[1]); g.rotate(-p.lean + 0.62); g.scale(-0.76, 0.76); pad(); button(g, -11, 1, 3.6); g.restore();
-  // viewer's right: torn half off, dangling from its button, threads where it was sewn
+  // viewer's right: torn half off, dangling from its button
   const b = torsoPoint(p, 50, 77);
-  for (const [dx, dy, ex, ey] of [[5, 1, 13, 5], [9, -3, 18, -4], [3, 3, 7, 10]]) curve(g, [b[0] + dx, b[1] + dy], [b[0] + ex, b[1] + dy], [b[0] + ex, b[1] + ey - 5], 1.6, '#C9CCDA');
   g.save(); g.translate(b[0] + 3, b[1] - 1); g.rotate(-1.3 + Math.sin(ph) * 0.05); g.scale(0.76, 0.76); g.translate(19, 0); pad(); g.restore();
   button(g, b[0] + 3, b[1], 3.8);
 }

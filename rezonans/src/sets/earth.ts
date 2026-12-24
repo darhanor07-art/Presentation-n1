@@ -1,12 +1,11 @@
 // The set `earth`: the painted planet from space with the radio signals on it (PLAN, part T). R = 10 at the origin, 48 N 67 E faces +z.
 // PARTS: the globe (day face, night lights, sea glint, cloud shadows, haze at the rim), a drifting cloud shell, the atmosphere's rim,
-// the sun at the upper right edge, a sky with a faint milky way, stars of three sizes, and the signals (earth_signals.ts).
+// the sun coming round the upper right limb (in the rim's shader), a sky with a faint milky way, stars of three sizes, and the signals (earth_signals.ts).
 // States: sig 0..1 (the signals light one after another: sig0..sig13, then ours0, ours1), others 0..1, lock 0..1, amp 0..1, run 0..1 (how far our two waves have run toward each other), ph, T.
 import * as THREE from 'three';
 import type { SetHandle, State, V3 } from '../types';
 import { clock, drift, turns } from '../lib/loop';
 import { rng } from '../lib/geo';
-import { soft } from '../lib/tex';
 import { ll, marks, norm, OURS0, OURS1, R } from './earth_geo';
 import { cloudTex, dataTex, dayTex, skyTex } from './earth_paint';
 import { signals } from './earth_signals';
@@ -101,7 +100,7 @@ export default function earth(): SetHandle {
   })), 1);
 
   // the atmosphere's rim: by how close the ray from the lens passes the planet
-  put(new THREE.Mesh(new THREE.SphereGeometry(R * 1.14, 96, 64), new THREE.ShaderMaterial({
+  put(new THREE.Mesh(new THREE.SphereGeometry(R * 1.4, 96, 64), new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
     vertexShader: VERT,
     fragmentShader: COMMON + `
@@ -117,7 +116,13 @@ export default function earth(): SetHandle {
         col += vec3(1.0, 0.36, 0.14) * exp(-pow(ndl - 0.0, 2.0) * 18.0) * thin * 0.55;
         col += vec3(1.0, 0.75, 0.45) * pow(max(ndl, 0.0), 14.0) * wide * 1.3;
         float edge = 1.0 - smoothstep(0.7, 1.35, h);
-        gl_FragColor = vec4(col * edge, 1.0);
+        // the sun coming round the limb: golden white, strongest on the edge, fading away along it and outwards
+        float s = max(dot(n, normalize(vec3(0.74, 0.6, 0.3))), 0.0), o = max(h, 0.0);
+        vec3 sun = vec3(1.0, 0.93, 0.76) * pow(s, 260.0) * exp(-o / 0.22) * 2.6
+          + vec3(1.0, 0.76, 0.4) * pow(s, 60.0) * exp(-o / 0.7) * 0.85
+          + vec3(1.0, 0.72, 0.38) * pow(s, 14.0) * exp(-o / 1.1) * 0.3;
+        sun *= (1.0 - smoothstep(2.0, 3.8, h)) * step(dot(d, cameraPosition), 0.0);
+        gl_FragColor = vec4(col * edge + sun, 1.0);
       }`,
   })), 2);
 
@@ -154,12 +159,6 @@ export default function earth(): SetHandle {
     put(new THREE.Mesh(g, starM), -2);
   }
 
-  // the edge of the sun, peeping round the planet at the upper right
-  const sun = ([[1.3, '#fff2d0', 1], [4.2, '#ffb864', 0.55], [11, '#ff7a50', 0.2]] as [number, string, number][]).map(([size, c, op], i) => {
-    const s = new THREE.Sprite(soft('earth:sun' + i, c, op, true)); s.material.fog = false;
-    s.position.set(8.6, 6.6, -3); s.scale.setScalar(size); s.renderOrder = -1; root.add(s); return { s, size };
-  });
-
   const sig = signals();
   root.add(sig.root);
 
@@ -174,7 +173,6 @@ export default function earth(): SetHandle {
       starM.uniforms.uPh.value = c.ph; starM.uniforms.uN.value = turns(c, 2);
       const o = sig.update(s);
       U.uGold.value = o.g * (0.05 + 0.85 * o.q * o.amp);
-      sun.forEach(({ s: sp, size }, i) => sp.scale.setScalar(size * (1 + (i ? 0.04 : 0.02) * Math.sin(Math.PI * 2 * (c.ph * turns(c, 2) + i * 0.3)))));
     },
   };
 }

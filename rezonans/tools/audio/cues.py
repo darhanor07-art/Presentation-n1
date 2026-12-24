@@ -33,7 +33,7 @@ C = {
     's14': dict(tune=(70, 200), stations=(78, 103, 128, 155, 178), away=(200, 262), clouds=(255, 330), space=330,
                 pings=(340, 450), n_pings=15),
     's15': dict(tones=110, lock=(190, 300), chord=300, down=(300, 375), radio=375, beat=15),
-    's16': dict(calls=(130, 165), answer=185, ten=215, city=(235, 340)),
+    's16': dict(calls=(130, 165), answer=185, ten=215, city=(235, 340), title=276),
     's17': dict(dawn=(0, 90), pushes=(141, 235, 329, 423, 517, 611), last_chord=640, birds0=60),
     's18': dict(bell=60),
 }

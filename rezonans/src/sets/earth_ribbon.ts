@@ -30,7 +30,7 @@ export class Ribbons {
           if (aW < 0.0) { vQ = aTan.xy; mv.xy -= aTan.xy * aW; }
           gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `varying float vSide, vFade; varying vec4 vCol; varying vec2 vQ; uniform float uSoft;
-        void main(){ float a = vCol.a * vFade * (1.0 - smoothstep(1.0 - uSoft, 1.0, abs(vSide))); a *= pow(max(0.0, 1.0 - length(vQ)), 2.0); if (a < 0.004) discard; gl_FragColor = vec4(vCol.rgb, a); }`,
+        void main(){ float a = vCol.a * vFade * (1.0 - smoothstep(1.0 - uSoft, 1.0, abs(vSide))); a *= pow(max(0.0, 1.0 - length(vQ)), 2.0); if (a < 0.0002) discard; gl_FragColor = vec4(vCol.rgb, a); }`,
     });
     this.mesh = new THREE.Mesh(this.geo, m);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = o.order; this.mesh.castShadow = this.mesh.receiveShadow = false;

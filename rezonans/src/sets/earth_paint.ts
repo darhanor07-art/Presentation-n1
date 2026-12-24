@@ -32,11 +32,26 @@ const dirOf = (lat: number, lon: number): [number, number, number] => [Math.cos(
 const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })!] as const; };
 const toXY = (lon: number, lat: number, w: number, h: number): P2 => [(lon + 180) / 360 * w, (90 - lat) / 180 * h];
 
+/** the outlines in degrees, unwrapped: no step jumps across the 180th meridian (a ring that goes round the pole is closed along it) */
+const RINGS: P2[][][] = LAND.map(poly => poly.map(ring => {
+  const out: P2[] = [];
+  let shift = 0;
+  for (let i = 0; i < ring.length; i += 2) {
+    let lon = ring[i] / 20 + shift;
+    const prev = out.length ? out[out.length - 1][0] : lon;
+    if (lon - prev > 180) { shift -= 360; lon -= 360; } else if (lon - prev < -180) { shift += 360; lon += 360; }
+    out.push([lon, ring[i + 1] / 20]);
+  }
+  const first = out[0], last = out[out.length - 1];
+  if (Math.abs(last[0] - first[0]) > 180) out.push([last[0], -90], [first[0], -90]);
+  return out;
+}));
+/** filled three times, a turn apart, so that what runs past one side of the map comes back in at the other */
 function landPath(g: G, w: number, h: number) {
-  for (const poly of LAND) {
+  for (const poly of RINGS) for (const turn of [-360, 0, 360]) {
     g.beginPath();
     for (const ring of poly) {
-      for (let i = 0; i < ring.length; i += 2) { const [x, y] = toXY(ring[i] / 20, ring[i + 1] / 20, w, h); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+      ring.forEach(([lon, lat], i) => { const [x, y] = toXY(lon + turn, lat, w, h); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
       g.closePath();
     }
     g.fill('evenodd');
@@ -78,7 +93,7 @@ export function dayTex(): THREE.CanvasTexture {
     const W = 2048, H = 1024;
     const [mask, mg] = cv(W, H);
     mg.fillStyle = '#000'; mg.fillRect(0, 0, W, H); mg.fillStyle = '#fff'; landPath(mg, W, H);
-    const blurred = (src: HTMLCanvasElement, px: number) => { const [, c] = cv(W, H); c.filter = `blur(${px}px)`; c.drawImage(src, 0, 0); return c.getImageData(0, 0, W, H).data; };
+    const blurred = (src: HTMLCanvasElement, px: number) => { const [, c] = cv(W, H); c.filter = `blur(${px}px)`; for (const x of [-W, 0, W]) c.drawImage(src, x, 0); return c.getImageData(0, 0, W, H).data; };
     const M = mg.getImageData(0, 0, W, H).data, B4 = blurred(mask, 4), B18 = blurred(mask, 18);
     const [ridge, rg] = cv(W, H);
     rg.fillStyle = '#000'; rg.fillRect(0, 0, W, H); rg.lineCap = rg.lineJoin = 'round'; rg.globalCompositeOperation = 'lighten';
@@ -175,7 +190,7 @@ export function dataTex(): THREE.CanvasTexture {
     const [, mg] = cv(W, H);
     mg.fillStyle = '#000'; mg.fillRect(0, 0, W, H); mg.fillStyle = '#fff'; landPath(mg, W, H);
     const M = mg.getImageData(0, 0, W, H).data;
-    const [, bg] = cv(W, H); bg.filter = 'blur(3px)'; bg.drawImage(mg.canvas, 0, 0); const B = bg.getImageData(0, 0, W, H).data;
+    const [, bg] = cv(W, H); bg.filter = 'blur(3px)'; for (const x of [-W, 0, W]) bg.drawImage(mg.canvas, x, 0); const B = bg.getImageData(0, 0, W, H).data;
     const land = (x: number, y: number) => M[((y | 0) * W + (((x | 0) % W) + W) % W) * 4] > 128;
     g.fillStyle = 'rgb(0,255,0)'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgb(0,0,0)'; landPath(g, W, H);
     g.globalCompositeOperation = 'lighter';
