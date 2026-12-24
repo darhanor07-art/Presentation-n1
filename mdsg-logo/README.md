@@ -1,6 +1,7 @@
 # MDSG logo sting
 
 A 6.5 s opener for Mugalim Development Scholarship Group: one chalk stroke leaves the logo behind it and lets the name out ahead.
+Four more animations of the same logo are in `versions/`.
 The idea is in `BRIEF.md`, every movement and sound in `BEATS.md`, sources and licences in `CREDITS.md`.
 
 ## Build

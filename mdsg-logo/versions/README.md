@@ -21,3 +21,28 @@ Each folder has its own `BRIEF.md` (idea, timing, sound). Recordings and licence
 - Every sound belongs to something seen, at the frame where it happens. Real recordings only, all CC0. No whoosh of air, no riser, no bell.
 - The mark comes to a complete rest and stays at least 1.5 s. No camera shake, no flash, no fade to black.
 - Loudness -14.5 LUFS, true peak under -1.8 dBTP.
+
+## Build
+
+Python 3.13 (the only one Blender's `bpy` 5.3 is made for) and ffmpeg. From the folder above:
+
+```
+pip install -r versions/requirements.txt
+python -m versions.make light picture     # versions/out/light/picture.mp4
+python -m versions.make light final       # versions/out/MDSG_3_diafilm.mp4, with sound
+python -m versions.make light check
+```
+
+Films: `beat` (`MDSG_2_yrgaq`), `beat_tall` (the same, 1080x1920), `light` (`MDSG_3_diafilm`), `board` (`MDSG_4_alippe`), `book` (`MDSG_5_kitap`).
+`board` and `book` first need their 3D pictures: `python -m versions.make board render`. On four processor cores without a graphics card that
+takes the better part of an hour for each; it can be stopped at any time and goes on where it was. After a change to such a film, delete its
+`out/<film>/frames`, or the old pictures stay.
+
+`still`, `sheet` and `strip` write single frames and film strips for review. `kit/` holds what the films share: `reel.py` (pictures, encoding),
+`tone.py` (sound), `checks.py`, `scene3d.py` (Blender).
+
+## Checks
+
+`check` compares the last picture with the exact logo, looks for frozen stretches, measures the file, the loudness and the start of every sound
+against its picture, and runs the rules of the film itself: whole words inside the frame, cards in alphabetical order, nothing passing through
+anything else. The sound was measured, not judged by ear.
