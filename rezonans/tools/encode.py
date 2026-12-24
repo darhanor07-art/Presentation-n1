@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Rendered frames + sound -> one H.264/AAC clip per slide that plays the action once and then lives on for minutes, plus its poster.
 
-  python3 tools/encode.py all            (or: s01 s02 ...)      [--crf 22] [--tail 600] [--root out/test] [--silent]
+  python3 tools/encode.py all            (or: s01 s02 ...)      [--crf 26] [--tail 600] [--root out/test] [--silent]
 
 Reads  <root>/frames/<seg>/%05d.jpg : A pictures of the action, then L pictures of the living loop (src/timeline.json)
        <root>/audio/<seg>.wav       : 48 kHz stereo, the action's sound (A / 30 s), then exactly ONE period of the loop's sound (tail_samples below), seamless end to start
 Writes <root>/clips/<seg>.mp4 and <root>/clips/<seg>_poster.jpg
-       <root>/plain/<seg>.mp4       : the same pictures without the long tail (action + one loop, then it ends), for the spare deck
+       <root>/spare/<seg>_1.mp4, <seg>_2.mp4 and <seg>_2_poster.jpg : two ordinary videos for the spare deck: the action once; the living loop twice, to be repeated by the player
 """
 import argparse
 import json
@@ -92,6 +92,9 @@ def read_wav(path, action, loop):
     return x
 
 
+RAIN = {"s01", "s02", "s10", "s11", "s12"}                          # rain and glitter over the whole picture: they hide more, and cost most
+
+
 def encode(seg, root, crf, tail, silent):
     sid, A, L = seg["id"], seg["A"], seg["L"]
     frames, fdir, wav = A + L, root / "frames" / sid, root / "audio" / f"{sid}.wav"
@@ -132,7 +135,7 @@ def encode(seg, root, crf, tail, silent):
                  "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1", "-refs", 4, "-preset", "slow", "-crf", crf, "-pix_fmt", "yuv420p",
                  "-r", FPS, "-fps_mode", "cfr", "-g", 250, "-keyint_min", 12,
                  "-force_key_frames", f"expr:eq(n,0)+eq(n,{A})", "-forced-idr", 1,
-                 "-x264-params", "open-gop=0:aq-mode=3", "-maxrate", "20M", "-bufsize", "30M",
+                 "-x264-params", "open-gop=0:aq-mode=3:aq-strength=0.8:psy-rd=0.4,0", "-maxrate", "20M", "-bufsize", "30M",
                  "-color_range", "tv", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                  "-frames:v", frames, tmp / "v.mp4"]
         sound = ["ffmpeg", "-v", "error", "-y", "-i", tmp / "a.wav", "-c:a", "aac", "-b:a", "160k", "-ar", RATE, "-ac", 2, tmp / "a.m4a"]
@@ -142,26 +145,57 @@ def encode(seg, root, crf, tail, silent):
         info = mp4loop.repeat(tmp / "one.mp4", tmp / "long.mp4", A, L, tail, FPS, start, period)
         check(sid, tmp / "one.mp4", tmp / "long.mp4", fdir, A, L, info)
         os.replace(tmp / "long.mp4", mp4)
-        plain(tmp, x[:frames * RATE // FPS], root / "plain" / f"{sid}.mp4", frames)
+        spare(tmp, x, root / "spare", sid, A, L)
     Image.fromarray(decode_frame(mp4, 0)).save(poster, quality=95, subsampling=0)
     print(f"{sid}: {A / FPS:.1f} s + {L / FPS:.1f} s x {info['cycles']} = {info['seconds'] / 60:.1f} min, {mp4.stat().st_size / 1e6:.2f} MB "
           f"(index {info['index'] / 1e3:.0f} kB)  diff/255 pixel {info['worst'][0]:.2f} block {info['worst'][1]:.2f} shift {info['worst'][2]:.2f}", flush=True)
 
 
-def plain(tmp, x, out, frames):
-    """An ordinary clip: action and one loop, the sound fading out over the last half second."""
-    x, n = x.astype(np.float32), RATE // 2
-    x[-n:] *= np.linspace(1, 0, n, dtype=np.float32)[:, None] ** 2
-    with wave.open(str(tmp / "p.wav"), "wb") as w:
-        w.setnchannels(2), w.setsampwidth(2), w.setframerate(RATE)
-        w.writeframes(np.round(x).astype(np.int16).tobytes())
-    out.parent.mkdir(parents=True, exist_ok=True)
-    run(["ffmpeg", "-v", "error", "-y", "-i", tmp / "v.mp4", "-i", tmp / "p.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
-         "-movflags", "+faststart", tmp / "p.mp4"])
-    v = next(s for s in probe(tmp / "p.mp4")["streams"] if s["codec_type"] == "video")
-    if v["nb_frames"] != str(frames):
-        raise Fail(f"{out}: {v['nb_frames']} pictures, want {frames}")
-    os.replace(tmp / "p.mp4", out)
+def spare(tmp, x, out, sid, A, L):
+    """Two ordinary videos cut out of v.mp4 without re-encoding: the action, and the living loop twice for the player to repeat."""
+    cut, n, N = A * RATE // FPS, 2 * L * RATE // FPS, RATE * 7 // 10
+    once, p = x[:cut].astype(np.float32), x[cut:].astype(np.float32)
+    ramp = np.linspace(0, 1, RATE // 100, dtype=np.float32)[:, None]       # no click if the player leaves a gap after the action
+    once[:len(ramp)] *= ramp
+    once[-len(ramp):] *= ramp[::-1]
+    twice = p[np.arange(n) % len(p)]
+    if n != len(p):                      # end as the whole period ends, so that the last sample leads into the first
+        t = np.arange(N, dtype=np.float32)[:, None] * (np.pi / 2 / N)
+        twice[-N:] = twice[-N:] * np.cos(t) + p[-N:] * np.sin(t)
+    # the forced IDR at picture A and the closed GOPs let the stream be split there as it is: s0 = action, s1 = loop
+    run(["ffmpeg", "-v", "error", "-y", "-i", tmp / "v.mp4", "-c", "copy", "-f", "segment", "-segment_frames", A, "-reset_timestamps", 1, tmp / "s%d.mp4"])
+    (tmp / "twice.txt").write_text("file 's1.mp4'\n" * 2)
+    pictures = lambda f: framemd5(["-i", f])
+    source = pictures(tmp / "v.mp4")
+    out.mkdir(parents=True, exist_ok=True)
+    for k, video, sound, want in ((1, ["-i", tmp / "s0.mp4"], once, source[:A]),
+                                  (2, ["-f", "concat", "-i", tmp / "twice.txt"], twice, source[A:] * 2)):
+        mp4, wav = tmp / f"{sid}_{k}.mp4", tmp / f"{k}.wav"
+        with wave.open(str(wav), "wb") as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(RATE)
+            w.writeframes(np.clip(np.round(sound), -32768, 32767).astype(np.int16).tobytes())
+        run(["ffmpeg", "-v", "error", "-y", *video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+             "-c:a", "aac", "-b:a", "160k", "-ar", RATE, "-ac", 2, "-movflags", "+faststart", mp4])
+        v = next(s for s in probe(mp4)["streams"] if s["codec_type"] == "video")
+        tags = {"nb_frames": str(len(want)), "avg_frame_rate": "30/1", "color_range": "tv",
+                "color_space": "bt709", "color_transfer": "bt709", "color_primaries": "bt709"}
+        bad = {key: (v.get(key), val) for key, val in tags.items() if v.get(key) != val}
+        if bad or len(want) != (A if k == 1 else 2 * L):
+            raise Fail(f"{sid}: spare video {k}: unexpected stream properties (got, want): {bad}, {len(want)} pictures")
+        if pictures(mp4) != want:
+            raise Fail(f"{sid}: spare video {k} does not show the same pictures as the source")
+    Image.fromarray(decode_frame(tmp / f"{sid}_2.mp4", 0)).save(out / f"{sid}_2_poster.jpg", quality=95, subsampling=0)
+    for k in (1, 2):
+        os.replace(tmp / f"{sid}_{k}.mp4", out / f"{sid}_{k}.mp4")
+
+
+def framemd5(source):
+    """One checksum per decoded picture; a single complaint of the decoder (picture or sound) is a failure."""
+    p = subprocess.run(["ffmpeg", "-v", "warning", "-xerror", *map(str, source), "-map", "0:v", "-f", "framemd5", "-",
+                        "-map", "0:a?", "-f", "null", "-"], capture_output=True, text=True)
+    if p.returncode or p.stderr.strip():
+        raise Fail(f"{source[-1]}: decoder complains: {p.stderr[-600:]}")
+    return [l.split(",")[-1].strip() for l in p.stdout.splitlines() if not l.startswith("#")]
 
 
 def check(sid, one, mp4, fdir, A, L, info):
@@ -205,7 +239,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("segments", nargs="+", help="segment ids, or 'all'")
     ap.add_argument("--root", default=str(PROJ / "out"), help="folder holding frames/ and audio/ (default: out)")
-    ap.add_argument("--crf", type=float, default=22)
+    ap.add_argument("--crf", type=float, help="one quality for all (default: 26, the rain scenes 28; no difference to be seen at full size)")
     ap.add_argument("--tail", type=float, default=600, help="seconds the loop goes on after the action")
     ap.add_argument("--silent", action="store_true", help="no wav: silence")
     args = ap.parse_args()
@@ -217,7 +251,7 @@ def main():
     root, failed = Path(args.root).resolve(), []
     for s in want:
         try:
-            encode(segs[s], root, args.crf, args.tail, args.silent)
+            encode(segs[s], root, args.crf or (28 if s in RAIN else 26), args.tail, args.silent)
         except (Fail, ValueError) as e:
             print(f"FAILED {e}", file=sys.stderr, flush=True)
             failed.append(s)

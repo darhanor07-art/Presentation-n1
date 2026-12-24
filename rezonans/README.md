@@ -15,6 +15,11 @@ python3 tools/encode.py all                   # ролики в out/clips
 python3 tools/build_pptx.py                   # out/Резонанс.pptx
 ```
 
+`python3 tools/build_pptx.py --spare` собирает запасной вариант «Резонанс (запасной).pptx»: на каждом слайде два обычных видео,
+первое один раз играет действие, второе повторяет живой фон. Он нужен, если в вашем PowerPoint длинные клипы основного файла не играют.
+
+Долгий рендер можно запускать через `tools/run_render.sh <имя лога> s01 s02 ...`: несколько таких запусков могут делить один список слайдов.
+
 Проверки: `node tools/check.mjs` (циклы и стыки по числам), `python3 tools/qa.py` (то же по готовым кадрам),
 `python3 tools/audio/check.py`, `python3 tools/build_pptx.py --check`.
 

@@ -3,10 +3,11 @@
 
   python3 tools/build_pptx.py                 build out/Резонанс.pptx
   python3 tools/build_pptx.py --check         verify the built file
-  python3 tools/build_pptx.py --plain [--check]   the spare deck: ordinary clips that end after one loop and stand still
+  python3 tools/build_pptx.py --spare [--check]   the spare deck: two ordinary videos per slide, the action once, then the loop repeated
   python3 tools/build_pptx.py --root out/test [--out FILE] [--check [FILE]] [--only s03 s18]
 
 Reads <root>/clips/<seg>.mp4 and <seg>_poster.jpg (tools/encode.py) and src/timeline.json (titles, speaker notes).
+The spare deck reads <root>/spare/<seg>_1.mp4, <seg>_2.mp4, <seg>_2_poster.jpg and the same <root>/clips/<seg>_poster.jpg.
 """
 import argparse
 import hashlib
@@ -42,7 +43,7 @@ COVER = "Следующий слайд"
 # Fade PowerPoint shows a playing video as its poster, i.e. as its FIRST picture, so a fade would flash a wrong picture at every click.
 BG = "1B1222"
 SLIDE_W, SLIDE_H = 12192000, 6858000
-MAX_MB = 95
+MAX_MB = 150
 THEME = {"dk1": BG, "lt1": "FFF4E0", "dk2": BG, "lt2": "FFF4E0", "accent1": "FFB52E", "accent2": "2F6FB5",
          "accent3": "E8A33C", "accent4": "5E6E8C", "accent5": "A8322F", "accent6": "3E7A5A",
          "hlink": "FFB52E", "folHlink": "E8A33C"}
@@ -60,18 +61,46 @@ TIMING = (
     '<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'
     '<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/>'
     '<p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>'
-    '<p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
-    '<p:par><p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="afterEffect">'
-    '<p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
-    '<p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="6" dur="{dur}" fill="hold"/>'
-    '<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:cmd>'
-    '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
+    '{steps}</p:childTnLst></p:cTn></p:par>'
     '</p:childTnLst></p:cTn>'
     '<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
     '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
-    '<p:video><p:cMediaNode vol="100000"><p:cTn id="7" fill="hold" display="0"><p:stCondLst>'
-    '<p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
-    '</p:cMediaNode></p:video></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>')
+    '{media}</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>')
+
+
+def timing(videos):
+    """The timing tree for [(shape id, length in ms)]: one clip, or the action followed by the loop on top of it."""
+    target = lambda spid: f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
+    start = lambda delay: f'<p:stCondLst><p:cond delay="{delay}"/></p:stCondLst>'
+
+    def step(n, delay, effects):
+        return f'<p:par><p:cTn id="{n}" fill="hold">{start(delay)}<p:childTnLst>{effects}</p:childTnLst></p:cTn></p:par>'
+
+    def effect(n, kind, node, what):
+        return (f'<p:par><p:cTn id="{n}" presetID="1" presetClass="{kind}" presetSubtype="0" fill="hold" nodeType="{node}">'
+                f'{start(0)}<p:childTnLst>{what}</p:childTnLst></p:cTn></p:par>')
+
+    def play(n, node, spid, ms):
+        return effect(n, "mediacall", node, f'<p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="{n + 1}" dur="{ms}" fill="hold"/>'
+                                            f'{target(spid)}</p:cBhvr></p:cmd>')
+
+    def show(n, spid):
+        return effect(n, "entr", "afterEffect", f'<p:set><p:cBhvr><p:cTn id="{n + 1}" dur="1" fill="hold">{start(0)}</p:cTn>{target(spid)}'
+                                                '<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
+                                                '<p:to><p:strVal val="visible"/></p:to></p:set>')
+
+    def media(n, spid, repeat=""):
+        return (f'<p:video><p:cMediaNode vol="100000"><p:cTn id="{n}"{repeat} fill="hold" display="0">{start("indefinite")}'
+                f'</p:cTn>{target(spid)}</p:cMediaNode></p:video>')
+
+    (v1, d1), *rest = videos
+    steps = step(4, 0, play(5, "afterEffect", v1, d1))
+    if not rest:
+        return TIMING.format(steps=steps, media=media(7, v1))
+    (v2, d2), = rest
+    steps += step(7, d1, show(8, v2) + play(10, "withEffect", v2, d2))
+    return TIMING.format(steps=steps, media=media(12, v1) + media(13, v2, ' repeatCount="indefinite"'))
+
 
 def xml(text):
     return etree.fromstring(text)
@@ -156,7 +185,21 @@ def clip_ms(mp4):
     return round(int(v["nb_frames"]) * 1000 / 30)
 
 
-def add_slide(prs, layout, seg, note, mp4, poster):
+def video_names(seg, count):
+    """(shape name, alt text) of the videos of a slide, bottom one first."""
+    return [(f"Клип {seg['id']}", seg["title"]), (f"Клип {seg['id']}, фон", seg["title"] + " (фон)")][:count]
+
+
+def add_video(shapes, mp4, poster, name, descr):
+    movie = shapes.add_movie(str(mp4), 0, 0, Emu(SLIDE_W), Emu(SLIDE_H),
+                             poster_frame_image=str(poster), mime_type="video/mp4")
+    c_nv = movie._element.find("p:nvPicPr/p:cNvPr", NS)
+    c_nv.set("name", name)
+    c_nv.set("descr", descr)
+    return movie.shape_id, clip_ms(mp4)
+
+
+def add_slide(prs, layout, seg, note, videos):
     slide = prs.slides.add_slide(layout)
     set_background(slide._element)
     shapes = slide.shapes
@@ -175,11 +218,7 @@ def add_slide(prs, layout, seg, note, mp4, poster):
     font.color.rgb = RGBColor.from_string(THEME["lt1"])
     para.runs[0]._r.get_or_add_rPr().set("lang", LANG)
 
-    movie = shapes.add_movie(str(mp4), 0, 0, Emu(SLIDE_W), Emu(SLIDE_H),
-                             poster_frame_image=str(poster), mime_type="video/mp4")
-    c_nv = movie._element.find("p:nvPicPr/p:cNvPr", NS)
-    c_nv.set("name", f"Клип {seg['id']}")
-    c_nv.set("descr", seg["title"])
+    placed = [add_video(shapes, mp4, poster, *names) for (mp4, poster), names in zip(videos, video_names(seg, len(videos)))]
 
     cover = shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Emu(SLIDE_W), Emu(SLIDE_H))
     cover.name = COVER
@@ -194,12 +233,12 @@ def add_slide(prs, layout, seg, note, mp4, poster):
     el = slide._element
     for old in el.findall(qn("p:transition")) + el.findall(qn("p:timing")):
         el.remove(old)
-    timing = xml(TIMING.format(dur=clip_ms(mp4), spid=movie.shape_id))
+    tree = xml(timing(placed))
     ext = el.find(qn("p:extLst"))
     if ext is None:
-        el.append(timing)
+        el.append(tree)
     else:
-        ext.addprevious(timing)
+        ext.addprevious(tree)
 
     notes = slide.notes_slide.notes_text_frame
     notes.text = note
@@ -240,35 +279,44 @@ def set_properties(prs, first_poster):
             prs.part.drop_rel(rid)
 
 
-def inputs(root, only=None, plain=False):
+def inputs(root, only=None, spare=False):
+    """[(segment, note, [(mp4, poster), ...])]: the videos of each slide, bottom one first."""
     out = []
     for s in timeline()["segments"]:
-        if only and s["id"] not in only:
+        sid, A, L = s["id"], s["A"], s["L"]
+        if only and sid not in only:
             continue
-        mp4, poster = root / ("plain" if plain else "clips") / f"{s['id']}.mp4", root / "clips" / f"{s['id']}_poster.jpg"
-        for f in (mp4, poster):
+        first = root / "clips" / f"{sid}_poster.jpg"
+        if spare:
+            videos = [(root / "spare" / f"{sid}_1.mp4", first), (root / "spare" / f"{sid}_2.mp4", root / "spare" / f"{sid}_2_poster.jpg")]
+        else:
+            videos = [(root / "clips" / f"{sid}.mp4", first)]
+        for f in (f for pair in videos for f in pair):
             if not f.is_file():
                 sys.exit(f"missing {f} (run tools/encode.py)")
         if not s["notes"].strip():
-            sys.exit(f"no speaker note for {s['id']}")
-        if clip_ms(mp4) < round((s["A"] + (1 if plain else 2) * s["L"]) * 1000 / 30):
-            sys.exit(f"{mp4} is shorter than the timeline: encode it again")
-        out.append((s, s["notes"], mp4, poster))
+            sys.exit(f"no speaker note for {sid}")
+        for (mp4, _), pictures in zip(videos, (A, 2 * L) if spare else (A + 2 * L,)):
+            ms, want = clip_ms(mp4), round(pictures * 1000 / 30)
+            if ms < want or (spare and ms != want):                    # the long clip may (and does) go on much longer
+                sys.exit(f"{mp4} does not match the timeline: encode it again")
+        out.append((s, s["notes"], videos))
     return out
 
 
-def build(root, out, only=None, plain=False):
-    items = inputs(root, only, plain)
+def build(root, out, only=None, spare=False):
+    items = inputs(root, only, spare)
     prs, layout = prepare_template()
     for item in items:
         add_slide(prs, layout, *item)
-    set_properties(prs, items[0][3])
+    set_properties(prs, items[0][2][0][1])
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp")
     prs.save(str(tmp))
     os.replace(tmp, out)
-    for seg, _, mp4, poster in items:
-        print(f"  {seg['id']}: clip {mp4.stat().st_size / 1e6:6.2f} MB, poster {poster.stat().st_size / 1e3:5.0f} kB")
+    for seg, _, videos in items:
+        print(f"  {seg['id']}: " + "; ".join(f"clip {mp4.stat().st_size / 1e6:6.2f} MB, poster {poster.stat().st_size / 1e3:5.0f} kB"
+                                             for mp4, poster in videos))
     report_size(out)
 
 
@@ -276,7 +324,7 @@ def report_size(out):
     mb = out.stat().st_size / 1e6
     print(f"{out}: {mb:.2f} MB")
     if mb > MAX_MB:
-        print(f"NOTE: over {MAX_MB} MB; tools/encode.py --crf 24 makes it smaller")
+        print(f"NOTE: over {MAX_MB} MB; a higher tools/encode.py --crf makes it smaller")
 
 
 # ---------------------------------------------------------------- checks
@@ -292,31 +340,19 @@ def canon(el):
     return etree.tostring(el, method="c14n", exclusive=True)
 
 
-def check_slide(slide, seg, note, mp4):
+def check_video(slide, movie, name, descr, mp4):
     """Returns (list of problems, embedded poster bytes)."""
     bad = []
-    el, part_ = slide._element, slide.part
-    shapes = list(slide.shapes)
-    if len(shapes) != 3:
-        return [f"{len(shapes)} shapes, want title/video/cover"], None
-    title, movie, cover = shapes
-    if not (title.is_placeholder and title.placeholder_format.type == PP_PLACEHOLDER.TITLE
-            and title.text_frame.text == seg["title"]):
-        bad.append("title placeholder wrong")
-    full = (0, 0, SLIDE_W, SLIDE_H)
-    for name, s in (("video", movie), ("cover", cover)):
-        if (s.left, s.top, s.width, s.height) != full:
-            bad.append(f"{name} is not full slide")
-
-    pic = movie._element
-    videos = el.findall(".//a:videoFile", NS)
+    part_, pic = slide.part, movie._element
+    videos = pic.findall(".//a:videoFile", NS)
     if len(videos) != 1 or pic.tag != qn("p:pic"):
-        return bad + ["not exactly one video"], None
+        return ["not exactly one video"], None
+    if (movie.left, movie.top, movie.width, movie.height) != (0, 0, SLIDE_W, SLIDE_H):
+        bad.append("video is not full slide")
     c_nv = pic.find("p:nvPicPr/p:cNvPr", NS)
-    if c_nv.get("descr") != seg["title"]:
-        bad.append("video alt text != title")
+    if (c_nv.get("name"), c_nv.get("descr")) != (name, descr):
+        bad.append("video name or alt text wrong")
     # Element order as PowerPoint writes an embedded video.
-    order = lambda e: [etree.QName(c).localname for c in e]
     for path, want in ((".", ["nvPicPr", "blipFill", "spPr"]), ("p:nvPicPr", ["cNvPr", "cNvPicPr", "nvPr"]),
                        ("p:nvPicPr/p:nvPr", ["videoFile", "extLst"]), ("p:blipFill", ["blip", "stretch"]),
                        ("p:spPr", ["xfrm", "prstGeom"])):
@@ -350,6 +386,33 @@ def check_slide(slide, seg, note, mp4):
         d = colour_diff(np.asarray(Image.open(io.BytesIO(poster)).convert("RGB")), decode_frame(tmp.name, 0))
     if d[0] >= 1.5:
         bad.append(f"poster differs from the first video frame (mean {d[0]:.2f})")
+    return bad, poster
+
+
+def order(e):
+    return [etree.QName(c).localname for c in e]
+
+
+def check_slide(slide, seg, note, videos):
+    """Returns (list of problems, poster bytes of the topmost video)."""
+    bad = []
+    el = slide._element
+    shapes = list(slide.shapes)
+    if len(shapes) != len(videos) + 2:
+        return [f"{len(shapes)} shapes, want title, {len(videos)} video(s), cover"], None
+    title, *movies, cover = shapes
+    if not (title.is_placeholder and title.placeholder_format.type == PP_PLACEHOLDER.TITLE
+            and title.text_frame.text == seg["title"]):
+        bad.append("title placeholder wrong")
+    if (cover.left, cover.top, cover.width, cover.height) != (0, 0, SLIDE_W, SLIDE_H):
+        bad.append("cover is not full slide")
+    if len(el.findall(".//a:videoFile", NS)) != len(videos):
+        bad.append(f"not exactly {len(videos)} video(s)")
+    poster, placed = None, []
+    for movie, (mp4, _), (name, descr) in zip(movies, videos, video_names(seg, len(videos))):
+        found, poster = check_video(slide, movie, name, descr, mp4)
+        bad += [f"{name}: {b}" for b in found]
+        placed.append((movie.shape_id, clip_ms(mp4)))
 
     sp = cover._element
     clr = sp.find("p:spPr/a:solidFill/a:srgbClr", NS)
@@ -359,9 +422,8 @@ def check_slide(slide, seg, note, mp4):
             or (sp.find(".//a:t", NS) is not None)):
         bad.append("cover rectangle wrong")
 
-    timing = el.findall(qn("p:timing"))
-    want = xml(TIMING.format(dur=clip_ms(mp4), spid=movie.shape_id))
-    if len(timing) != 1 or canon(timing[0]) != canon(want):
+    trees = el.findall(qn("p:timing"))
+    if len(trees) != 1 or canon(trees[0]) != canon(xml(timing(placed))):
         bad.append("timing tree wrong")
     if order(el) not in (["cSld", "clrMapOvr", "timing"], ["cSld", "clrMapOvr", "timing", "extLst"]):
         bad.append(f"slide children {order(el)} (a transition must not be there)")
@@ -449,10 +511,10 @@ def check_render(path, posters):
     return bad
 
 
-def check(root, path, only=None, plain=False):
+def check(root, path, only=None, spare=False):
     if not path.is_file():
         sys.exit(f"no such file: {path}")
-    items = inputs(root, only, plain)
+    items = inputs(root, only, spare)
     problems, posters = [], []
 
     def step(name, found):
@@ -481,12 +543,12 @@ def check(root, path, only=None, plain=False):
     step("python-pptx reopens; size and properties", found)
 
     found = []
-    for n, (slide, (seg, note, mp4, _)) in enumerate(zip(prs.slides, items), 1):
-        bad, poster = check_slide(slide, seg, note, mp4)
+    for n, (slide, item) in enumerate(zip(prs.slides, items), 1):
+        bad, poster = check_slide(slide, *item)
         found += [f"slide {n}: {b}" for b in bad]
         posters.append(poster)
     step("slides: video, title, cover, timing, notes, media hash, poster", found)
-    step("package: content types, backgrounds, controls, theme", check_package(path, len(items)))
+    step("package: content types, backgrounds, controls, theme", check_package(path, sum(len(videos) for _, _, videos in items)))
     if skill is not None and all(posters):
         step("LibreOffice render", check_render(path, posters))
     report_size(path)
@@ -500,15 +562,15 @@ def main():
     ap.add_argument("--root", default=str(PROJ / "out"), help="folder holding clips/ (default: out)")
     ap.add_argument("--out", help=f"pptx to write (default: <root>/{FILENAME})")
     ap.add_argument("--only", nargs="+", help="these slides only (tests)")
-    ap.add_argument("--plain", action="store_true", help=f"the spare deck of ordinary clips ({SPARE})")
+    ap.add_argument("--spare", action="store_true", help=f"the spare deck of two ordinary videos per slide ({SPARE})")
     ap.add_argument("--check", nargs="?", const="", metavar="FILE", help="verify a finished file instead of building")
     args = ap.parse_args()
     root = Path(args.root).resolve()
-    out = Path(args.out).resolve() if args.out else root / (SPARE if args.plain else FILENAME)
+    out = Path(args.out).resolve() if args.out else root / (SPARE if args.spare else FILENAME)
     if args.check is None:
-        build(root, out, args.only, args.plain)
+        build(root, out, args.only, args.spare)
     else:
-        check(root, Path(args.check).resolve() if args.check else out, args.only, args.plain)
+        check(root, Path(args.check).resolve() if args.check else out, args.only, args.spare)
 
 
 if __name__ == "__main__":
