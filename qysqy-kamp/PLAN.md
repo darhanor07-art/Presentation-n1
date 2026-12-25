@@ -153,3 +153,14 @@ Motion style: still between actions (only a 1-unit breath and blinks), a slow wi
 
 ## Sound (tools/audio)
 `python3 tools/audio/mix.py` reads `src/timeline.json` and writes `out/audio/<seg>.wav` (48 kHz stereo, each clip on its own at about -16 LUFS, true peak under -1 dBTP), as long as the segment plus a 1.6 s tail that lands a chord and rings out.
+
+## The PDF
+`out/Кампқа қалай дайындаламыз.pdf`: 11 pages, one high-resolution still per slide; page 10's checklist is real form fields (edit, add, tick).
+```
+node tools/pdf_stills.mjs                  # out/pdf/p01.jpg ... (or name pages: p02 p10)
+python3 tools/build_pdf.py                 # needs pip install pypdf pillow fonttools brotli (pypdfium2 for the typing test)
+python3 tools/build_pdf.py --check
+```
+`src/pdf_pages.json` is the page list: each page is a slide's last frame; `caps` replaces its captions, `add` adds notes, `cam` moves the lens,
+`blankRows` is the number of empty lines per checklist section. The list's texts come from `src/timeline.json`.
+The fonts' resource names `/Wingdings`, `/Wingdings2` are deliberate (see the comment in build_pdf.py): do not rename them.

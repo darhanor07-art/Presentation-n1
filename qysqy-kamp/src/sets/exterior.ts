@@ -3,7 +3,7 @@
 // picture windows 3.4 x 2.3; door 1.1 x 2.2 under a porch 3.1 x 2.3 with four steps (rise 0.11, run 0.3); balconies 1.1 deep, rail 1.0; snow 0.3 thick.
 // PARTS: ground height field with trodden path and banks; plinth stones; boards, corner and belt beams; small windows with frames, sills, curtains;
 // three furnished rooms (exterior_rooms.ts); balconies with rails and brackets; roof slabs, rafters, snow blankets and lips, icicles; chimney and smoke;
-// porch with posts, roof, door, lantern, mat, shovel, firewood, sled; string lights; six path lanterns; fences; spruces in three sizes, one branch at the lens;
+// porch with posts, roof, door, lantern, mat, shovel, firewood, sled; string lights; six path lanterns; fences; spruces in three sizes;
 // three mountain ridges, sky, stars, crescent moon; falling snow.
 import * as THREE from 'three';
 import { at, box, cyl, hash, lathe, rbox, smooth, tube } from '../lib/geo';
@@ -498,27 +498,6 @@ const build: SetBuilder = () => {
   for (let i = 0; i < 26; i++) {
     const x = i < 13 ? -32 + i * 2.5 : i < 18 ? 0 + (i - 13) * 4 : 19 + (i - 18) * 2.6, z = -13 - 9 * hash(i, 71);
     spruce(x, z, 3.4 + 2.8 * hash(i, 72) + (x > 16 ? 4 : 0), 0, 20 + i);
-  }
-  // the near bough reaching into the top left of the first lens
-  {
-    const C = (x: number, y: number, d: number) => fromLens(x, y, d).toArray() as V3;
-    const limbs: V3[][] = [
-      [C(-1.45, 1.12, 3.4), C(-1.12, 0.93, 3.2), C(-0.92, 0.86, 3.1), C(-0.7, 0.76, 3.0)],
-      [C(-1.12, 0.93, 3.2), C(-1.0, 0.76, 3.3), C(-0.9, 0.6, 3.35)],
-      [C(-1.3, 1.0, 3.3), C(-1.14, 0.72, 3.1), C(-1.02, 0.55, 3.05)],
-    ];
-    limbs.forEach((l, n) => {
-      bin.add(timber, tube(l, 0.02 - n * 0.004, 6), '#5a3c44');
-      const c = new THREE.CatmullRomCurve3(l.map(p => V(...p)));
-      for (let i = 0; i < 30; i++) {
-        const u = i / 30, p = c.getPointAt(u), t = c.getTangentAt(u), a = Math.atan2(-t.z, t.x) + (i % 2 ? 1 : -1) * (0.8 + 0.5 * hash(i, n));
-        const l2 = 0.24 * (1 - u * 0.6) + 0.05 * hash(i, n + 3), tiltz = (hash(i, n + 5) - 0.5) * 0.7;
-        bin.add(needle, at(bough(7, 0.17, 0), p.x, p.y, p.z, 0, a, tiltz, l2), greens[i % 4]);
-        if (i % 2 === 0) bin.add(S, at(bough(6, 0.12, 0.09, 0.8), p.x, p.y, p.z, 0, a, tiltz, l2), '#e8ecff');
-        for (let k = 0; k < 4; k++) bin.add(needle, at(new THREE.ConeGeometry(0.004, 0.09, 3), p.x + (hash(i * 4 + k, n) - 0.5) * 0.07, p.y - 0.035, p.z + (hash(i * 4 + k, n + 1) - 0.5) * 0.07, 0, 0, (hash(k, i) - 0.5) * 1.4 + Math.PI), greens[k]);
-      }
-      bin.add(S, snowLoft(l.map(p => [p[0], p[1] + 0.012, p[2]] as V3), 0.075, 0.05, 280 + n, 0.5), '#eef0ff');
-    });
   }
 
   // ------------------------------------------------------------ sky, moon, stars, mountains

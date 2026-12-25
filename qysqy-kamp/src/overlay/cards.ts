@@ -89,22 +89,72 @@ function bed(g: G, s: number) {
   roundRect(g, s * 0.14, -s * 0.16, s * 0.34, s * 0.22, s * 0.09); g.stroke();   // pillow
 }
 
+// The other icons of the note: the bed's line style, in the same box (x 0 .. 1.3 s, y about -0.5 .. 0.5 s).
+function washer(g: G, s: number) {
+  g.strokeStyle = INK; g.lineWidth = s * 0.09; g.lineCap = 'round'; g.lineJoin = 'round';
+  roundRect(g, s * 0.18, -s * 0.51, s * 0.94, s * 1.02, s * 0.12); g.stroke();
+  g.beginPath(); g.moveTo(s * 0.18, -s * 0.23); g.lineTo(s * 1.12, -s * 0.23); g.stroke();      // drawer line
+  g.beginPath(); g.moveTo(s * 0.33, -s * 0.37); g.lineTo(s * 0.57, -s * 0.37); g.stroke();      // drawer grip
+  g.beginPath(); g.arc(s * 0.92, -s * 0.37, s * 0.065, 0, 7); g.fillStyle = INK; g.fill();      // knob
+  g.beginPath(); g.arc(s * 0.65, s * 0.14, s * 0.25, 0, 7); g.stroke();                         // round door
+  g.lineWidth = s * 0.06;
+  g.beginPath(); g.moveTo(s * 0.47, s * 0.16); g.quadraticCurveTo(s * 0.56, s * 0.07, s * 0.65, s * 0.16); g.quadraticCurveTo(s * 0.74, s * 0.25, s * 0.83, s * 0.16); g.stroke();
+}
+
+function football(g: G, s: number) {
+  const cx = s * 0.65, R = s * 0.5, r = s * 0.19;
+  const at = (i: number, d: number) => [cx + d * Math.sin((i * Math.PI * 2) / 5), -d * Math.cos((i * Math.PI * 2) / 5)] as const;
+  g.strokeStyle = INK; g.fillStyle = INK; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.lineWidth = s * 0.09;
+  g.beginPath(); g.arc(cx, 0, R, 0, 7); g.stroke();
+  g.beginPath();
+  for (let i = 0; i < 5; i++) { const [x, y] = at(i, r); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.closePath(); g.fill();
+  g.lineWidth = s * 0.065;
+  g.beginPath();
+  for (let i = 0; i < 5; i++) { g.moveTo(...at(i, r)); g.lineTo(...at(i, R * 0.72)); }        // seams ...
+  g.stroke();
+  for (let i = 0; i < 5; i++) {                                                               // ... each to a patch that the rim cuts off
+    const q = (i * Math.PI * 2) / 5 - Math.PI / 2;
+    g.beginPath(); g.moveTo(...at(i, R * 0.64)); g.arc(cx, 0, R, q - 0.33, q + 0.33); g.closePath(); g.fill();
+  }
+}
+
+function plug(g: G, s: number) {
+  g.strokeStyle = INK; g.lineWidth = s * 0.09; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(s * 0.5, -s * 0.5); g.lineTo(s * 0.5, -s * 0.24);                                  // two pins
+  g.moveTo(s * 0.8, -s * 0.5); g.lineTo(s * 0.8, -s * 0.24);
+  g.stroke();
+  g.beginPath();                                                                             // body
+  g.moveTo(s * 0.32, -s * 0.24); g.lineTo(s * 0.98, -s * 0.24); g.lineTo(s * 0.98, -s * 0.06);
+  g.bezierCurveTo(s * 0.98, s * 0.32, s * 0.32, s * 0.32, s * 0.32, -s * 0.06);
+  g.closePath(); g.fillStyle = INK; g.fill(); g.stroke();
+  g.beginPath();                                                                             // short curved cable
+  g.moveTo(s * 0.65, s * 0.24);
+  g.bezierCurveTo(s * 0.65, s * 0.56, s * 0.95, s * 0.52, s * 1.16, s * 0.36);
+  g.stroke();
+}
+
+const ICONS: Record<string, (g: G, s: number) => void> = { bed, washer, ball: football, plug };
+
 export function noteRect(c: Cap) {
   const size = c.size!, w = measure(font('Inter', 800, size), c.text!) + size * 3.6, h = size * 2;
-  return { x: c.align === 'c' ? c.x! - w / 2 : c.x!, y: c.y! - h / 2, w, h };
+  return { x: c.align === 'c' ? c.x! - w / 2 : c.align === 'r' ? c.x! - w : c.x!, y: c.y! - h / 2, w, h };
 }
 export function drawNote(env: Env, c: Cap) {
   const { f, k } = env;
   const ex = exit(f, c.f1);
   if (f < c.f0 || !ex) return;
   const size = c.size!, fnt = font('Inter', 800, size), r = noteRect(c), u = outCubic(prog(f, c.f0, 8));
+  const icon = c.icon && ICONS[c.icon] ? c.icon : 'bed';
   scrim(env, [r], 0.36 * u * ex.a, 0, 50 * (1 - u) + ex.dy);
-  const sp = sprite(`note ${size} ${c.text}`, k, r.w + 60, r.h + 60, 30, 30, (g) => {
+  const sp = sprite(`note ${size} ${icon} ${c.text}`, k, r.w + 60, r.h + 60, 30, 30, (g) => {
     g.shadowColor = 'rgba(20,8,36,.5)'; g.shadowBlur = 18 * k; g.shadowOffsetY = 8 * k;
     g.fillStyle = CREAM; roundRect(g, 0, 0, r.w, r.h, 12); g.fill();
     g.shadowColor = 'transparent';
     roundRect(g, 0, 0, r.w, r.h, 12); paper(g, r.w, r.h, 5);
-    g.save(); g.translate(size * 0.7, r.h / 2); bed(g, size); g.restore();
+    g.save(); g.translate(size * 0.7, r.h / 2); ICONS[icon](g, size); g.restore();
     g.font = fnt; g.fillStyle = INK; g.fillText(c.text!, size * 2.75, r.h / 2 + capHeight(fnt) / 2);
   });
   put(env, sp, r.x, r.y + 50 * (1 - u) + ex.dy, { a: Math.min(1, u * 1.4) * ex.a, blur: Math.max(6 * (1 - u), ex.blur) });
@@ -175,7 +225,8 @@ export function drawChecklist(env: Env, c: Cap) {
   const { g, f, k } = env;
   const ex = exit(f, c.f1);
   if (f < c.f0 || !ex) return;
-  const L = sheetLayout(c), { W, H, size } = L;
+  // `blank`: the sheet alone (the PDF draws its own, editable list on it)
+  const L = c.blank ? { W: c.w!, H: c.h!, size: 0, heads: [], items: [] } : sheetLayout(c), { W, H, size } = L;
   const u = outCubic(prog(f, c.f0, 10));
   const dy = (1080 - c.y! + 40) * (1 - u) + ex.dy;
   scrim(env, [{ x: c.x!, y: c.y!, w: W, h: H }], 0.5 * u * ex.a, 0, dy);
@@ -192,7 +243,7 @@ export function drawChecklist(env: Env, c: Cap) {
     s.stroke(); s.restore();
     const tf = font('Oswald', 700, 76);
     s.font = tf; s.fillStyle = INK; s.textAlign = 'center';
-    s.fillText('Өзіңмен бірге ал', W / 2, 108);
+    if (!c.blank) s.fillText('Өзіңмен бірге ал', W / 2, 108);
     s.textAlign = 'left';
     for (const h of L.heads) {
       const hf = font('Oswald', 700, 46);

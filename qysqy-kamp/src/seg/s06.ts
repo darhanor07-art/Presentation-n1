@@ -5,7 +5,7 @@ import { alive, blink, camera, drops, faces, flatLay, poses, propAt, restT, seg,
 
 const FRAMES = 304;
 const BALL: V3 = [-0.62, 0, -0.35];
-const LAY: V3 = [-0.2, 0.004, 2.4];
+const LAY: V3 = [-0.2, 0.038, 2.4];
 // goal frame (the same numbers as the set): local -> world
 const YAW = Math.atan2(-1, 0.55);
 const goal = (x: number, y: number, z: number): V3 => [3.4 + Math.cos(YAW) * x + Math.sin(YAW) * z, y, -2.2 - Math.sin(YAW) * x + Math.cos(YAW) * z];

@@ -21,9 +21,14 @@ const ITEM_FILES = {
 const LOADERS = { '.woff2': 'dataurl', '.png': 'dataurl', '.jpg': 'dataurl', '.svg': 'dataurl' };
 const rel = p => './' + path.relative(ROOT, p).replace(/\\/g, '/').replace(/\.ts$/, '');
 
-async function build(contents, write = false) {
-  return esbuild.build({ stdin: { contents, resolveDir: ROOT, loader: 'ts', sourcefile: 'entry.ts' }, bundle: true, write, format: 'iife', target: 'es2022', loader: LOADERS, logLevel: 'silent' });
+async function build(contents, write = false, plugins = []) {
+  return esbuild.build({ plugins, stdin: { contents, resolveDir: ROOT, loader: 'ts', sourcefile: 'entry.ts' }, bundle: true, write, format: 'iife', target: 'es2022', loader: LOADERS, logLevel: 'silent' });
 }
+/** serves `timeline` wherever src/timeline.json is imported */
+const timelinePlugin = timeline => ({
+  name: 'timeline',
+  setup(b) { b.onLoad({ filter: /[\\/]src[\\/]timeline\.json$/ }, () => ({ contents: JSON.stringify(timeline), loader: 'json' })); },
+});
 /** null when the module bundles, else esbuild's message */
 async function check(file) {
   try { await build(`import * as m from '${rel(file)}'; console.log(m);`); return null; }
@@ -47,7 +52,7 @@ export function itemFiles(names) {
 }
 export const allItemFiles = () => Object.keys(ITEM_FILES).map(k => path.join(ROOT, 'src/items', k + '.ts')).filter(existsSync);
 
-/** want = {sets: [names], itemFiles: [paths], segs: [ids], hero: bool, overlay: bool}. Returns the page script. */
+/** want = {sets: [names], itemFiles: [paths], segs: [ids], hero: bool, overlay: bool, timeline?: object served instead of src/timeline.json}. Returns the page script. */
 export async function bundle(want) {
   const imports = [], sets = [], items = [], segs = [], missing = {};
   let hero = 'null', overlay = 'null', n = 0;
@@ -69,7 +74,7 @@ export async function bundle(want) {
   }
   if (want.overlay) { const id = await add('overlay', path.join(ROOT, 'src/overlay/index.ts'), star); if (id) overlay = id; }
   const code = `import { boot } from './src/main';\n${imports.join('\n')}\nboot({ sets: {${sets.join(',')}}, items: {${items.join(',')}}, segs: {${segs.join(',')}}, hero: ${hero}, overlay: ${overlay}, missing: ${JSON.stringify(missing)} });`;
-  const r = await build(code);
+  const r = await build(code, false, want.timeline ? [timelinePlugin(want.timeline)] : []);
   return r.outputFiles[0].text;
 }
 

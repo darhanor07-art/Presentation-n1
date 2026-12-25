@@ -14,7 +14,7 @@ export { loadFonts };
 
 export interface Cap {
   kind: string; f0: number; f1?: number; x?: number; y?: number; w?: number; h?: number; align?: string; size?: number; step?: number;
-  text?: string; hl?: string; snow?: boolean; items?: string[]; col?: boolean; num?: boolean; on?: string; icon?: string;
+  text?: string; hl?: string; snow?: boolean; items?: string[]; col?: boolean; num?: boolean; on?: string; icon?: string; blank?: boolean;
   sections?: { title: string; items: string[] }[];
 }
 export interface Drop { f: number; item: string; label: string; lab?: [number, number] | { x: number; y: number } }

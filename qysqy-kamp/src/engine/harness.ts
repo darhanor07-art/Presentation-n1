@@ -8,7 +8,7 @@ export interface Registry {
   overlay?: { drawOverlay: (g: CanvasRenderingContext2D, seg: any, f: number, proj: any, W: number, H: number) => void; loadFonts?: () => Promise<void> } | null;
   missing?: Record<string, string>;       // module -> why it is not there
 }
-export interface Opts { w: number; h: number; scale?: number; samples?: number; nopost?: boolean; nocaps?: boolean; dof?: boolean; quality?: number; shadowSize?: number; time?: boolean }
+export interface Opts { w: number; h: number; scale?: number; samples?: number; nopost?: boolean; nocaps?: boolean; dof?: boolean; quality?: number; shadowSize?: number; time?: boolean; cam?: Cam }   // cam (frame() only) replaces the segment's camera
 
 export function boot(reg: Registry) {
   let stage: Stage | null = null, key = '', gl: HTMLCanvasElement, out: HTMLCanvasElement, fonts: Promise<any> | null = null;
@@ -53,6 +53,7 @@ export function boot(reg: Registry) {
     const seg = reg.segs?.[segId];
     if (!seg) throw new Error(`segment ${segId} is not available: ${reg.missing?.['seg/' + segId] ?? 'src/seg/' + segId + '.ts is missing'}`);
     if (!reg.overlay && !o.nocaps) console.warn('no captions: ' + (reg.missing?.overlay ?? 'src/overlay is missing'));
+    if (o.cam) return compose({ ...seg.frame(f), cam: o.cam }, f, o, segId);        // a still from another lens: no motion blur
     const spec = seg.frame(f), prev = f > 0 ? seg.frame(f - 0.5) : null;
     return compose(spec, f, o, segId, prev && prev.set === spec.set && !isCut(prev.cam, spec.cam, seg.frame(f + 0.5).cam) ? prev.cam : null);
   }

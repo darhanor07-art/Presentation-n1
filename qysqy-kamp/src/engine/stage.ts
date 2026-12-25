@@ -29,6 +29,7 @@ const poolTex = (round: boolean) => canvasTex(round ? 'pool:round' : 'pool:rect'
   }
 }, { srgb: false });
 const poolGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const UP = new THREE.Vector3(0, 1, 0);
 function makePool(round: boolean, opacity: number) {
   const m = new THREE.Mesh(poolGeo, new THREE.MeshBasicMaterial({ color: '#1A0E38', alphaMap: poolTex(round), transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   m.renderOrder = -1;
@@ -236,14 +237,20 @@ export class Stage {
       p.holder.updateMatrixWorld(true);
       p.bbox.setFromObject(p.inner);
       const b = p.bbox.clone();
+      // a thing that lies flat gets a contact shadow turned with it, not one as wide as its diagonal
+      const [rx, ry, rz] = pr.rot ?? [0, 0, 0], yaw = Math.abs(rx) < 0.1 && Math.abs(rz) < 0.1 ? ry : 0;
+      const q = b.clone();
+      if (yaw) { p.holder.rotation.y = 0; p.holder.updateMatrixWorld(true); q.setFromObject(p.inner); p.holder.rotation.y = ry; }
       p.holder.position.set(...pr.pos); p.holder.updateMatrixWorld(true);
       const P = new THREE.Vector3(...pr.pos);
       this.boxes.set(pr.id, [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).add(P)));
       this.centres.set(pr.id, b.getCenter(new THREE.Vector3()).add(P));
       if (pr.contact !== false && !b.isEmpty()) {
         p.pool.visible = true;
-        p.pool.position.set(P.x + (b.min.x + b.max.x) / 2, P.y + Math.min(0, b.min.y) + 0.0025, P.z + (b.min.z + b.max.z) / 2);
-        p.pool.scale.set((b.max.x - b.min.x) * 1.3 + 0.022, 1, (b.max.z - b.min.z) * 1.3 + 0.022);
+        const m = q.getCenter(new THREE.Vector3()).applyAxisAngle(UP, yaw);
+        p.pool.position.set(P.x + m.x, P.y + Math.min(0, b.min.y) + 0.0025, P.z + m.z);
+        p.pool.rotation.y = yaw;
+        p.pool.scale.set((q.max.x - q.min.x) * 1.3 + 0.022, 1, (q.max.z - q.min.z) * 1.3 + 0.022);
       }
     }
 
