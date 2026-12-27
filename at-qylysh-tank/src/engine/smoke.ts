@@ -3,7 +3,7 @@
 // Trail: path = the emitter's positions over the last `life` seconds (newest first); size[0] = sideways spread, size[1] = how high it rises.
 import * as THREE from 'three';
 import { hash } from '../lib/geo';
-import type { FrameSpec, Smoke, V3 } from '../types';
+import type { FrameSpec, Smoke } from '../types';
 import type { LayerCtx, SoftPass } from './layers';
 import { lampsAt, skyOf } from './light';
 import { Beams } from './beam';
@@ -23,7 +23,7 @@ function puffAtlas() {
   for (let c = 0; c < 4; c++) {
     const blobs: [number, number, number][] = [[0, -0.04, 0.5]];
     for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + hash(i, c + 3) * 0.7, d = 0.36 + 0.13 * hash(i, c + 5); blobs.push([Math.cos(a) * d * 1.08, Math.sin(a) * d * 0.9, 0.2 + 0.13 * hash(i, c + 7)]); }
-    for (let i = 0; i < 26; i++) { const a = hash(i, c + 11) * 6.283, d = 0.3 + 0.38 * hash(i, c + 13); blobs.push([Math.cos(a) * d, Math.sin(a) * d * 0.88 + 0.05, 0.07 + 0.09 * hash(i, c + 17)]); }
+    for (let i = 0; i < 26; i++) { const a = hash(i, c + 11) * 6.283, d = 0.24 + 0.34 * hash(i, c + 13); blobs.push([Math.cos(a) * d, Math.sin(a) * d * 0.88 + 0.05, 0.07 + 0.09 * hash(i, c + 17)]); }
     const H = new Float32Array(CELL * CELL), D = new Float32Array(CELL * CELL);
     for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) {
       const w = (vn(x / 11, y / 11, c + 21) - 0.5) * 0.07 + (vn(x / 4.5, y / 4.5, c + 23) - 0.5) * 0.03;
@@ -61,10 +61,11 @@ function puffAtlas() {
 
 const SVERT = `
 attribute vec3 iPos, iAdd; attribute vec4 iSize, iCol, iAux;
-varying vec2 vUv; varying vec3 vW, vAdd, vAxisX, vAxisY; varying vec4 vCol, vAux; varying float vZ, vR; varying vec2 vRot;
+varying vec2 vUv; varying vec3 vW, vAdd, vAxisX, vAxisY; varying vec4 vCol, vAux; varying float vZ, vR; varying vec2 vRot, vQ;
 void main(){
+  vQ = position.xy;
   float c = cos(iSize.z), s = sin(iSize.z);
-  vec2 q = position.xy; q.x *= iAux.w;
+  vec2 q = position.xy; q.x *= sign(iAux.w);
   vec2 o = mat2(c, s, -s, c) * q;          // turned picture on an upright, possibly flat, sheet
   o *= iSize.xy;
   vec4 mv = viewMatrix * vec4(iPos, 1.0); mv.xy += o;
@@ -77,23 +78,24 @@ void main(){
 const SFRAG = `precision highp float;
 uniform sampler2D tPuff, tDep; uniform vec2 res; uniform float near, far, fogNear, fogFar; uniform vec3 uSunDir, uSunView, uSun, uTop, uBot, uFog, uEye;
 uniform vec4 hP[${HOLES}], gP[${GLOWS}]; uniform vec3 gC[${GLOWS}]; uniform int nh, ng;
-varying vec2 vUv; varying vec3 vW, vAdd; varying vec4 vCol, vAux; varying float vZ, vR; varying vec2 vRot;
+varying vec2 vUv; varying vec3 vW, vAdd; varying vec4 vCol, vAux; varying float vZ, vR; varying vec2 vRot, vQ;
 void main(){
   vec4 t = texture2D(tPuff, vUv);
-  float dens = t.r * vCol.a;
+  float sf = abs(vAux.w) - 1.0, flip = sign(vAux.w);           // sf = how soft this puff is (mist, dust)
+  float dens = mix(t.r, t.r * (1.0 - smoothstep(0.15, 1.0, length(vQ))) * 1.25, sf) * vCol.a;
   if (dens < 0.004) discard;
   float zs = texture2D(tDep, gl_FragCoord.xy / res).x * 2.0 - 1.0; zs = 2.0 * near * far / (far + near - zs * (far - near));
-  float soft = clamp((zs - vZ + min(vR * 0.35, 0.45) * t.r) / 0.5, 0.0, 1.0);
+  float soft = clamp((zs - vZ + min(vR * 0.65, 0.75) * t.r) / 0.5, 0.0, 1.0);
   dens *= soft * smoothstep(0.45, 1.5, vZ);
   if (vAux.z > 0.0) for (int i = 0; i < ${HOLES}; i++) { if (i >= nh) break;
     if (mod(floor(vAux.z / exp2(float(i))), 2.0) > 0.5) dens *= smoothstep(0.65, 1.15, distance(vW, hP[i].xyz) / hP[i].w + (t.a - 0.5) * 0.4); }
   if (dens < 0.004) discard;
-  vec2 n2 = t.gb * 2.0 - 1.0; n2.x *= vAux.w; n2 = mat2(vRot.x, vRot.y, -vRot.y, vRot.x) * n2;
+  vec2 n2 = t.gb * 2.0 - 1.0; n2.x *= flip; n2 = mat2(vRot.x, vRot.y, -vRot.y, vRot.x) * n2;
   float nz = sqrt(max(0.05, 1.0 - dot(n2, n2)));
   vec3 n = normalize(vec3(n2, nz));
   // one painted light side and one shade side, with a brush-soft border
   float ndl = dot(n, normalize(uSunView + vec3(0.0, 0.25, 0.3))) + (t.a - 0.5) * 0.5;
-  float lit = smoothstep(0.02, 0.62, ndl);
+  float lit = smoothstep(0.0, 0.7, ndl + vQ.y * 0.2);
   float glint = smoothstep(0.62, 0.98, ndl);
   vec3 fill = mix(uBot, uTop, clamp(n.y * 0.6 + 0.55, 0.0, 1.0));
   vec3 paint = vCol.rgb * (0.88 + 0.24 * t.a);
@@ -103,7 +105,8 @@ void main(){
   // looking into the sun: the thin edges glow gold, the thick middle stays in shade
   vec3 V = normalize(vW - uEye); float fwd = max(dot(V, uSunDir), 0.0); float f4 = fwd * fwd * fwd * fwd;
   float thin = 1.0 - smoothstep(0.1, 0.95, t.r);
-  col += uSun * vec3(1.0, 0.82, 0.55) * vAux.y * (f4 * (0.07 + 0.85 * thin * thin) + f4 * f4 * f4 * 0.35);
+  col += uSun * vec3(1.0, 0.82, 0.55) * vAux.y * (f4 * (0.07 + 0.6 * thin * thin * (1.0 - 0.6 * sf)) + f4 * f4 * f4 * 0.3);
+  col *= 0.86 + 0.24 * smoothstep(-0.7, 0.7, vQ.y);          // every mass falls from a light crown to a darker foot
   col += vAdd * paint;
   for (int i = 0; i < ${GLOWS}; i++) { if (i >= ng) break;
     float g = max(0.0, 1.0 - distance(vW, gP[i].xyz) / gP[i].w); col += gC[i] * g * g * (0.55 + 0.9 * (t.a * t.r)); }
@@ -132,9 +135,10 @@ void main(){
 // ---------------------------------------------------------------- where the puffs are
 interface Puff { x: number; y: number; z: number; sx: number; sy: number; rot: number; cell: number; a: number; shade: number; flip: number; s: Smoke; mask: number; d: number }
 const DEF: Record<Smoke['kind'], { col: string; op: number }> = {
-  wall: { col: '#C7A595', op: 0.93 }, column: { col: '#8C6C74', op: 0.92 }, trail: { col: '#E0B98C', op: 0.7 },
-  burst: { col: '#A88470', op: 0.95 }, mist: { col: '#D4CDEC', op: 0.55 }, cloud: { col: '#FFF0E4', op: 0.95 },
+  wall: { col: '#C7A595', op: 0.93 }, column: { col: '#8C6C74', op: 0.92 }, trail: { col: '#C4926C', op: 0.9 },
+  burst: { col: '#A88470', op: 0.85 }, mist: { col: '#D4CDEC', op: 0.4 }, cloud: { col: '#FFF0E4', op: 0.95 },
 };
+const SOFT: Partial<Record<Smoke['kind'], number>> = { mist: 0.95, trail: 0.12, burst: 0.3, column: 0.2 };
 const sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 const fr = (x: number) => x - Math.floor(x);
 function seedOf(s: Smoke) { let h = s.seed ?? 0; for (let i = 0; i < s.id.length; i++) h = (Math.imul(h, 31) + s.id.charCodeAt(i)) | 0; return h; }
@@ -152,7 +156,7 @@ export function puffsOf(s: Smoke, ground: (x: number, z: number) => number, out:
   };
   if (s.kind === 'wall' || s.kind === 'cloud' || s.kind === 'mist') {
     const mist = s.kind === 'mist', cloud = s.kind === 'cloud';
-    const R = s.puff ?? (mist ? Math.max(0.6, sx / Math.sqrt(n + 1) * 0.9) : cloud ? Math.max(sx, sy) * 0.22 : sy * 0.34);
+    const R = s.puff ?? (mist ? Math.max(0.6, sx / Math.sqrt(n + 1) * 0.9) : cloud ? Math.max(sx, sy) * 0.27 : sy * 0.42);
     for (let i = 0; i < n; i++) {
       // golden-ratio steps along the bank, so that it never leaves a bare gap
       const ux = fr(i * 0.618034 + H(i, 1) * 0.12 + H(0, 9)), uz = fr(i * 0.754877 + H(i, 3) * 0.2), uy = cloud ? H(i, 2) : mist ? H(i, 2) : Math.pow(fr(i * 0.569840 + H(i, 2) * 0.25), 1.35);
@@ -166,11 +170,16 @@ export function puffsOf(s: Smoke, ground: (x: number, z: number) => number, out:
         add(i, px + x + bx, py + y + by * 0.2, pz + z, r * 1.5, Math.min(r * 0.42, sy * 0.9 + 0.1), fx * fz * (0.6 + 0.4 * H(i, 8)), 1.1, rot * 0.1);
       } else if (cloud) {
         const r = R * (0.65 + 0.7 * H(i, 7)) * grow;
-        add(i, px + x + bx, py + uy * sy + by, pz + z, r, r * 0.78, fx * fz, 1.35 + 0.35 * uy, rot);
+        add(i, px + x + bx, py + uy * sy + by, pz + z, r, r * 0.78, fx * fz, 1.7 + 0.5 * uy, rot);
+      } else if (i % 8 === 5) {
+        // a torn wisp: long, thin and faint, pulled out over the shoulder of the masses
+        const r = R * (0.7 + 0.4 * H(i, 7)) * grow;
+        add(i, px + x + bx * 2, py + sy * (0.55 + 0.35 * H(i, 9)) + by, pz + z, r * 1.7, r * 0.42, fx * fz * 0.45, 1.05, (H(i, 6) - 0.5) * 0.7);
       } else {
-        const r = R * (1.2 - 0.55 * uy) * (0.8 + 0.4 * H(i, 7)) * grow;
-        const lift = Math.sin(ux * 17 + H(0, 3) * 9) * 0.12 + Math.sin(ux * 41) * 0.06;       // an uneven crown
-        add(i, px + x + bx, py + Math.max(r * 0.35, uy * sy * (0.82 + lift)) + by, pz + z, r * 1.08, r * 0.92, fx * fz, 0.55 + 0.6 * uy, rot);
+        // big masses that all stand on each other: none small enough, or high enough, to float loose
+        const r = R * (1.18 - 0.3 * uy) * (0.85 + 0.35 * H(i, 7)) * grow;
+        const lift = Math.sin(ux * 17 + H(0, 3) * 9) * 0.14 + Math.sin(ux * 41) * 0.07;       // an uneven crown
+        add(i, px + x + bx, py + r * 0.45 + uy * Math.max(0, sy - r * 1.3) * (0.95 + lift) + by, pz + z, r * 1.12, r * 0.94, fx * fz, 0.55 + 0.6 * uy, rot);
       }
     }
   } else if (s.kind === 'column') {
@@ -188,7 +197,7 @@ export function puffsOf(s: Smoke, ground: (x: number, z: number) => number, out:
       const k = k0 - j, tb = (k + 0.5 * hash(k, seed + 1)) * dt, age = t - tb, u = age / life;
       if (age < 0 || u >= 1) continue;
       const f = u * (path.length - 1), i0 = Math.min(path.length - 1, Math.floor(f)), i1 = Math.min(path.length - 1, i0 + 1), v = f - i0, a = path[i0], b = path[i1];
-      const g = Math.sqrt(u), r = R * (0.34 + 0.95 * g) * (0.75 + 0.5 * H(k, 2));
+      const g = Math.sqrt(u), r = R * (0.55 + 0.85 * g) * (0.75 + 0.5 * H(k, 2));
       const ox = (H(k, 3) - 0.5) * 2 * spread * (0.35 + 0.65 * g), oz = (H(k, 4) - 0.5) * 2 * spread * (0.35 + 0.65 * g);
       const x = a[0] + (b[0] - a[0]) * v + ox + w[0] * age, z = a[2] + (b[2] - a[2]) * v + oz + w[2] * age;
       const y = a[1] + (b[1] - a[1]) * v + w[1] * age + r * 0.42 + lift * g * (0.3 + 0.7 * H(k, 5));
@@ -196,7 +205,7 @@ export function puffsOf(s: Smoke, ground: (x: number, z: number) => number, out:
     }
   } else if (s.kind === 'burst') {
     if (t < 0) return out;
-    const R = s.puff ?? sx * 0.62, go = 1 - Math.exp(-t / 0.13), drift = 1 - Math.exp(-t / 3), fade = 1 - sm(1.8, 6.2, t);
+    const R = s.puff ?? sx * 0.7, go = 1 - Math.exp(-t / 0.13), drift = 1 - Math.exp(-t / 3), fade = 1 - sm(1.8, 6.2, t);
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5) / n, a = i * 2.39996 + H(i, 1), up = Math.pow(H(i, 2), 0.8), rad = sx * Math.sqrt(H(i, 3)) * (1 - 0.55 * up);
       const k = go * (0.86 + 0.14 * H(i, 4)) + drift * 0.22, r = R * (0.25 + 0.6 * go + 0.55 * drift) * (0.65 + 0.6 * H(i, 5)) * (1.15 - 0.3 * up);
@@ -282,7 +291,7 @@ export class SmokePass implements SoftPass {
     list.forEach((p, i) => {
       let c = cols.get(p.s); if (!c) cols.set(p.s, c = new THREE.Color(p.s.col ?? DEF[p.s.kind].col));
       A.iPos.setXYZ(i, p.x, p.y, p.z); A.iSize.setXYZW(i, p.sx, p.sy, p.rot, p.cell);
-      A.iCol.setXYZW(i, c.r, c.g, c.b, p.a); A.iAux.setXYZW(i, p.shade, p.s.lit ?? 1, p.mask, p.flip);
+      A.iCol.setXYZW(i, c.r, c.g, c.b, p.a); A.iAux.setXYZW(i, p.shade, p.s.lit ?? 1, p.mask, p.flip * (1 + (SOFT[p.s.kind] ?? 0)));
       lampsAt(ctx, p.x, p.y, p.z, lamp); A.iAdd.setXYZ(i, lamp.r * 0.6, lamp.g * 0.6, lamp.b * 0.6);
     });
     for (const a of Object.values(A)) { a.clearUpdateRanges(); a.addUpdateRange(0, list.length * a.itemSize); a.needsUpdate = true; }
@@ -293,4 +302,3 @@ export class SmokePass implements SoftPass {
     return list.length;
   }
 }
-export type { V3 };

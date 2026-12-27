@@ -13,7 +13,7 @@ export function fieldTex(): THREE.DataTexture {
     const x = i - 255.5, z = j - 255.5, k = (j * N + i) * 4;
     d[k] = tone(x, z) * 255; d[k + 1] = vigor(x, z) * 255; d[k + 2] = fbm(x / 34, z / 34, 71) * 255; d[k + 3] = drift(x, z) * 255;
   }
-  const t = new THREE.DataTexture(d, N, N); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  const t = new THREE.DataTexture(d, N, N); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.needsUpdate = true;
   return t;
 }
 export const lin = (hex: string) => new THREE.Color(hex);
@@ -32,10 +32,12 @@ float cloudSun(vec2 p){
   return 1.0 - uShade * 0.8 * smoothstep(0.43, 0.6, n);
 }
 `;
+/** the chapter's haze; a dark blue one (dusk) is taken down, or the far land glows like water against the sky */
+export const HAZE = '(fogColor * mix(1.0, 0.55, smoothstep(0.02, 0.13, fogColor.b - fogColor.r) * (1.0 - smoothstep(0.1, 0.25, fogColor.r))))';
 /** the fog of the chapter, but never fully: far things keep their form */
 export const fogCap = (cap: string) => `#ifdef USE_FOG
   float fogF = smoothstep(fogNear, fogFar, vFogDepth);
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, min(fogF, ${cap}));
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, ${HAZE}, min(fogF, ${cap}));
 #endif`;
 
 export interface Patch { key: string; vHead?: string; vNormal?: string; vBegin?: string; fHead?: string; fColor?: string; fNormal?: string; fLight?: string; fFog?: string; uniforms?: Record<string, THREE.IUniform> }

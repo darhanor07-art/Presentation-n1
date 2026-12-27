@@ -44,7 +44,7 @@ void main(){
   vec3 V = normalize(uEye - vW), n = normalize(vN); if (dot(n, V) < 0.0) n = -n;
   float ndl = dot(n, uSunDir), lit = smoothstep(-0.02, 0.3, ndl);
   vec3 fill = mix(uBot, uTop, clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
-  vec3 col = vC * (fill * 1.1 + uSun * lit * 0.9);
+  vec3 col = vC * (fill * 1.5 + uSun * lit * 0.95);
   // a warm crescent on the edge that turns to the light
   float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0) * max(dot(n, uSunDir) + 0.55, 0.0) * max(dot(-V, uSunDir) + 0.35, 0.0);
   col += uSun * (vC * 1.5 + 0.03) * rim;

@@ -154,14 +154,12 @@ export class FlurryLayer implements Layer {
       const tumble = (sp: number) => { ax.set(H(i, 8) - 0.5, H(i, 9) - 0.5, H(i, 10) - 0.5).normalize(); q.setFromAxisAngle(ax, ph + t * sp * (0.6 + H(i, 11))); rx = q.x; ry = q.y; rz = q.z; rw = q.w; };
       if (f.kind === 'snow') {
         const s3 = H(i, 7), size = (s3 < 0.55 ? 0.0055 : s3 < 0.87 ? 0.009 : 0.014) * k;
-        const light = (m: number, s: number, l: number) => m * (0.34 * (s * 0.0 + 1) + 0) + l;
-        void light;
-        const lr = (sky.top.r + sky.bot.r) * 0.62 + sky.sun.r * (0.3 + 0.9 * toSun ** 4) + lamp.r, lg = (sky.top.g + sky.bot.g) * 0.62 + sky.sun.g * (0.3 + 0.9 * toSun ** 4) + lamp.g, lb = (sky.top.b + sky.bot.b) * 0.62 + sky.sun.b * (0.3 + 0.9 * toSun ** 4) + lamp.b;
-        r *= lr; g *= lg; bl *= lb;
-        if (dist < 0.7 && s3 > 0.4) { shape = 1; sx = sy = Math.max(0.008, size * 1.25); rx = ph + t * (H(i, 12) - 0.5) * 2.2; }
+        const sk = 0.3 + 0.9 * toSun ** 4, floor = 0.28;           // never a dark flake, not even at dusk                        // the violet fill, the sun (more when seen against it), lamps
+        r *= (sky.top.r + sky.bot.r) * 0.62 + sky.sun.r * sk + lamp.r + floor; g *= (sky.top.g + sky.bot.g) * 0.62 + sky.sun.g * sk + lamp.g + floor; bl *= (sky.top.b + sky.bot.b) * 0.62 + sky.sun.b * sk + lamp.b + floor * 1.2;
+        if (dist < 0.7 && s3 > 0.4) { shape = 1; sx = sy = Math.max(0.012, size * 1.7); rx = ph + t * (H(i, 12) - 0.5) * 2.2; }
         else { sx = sy = Math.max(size, 1.7 * px * z); if (size < sx) alpha *= Math.max(0.35, size / sx); rx = ph; }
       } else if (f.kind === 'petal') {
-        sx = sy = (0.012 + 0.008 * H(i, 7)) * k; if (sx < 2 * px * z) sx = sy = 2 * px * z;
+        sx = sy = (0.017 + 0.012 * H(i, 7)) * k; if (sx < 2 * px * z) sx = sy = 2 * px * z;
         sx *= edge; sy *= edge; alpha = op * nearK; tumble(2.6);
       } else if (f.kind === 'mote') {
         const size = (0.0016 + 0.0028 * H(i, 7) ** 2) * k; sx = sy = Math.max(size, 1.4 * px * z); alpha *= Math.min(1, 0.35 + size / sx);

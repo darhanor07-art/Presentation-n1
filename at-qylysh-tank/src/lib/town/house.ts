@@ -79,7 +79,7 @@ export function snowRoof(w: number, hz: number, y0: number, y1: number, th: numb
   return g;
 }
 /** a heap of snow lying on something flat: a squashed, lumpy dome of radius rx, rz */
-export function cushion(rx: number, h: number, rz: number, seed: number, seg = 14): G {
+export function cushion(rx: number, h: number, rz: number, seed: number, seg = 12): G {
   const g = new THREE.SphereGeometry(1, seg, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), sq = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), 0.7), k = 1 + 0.25 * (noise(x * 2.4 + seed, z * 2.4, seed) - 0.5); p.setXYZ(i, sq(x) * rx * k, (y + 0.15) * h * k, sq(z) * rz * k); }
   g.computeVertexNormals(); return g;

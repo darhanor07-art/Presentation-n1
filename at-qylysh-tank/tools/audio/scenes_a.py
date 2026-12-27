@@ -57,6 +57,10 @@ def s01():
     # the others: two riders ahead left and right, four farther out
     for k, (pan, far, gain) in enumerate(((-0.75, 0.30, 0.55), (0.8, 0.36, 0.5), (-0.95, 0.55, 0.45), (0.55, 0.58, 0.4), (-0.45, 0.65, 0.4), (0.95, 0.62, 0.4))):
         gallop_horse(world, ('mate', k), g0, end, gain, pan, far, offset=r.uniform(0.02, 0.48), jitter=0.012)
+    # the friend beside us on the left: his horse close by, one shout with the wind in it (no words)
+    a, b = cue('friend', 0)
+    gallop_horse(world, ('friend', 0), g0, sec(b + 26), 0.62, -0.8, 0.10, offset=0.21, jitter=0.01)
+    world.put('fx', F.roar_far(span(a, b), 'friend', 3), a, 0.17, -0.62, 0.12, wet=0.1)
     # wind in the ears, breathing with the stride
     w = A.wind('ears', end + 1, 's01', 0.8)
     t = np.arange(len(w)) / SR

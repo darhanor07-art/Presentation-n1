@@ -18,13 +18,24 @@ const lidTop = (x: number) => { const q = clamp(1 - (x / EYE_A) ** 2); return EY
 const lidBot = (x: number) => { const q = clamp(1 - (x / EYE_A) ** 2); return -EYE_DN * Math.pow(q, 0.72) + x * 0.10; };
 
 // ------------------------------------------------------------------------------------------------ shader
+/** the coat in flat painted steps: shade, half, light, with short edges. Lit = the coat colour itself, never brighter (E is the light on the whole animal) */
+export const FLAT = `
+vec3 paintLit(vec3 paint, float k, vec3 E){
+  float l = dot(E, vec3(0.2126, 0.7152, 0.0722)); vec3 hue = mix(vec3(1.0), E / max(l, 1e-4), 0.30);
+  float warm = smoothstep(1.7, 2.8, paint.r / max(paint.b, 1e-4));
+  vec3 shade = mix(paint * vec3(0.56, 0.45, 0.68), paint * vec3(0.25, 0.23, 0.23) + vec3(0.003, 0.0, 0.005), warm);
+  float mid = smoothstep(-0.14, -0.05, k), top = smoothstep(0.46, 0.55, k);
+  return mix(shade, paint * mix(0.78, 1.0, top), mid) * hue * min(l, 1.0);
+}
+`;
 const VERT = `varying vec2 vE; varying vec3 vN, vW; void main(){ vE = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FRAG = `
-uniform vec3 uAmb, uL[3], uDir[3], uFog, uCoat, uLightC; uniform float uExpo, uFogNear, uFogFar, uDim, uGray, uBlink, uFright, uMirror, uTremble, uMacro; uniform vec4 uTint;
+uniform vec3 uAmb, uL[3], uDir[3], uFog, uCoat, uLightC, uE; uniform float uExpo, uFogNear, uFogFar, uDim, uGray, uBlink, uFright, uMirror, uTremble, uMacro; uniform vec4 uTint;
 uniform sampler2D uRefl, uFur; varying vec2 vE; varying vec3 vN, vW;
 const float A = ${EYE_A}, UP = ${EYE_UP}, DN = ${EYE_DN};
 float top(float x){ float q = clamp(1.0 - x * x / (A * A), 0.0, 1.0); return UP * pow(q, 0.55) + x * 0.10; }
 float bot(float x){ float q = clamp(1.0 - x * x / (A * A), 0.0, 1.0); return -DN * pow(q, 0.72) + x * 0.10; }
+${FLAT}
 float blob(vec2 p, vec2 c, vec2 r, float aa){ float d = length((p - c) / r); return 1.0 - smoothstep(1.0 - aa / min(r.x, r.y), 1.0 + aa / min(r.x, r.y), d); }
 void main(){
   vec2 p = vE; float aa = max(fwidth(p.x), fwidth(p.y)) * 0.8;
@@ -34,7 +45,6 @@ void main(){
   vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (!gl_FrontFacing) N = -N;
   vec3 E = uAmb; for (int i = 0; i < 3; i++) E += uL[i] * clamp((dot(N, uDir[i]) + 0.7) / 1.7, 0.0, 1.0);
   E = mix(vec3(dot(E, vec3(0.2126, 0.7152, 0.0722))), E, 0.7);
-  float lit = smoothstep(-0.12, 0.14, dot(N, uDir[0]));
   vec3 ink = vec3(0.0075, 0.0040, 0.0050);
   // ---- skin around the eye: coat, the pale ring, hair strokes and wrinkles from the painted sheet
   float rr = length((p - vec2(0.0, 0.002)) / vec2(0.050, 0.040));
@@ -45,8 +55,7 @@ void main(){
     skin = mix(skin, skin * 0.45, fur.r * edge); skin = mix(skin, mix(uLightC, vec3(0.45, 0.25, 0.14), 0.35), fur.g * edge * 0.55);
     skin = mix(skin, skin * vec3(0.42, 0.32, 0.45), smoothstep(1.35, 0.9, rr) * 0.45);
   }
-  skin *= mix(vec3(0.55, 0.44, 0.66), vec3(1.0), lit);
-  vec3 c = skin * E;
+  vec3 c = paintLit(skin, dot(N, uDir[0]), uE);
   float lidW = uMacro > 0.5 ? 0.0046 : 0.0056;
   // the heavy upper lid line, running a little past the outer corner, and a fine lower one
   float ex = abs(p.x) < A ? 0.0 : abs(p.x) - A;
@@ -56,7 +65,7 @@ void main(){
   float lower = (1.0 - smoothstep(0.0012 - aa, 0.0012 + aa, abs(p.y - yb + 0.0006))) * inX;
   // upper lid skin when it shuts
   float lidSkin = inX * smoothstep(-aa, aa, p.y - yt) * smoothstep(-aa, aa, top(p.x) - p.y);
-  c = mix(c, uCoat * E * mix(vec3(0.45, 0.36, 0.55), vec3(0.85), lit), lidSkin);
+  c = mix(c, paintLit(uCoat * 0.82, dot(N, uDir[0]), uE), lidSkin);
   // ---- the ball
   if (open_ > 0.001) {
     vec2 q = vec2(p.x / A, (p.y - p.x * 0.10) / ((UP + DN) * 0.5));

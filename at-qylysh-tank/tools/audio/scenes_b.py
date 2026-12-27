@@ -99,6 +99,10 @@ def s07():
     q = Q.phrase([(0.0, d, 50, 0.8)], 'climb', vib=0.006, breath=1.6, bend=lambda t: 7.0 * np.clip(t / d, 0, 1) ** 2)[:int(d * SR)]
     t = np.arange(len(q)) / SR
     m.put('music', fade(q * sm(t, 0, d), 0.01, 0.02), 1380, 0.30, 0.0, wet=0.4, room='wide')
+    # three faces, three cuts: a muffled beat and a held breath under each
+    for i, f in enumerate(cues('face', 1262, 1424)):
+        m.put('fx', S.drum_low((62, 58, 54)[i], 0.2, ('face', i)), f, 0.55, (-0.15, 0.15, 0.0)[i], wet=0.12)
+        m.put('fx', F.breath(0.32, ('face', i), True), f + 1, 0.10, (0.2, -0.2, 0.0)[i], 0.05, wet=0.1)
     m.bake()
 
     # ---- time starts
@@ -133,7 +137,7 @@ def s07():
     x = A.wind('ears', 2.0, 'charge', 0.9)
     b.bed(x, f0, stop + 2, fin=0.04, fout=0.01, gain=0.10)
     d = span(f0, stop) + 0.1
-    b.put('fx', T.engine(d, 's07', 36, 40) * 0.8 + T.tracks(d, 's07', 19) * 0.55, f0, 0.55, -0.6, 0.12, wet=0.2)
+    b.put('fx', T.engine(d, 's07', 36, 40) * 0.8 + T.tracks(d, 's07', 19) * 0.55, f0, 0.55, 0.5, 0.12, wet=0.2)
     b.put('fx', F.roar_far(d, 'cry'), f0 + 1, 0.08, 0.15, 0.45, wet=0.5)      # felt, not heard: a synthetic crowd must never come forward
     for i, f in enumerate(cues('flash_in_smoke', 1420, 1470)):
         y = lp(F.shell_blast(('flash', i)), 750)

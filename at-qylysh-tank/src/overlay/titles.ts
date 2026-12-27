@@ -165,7 +165,7 @@ function heading(g: G, t: Title, F: number) {
 }
 function count(g: G, t: Title, F: number) {
   const rows = ALL.filter(q => q.kind === 'count'), last = t.row === rows.length - 1, keep = staying(t, F);
-  const nf = osw(160), wf = osw(104), grow = last ? 1 + 0.3 * smooth(6, 20, F - t.a) : 1;
+  const nf = osw(160), wf = osw(104), grow = last ? 1 + 0.22 * smooth(6, 20, F - t.a) : 1;
   const base = [535, 700, 865, 1020][t.row!] + (last ? 40 * smooth(6, 20, F - t.a) : 0);
   const next = rows[t.row! + 1], old = next ? smooth(0, 5, F - next.a) : 0;
   const nw = advance(nf, t.num!), nx = COL - nw, wx = COL + GAP, f = F - t.a, cy = base - capHeight(nf) / 2;

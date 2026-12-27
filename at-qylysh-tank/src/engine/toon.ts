@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { LampAt } from './card';
 import type { Anchor, Beast, Clip, Coat, Pal } from '../types';
-import { eyeMaterial, eyePatch, lashes, type EyeData } from './eye';
+import { FLAT, eyeMaterial, eyePatch, lashes, type EyeData } from './eye';
 // @ts-ignore  (esbuild: binary loader)
 import G0 from '../../assets/horse_gallop.bin';
 // @ts-ignore
@@ -37,12 +37,12 @@ const FILES: Record<Clip, [Uint8Array, Uint8Array]> = { gallop: [G0, G1], walk: 
 // ---------------------------------------------------------------- paint
 interface CoatPaint { coat: string; point: string; light: string; hair: string; glint: string; white: number; dapple: number }
 export const COATS: Record<Coat, CoatPaint> = {
-  hero: { coat: '#4A281F', point: '#1C1218', light: '#704532', hair: '#1D1218', glint: '#3E2832', white: 1, dapple: 0 },
-  bay: { coat: '#643520', point: '#2A1A1C', light: '#B87A48', hair: '#211519', glint: '#442C30', white: 0, dapple: 0 },
+  hero: { coat: '#784F33', point: '#24151A', light: '#90623E', hair: '#1D1218', glint: '#3E2832', white: 1, dapple: 0 },
+  bay: { coat: '#7E5238', point: '#2A1A1C', light: '#AC864E', hair: '#211519', glint: '#442C30', white: 0, dapple: 0 },
   black: { coat: '#27222C', point: '#141118', light: '#3A343F', hair: '#110E16', glint: '#38324A', white: 0, dapple: 0 },
-  chestnut: { coat: '#7C3A18', point: '#83391A', light: '#C9803F', hair: '#7A3518', glint: '#C06A2C', white: 0, dapple: 0 },
+  chestnut: { coat: '#8A5038', point: '#764218', light: '#BC8E46', hair: '#7A3518', glint: '#C06A2C', white: 0, dapple: 0 },
   grey: { coat: '#A3A0A8', point: '#57525F', light: '#D2CDC8', hair: '#6F6A76', glint: '#C4C0C8', white: 0, dapple: 1 },
-  dun: { coat: '#BC9258', point: '#3C2926', light: '#DCBC86', hair: '#2E1F1C', glint: '#6E4C3C', white: 0, dapple: 0 },
+  dun: { coat: '#B4976E', point: '#3C2926', light: '#DCBC86', hair: '#2E1F1C', glint: '#6E4C3C', white: 0, dapple: 0 },
 };
 const GEAR = ['#000000', '#000000', '#4C281A', '#2C1913', '#A27A34', '#837C6A', '#82847E', '#64606E', '#705638'];     // by material: coat, hair, leather, dark leather, brass, felt, greatcoat, iron, rope
 
@@ -55,10 +55,11 @@ void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vec3 n = normalize(mat3
   if (uMode > 0.5 && uMode < 1.5) w.xyz += normalize(w.xyz - cameraPosition) * uPush;     // thin overlapping things: their line stays behind the neighbour
   vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
   if (uMode > 1.5) gl_Position.xy += uShift * clamp(0.035 / px, 2.0, 7.0) * 2.0 / uRes * gl_Position.w; }`;
-const FRAG = `uniform vec3 uAmb, uL[3], uDir[3], uFog, uFlat, uCoat, uPoint, uLightC, uHair, uGlint, uGear[9]; uniform float uExpo, uFogNear, uFogFar, uMode, uDim, uGray, uWhite, uDapple; uniform vec4 uTint;
+const FRAG = `uniform vec3 uAmb, uL[3], uDir[3], uFog, uFlat, uCoat, uPoint, uLightC, uHair, uGlint, uGear[9], uE; uniform float uExpo, uFogNear, uFogFar, uMode, uDim, uGray, uWhite, uDapple; uniform vec4 uTint;
 varying vec3 vN, vW, vR; varying vec4 vA1, vA2; varying vec2 vUv; varying float vMat;
 float h3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float edge(float v, float at){ float w = max(fwidth(v), 0.004); return smoothstep(at - w, at + w, v); }
+${FLAT}
 void main(){
   vec3 N = normalize(vN); if (!gl_FrontFacing && uMode < 0.5) N = -N;
   vec3 V = normalize(cameraPosition - vW);
@@ -68,21 +69,24 @@ void main(){
   float white = 0.0; vec3 paint; int m = int(vMat + 0.5);                         // a constant still arrives as 4.9999
   float ink = 0.0;
   if (m == 0) {
-    paint = mix(uCoat, uLightC, vA1.g);
+    paint = mix(uCoat, uLightC, smoothstep(0.30, 0.55, vA1.g));
     if (uDapple > 0.5) {                                                   // dapples hinted: soft pale rounds on the barrel and quarters
       vec3 q = vR * 13.0, i = floor(q); float d = 9.0;
       for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) { vec3 o = i + vec3(x, y, z); d = min(d, distance(q, o + vec3(h3(o), h3(o + 7.0), h3(o + 13.0)))); }
       paint = mix(paint, uLightC, smoothstep(0.50, 0.30, d) * 0.75 * smoothstep(0.65, 0.95, vR.y) * (1.0 - smoothstep(0.55, 1.0, vR.z)));
     }
-    paint = mix(paint, uPoint, vA1.r);
+    paint = mix(paint, uPoint, 0.5 * (smoothstep(0.22, 0.34, vA1.r) + smoothstep(0.64, 0.76, vA1.r)));
     white = edge(vA1.b, 0.5) * uWhite;
     paint = mix(paint, vec3(0.86, 0.76, 0.62), white);
     paint = mix(paint, mix(vec3(0.028, 0.018, 0.020), vec3(0.36, 0.25, 0.17), white), edge(vA1.a, 0.5));      // hooves: dark horn, pale under the sock
     ink = edge(vA2.b, 0.5);
   } else if (m == 1) {
-    paint = uHair;
+    // three near-black tones; a thin streak on some locks; one soft broken band of light across the hanging ones
+    paint = vA1.r > 0.75 ? uHair * vec3(1.75, 1.20, 0.80) : vA1.r > 0.25 ? mix(uHair, uGlint, 0.30) : uHair;
     float u = vUv.x, t = vUv.y;
-    paint = mix(paint, uGlint, edge(u, 0.18) * (1.0 - edge(u, 0.62)) * edge(t, 0.12) * (1.0 - edge(t, 0.66)));
+    float streak = vA1.g * edge(u, 0.12) * (1.0 - edge(u, 0.55)) * edge(t, 0.16) * (1.0 - edge(t, 0.62));
+    float band = vA1.b > 0.02 ? 0.75 * smoothstep(0.12, 0.05, abs(t - vA1.b - 0.05 * u)) : 0.0;
+    paint = mix(paint, uGlint, max(streak, band));
   } else {
     paint = uGear[m];
     if (m == 2) paint = mix(paint, vec3(0.30, 0.13, 0.05), edge(max(abs(vUv.x), abs(vUv.y)), 0.80) * (1.0 - edge(max(abs(vUv.x), abs(vUv.y)), 0.87)));   // stitched edge of flaps
@@ -91,15 +95,14 @@ void main(){
   }
   vec3 E = uAmb; for (int i = 0; i < 3; i++) E += uL[i] * clamp((dot(N, uDir[i]) + 0.7) / 1.7, 0.0, 1.0);
   E = mix(vec3(dot(E, vec3(0.2126, 0.7152, 0.0722))), E, 0.7);
-  c = paint * E;
-  float k = dot(N, uDir[0]), s = smoothstep(-0.10, 0.14, k);
-  c *= mix(mix(vec3(0.56, 0.45, 0.68), vec3(0.78, 0.70, 0.76), white), vec3(1.0), s);
+  float k = dot(N, uDir[0]), s = smoothstep(-0.14, -0.05, k);
+  c = paintLit(paint, k, uE);
+  c = mix(c, paint * uE * mix(vec3(0.74, 0.66, 0.76), vec3(1.0), s), white);
   vec3 H = normalize(uDir[0] + V);
   if (m == 0) {
-    c *= mix(vec3(1.0), vec3(0.55, 0.46, 0.68), vA2.r * 0.85);
+    c *= mix(vec3(1.0), vec3(0.62, 0.52, 0.74), smoothstep(0.35, 0.55, vA2.r) * 0.7 + vA2.r * 0.15);
     // small painted lights on neck, shoulder and croup
-    float hl = vA2.g * smoothstep(0.55, 1.0, dot(N, normalize(H + vec3(0.0, 0.35, 0.0))));
-    c += (paint * 0.30 + vec3(0.006, 0.004, 0.007)) * E * smoothstep(0.46, 0.62, hl) * s;
+    c *= 1.0 + 0.20 * edge(vA2.g * smoothstep(0.20, 0.80, dot(N, normalize(H + vec3(0.0, 0.35, 0.0)))), 0.48) * s;
   } else c += paint * E * (m == 4 || m == 7 ? 1.3 : 0.18) * smoothstep(0.90, 0.94, dot(N, H)) * s;
   c = mix(c, vec3(0.006, 0.003, 0.004), ink * 0.92);
   c *= uDim;
@@ -125,8 +128,8 @@ function chain(J: number[][], pitch: number, yaw: number, shares: number[], out:
 
 interface Geo { geo: THREE.BufferGeometry; pos: THREE.BufferAttribute; nor: THREE.BufferAttribute }
 interface Slot { body: THREE.Mesh; ink: THREE.Mesh; rim: THREE.Mesh }
-const PARTS = ['body', 'hair', 'saddle', 'bridle', 'halter'];
-const INK: Record<string, number> = { body: 3.3, hair: 2.2, saddle: 2.1, bridle: 1.5, halter: 1.7, rope: 1.3 };     // px at 1080 wide
+const PARTS = ['body', 'ears', 'hair', 'saddle', 'bridle', 'halter'];
+const INK: Record<string, number> = { body: 3.3, ears: 3.0, hair: 2.2, saddle: 2.1, bridle: 1.5, halter: 1.7, rope: 1.3 };     // px at 1080 wide
 
 export class Horse {
   group = new THREE.Group();
@@ -147,12 +150,12 @@ export class Horse {
     this.lod = lod; this.group.rotation.order = 'YXZ';
     const v3 = () => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], col = () => new THREE.Color();
     this.u = { uAmb: { value: new THREE.Vector3() }, uL: { value: v3() }, uDir: { value: v3() }, uFog: { value: new THREE.Vector3() }, uExpo: { value: 1 }, uFogNear: { value: 0 }, uFogFar: { value: 0 },
-      uPx: { value: 0.001 }, uRes: { value: new THREE.Vector2(1080, 1920) }, uDim: { value: 1 }, uGray: { value: 0 }, uTint: { value: new THREE.Vector4() },
+      uPx: { value: 0.001 }, uRes: { value: new THREE.Vector2(1080, 1920) }, uDim: { value: 1 }, uGray: { value: 0 }, uTint: { value: new THREE.Vector4() }, uE: { value: new THREE.Vector3() },
       uCoat: { value: col() }, uPoint: { value: col() }, uLightC: { value: col() }, uHair: { value: col() }, uGlint: { value: col() }, uWhite: { value: 0 }, uDapple: { value: 0 }, uGear: { value: GEAR.map(g => new THREE.Color(g)) },
       uBlink: { value: 0 }, uFright: { value: 0 }, uMirror: { value: 0 }, uTremble: { value: 0 } };
     for (const name of [...PARTS, 'rope']) {
       const mk = (mode: number, side: THREE.Side, flat: string, extra: any = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side, transparent: true, forceSinglePass: true,
-        uniforms: { ...this.u, uMode: { value: mode }, uInk: { value: INK[name] }, uPush: { value: name === 'body' ? 0 : 0.011 }, uFlat: { value: new THREE.Color(flat) }, uShift: { value: new THREE.Vector2() } }, ...extra });
+        uniforms: { ...this.u, uMode: { value: mode }, uInk: { value: INK[name] }, uPush: { value: name === 'body' || name === 'ears' ? 0 : 0.011 }, uFlat: { value: new THREE.Color(flat) }, uShift: { value: new THREE.Vector2() } }, ...extra });
       const empty = new THREE.BufferGeometry();
       const body = new THREE.Mesh(empty, mk(0, THREE.DoubleSide, '#000000')), ink = new THREE.Mesh(empty, mk(1, THREE.BackSide, '#150B10'));
       const rim = new THREE.Mesh(empty, mk(2, THREE.DoubleSide, '#000000', { depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }));
@@ -210,19 +213,29 @@ export class Horse {
     }
     chain(J, pitch, look, shares, this.T);
     const bent = neck !== 0 || look !== 0;
+    const bentJ = J.map((j, k) => new THREE.Vector3(j[0], j[1], j[2]).applyMatrix4(this.T[k]));
+    /** the neck's cross-section nearest to a point of the side view: distance from its middle line, half width and half depth there */
+    const neckNear = (y: number, z: number) => {
+      let best = 1e9, k = 0, t = 0;
+      for (let i = 0; i < 8; i++) { const a = bentJ[i], b = bentJ[i + 1], dy = b.y - a.y, dz = b.z - a.z, q = Math.max(0, Math.min(1, ((y - a.y) * dy + (z - a.z) * dz) / (dy * dy + dz * dz + 1e-9))), d = Math.hypot(y - a.y - dy * q, z - a.z - dz * q); if (d < best) { best = d; k = i; t = q; } }
+      return { d: best, w: H.neckW[k] * (1 - t) + H.neckW[k + 1] * t, h: H.neckH[k] * (1 - t) + H.neckH[k + 1] * t, cx: bentJ[k].x * (1 - t) + bentJ[k + 1].x * t };
+    };
     // ---- ears: laid back or pricked, turned about their roots
     const axes = mix(p => H.head[p]), L = new THREE.Vector3(axes[0], axes[1], axes[2]).normalize(), A = new THREE.Vector3(axes[3], axes[4], axes[5]).normalize(), F = new THREE.Vector3(axes[6], axes[7], axes[8]).normalize();
-    const neutral = clip === 'gallop' ? 0.25 : 0, flat = 1.72, prick = clip === 'gallop' ? -0.05 : -0.20;
-    const back = ears < 0 ? neutral + (flat - neutral) * -ears : neutral + (prick - neutral) * ears;
+    const laid = Math.max(0, -ears), back = ears > 0 ? -0.18 * ears : 0;
     const sense = A.clone().negate().applyAxisAngle(L, 0.3).dot(F) < -F.dot(A) ? 1 : -1;      // the sign that lays the ears toward the neck
     const earM = [0, 1].map(k => {
-      const c = mix(p => H.ears[p][k]), M = new THREE.Matrix4().makeRotationAxis(L, back * sense);
-      M.premultiply(new THREE.Matrix4().makeRotationAxis(A, (k ? 1 : -1) * 0.55 * Math.max(0, -ears)));
-      return new THREE.Matrix4().makeTranslation(c[0], c[1], c[2]).multiply(M).multiply(new THREE.Matrix4().makeTranslation(-c[0], -c[1], -c[2]));
+      // flat ears turn out, a little up and back: laid straight back they point at the rider and read as round knobs
+      const sg = k ? -1 : 1, c = mix(p => H.ears[p][k]), M = new THREE.Matrix4().makeRotationAxis(L, back * sense);
+      const e = A.clone().multiplyScalar(-0.28).addScaledVector(F, 0.92).addScaledVector(L, 0.30 * sg).normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(e, new THREE.Vector3(sg * 0.78, 0.30, -0.55).normalize());
+      M.premultiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().slerp(q, laid)));
+      const out = sg * 0.022 * laid;                                                             // and stay outside the mane
+      return new THREE.Matrix4().makeTranslation(c[0] + L.x * out, c[1] + L.y * out, c[2] + L.z * out).multiply(M).multiply(new THREE.Matrix4().makeTranslation(-c[0], -c[1], -c[2]));
     });
     const bars = [0, 1].map(k => mix(p => H.bars[p][k]));
     // ---- the parts
-    const wear: Record<string, boolean> = { body: true, hair: true, saddle: tack === 'saddle', bridle: tack === 'saddle', halter: tack === 'halter' };
+    const wear: Record<string, boolean> = { body: true, ears: true, hair: true, saddle: tack === 'saddle', bridle: tack === 'saddle', halter: tack === 'halter' };
     const Te = this.T.map(m => m.elements), v = new THREE.Vector3(), nv = new THREE.Vector3();
     for (const name of PARTS) {
       if (!wear[name]) { this.use(name, null); continue; }
@@ -231,7 +244,7 @@ export class Horse {
       for (let i = 0; i < len; i++) out[i] = K[0] * P[a + i] + K[1] * P[bb + i] + K[2] * P[c + i] + K[3] * P[d + i];
       for (let i = 0, j = 0; i < len; i += 3, j += 4) for (let k = 0; k < 3; k++) on[i + k] = (N[I[1] * p.n * 4 + j + k] * (1 - f) + N[I[2] * p.n * 4 + j + k] * f) / 127;
       // ears
-      if (name === 'body' && back !== 0) for (let i = 0; i < p.n; i++) {
+      if (name === 'ears' && ears !== 0) for (let i = 0; i < p.n; i++) {
         const w = p.a0[i * 4 + 2] / 255; if (w <= 0) continue;
         const M = earM[p.a0[i * 4 + 3] > 127 ? 1 : 0];
         v.fromArray(out, i * 3); nv.copy(v).applyMatrix4(M); v.lerp(nv, w).toArray(out, i * 3);
@@ -262,9 +275,19 @@ export class Horse {
               const w = g_ * Math.min(1, Math.abs(pitch) * 1.2);
               for (let r = 0; r < 3; r++) out[o + r] += ((nv.getComponent(r) + src[o + r] - v.getComponent(r)) - out[o + r]) * w;
               out[o + 1] = Math.max(out[o + 1], 0.015);
+              if (pitch > 0.2) {                            // and lies on the lowered neck, not inside it
+                const side = src[root * 3] > J[k][0] ? 1 : -1, near = neckNear(out[o + 1], out[o + 2]), in_ = near.d / near.h;
+                const need = (in_ < 1 ? 1.2 * near.w * Math.sqrt(1 - in_ * in_) : 0) + 0.016 + 0.034 * Math.min(1, p.uv[i * 2 + 1] * 3);
+                if (in_ < 1.3 && (out[o] - near.cx) * side < need) out[o] = near.cx + side * need;
+                out[o] += side * 0.035 * p.uv[i * 2 + 1] * Math.min(1, pitch);
+              }
             }
           }
         }
+      }
+      if (name === 'body' && neck < -0.8) for (let i = 0; i < p.n; i++) {
+        const o = i * 3, y = out[o + 1]; if (p.a0[i * 4 + 1] > 2 || out[o + 2] < 0.12 || y > 0.85) continue;
+        out[o] += Math.sign(out[o]) * 0.085 * Math.min(1, (-neck - 0.8) * 5) * (1 - y / 0.85);
       }
       g.pos.needsUpdate = g.nor.needsUpdate = true;
       this.use(name, g);
@@ -276,6 +299,7 @@ export class Horse {
       const ax = new THREE.Vector3(a[3], a[4], a[5]).normalize(), ay = new THREE.Vector3(a[6], a[7], a[8]), az = new THREE.Vector3().crossVectors(ax, ay).normalize(); ay.crossVectors(az, ax);
       const m = (this.anchors[name] ??= new THREE.Matrix4()).makeBasis(ax, ay, az).setPosition(a[0], a[1], a[2]);
       if (HEAD.includes(name)) m.premultiply(this.T[8]);
+      if (neck < -0.8 && (name === 'hoof0' || name === 'hoof1')) m.elements[12] += Math.sign(a[0]) * 0.08 * Math.min(1, (-neck - 0.8) * 5);
     }
     this.ropes(tack, J, H);
     // ---- eyes
@@ -315,8 +339,13 @@ export class Horse {
       for (let i = 1; i < N - 1; i++) pts[i].lerp(pts[i - 1].clone().add(pts[i + 1]).multiplyScalar(0.5), 0.4);
       paths.push(pts);
     } else {
-      const a = at('chin'), pts: THREE.Vector3[] = [], mid = a.clone().add(new THREE.Vector3(0.03, -0.62, 0.03)), end = a.clone().add(new THREE.Vector3(0.20, -0.66, -0.34));
-      for (let i = 0; i < N; i++) { const t = i / (N - 1), p = a.clone().multiplyScalar((1 - t) * (1 - t)).addScaledVector(mid, 2 * t * (1 - t)).addScaledVector(end, t * t); p.x += Math.sin(t * 9) * 0.018; p.y = Math.max(0.012, p.y); pts.push(p); }
+      // the loose rope: hangs from the chin in a soft curve, its end lies on the ground
+      const a = at('chin'), pts: THREE.Vector3[] = [], g0 = new THREE.Vector3(a.x + 0.10, 0.012, a.z - 0.02), c = new THREE.Vector3(a.x + 0.02, Math.min(a.y * 0.15, 0.2), a.z + 0.10), end = new THREE.Vector3(a.x + 0.42, 0.012, a.z - 0.36);
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1), q = Math.min(1, t / 0.65), r = Math.max(0, (t - 0.65) / 0.35);
+        const p = t <= 0.65 ? a.clone().multiplyScalar((1 - q) * (1 - q)).addScaledVector(c, 2 * q * (1 - q)).addScaledVector(g0, q * q) : g0.clone().lerp(end, r);
+        p.x += Math.sin(r * 6.3) * 0.05; p.y = Math.max(0.012, p.y); pts.push(p);
+      }
       paths.push(pts, pts);
     }
     let g = this.geos.get('rope');
@@ -355,6 +384,8 @@ export class Horse {
       u.uL.value[i].set(g.l.col.r, g.l.col.g, g.l.col.b).multiplyScalar(g.k * scale * front); u.uDir.value[i].copy(g.to);
       const x = g.to.dot(right), y = g.to.dot(up), len = Math.hypot(x, y), b = Math.max(0, -g.to.dot(toCam)), str = Math.min(0.95, g.l.rim * Math.min(0.9, Math.sqrt(g.k) * 0.9) * Math.min(1, len * 1.6) * (0.75 + 0.6 * b) * 1.1), mx = Math.max(g.l.col.r, g.l.col.g, g.l.col.b, 1e-4);
       if (str > best) { best = str; rim.setRGB((g.l.col.r / mx) ** 2 * str, (g.l.col.g / mx) ** 2 * str, (g.l.col.b / mx) ** 2 * str); shift.set(x / Math.max(len, 1e-4), y / Math.max(len, 1e-4)); } }
+    u.uE.value.copy(u.uAmb.value);
+    for (let i = 0; i < 3; i++) u.uE.value.addScaledVector(u.uL.value[i], Math.min(1, Math.max(0, (toCam.dot(u.uDir.value[i]) + 0.7) / 1.7)));
     u.uExpo.value = pal.expo || 1; u.uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect / 1080;
     if (pal.fog) { const f = new THREE.Color(pal.fog); u.uFog.value.set(f.r, f.g, f.b); u.uFogNear.value = pal.fogNear ?? 10; u.uFogFar.value = pal.fogFar ?? 60; } else u.uFogFar.value = 0;
     for (const s of Object.values(this.slots)) {

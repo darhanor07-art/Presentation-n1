@@ -121,6 +121,11 @@ void main(){
     vec2 o = (q - sun) * vec2(1.0, aspect);
     c += texture2D(t, q).rgb * w * (reach > 0.5 ? exp(-dot(o, o) * 7.0) : 1.0); tot += w; }
   gl_FragColor = vec4(c / tot, 1.0); }`;
+// how much open sky stands round the sun, once for the whole picture (the lens pass would ask it at every pixel)
+const VIS = `uniform sampler2D t; uniform vec2 sun;
+void main(){ vec2 c = clamp(sun, 0.01, 0.99); vec3 m = vec3(0.0);
+  for (int i = 0; i < 9; i++) m += texture2D(t, c + vec2(float(i - (i / 3) * 3) - 1.0, float(i / 3) - 1.0) * vec2(0.018, 0.011)).rgb;
+  gl_FragColor = vec4(m / 9.0, 1.0); }`;
 // horizontal streak of the very bright: two blurs, fine then wide
 const STREAK = `uniform sampler2D t; uniform float step_, thr;
 void main(){ vec3 c = vec3(0.0); float tot = 0.0;
@@ -153,7 +158,7 @@ function dirtTexture() {
 const LENS = `uniform sampler2D tPic, tDep, tBloom; uniform vec2 outRes;
 uniform vec3 uShake, uLift, uGamma, uGain, uSplitA, uSplitB, uSun; uniform float uSat, uCon, uSplit, uVig, uPulse, uGrain, uSeed, uCa, uLids;
 uniform float uRays, uFlare, uDirt, uDrops, uRadial; uniform vec2 uAt;
-uniform sampler2D tMask, tRays, tStreak, tDirt;
+uniform sampler2D tVis, tRays, tStreak, tDirt;
 // x, y (0..1, y up), radius (of the width), how much longer than wide; they keep to the sides, away from faces and words
 const vec4 DROP[8] = vec4[8](vec4(0.13, 0.83, 0.030, 1.2), vec4(0.87, 0.73, 0.020, 1.1), vec4(0.91, 0.31, 0.034, 1.3), vec4(0.07, 0.24, 0.017, 1.0),
   vec4(0.22, 0.09, 0.026, 1.15), vec4(0.78, 0.93, 0.014, 1.0), vec4(0.06, 0.58, 0.012, 1.0), vec4(0.72, 0.11, 0.019, 1.25));
@@ -202,12 +207,10 @@ void main(){
   float vis = 0.0; vec3 sunCol = vec3(1.0, 0.86, 0.62);
   vec2 off = max(max(-uSun.xy, uSun.xy - 1.0), 0.0); float inFrame = uSun.z > 0.5 ? 1.0 - smoothstep(0.0, 0.35, length(off * vec2(1.0, outRes.y / outRes.x))) : 0.0;
   if (inFrame > 0.0 && (uFlare > 0.0 || uDirt > 0.0)) {
-    vec2 c = clamp(uSun.xy, 0.01, 0.99); vec3 m = vec3(0.0);
-    for (int i = 0; i < 9; i++) m += texture2D(tMask, c + vec2(float(i - (i / 3) * 3) - 1.0, float(i / 3) - 1.0) * vec2(0.018, 0.011)).rgb;
-    m /= 9.0; vis = smoothstep(0.02, 0.5, dot(m, vec3(0.333))) * inFrame;
+    vec3 m = texture2D(tVis, vec2(0.5)).rgb; vis = smoothstep(0.02, 0.5, dot(m, vec3(0.333))) * inFrame;
     if (vis > 0.0) sunCol = mix(sunCol, m / max(max(m.r, max(m.g, m.b)), 1e-3), 0.5);
   }
-  if (uRays > 0.0 && inFrame > 0.0) add += texture2D(tRays, uv).rgb * uRays * inFrame * 1.25 * vec3(1.06, 0.96, 0.82);
+  if (uRays > 0.0 && inFrame > 0.0) add += texture2D(tRays, uv).rgb * uRays * inFrame * 0.7 * vec3(1.06, 0.96, 0.82);
   if (uFlare > 0.0) {
     vec3 st = texture2D(tStreak, uv).rgb;
     add += st / (1.0 + st) * vec3(0.75, 0.8, 1.2) * uFlare * 1.5;
@@ -278,7 +281,7 @@ export class Post {
   look = lensBlock();
   private down: THREE.WebGLRenderTarget[] = []; private up: THREE.WebGLRenderTarget[] = [];
   private m: Record<string, THREE.ShaderMaterial>;
-  private mask: THREE.WebGLRenderTarget; private rayA: THREE.WebGLRenderTarget; private ray: THREE.WebGLRenderTarget;
+  private mask: THREE.WebGLRenderTarget; private vis = new THREE.WebGLRenderTarget(1, 1, rtOpt); private rayA: THREE.WebGLRenderTarget; private ray: THREE.WebGLRenderTarget;
   private stA: THREE.WebGLRenderTarget; private st: THREE.WebGLRenderTarget; private dirt: THREE.Texture | null = null;
   /** milliseconds of each pass when timing is on */
   timing: ((name: string) => void) | null = null;
@@ -302,8 +305,9 @@ export class Post {
       bright: pass(BRIGHT, { t: null, px: V(), expo: 1, thr: 1.0 }),
       dual: pass(DUAL, { t: null, px: V() }),
       upm: pass(UP, { t: null, tAdd: null, px: V() }),
-      lens: (() => { const m = pass(LENS, { tPic: null, tDep: null, tBloom: null, outRes: V(), tMask: null, tRays: null, tStreak: null, tDirt: null }); Object.assign(m.uniforms, this.look); return m; })(),
+      lens: (() => { const m = pass(LENS, { tPic: null, tDep: null, tBloom: null, outRes: V(), tVis: null, tRays: null, tStreak: null, tDirt: null }); Object.assign(m.uniforms, this.look); return m; })(),
       raymask: pass(RAYMASK, { tPic: null, tDep: null, px: V(), near: 0.1, far: 300 }),
+      vis: pass(VIS, { t: null, sun: V() }),
       rays: pass(RAYS, { t: null, sun: V(), reach: 1, aspect: 1 }),
       streak: pass(STREAK, { t: null, step_: 0, thr: 0 }),
       final: pass(FINAL, { tCol: null, tDep: null, tDof: null, tBloom: null, px: V(), outRes: V(), expo: 1, bloom: 0, cocPx: 1, useDof: 0, sharp: 0.35, ...c }),
@@ -369,6 +373,7 @@ export class Post {
     const l = this.m.lens, k = this.look, sun = k.uSun.value, shafts = a.post && sun.z > 0.5 && (k.uRays.value > 0 || k.uFlare.value > 0 || k.uDirt.value > 0);
     if (shafts) {
       this.run('raymask', this.mask, { tPic: this.toned.texture, tDep: dep, px: [0.25 / this.mask.width, 0.25 / this.mask.height], near: a.near, far: a.far });
+      this.run('vis', this.vis, { t: this.mask.texture, sun: [sun.x, sun.y] });
       if (k.uRays.value > 0) {
         this.run('rays', this.rayA, { t: this.mask.texture, sun: [sun.x, sun.y], reach: 0.92, aspect: this.h / this.w });
         this.run('rays', this.ray, { t: this.rayA.texture, sun: [sun.x, sun.y], reach: 0.92 / 12, aspect: this.h / this.w });
@@ -379,7 +384,7 @@ export class Post {
       this.run('streak', this.st, { t: this.stA.texture, step_: 15 / this.stA.width, thr: 0 });
     }
     if (k.uDirt.value > 0) this.dirt ??= dirtTexture();
-    l.uniforms.tMask.value = shafts ? this.mask.texture : null; l.uniforms.tRays.value = shafts ? this.ray.texture : null;
+    l.uniforms.tVis.value = shafts ? this.vis.texture : null; l.uniforms.tRays.value = shafts ? this.ray.texture : null;
     l.uniforms.tStreak.value = bloom > 0 ? this.st.texture : null; l.uniforms.tDirt.value = this.dirt;
     T('rays');
     l.uniforms.tPic.value = this.toned.texture; l.uniforms.tDep.value = dep; l.uniforms.tBloom.value = bloom > 0 ? this.up[0].texture : null; l.uniforms.outRes.value.set(this.w, this.h);

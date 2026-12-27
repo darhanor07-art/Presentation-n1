@@ -143,9 +143,22 @@ export type Who = 'hero' | 'rider' | 'civil' | 'infantry' | 'clerk' | 'captive' 
 // hand     close-up hands and sleeves for the lens, see `hand`. Painted five times too big (1000 units = 1 m), so a scene uses s 0.2; the grip or palm centre is card unit (0, 200)
 export type FaceName = 'calm' | 'smile' | 'grin' | 'laugh' | 'joy' | 'sigh' | 'tired' | 'notbad' | 'scrunch' | 'proud' | 'focus' | 'startled' | 'sleepy' | 'yawn' | 'hopeful' | 'effort' | 'think' | 'pant'
   | 'panic' | 'angry' | 'stunned' | 'content' | 'shout' | 'wonder'
-  | 'grim' | 'dread' | 'resolve' | 'sorrow' | 'cry' | 'tender' | 'shut';
-// new: grim = set jaw; dread = sees death and does not turn away (wide eyes, still mouth); resolve = brows down, eyes ahead; sorrow; cry = the battle cry; tender = to his horse; shut = eyes closed, quiet
-export interface Face { name: FaceName; look?: V2; blink?: number; brow?: number; blush?: number }   // look -1..1 (x right, y up); blink 0 open .. 1 shut
+  | 'grim' | 'dread' | 'resolve' | 'sorrow' | 'cry' | 'tender' | 'shut' | 'teeth' | 'weep' | 'listen' | 'bitter';
+// new: grim = set jaw; dread = sees death and does not turn away (wide eyes, still mouth); resolve = brows down, eyes ahead; sorrow; cry = the battle cry; tender = to his horse; shut = eyes closed, quiet;
+// teeth = charging with bared clenched teeth; weep = smiles while the lip trembles and the eyes fill; listen = holds his breath, eyes to one side; bitter = one corner of the mouth pulled, a breath through the nose
+export interface Face { name: FaceName; look?: V2; blink?: number; brow?: number; blush?: number; m?: Partial<Mimic> }   // look -1..1 (x right, y up); blink 0 open .. 1 shut; m = single muscles, they replace those of `name`
+/** the muscles of a painted face, continuous numbers, rest = 0 (pu: rest = 1). A FaceName is a ready-made set; act() in src/people/act.ts moves them */
+export interface Mimic {
+  bi: number; bo: number; bk: number;          // brows: inner end, outer end (-1 down .. 1 up), pulled together 0..1
+  lu: number; ll: number; ch: number;          // upper lid -1 shut .. 1 torn open; lower lid tense; cheek raised
+  pu: number; wet: number; tear: number;       // iris and pupil 0.6 .. 1.2; water in the eye; a tear on its way down the cheek
+  nw: number; nf: number; nl: number;          // nose wrinkled; nostrils flared; fold beside the mouth
+  mw: number; mc: number; ms: number;          // mouth: width, corners, one-sided (-1..1)
+  mo: number; mt: number; mp: number; ml: number;   // jaw drops; bared clenched teeth; lips pressed; lower lip out (+) or bitten (-)
+  jw: number; cb: number; cp: number;          // jaw muscle; chin bunched; cheeks drawn in (-) or puffed (+)
+  pale: number; vein: number;                  // blood gone (+) or flushed (-); vein at the temple
+  jx: number; jy: number;                      // jolt of the loose skin, card units (y up)
+}
 export interface Hair { puff?: number; wind?: number; ph?: number; sweep?: number }   // wind -1..1 = blown to the viewer's left..right; ph = flutter phase (radians)
 export type HandShape = 'rest' | 'grip' | 'open' | 'flat' | 'thumb' | 'point' | 'fist';
 export interface Arm { hand: V2; elbow?: V2; shape?: HandShape; rot?: number; front?: boolean }

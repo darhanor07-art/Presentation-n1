@@ -47,9 +47,9 @@ function trail(id: string, at: (t: number) => V3, t: number, o: DustOpts, def: R
 }
 /** width = how far to the sides (0.35 a horse, 2 and more for a group, then with more puffs) */
 export function dustTrail(id: string, o: Ride, t: number, q: DustOpts = {}): Smoke {
-  const back = 1.1, f: V3 = [Math.sin(o.yaw), 0, Math.cos(o.yaw)];
+  const back = 0.8, f: V3 = [Math.sin(o.yaw), 0, Math.cos(o.yaw)];
   const wide = q.width ?? 0.35;
-  return trail(id, s => { const p = ride(s, o).pos; return [p[0] - f[0] * back, p[1] + 0.05, p[2] - f[2] * back]; }, t, q, { width: wide, rise: 0.5, op: 0.62, life: 2.4, n: Math.round(34 + wide * 6), puff: 0.62 });
+  return trail(id, s => { const p = ride(s, o).pos; return [p[0] - f[0] * back, p[1] + 0.05, p[2] - f[2] * back]; }, t, q, { width: wide, rise: 1.2, op: 0.95, life: 2.4, n: Math.round(48 + wide * 8), puff: 0.95 });
 }
 /** pathFn = where the tank stands at a time; the dust is born behind it at the two tracks */
 export function treadDust(id: string, pathFn: (t: number) => V3, t: number, q: DustOpts = {}): Smoke {
@@ -64,8 +64,8 @@ export function blast(id: string, pos: V3, t: number, o: { power?: number; seed?
   if (t < 0) return out;
   const [x, y, z] = pos, core = Math.max(0, 1 - t / 0.11);
   out.bursts.push({ id, kind: 'earth', pos, t, power: p, seed });
-  out.smoke.push({ id: id + ':dust', kind: 'burst', pos, size: [1.25 * p, 3.1 * p, 1.25 * p], n: Math.round(30 * Math.min(1.5, p)), t, seed, wind: o.wind ?? [0.25, 0.05, 0], col: o.col,
-    glow: core > 0 ? [{ p: [x, y + 0.45 * p, z], r: 2.1 * p, col: '#FF8A28', i: 14 * core }, { p: [x, y + 0.2 * p, z], r: 0.9 * p, col: '#FFE9B0', i: 14 * core }] : undefined });
+  out.smoke.push({ id: id + ':dust', kind: 'burst', pos, size: [1.5 * p, 2.3 * p, 1.5 * p], n: Math.round(36 * Math.min(1.5, p)), t, seed, wind: o.wind ?? [0.25, 0.05, 0], col: o.col,
+    glow: core > 0 ? [{ p: [x, y + 0.45 * p, z], r: 2.1 * p, col: '#FF8A28', i: 7 * core }, { p: [x, y + 0.2 * p, z], r: 0.9 * p, col: '#FFE9B0', i: 8 * core }] : undefined });
   // a darker root of thrown soil inside the pale dust
   out.smoke.push({ id: id + ':root', kind: 'burst', pos, size: [0.55 * p, 2.0 * p, 0.55 * p], n: 10, puff: 0.5 * p, t, seed: seed + 7, col: '#5E3C44', op: 0.9 * Math.max(0, 1 - t / 2.5) });
   if (t < 0.22) for (let i = 0; i < 3; i++) out.fx.push({ kind: 'spark', pos: [x + (hash(i, seed) - 0.5) * 0.4 * p, y + (0.35 + 0.3 * i) * p, z], u: Math.min(0.99, t / 0.22 + 0.08), s: (2.6 - 0.5 * i) * p, seed: seed + i });

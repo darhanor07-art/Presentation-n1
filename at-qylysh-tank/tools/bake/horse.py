@@ -77,15 +77,10 @@ def style(clip):
     for p in range(nph):
         piv = W[p, L['poll']] * 0.6 + W[p, snap(V0, np.array(marks['throat'], float))] * 0.4
         W[p] += (W[p] - piv) * (head * 0.26)[:, None]
-    # the gallop's source wears its ears sideways: they are stood up like the walk's (a turn about each root)
-    if clip == 'gallop':
-        ei = [np.where(geoE[k] < 0.165)[0] for k in (0, 1)]
-        for p in range(nph):
-            poll, muz = W[p, L['poll']], W[p, L['muzzle']]; lat = unit(W[p, L['eyeL']] - W[p, L['eyeR']]); a = unit(muz - poll); a = unit(a - lat * (a @ lat)); f = unit(np.cross(a, lat)); f = f if f[1] > 0 else -f
-            for k, sg in ((0, 1), (1, -1)):
-                base = W[p, ei[k][(earW[ei[k]] > 0.3) & (earW[ei[k]] < 0.7)]].mean(0); have = unit(W[p, L['earL' if k == 0 else 'earR']] - base); want = unit(-a * 0.30 + f * 0.92 + lat * sg * 0.30)
-                v = np.cross(have, want); c = have @ want; K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); Rm = np.eye(3) + K + K @ K / (1 + c)
-                e = np.where((earW > 0) & (side == k))[0]; W[p, e] += ((W[p, e] - base) @ Rm.T + base - W[p, e]) * earW[e, None]
+    # the source's own ears are pressed down to their roots: painted leaves stand in their place
+    for p in range(nph):
+        for k in (0, 1):
+            e = np.where((earW > 0) & (side == k))[0]; base = W[p, e[(earW[e] > 0.3) & (earW[e] < 0.7)]].mean(0); W[p, e] += (base - W[p, e]) * (earW[e] * 0.9)[:, None]
     # hooves that carry weight stand exactly on the ground
     hoofv = [np.where(G[k] < 0.09)[0] for k in range(4)]
     for p in range(nph):
@@ -135,6 +130,11 @@ def recentre(d):
     V[..., 0] -= cx; V[..., 2] -= cz
 
 # ------------------------------------------------------------------------------------------------ tail, ears, head, saddle
+def steady(d):
+    """the walking head sways half as far"""
+    V, s = d['V'], d['s']; m = V[:, d['L']['muzzle'], 0] - V[:, d['L']['muzzle'], 0].mean()
+    V[..., 0] -= (0.5 * m)[:, None] * np.clip(s * 1.2, 0, 1)
+
 def tail_spine(d):
     """the tail as a line per phase (dock -> tip of the locks); the mesh tail is pulled onto it and kept short"""
     V = d['V']; clip = d['clip']; nph = len(V); L = d['L']; geoT, Tlen, tail = d['geoT'], d['Tlen'], d['tail']
@@ -144,8 +144,9 @@ def tail_spine(d):
     for p in range(nph):
         mid = np.array([(V[p, b].min(0) + V[p, b].max(0)) / 2 for b in bins]); dock = mid[0]; ph = TAU * p / nph
         t = np.linspace(0, 1, 12)
-        if clip == 'gallop':
-            P = np.array([dock + np.array([0.07 * u * u * np.sin(ph - u * 3.0), 0.16 * np.sin(np.pi * u * 0.75) - 0.10 * u * u + 0.07 * u * np.sin(ph - u * 4.2) - 0.05 * u * np.cos(ph), -0.84 * u]) for u in t])
+        if clip == 'gallop':                                               # leaves the dock in an arch and streams back in an S
+            t = np.linspace(0, 1, 16)
+            P = np.array([dock + np.array([0.06 * u * u * np.sin(ph - u * 4.0), 0.15 * np.sin(np.pi * 0.5 * min(1, u * 2.6)) - 0.17 * u * u + 0.085 * u * np.sin(ph - u * 7.0), -0.94 * u]) for u in t])
         else:
             swish = np.sin(ph * (1 if clip == 'walk' else 1) - 0.6)
             ang = [(-0.95 * (1 - smooth(0.0, 0.45, u))) for u in t]; P = [dock]
@@ -187,7 +188,6 @@ def paint(d, skin, tackV):
     # dark points
     dark = smooth(0.64, 0.42, geo + wob * 2)
     geoM = geodesic(V0, d['adj'], [L['muzzle'], L['nosL'], L['nosR'], L['lipC']], 0.6); dark = np.maximum(dark, smooth(0.22, 0.09, geoM) * 0.95)
-    tips = [geodesic(V0, d['adj'], [L[k]], 0.4) for k in ('earL', 'earR')]; dark = np.maximum(dark, smooth(0.085, 0.045, np.minimum(*tips)) * d['earW'])
     dark = np.maximum(dark, d['tail'] * smooth(0.04, 0.14, d['Tlen'] - d['geoT']))
     # light: belly, inside of the legs, round the eyes
     light = smooth(-0.25, -0.75, N[:, 1]) * torso * (np.abs(V0[:, 2]) < 0.75) * smooth(1.2, 0.9, V0[:, 1])
@@ -206,16 +206,16 @@ def paint(d, skin, tackV):
     ao = smooth(-0.1, -0.85, N[:, 1]) * torso * 0.85 + inner * 0.5
     kd = KDTree(len(tackV));  [kd.insert(q, i) for i, q in enumerate(tackV)]; kd.balance()
     near = np.array([kd.find(q)[2] for q in V0]); ao = np.maximum(ao, smooth(0.05, 0.012, near) * 0.7)
-    ao = np.maximum(ao, d['earW'] * smooth(0.0, 0.7, N @ f) * 0.7)
     thr = V0[snap(V0, V0[L['poll']] - f * 0.27 + a * 0.12)]; ao = np.maximum(ao, smooth(0.2, 0.05, np.linalg.norm(V0 - thr, axis=1)) * 0.55)
     # small painted highlight: neck, shoulder, croup
     def blob(c, r): return np.exp(-(np.linalg.norm((V0 - c) / r, axis=1)) ** 2)
-    wi, ch = V0[L['withers']], V0[L['chest']]; neck_mid = (wi + V0[L['poll']]) / 2 - Y * 0.08
+    wi, ch = V0[L['withers']], V0[L['chest']]
     hi = np.zeros(n)
+    cheek = V0[L['eyeL']] - h['f'] * 0.03 - a * 0.02 - Y * 0.08
     for sg in (-1, 1):
-        hi = np.maximum(hi, blob(np.array([sg * 0.13, neck_mid[1], neck_mid[2]]), np.array([0.2, 0.09, 0.22])))
-        hi = np.maximum(hi, blob(np.array([sg * 0.27, ch[1] + 0.17, ch[2] - 0.13]), np.array([0.2, 0.17, 0.13])))
-        hi = np.maximum(hi, blob(np.array([sg * 0.2, wi[1] - 0.06, V0[L['dock'], 2] + 0.2]), np.array([0.13, 0.10, 0.28])))
+        hi = np.maximum(hi, blob(np.array([sg * abs(cheek[0]), cheek[1], cheek[2]]), np.array([0.09, 0.045, 0.05])))
+        hi = np.maximum(hi, blob(np.array([sg * 0.27, ch[1] + 0.19, ch[2] - 0.12]), np.array([0.16, 0.15, 0.065])))
+        hi = np.maximum(hi, blob(np.array([sg * 0.2, wi[1] - 0.06, V0[L['dock'], 2] + 0.2]), np.array([0.13, 0.065, 0.20])))
     # nostrils and the line of the mouth
     nos = np.full(n, -0.05)
     for k, sg in (('nosL', 1), ('nosR', -1)):
@@ -256,7 +256,9 @@ def eyes(d, skin):
 # ------------------------------------------------------------------------------------------------ assembly
 def bake(clip, walk=None):
     d = make_stand(walk) if clip == 'stand' else walk if clip == 'walk' else style(clip)
-    recentre(d); tail_spine(d); frames(d)
+    recentre(d)
+    if clip == 'walk': steady(d)
+    tail_spine(d); frames(d)
     V, tri, L = d['V'], d['tri'], d['L']; nph = len(V); V0 = V[0]; skin = Skin(V, tri); s = d['s']
     h0 = d['heads'][0]
     def barrel(z):
@@ -306,13 +308,16 @@ def bake(clip, walk=None):
         K = lambda x: x[keep]
         def a4(*c): return np.stack(c, 1)
         nk = len(keep); zero = np.zeros(nk)
-        parts = [dict(name='body', V=V[:, keep], tri=t2, a0=a4(zero, K(s) * 255, K(d['earW']) * 255, K(d['side']) * 255),
+        parts = [dict(name='body', V=V[:, keep], tri=t2, a0=a4(zero, K(s) * 255, zero, zero),
                       a1=a4(K(pt['dark']), K(pt['light']), K(pt['white']), K(pt['hoof'])) * 255, a2=a4(K(pt['ao']), K(pt['hi']), K(pt['ink']), zero) * 255, uv=np.zeros((nk, 2)), rest=V0[keep])]
         def piece(name, m, rest=None):
             nn = len(m['mat']); z = np.zeros(nn); earw = z
-            a2 = a4(z, z, np.zeros(nn), m['sw'] * 255)
-            return dict(name=name, V=m['V'], tri=m['tri'], a0=a4(m['mat'], m['s'] * 255, earw, z), a1=a4(z, z, z, z), a2=a2, uv=m['uv'], rest=m['V'][0] if rest is None else rest)
+            a2 = a4(z, z, z, m['sw'] * 255)
+            return dict(name=name, V=m['V'], tri=m['tri'], a0=a4(m['mat'], m['s'] * 255, earw, z), a1=a4(m['k'][:, 0] * 255, m['k'][:, 1] * 255, m['k'][:, 2] * 255, z), a2=a2, uv=m['uv'], rest=m['V'][0] if rest is None else rest)
         rest = np.zeros((len(hr['mat']), 3)); rest[:, 0] = roots; rest[:, 1] = hang
+        ev = [np.where((d['earW'] > 0.3) & (d['earW'] < 0.7) & (d['side'] == k))[0] for k in (0, 1)]
+        er = parts_.ears(d['heads'], [[V[p, e].mean(0) for e in ev] for p in range(nph)], lod); ne = len(er['dark']); z = np.zeros(ne); one = z + 255
+        parts += [dict(name='ears', V=er['V'], tri=er['tri'], a0=a4(z, one, one, er['side'] * 255), a1=a4(er['dark'] * 255, er['light'] * 255, z, z), a2=a4(er['ao'] * 255, z, z, z), uv=np.zeros((ne, 2)), rest=er['V'][0])]
         parts += [piece('hair', hr, rest), piece('saddle', sp), piece('bridle', bp), piece('halter', hp)]
         # ---- anchors: position and axes (x = animal's left, y up, z forward)
         anchors = []

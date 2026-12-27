@@ -40,7 +40,7 @@ export function makeSky() {
       }`,
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(291, 64, 24, 0, Math.PI * 2, 0, Math.PI * 0.5625), m);
-  dome.frustumCulled = false; dome.renderOrder = -5;
+  dome.frustumCulled = false; dome.renderOrder = 5;
   return {
     mesh: dome,
     update(a: number, b: number, k: number, dim: number, turn: number, cam: THREE.Camera) {

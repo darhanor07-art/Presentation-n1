@@ -221,7 +221,7 @@ const U = {
 const LIGHT = `uniform float uT, uNight, uCloud; uniform vec3 uSun;
   vec3 amb(){ return mix(vec3(0.34, 0.36, 0.68), vec3(0.11, 0.13, 0.36), uNight); }
   vec3 sunC(){ return mix(mix(vec3(1.12, 0.84, 0.56), vec3(0.80, 0.34, 0.36), smoothstep(0.0, 0.55, uNight)), vec3(0.04, 0.05, 0.14), smoothstep(0.45, 1.0, uNight)); }
-  vec3 haze(vec3 c, vec3 w){ float d = distance(w, cameraPosition); float k = smoothstep(190.0, 520.0, d) * 0.72 + 0.06;
+  vec3 haze(vec3 c, vec3 w){ float d = distance(w, cameraPosition); float k = smoothstep(190.0, 520.0, d) * 0.6 + 0.04;
     return mix(c, mix(vec3(0.62, 0.30, 0.30), vec3(0.055, 0.055, 0.17), uNight), k); }`;
 const NOISE = `float h21(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }`;
@@ -451,13 +451,13 @@ const build: SetBuilder = () => {
         // once the ring has nearly closed, the way they came goes out and only the ring is left
         float entry = vL.z < 0.5 ? ${COL[0].entry.toFixed(1)} : ${COL[1].entry.toFixed(1)};
         tail *= mix(1.0, smoothstep(entry - 12.0, entry + 1.0, vL.x), smoothstep(0.7, 0.92, head / ${COL[0].total.toFixed(1)}));
-        float core = smoothstep(0.24, 0.08, y), glow = pow(max(0.0, 1.0 - y), 2.4);
+        float d0 = fract(vL.w - uShut); float pulse = uShut > 0.0 && uShut < 1.0 ? exp(-pow(min(d0, 1.0 - d0) * 9.0, 2.0)) : 0.0;
+        float core = smoothstep(0.24, 0.08, y), glow = pow(max(0.0, 1.0 - y), 2.4 - 1.4 * pulse);
         float tip = smoothstep(16.0, 0.0, to - vL.x) * step(to, ${COL[0].total.toFixed(1)} - 1.5);
         float live = 0.88 + 0.12 * sin(vL.x * 0.5 - uT * 5.0);
-        float d = fract(vL.w - uShut); float pulse = uShut > 0.0 && uShut < 1.0 ? exp(-pow(min(d, 1.0 - d) * 17.0, 2.0)) : 0.0;
         float closed = step(0.001, uShut) * 0.25 * min(1.0, uShut * 4.0);
         vec3 c = vec3(2.6, 1.05, 0.22) * core + vec3(0.85, 0.09, 0.03) * glow;
-        c += (vec3(2.4, 1.6, 0.7) * core + vec3(1.0, 0.4, 0.1) * glow) * (tip * 1.1 + pulse * 2.2 + closed);
+        c += (vec3(2.4, 1.6, 0.7) * core + vec3(1.0, 0.4, 0.1) * glow) * (tip * 1.1 + pulse * 3.5 + closed);
         float a = tail * smoothstep(to + 0.6, to - 0.6, vL.x) * min(1.0, uLine * 6.0);
         gl_FragColor = vec4(c * live * a * (1.0 + 0.25 * uNight), 1.0); }`,
   });

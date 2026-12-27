@@ -65,7 +65,7 @@ function tuft(type: 'dense' | 'feather' | 'stalk' | 'worm', near: boolean, seed:
       const a = r() * 6.283, d = r() * 0.06;
       const top = b.blade([Math.cos(a) * d, 0, Math.sin(a) * d], 0.34 + r() * 0.2, a, 0.22 + r() * 0.2, 0.004 * W, { seg: 2, kind: 1, droop: 0.1, u1: 0.8, tip: 0.7 });
       // the awn: the shader lays it out down the wind
-      for (let j = 0; j < (near ? 1 : 1); j++) b.blade(top, 0.14 + r() * 0.1, a, 0.55, 0.013 * W, { seg: near ? 4 : 2, kind: 3, droop: 0.9, twist: 0.6 });
+      for (let j = 0; j < (near ? 1 : 1); j++) b.blade(top, 0.1 + r() * 0.08, a, 0.45, 0.0045 * W, { seg: near ? 4 : 2, kind: 3, droop: 0.9, twist: 0.6 });
     }
   }
   if (type === 'stalk') {
@@ -73,7 +73,7 @@ function tuft(type: 'dense' | 'feather' | 'stalk' | 'worm', near: boolean, seed:
     for (let i = 0; i < (near ? 7 : 4); i++) {
       const a = r() * 6.283, d = r() * 0.07, h = 0.38 + r() * 0.24;
       const top = b.blade([Math.cos(a) * d, 0, Math.sin(a) * d], h, a, 0.12 + r() * 0.3, 0.006 * W, { seg: 2, kind: 1, droop: 0.15, u1: 0.75, tip: 0.6 });
-      const up: P = [top[0] + Math.cos(a) * 0.015, top[1] + 0.075, top[2] + Math.sin(a) * 0.015], w = 0.011 * (near ? 1 : 1.6);
+      const up: P = [top[0] + Math.cos(a) * 0.012, top[1] + 0.052, top[2] + Math.sin(a) * 0.012], w = 0.0065 * (near ? 1 : 2);
       b.leaf(top, up, w, 0.9, 2, null, [1, 0.3, 0]); if (near) b.leaf(top, up, w, 0.9, 2, null, [0, 0.3, 1]);
     }
   }
@@ -102,19 +102,19 @@ function comb(seed: number) {
 }
 function flower(type: number, seed: number) {
   const b = builder(), r = rng(seed);
-  const red = lin('#e0341c'), red2 = lin('#ff6a2a'), blue = lin('#3f5fe0'), yellow = lin('#ffc81e'), white = lin('#fbf6ea'), dark = lin('#241218'), blue2 = lin('#7a8cff');
+  const red = lin('#e0341c'), red2 = lin('#ff6a2a'), blue = lin('#3f5fe0'), yellow = lin('#ffc81e'), white = lin('#e8e2d0'), dark = lin('#241218'), blue2 = lin('#7a8cff');
   for (let i = 0; i < 4; i++) {
     const a = r() * 6.283, d = 0.03 + r() * 0.13, h = 0.24 + r() * 0.22;
     const top = b.blade([Math.cos(a) * d, 0, Math.sin(a) * d], h, a, 0.12 + 0.2 * r(), 0.006, { seg: 2, kind: 1, droop: 0.1, u1: 0.7, tip: 0.7 });
     b.blade([Math.cos(a) * d, 0, Math.sin(a) * d], h * 0.5, a + 2, 0.8, 0.012, { seg: 2 });
     const petal = (n: number, len: number, wid: number, lift: number, c: THREE.Color, at: P = top) => {
-      for (let j = 0; j < n; j++) { const q = j / n * 6.283 + i; b.leaf(at, [at[0] + Math.cos(q) * len, at[1] + lift, at[2] + Math.sin(q) * len], wid, 0.9, 5, c, [Math.cos(q) * -0.35, 1, Math.sin(q) * -0.35]); }
+      for (let j = 0; j < n; j++) { const q = j / n * 6.283 + i; b.leaf(at, [at[0] + Math.cos(q) * len * 0.66, at[1] + lift * 0.66, at[2] + Math.sin(q) * len * 0.66], wid * 0.62, 0.9, 5, c, [Math.cos(q) * -0.35, 1, Math.sin(q) * -0.35]); }
     };
     if (type === 0) { petal(5, 0.04, 0.03, 0.022, i % 3 ? red : red2); petal(3, 0.012, 0.007, 0.018, dark); }
     else if (type === 1) { petal(8, 0.028, 0.008, 0.012, blue); petal(4, 0.012, 0.006, 0.016, blue2); }
     else {
       const c = type === 2 ? yellow : white;
-      for (let j = 0; j < 6; j++) { const q = j * 1.05, e: P = [top[0] + Math.cos(q) * (j ? 0.035 : 0), top[1] + 0.02 + (j % 2) * 0.008, top[2] + Math.sin(q) * (j ? 0.035 : 0)]; petal(4, 0.017, 0.01, 0.003, c, e); }
+      for (let j = 0; j < 6; j++) { const q = j * 1.05, e: P = [top[0] + Math.cos(q) * (j ? 0.022 : 0), top[1] + 0.014 + (j % 2) * 0.006, top[2] + Math.sin(q) * (j ? 0.022 : 0)]; petal(4, 0.017, 0.01, 0.003, c, e); }
     }
   }
   return b.geo();
@@ -140,22 +140,24 @@ vec3 transformed;
   float hgt = max(q.y, 0.0);
   float sway = uWind * (1.0 - tr);
   vec2 off = wd * sway * (0.05 + 0.3 * gust + 0.022 * fl) * hgt * (0.3 + u * u);
-  if (kind > 2.5 && kind < 3.5) { off += wd * sway * u * u * (0.2 + 0.12 * gust) * iA.y + vec2(-wd.y, wd.x) * sin(u * 7.0 - uT * 6.0 + seed * 20.0) * 0.025 * u * sway; q.y -= 0.03 * u * u * iA.y; }
+  if (kind > 2.5 && kind < 3.5) { off += wd * sway * u * u * (0.09 + 0.09 * gust) * iA.y + vec2(-wd.y, wd.x) * sin(u * 7.0 - uT * 6.0 + seed * 20.0) * 0.025 * u * sway; q.y -= 0.03 * u * u * iA.y; }
   q.xz += off; q.y -= dot(off, off) * 0.55 / max(0.25, hgt + 0.1);
   // pressed down: laid along the lane
   if (tr > 0.001) { float a = seed * 6.283; vec2 lay = normalize(vec2(sin(a) * 0.6, -1.0 + cos(a) * 0.4)); q.xz += lay * hgt * tr * 0.85; q.y *= 1.0 - 0.82 * tr; }
   vec3 w = iPos + q;
   // nothing stands in the lens
   float dl = distance(w, cameraPosition);
-  w = mix(iPos, w, smoothstep(0.24, 0.55, dl));
+  // awns and petals are pale and flat: they keep further off
+  float nr = kind > 2.5 && kind < 3.5 ? 0.8 : (kind > 4.5 ? 0.4 : 0.0);
+  w = mix(iPos, w, smoothstep(0.3 + nr, 0.75 + nr * 1.3, dl));
   transformed = w; vW = w;
 
   // colour: violet-brown at the root, the patch's own colour, pale tips
   float tn = iB.x;
   vec3 base = ${v3('#4a2c40')};
   float a1 = smoothstep(0.24, 0.42, tn), a2 = smoothstep(0.6, 0.76, tn);
-  vec3 mid = mix(mix(${v3('#9a4a30')}, ${v3('#b88634')}, a1), ${v3('#b3a06c')}, a2);
-  vec3 tip = mix(mix(${v3('#e08a48')}, ${v3('#f6cf66')}, a1), ${v3('#fbeeb8')}, a2);
+  vec3 mid = mix(mix(${v3('#8c5638')}, ${v3('#b88634')}, a1), ${v3('#b3a06c')}, a2);
+  vec3 tip = mix(mix(${v3('#dca25e')}, ${v3('#f6cf66')}, a1), ${v3('#fbeeb8')}, a2);
   if (iB.w > 0.5) { mid = ${v3('#777238')}; tip = ${v3('#cfc466')}; }
   float gk = smoothstep(0.0, 0.5, uGreen * 2.0 - (1.0 - u) - fract(seed * 7.3) * 0.45);
   base = mix(base, ${v3('#1f3a30')}, smoothstep(0.3, 1.0, uGreen));
@@ -163,11 +165,12 @@ vec3 transformed;
   tip = mix(tip, mix(${v3('#a8d440')}, ${v3('#dbe870')}, tn), gk);
   vec3 c = u < 0.45 ? mix(base, mid, u / 0.45) : mix(mid, tip, (u - 0.45) / 0.55);
   float tr2 = u * u;
-  if (kind > 1.5 && kind < 2.5) c = mix(mix(${v3('#a8602c')}, ${v3('#e8bc62')}, fract(seed * 3.7)), ${v3('#8aa83a')}, smoothstep(0.4, 0.9, uGreen));
-  if (kind > 2.5 && kind < 3.5) { c = mix(${v3('#cdbb92')}, ${v3('#fffbf0')}, u); c = mix(c, ${v3('#e6edc8')}, uGreen * 0.6); tr2 = 0.7 + 0.6 * u; }
+  if (kind > 1.5 && kind < 2.5) tr2 = 0.35;
+  if (kind > 1.5 && kind < 2.5) c = mix(mix(${v3('#6e4434')}, ${v3('#c49a64')}, fract(seed * 3.7)), ${v3('#8aa83a')}, smoothstep(0.4, 0.9, uGreen));
+  if (kind > 2.5 && kind < 3.5) { c = mix(${v3('#b8a47e')}, ${v3('#f2ead4')}, u); c = mix(c, ${v3('#e6edc8')}, uGreen * 0.6); tr2 = 0.35 + 0.45 * u; }
   if (kind > 3.5 && kind < 4.5) c = mix(${v3('#4c5052')}, ${v3('#b9c6a8')}, smoothstep(0.2, 1.0, u)) * (0.85 + 0.3 * fract(seed * 5.1));
   if (kind > 4.5) { c = aC; tr2 = 0.45; }
-  c *= 0.82 + 0.36 * fract(seed * 13.7) + 0.3 * gust * u * sway;
+  c *= (0.82 + 0.36 * fract(seed * 13.7) + 0.3 * gust * u * sway) * (1.0 - 0.38 * iB.z);
   // snow: caught at the root and on the windward side, at last on all but the tall stalks
   if (uSnow > 0.0) {
     float windward = dot(normalize(vec2(q.x, q.z) + 0.0001), -wd);
@@ -209,14 +212,14 @@ class Pool {
   constructor(private geo: THREE.InstancedBufferGeometry, mat: THREE.Material, private max: number, receive: boolean) {
     this.p = new Float32Array(max * 3); this.a = new Float32Array(max * 4); this.b = new Float32Array(max * 4);
     this.attrs = ([['iPos', this.p, 3], ['iA', this.a, 4], ['iB', this.b, 4]] as const).map(([name, arr, size]) => { const x = new THREE.InstancedBufferAttribute(arr, size); x.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(name, x); return x; });
-    this.mesh = new THREE.Mesh(geo, mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = receive; this.mesh.castShadow = false;
+    this.mesh = new THREE.Mesh(geo, mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = receive; this.mesh.castShadow = false; this.mesh.renderOrder = -3;     // before the ground, which then skips what the grass hides
   }
-  add(x: number, y: number, z: number, yaw: number, h: number, w: number, seed: number, tn: number, tr: number, sage: number) {
+  add(x: number, y: number, z: number, yaw: number, h: number, w: number, seed: number, tn: number, tr: number, sage: number, dark = 0) {
     const i = this.n; if (i >= this.max) return;
     this.n++;
     this.p[i * 3] = x; this.p[i * 3 + 1] = y; this.p[i * 3 + 2] = z;
     this.a[i * 4] = yaw; this.a[i * 4 + 1] = h; this.a[i * 4 + 2] = w; this.a[i * 4 + 3] = seed;
-    this.b[i * 4] = tn; this.b[i * 4 + 1] = tr; this.b[i * 4 + 3] = sage;
+    this.b[i * 4] = tn; this.b[i * 4 + 1] = tr; this.b[i * 4 + 2] = dark; this.b[i * 4 + 3] = sage;
   }
   flush() {
     this.geo.instanceCount = this.n; this.mesh.visible = this.n > 0;
@@ -250,7 +253,7 @@ export function makeGrass() {
     for (const [hx, hz, r] of HOLES) { const d = Math.hypot(x - hx, z - hz) / r; if (d < 1.5) { if (d < 1.05 || h < 0.6 - (d - 1)) return null; k *= 0.7; } }
     if (s.hole > 0) { const d = Math.hypot(x - HOLE1[0], z - HOLE1[1]) / HOLE1[2]; if (d < 2.1) { if (h < s.hole * (1.9 - d)) return null; tr = Math.max(tr, s.hole * (1 - smooth((d - 1.2) / 0.9))); } }
     if (s.open > 0) { const d = Math.hypot(x - DIG[0], z - DIG[1]); if (d < 0.3 * s.open) return null; }
-    const rd = roadAt(x, z).k; if (rd > 0.1) { if (h < rd * 0.93) return null; k *= 0.55; }
+    const rd = roadAt(x, z).k * (1 - s.over); if (rd > 0.1) { if (h < rd * 0.93) return null; k *= 0.55; }
     if (inSunflowers(x, z)) { if (h < 0.75) return null; k *= 0.6; }
     const lane = laneAt(x, z) * s.trample;
     if (lane > 0) { tr = Math.max(tr, lane * (0.35 + 0.6 * h)); k *= 1 - 0.3 * lane; }
@@ -298,7 +301,7 @@ export function makeGrass() {
         }
         if (kk <= 0.03) return;
         hs = Math.min(hs, 2.3) * (0.35 + 0.65 * kk);
-        pools[type].add(x, ground(x, z) + pl[2], z, h1 * 6.283 + h3 * 17, hs, wide * (0.75 + 0.5 * h3) * (0.4 + 0.6 * kk) * (0.8 + 0.2 * Math.min(1.5, hs)), h2, clamp(tn + (h3 - 0.5) * 0.22), pl[1], vnoise(x / 5.5, z / 5.5, 85) > 0.68 ? 1 : 0);
+        pools[type].add(x, ground(x, z) + pl[2], z, h1 * 6.283 + h3 * 17, hs, wide * (0.75 + 0.5 * h3) * (0.4 + 0.6 * kk) * (0.8 + 0.2 * Math.min(1.5, hs)), h2, clamp(tn + (h3 - 0.5) * 0.22), pl[1], vnoise(x / 5.5, z / 5.5, 85) > 0.68 ? 1 : 0, s.over > 0 ? overDent(x, z) * s.over : 0);
       };
       ring(0.3, 0, 0, 10.5, 3.5, 1, tufts(near, 0.3, 1, 1));
       ring(0.62, 10.5, 3.5, 40, 12, 2, tufts(mid, 0.62, 2, 1.25));
@@ -313,8 +316,10 @@ export function makeGrass() {
       // flowers, in drifts; most along the old ruts and round the dig
       const fl = s.flowers * (1 - smooth(s.snow * 4));
       if (fl > 0.01) ring(0.45, 0, 0, 24, 9, 4, (i, j, x, z, _d, k) => {
-        const nd = Math.hypot(x - DIG[0], z - DIG[1]), rut = s.over > 0 ? overDent(x + 0.45, z) + overDent(x - 0.45, z) + overDent(x, z) : 0;
-        const dens = fl * clamp(smooth((drift(x, z) - 0.45) * 2.6) * 0.9 + 0.5 * smooth(1 - nd / 7) + Math.min(1, rut) * s.over * 0.75);
+        const nd = Math.hypot(x - DIG[0], z - DIG[1]);
+        if (nd < 0.75) return;
+        const rut = s.over > 0 ? overDent(x + 0.45, z) + overDent(x - 0.45, z) + overDent(x, z) : 0;
+        const dens = fl * clamp(smooth((drift(x, z) - 0.45) * 2.6) * 0.9 + 0.5 * smooth(1 - nd / 7) + Math.min(1, rut) * s.over * 0.75 * (1 - 0.75 * overDent(x, z)));
         const h = hash(i * 17 + 3, j * 19);
         if (h > dens) return;
         const pl = place(x, z, s, hash(i, j * 23));

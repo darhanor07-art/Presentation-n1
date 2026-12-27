@@ -28,4 +28,4 @@ CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Өзгерістер: �
 
 Адамдардың суреті, қылыш, миномёт, үйлер, станция, сай, шөп, түтін, жазулар мен субтитр анимациясы, музыка мен барлық дыбыс эффектісі осы жобаның кодымен жасалған.
 
-Шрифттер: Inter, Playfair Display және Noto Serif (SIL Open Font License); файлдары репода жоқ.
+Шрифттер: Oswald және Inter (SIL Open Font License); файлдары репода жоқ.

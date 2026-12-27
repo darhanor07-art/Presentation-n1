@@ -9,14 +9,14 @@ TAU = 2 * np.pi
 
 class Mesh:
     """pieces collected into one part; every vertex knows its paint and how it moves"""
-    def __init__(self): self.v, self.t, self.mat, self.uv, self.s, self.sw, self.n = [], [], [], [], [], [], 0
-    def add(self, V, T, mat, uv=None, s=0, sw=0):
+    def __init__(self): self.v, self.t, self.mat, self.uv, self.s, self.sw, self.k, self.n = [], [], [], [], [], [], [], 0
+    def add(self, V, T, mat, uv=None, s=0, sw=0, paint=None):
         k = V.shape[-2]; T = np.asarray(T); c = V[0] - V[0].mean(0)
         if (c[T[:, 0]] * np.cross(c[T[:, 1]], c[T[:, 2]])).sum() < 0: T = T[:, [0, 2, 1]]          # normals look out of every piece
         self.v.append(V); self.t.append(T + self.n); self.n += k
-        for lst, x, d in ((self.mat, mat, ()), (self.s, s, ()), (self.sw, sw, ()), (self.uv, 0 if uv is None else uv, (2,))): lst.append(np.broadcast_to(np.asarray(x, float), (k,) + d).copy())
+        for lst, x, d in ((self.mat, mat, ()), (self.s, s, ()), (self.sw, sw, ()), (self.uv, 0 if uv is None else uv, (2,)), (self.k, 0 if paint is None else paint, (3,))): lst.append(np.broadcast_to(np.asarray(x, float), (k,) + d).copy())
     def pack(self):
-        return dict(V=np.concatenate(self.v, 1), tri=np.concatenate(self.t), mat=np.concatenate(self.mat), uv=np.concatenate(self.uv), s=np.concatenate(self.s), sw=np.concatenate(self.sw))
+        return dict(V=np.concatenate(self.v, 1), tri=np.concatenate(self.t), mat=np.concatenate(self.mat), uv=np.concatenate(self.uv), k=np.concatenate(self.k), s=np.concatenate(self.s), sw=np.concatenate(self.sw))
 
 def resample(P, n):
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); u = np.linspace(0, d[-1], n)
@@ -53,109 +53,128 @@ def push_out(skin, p, gap):
 def lock(pts, ref, width):
     """one painted lock: a tapered leaf with thickness along pts[ph][rings]"""
     V = []
-    rings = len(pts[0]); t = np.linspace(0, 1, rings); w = width * (1 - t ** 2.4) * (0.62 + 0.38 * np.minimum(1, t * 3.5)) + 0.004; th = 0.010 * (1 - t) + 0.0025
+    rings = len(pts[0]); t = np.linspace(0, 1, rings); w = width * (1 - t ** 1.7) * (0.55 + 0.45 * np.minimum(1, t * 3.2)) + 0.0022; th = 0.0065 * (1 - t) + 0.0016
     for P, R in zip(pts, ref):
         side, out = frames_along(P, R); v, T = sweep(P, side, out, w, th); V.append(v)
     uv = np.stack([np.tile([1.0, 0, -1, 0], rings), np.repeat(t, 4)], 1)
     return np.array(V), T, uv
 
+def rnd(i, k):
+    v = np.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453; return v - np.floor(v)
+
 def hair(skins, clip, C, lod, out):
     """C: dict of crest points, poll data and tail spine, per phase. Adds the locks to `out` (Mesh) and returns (root index, hang) per vertex"""
-    skin_V = skins; nph = skins.V.shape[0]; rings = 9 if lod == 0 else 5; roots, hang = [], []
+    nph = skins.V.shape[0]; rings = 8 if lod == 0 else 5; roots, hang = [], []
     gallop = clip == 'gallop'
-    def add(pts, ref, width, s, grav):
-        V, T, uv = lock(pts, ref, width); base = out.n; out.add(V, T, 1, uv=uv, s=s)
+    def add(pts, ref, width, s, grav, paint=(0, 0, 0)):
+        V, T, uv = lock(pts, ref, width); base = out.n; out.add(V, T, 1, uv=uv, s=s, paint=paint)
         roots.append(np.full(V.shape[1], base)); hang.append(uv[:, 1] * grav)
-    clear = lambda t: 0.012 + 0.006 * t
-    # ---- mane: a painted curtain on the right of the neck with a pointed hem, single locks over it
     def crest(p, s):
-        R = C['crest'](p, s); T = unit(C['crest'](p, min(s + 0.05, 1)) - C['crest'](p, s - 0.05)); U = unit(np.cross(T, -X)); return R, T, U if U[1] > 0 else -U
-    nc, nk = (44, 9) if lod == 0 else (13, 5); tooth = (0.90, 1.0, 0.95, 0.84); outer = np.zeros((nph, nc, nk, 3)); inner = np.zeros((nph, nc, nk, 3))
-    for i in range(nc):
-        f = i / (nc - 1); s = 0.10 + 0.88 * f
-        length = (0.35 if gallop else 0.36) * (0.66 + 0.34 * np.sin(np.pi * (0.15 + 0.8 * f))) * tooth[i % 4] * (1 + 0.10 * np.sin(i * 0.9))
+        s = min(max(s, 0.05), 0.985); R = C['crest'](p, s); T = unit(C['crest'](p, min(s + 0.05, 1)) - C['crest'](p, s - 0.05)); U = unit(np.cross(T, -X)); return R, T, U if U[1] > 0 else -U
+    # ---- mane: separate locks of their own length, width and tone; most fall to the animal's right (-x), a fifth to the left
+    nm = 56 if lod == 0 else 16; ns = (13 if gallop else 9) if lod == 0 else 0
+    for i in range(nm + ns):
+        thin = i >= nm; j = i - nm if thin else i; n_ = ns if thin else nm
+        s = 0.09 + 0.87 * (j + 0.5 + (rnd(i, 1) - 0.5) * 0.9) / n_
+        sg = 1.0 if rnd(i, 12) < 0.2 else -1.0; side = X * sg; mid = np.sin(np.pi * (0.12 + 0.8 * s))
+        if gallop: length = (0.20 + 0.16 * rnd(i, 2)) if thin else (0.14 + 0.20 * rnd(i, 2) ** 0.9) * (0.8 + 0.2 * mid)
+        else: length = (0.20 + 0.15 * rnd(i, 2)) if thin else (0.19 + 0.21 * rnd(i, 2)) * (0.66 + 0.34 * mid)
+        width = 0.008 if thin else (0.042 + 0.046 * rnd(i, 3) if gallop else (0.026 + 0.040 * rnd(i, 3)) * 1.35) * (1 if lod == 0 else 2.4)
+        layer = rnd(i, 4); lift = (0.45 + 0.45 * rnd(i, 5)) if thin else -0.08 + 0.72 * rnd(i, 5); jit = rnd(i, 6) - 0.5
+        if sg > 0: length *= 0.72; lift *= 0.5
+        paint = (int(rnd(i, 7) * 3) / 2, 1.0 if rnd(i, 8) < 0.28 and not thin else 0.0, 0.0 if gallop or thin or rnd(i, 9) < 0.25 else 0.30 + 0.07 * np.sin(s * 9) + 0.04 * jit)
+        pts, ref = [], []
         for p in range(nph):
-            R, T, U = crest(p, s); ph = TAU * p / nph; sk = skins_ph(skins, p); q = R - U * 0.006 - X * 0.004; P = [q]; rf = [unit(U - X * 0.3)]
-            back = unit(-T * 0.55 - Z * 0.75 + Y * 0.22); d0 = unit(-X + U * 0.6 - T * 0.2)
-            for k in range(1, nk):
-                t = k / (nk - 1)
-                if gallop:
-                    q = R + back * length * t + U * (0.075 * np.sin(np.pi * t * 0.75) + 0.045 * t * np.sin(ph - t * 4.4 - i * 0.4)) - X * (0.018 + 0.07 * t); q = push_out(sk, q, 0.011 + 0.004 * t); n = unit(-X + U * 0.35)
-                else:
-                    w = smooth(0.02, 0.40, t); d = unit(d0 * (1 - w) + (-Y + T * (0.10 - 0.40 * t * t)) * w)
-                    q = push_out(sk, q + d * length / (nk - 1), 0.013); n = sk.near(q)[1]; q = q - X * 0.008 * t * (1 + np.sin(ph + i * 0.25 - t * 2)) + Z * 0.008 * t * np.sin(ph + i * 0.3)
-                P.append(q); rf.append(unit(n + rf[-1]))
-            P = np.array(P); rf = np.array(rf); th = 0.010 * (1 - np.linspace(0, 1, nk) ** 2)[:, None] + 0.0015
-            outer[p, i] = P + rf * th; inner[p, i] = P - rf * 0.004
-    V = np.concatenate([outer.reshape(nph, -1, 3), inner.reshape(nph, -1, 3)], 1); m = nc * nk; T_ = []
-    for i in range(nc - 1):
-        for k in range(nk - 1):
-            a, b, c, d = i * nk + k, (i + 1) * nk + k, (i + 1) * nk + k + 1, i * nk + k + 1
-            T_ += [(a, b, c), (a, c, d), (a + m, c + m, b + m), (a + m, d + m, c + m)]
-    ring = [i * nk for i in range(nc)] + [(nc - 1) * nk + k for k in range(1, nk)] + [i * nk + nk - 1 for i in range(nc - 2, -1, -1)] + [k for k in range(nk - 2, 0, -1)]
-    for j, a in enumerate(ring):
-        b = ring[(j + 1) % len(ring)]; T_ += [(a, a + m, b + m), (a, b + m, b)]
-    T_ = np.array(T_); ss_ = np.repeat(0.10 + 0.88 * np.linspace(0, 1, nc), nk); tt = np.tile(np.linspace(0, 1, nk), nc)
-    uv = np.stack([np.repeat(np.tile((-0.7, -0.1, 0.45, 0.9), nc)[:nc], nk), tt], 1); base = out.n
-    out.add(V, T_, 1, uv=np.concatenate([uv, uv]), s=np.concatenate([ss_, ss_]))
-    a_, b_, c_ = V[0, T_[0]]; flip = np.cross(b_ - a_, c_ - a_) @ (a_ - V[0, T_[0][0] + m]) < 0
-    out.t[-1] = (T_[:, [0, 2, 1]] if flip else T_) + base
-    roots.append(base + np.concatenate([np.repeat(np.arange(nc) * nk, nk)] * 2)); hang.append(np.concatenate([tt, tt]) * (0.12 if gallop else 0.78))
-    nm = 7 if lod == 0 else 3
-    for i in range(nm):
-        f = i / (nm - 1); s = 0.16 + 0.80 * f; pts, ref = [], []
-        length = (0.40 if gallop else 0.36) * (0.70 + 0.30 * np.sin(np.pi * (0.15 + 0.8 * f))) * (1 + 0.16 * ((i * 7) % 3 - 1))
-        for p in range(nph):
-            R = C['crest'](p, s); T = unit(C['crest'](p, min(s + 0.05, 1)) - C['crest'](p, s - 0.05)); U = unit(np.cross(T, -X)); U = U if U[1] > 0 else -U
-            R = R - U * 0.012 - X * 0.012 * (1 if i % 2 else -0.3); ph = TAU * p / nph; P = [R]
+            R, T, U = crest(p, s); sk = skins_ph(skins, p); ph = TAU * p / nph
+            R = (R + U * (rnd(i, 10) * 0.014 - 0.009) + side * (0.004 + 0.020 * rnd(i, 11)) if gallop else
+                 R - U * (0.008 + 0.012 * rnd(i, 10)) + side * (0.002 + 0.008 * rnd(i, 11))); P = [R]
             if gallop:
-                back = unit(-T * 0.55 - Z * 0.75 + Y * 0.22); lag = C['crest'](p, s)[1] - C['crest']((p - 2) % nph, s)[1]
+                back = unit(-T * (0.7 + 0.3 * jit) - Z * 0.75); wave = ph - (1 - s) * 7.6 + jit * 0.7; lag = C['crest'](p, s)[1] - C['crest']((p - 2) % nph, s)[1]
                 for k in range(1, rings):
-                    t = k / (rings - 1); q = R + back * length * t + U * (0.095 * np.sin(np.pi * t * 0.75) + 0.052 * t * np.sin(ph - t * 4.4 - i * 1.1)) - X * (0.015 + 0.085 * t + 0.022 * t * np.sin(ph - t * 3 + i)) - Y * lag * t * 0.7
-                    P.append(push_out(skins_ph(skins, p), q, clear(t) + 0.016))
-                rf = unit(-X + U * 0.35)
+                    t = k / (rings - 1)
+                    q = (R + back * length * t * (1 - 0.22 * t) + U * length * lift * np.sin(np.pi * t * 0.6) + side * length * ((0.04 if sg > 0 else 0.04 + 0.34 * rnd(i, 13)) * t + (0.06 + 0.46 * layer) * t * t)
+                         + U * (0.040 if thin else 0.030) * t ** 1.3 * np.sin(wave - t * 3.4) + side * 0.014 * t * np.sin(wave - t * 2.2 + 1.7) - Y * lag * t * 0.5)
+                    P.append(push_out(sk, q, 0.007 + 0.012 * layer + 0.006 * t))
+                rf = np.tile(unit(side * 0.6 + U * (0.65 + 0.8 * jit)), (rings, 1))
             else:
-                d0 = unit(-X * 1.0 + U * 0.55 - T * 0.15); q = R.copy(); step = length / (rings - 1); sk = skins_ph(skins, p)
+                d0 = unit(side + U * 0.22 + T * (jit * 0.5 - 0.12)); q = R.copy(); step = length / (rings - 1)
                 for k in range(1, rings):
-                    t = k / (rings - 1); d = unit(d0 * (1 - smooth(0.02, 0.38, t)) + (-Y + T * (0.10 - 0.36 * t * t)) * smooth(0.02, 0.38, t))
-                    q = push_out(sk, q + d * step, 0.030 + 0.004 * np.sin(i * 2.1))
-                    q2 = q + Z * 0.012 * t * np.sin(ph + i * 0.8) - X * 0.012 * t * (1 + np.sin(ph * 1 + i * 0.5 - t * 2))
-                    P.append(q2)
-                rf = None
-            P = np.array(P); pts.append(P)
-            if rf is None:
-                sk = skins_ph(skins, p); rf = np.array([sk.near(q)[1] for q in P]); rf = unit(rf + np.roll(rf, 1, 0) * np.r_[0, np.ones(len(P) - 1)][:, None])
-            ref.append(rf)
-        add(pts, ref, (0.070 if gallop else 0.062) * (1.5 if lod else 1) * (1 + 0.12 * ((i * 5) % 3 - 1)), s, 0.12 if gallop else 0.78)
-    # ---- forelock between the ears
-    for i, off in enumerate((-0.035, 0.0, 0.035) if lod == 0 else (0.0,)):
-        pts, ref = [], []; length = (0.20 if gallop else 0.25) - 0.035 * abs(off) / 0.035 + (0.025 if i == 1 else 0)
+                    t = k / (rings - 1); w = smooth(0.0, 0.34 + 0.2 * layer, t); d = unit(d0 * (1 - w) + (-Y + T * (jit * 0.34 - 0.22 * t * t)) * w)
+                    q = push_out(sk, q + d * step, (0.040 if thin else 0.012 + 0.017 * layer))
+                    P.append(q + Z * 0.010 * t * np.sin(ph + i * 0.8) + side * 0.010 * t * (1 + np.sin(ph + i * 0.5 - t * 2)))
+                rf = np.array([sk.near(q_)[1] for q_ in P]); rf = unit(rf + np.roll(rf, 1, 0) * np.r_[0, np.ones(len(P) - 1)][:, None] + side * 0.2)
+            pts.append(np.array(P)); ref.append(rf)
+        add(pts, ref, width, s, 0.10 if gallop else 0.85, paint)
+    # ---- forelock: in the gallop pressed back between the ears onto the poll, else over the forehead
+    offs = (-0.022, 0.0, 0.022, -0.012, 0.012, 0.004) if lod == 0 else (0.0,)
+    if not gallop: offs = offs[:4] if lod == 0 else offs
+    for i, off in enumerate(offs):
+        pts, ref = [], []
+        length = (0.11 + 0.09 * rnd(i, 21)) if gallop else 0.25 - 0.035 * min(1, abs(off) / 0.022) + (0.025 if i == 1 else 0) - 0.03 * (i == 3)
         for p in range(nph):
-            h = C['head'](p); R = h['poll'] + h['l'] * off * 0.8 + h['f'] * 0.012; ph = TAU * p / nph; sk = skins_ph(skins, p); P = [R]; q = R.copy()
+            h = C['head'](p); ph = TAU * p / nph; sk = skins_ph(skins, p)
+            R = h['poll'] + h['l'] * off + h['f'] * 0.008 + h['a'] * ((0.004 + 0.016 * rnd(i, 22)) if gallop else 0); R = push_out(sk, R, 0.003 if gallop else 0.010); P = [R]; q = R.copy()
             for k in range(1, rings):
                 t = k / (rings - 1)
-                if gallop: q = R + unit(-h['a'] * 0.95 + h['f'] * 0.12) * length * t + h['l'] * (off * t * 1.2 + 0.02 * t * np.sin(ph - t * 4 + i * 2)) + h['f'] * 0.015 * t * np.sin(ph - t * 3 + i)
-                else: q = q + unit(h['a'] + h['f'] * max(0, 1.1 - 2.6 * t) + h['l'] * (off * 4 - 0.30 + 0.12 * np.sin(ph + i))) * length / (rings - 1)
-                q = push_out(sk, q, (0.018 if gallop else 0.030) if k < rings - 2 else 0.016); P.append(q)
-            P = np.array(P); pts.append(P); ref.append(np.tile(h['f'], (rings, 1)))
-        add(pts, ref, 0.058 * (2 if lod else 1), 1.0, 0.0 if gallop else 0.35)
-    # ---- tail: a full plume from the dock round its core; the locks leave at different places and end at different heights
-    nt = 13 if lod == 0 else 5
+                if gallop:
+                    q = R - h['a'] * length * t + h['l'] * (off * t * 1.7 + 0.010 * t * np.sin(ph - t * 4 + i * 2)) + h['f'] * (0.022 * np.sin(np.pi * t * 0.8) - 0.040 * t * t + 0.006 * t * np.sin(ph - t * 3 + i))
+                    P.append(push_out(sk, q, 0.003 + 0.006 * rnd(i, 23)))
+                else:
+                    q = q + unit(h['a'] + h['f'] * max(0, 1.1 - 2.6 * t) + h['l'] * (off * 5 - 0.30 + 0.12 * np.sin(ph + i))) * length / (rings - 1)
+                    q = push_out(sk, q, (0.030 if k < rings - 2 else 0.016)); P.append(q)
+            pts.append(np.array(P)); ref.append(np.tile(h['f'], (rings, 1)))
+        add(pts, ref, (0.021 if gallop else 0.050) * (2 if lod else 1), 1.0, 0.0 if gallop else 0.35, (int(rnd(i, 24) * 3) / 2, 1.0 if i == 1 else 0.0, 0))
+    # ---- tail: from the dock, round its core; in the gallop long streamers that close to points, at rest a full hanging plume
+    nt = (13 if gallop else 13) if lod == 0 else 5
     for i in range(nt):
-        ang = TAU * (i * 0.618 % 1); pts, ref = [], []; start = 0.01 + 0.34 * ((i * 5) % nt) / nt; end = 0.86 + 0.28 * ((i * 7) % nt) / nt
+        ang = TAU * (i * 0.618 % 1); pts, ref = [], []
+        if gallop: start = 0.01 + 0.30 * ((i * 5) % nt) / nt; end = 0.66 + 0.44 * ((i * 7) % nt) / (nt - 1)
+        else: start = 0.01 + 0.34 * ((i * 5) % nt) / nt; end = 0.86 + 0.28 * ((i * 7) % nt) / nt
         for p in range(nph):
             spine = C['tail'](p); ph = TAU * p / nph; sk = skins_ph(skins, p); P = []
             for k in range(rings + 2):
                 t = k / (rings + 1); u = start + (end - start) * t
-                c = spine(u); d = unit(spine(min(u + 0.04, 1)) - spine(max(u - 0.04, 0))); e1 = unit(np.cross(d, X)); e2 = np.cross(d, e1)
-                if end > 1: c = c + d * max(u - 1, 0) * 0.85
-                swell = np.sin(np.pi * min(1, (u ** 0.8) * 0.9)); fan = (e1 * np.cos(ang) + e2 * np.sin(ang)) * (0.016 + 0.082 * swell) * (1 if gallop else 0.85)
-                curl = (e1 * np.sin(ang) - e2 * np.cos(ang)) * 0.022 * np.sin(t * 4.2 + i * 1.3) * t
-                wave = e1 * (0.06 if gallop else 0.0) * t * np.sin(ph - t * 4.5 - i * 0.9) + X * (0.035 if gallop else 0.0) * t * np.sin(ph - t * 3.5 - i * 1.7)
-                q = c + fan + curl + wave; P.append(push_out(sk, q, 0.015) if k else q)
-            P = np.array(P); pts.append(P); ref.append(np.tile(unit(X * np.cos(ang * 0.6) + Y * np.sin(ang * 0.6) * 0.5), (rings + 2, 1)))
-        add(pts, ref, (0.105 + 0.03 * (i % 3)) * (1.4 if lod else 1), 0.0, 0.0)
+                c = spine(min(u, 1)); d = unit(spine(min(u + 0.04, 1)) - spine(min(max(u - 0.04, 0), 0.92))); e1 = unit(np.cross(d, X)); e2 = np.cross(d, e1)
+                if u > 1: c = c + d * (u - 1) * 0.85
+                if gallop:
+                    fan = (e1 * np.cos(ang) + e2 * np.sin(ang)) * (0.010 + 0.040 * np.sin(np.pi * min(1, u ** 0.65 * 0.92)) + 0.030 * t * t)
+                    q = c + fan + e1 * 0.030 * t * np.sin(ph - u * 6.5 - i * 0.35) + X * 0.018 * t * np.sin(ph - u * 5 - i * 1.7)
+                else:
+                    swell = np.sin(np.pi * min(1, (u ** 0.8) * 0.9)); fan = (e1 * np.cos(ang) + e2 * np.sin(ang)) * (0.016 + 0.082 * swell) * 0.85
+                    q = c + fan + (e1 * np.sin(ang) - e2 * np.cos(ang)) * 0.022 * np.sin(t * 4.2 + i * 1.3) * t
+                P.append(push_out(sk, q, 0.015) if k else q)
+            pts.append(np.array(P)); ref.append(np.tile(unit(X * np.cos(ang * 0.6) + Y * np.sin(ang * 0.6) * 0.5), (rings + 2, 1)))
+        add(pts, ref, ((0.070 + 0.02 * (i % 3)) if gallop else (0.105 + 0.03 * (i % 3))) * (1.5 if lod else 1), 0.0, 0.0, (int(rnd(i, 31) * 3) / 2, 1.0 if i % 4 == 1 else 0.0, 0.0 if gallop else 0.36))
     return np.concatenate(roots), np.concatenate(hang)
+
+# ------------------------------------------------------------------------------------------------ ears: two clear leaves with a cup and a rim
+def ears(heads, bases, lod):
+    """bases[ph][side] = the root of each ear. Returns a dict like Mesh.pack() plus dark / light / ao masks"""
+    nt, nq = (11, 9) if lod == 0 else (6, 5); nph = len(heads); L = 0.165
+    t = np.linspace(0, 1, nt); q = np.linspace(-1, 1, nq); TT, QQ = np.meshgrid(t, q, indexing='ij'); TT, QQ = TT.ravel(), QQ.ravel(); m = len(TT)
+    V = np.zeros((nph, 4 * m, 3)); T = []
+    hw = 0.045 * np.clip(np.sin(np.pi * (0.24 + 0.76 * TT)), 0, 1) ** 0.85 + 0.0015
+    for side, sg in ((0, 1.0), (1, -1.0)):
+        for p in range(nph):
+            h = heads[p]; e = unit(-h['a'] * 0.28 + h['f'] * 0.92 + h['l'] * sg * 0.30); o = h['a'] * 0.80 + h['l'] * sg * 0.55 + h['f'] * 0.10; o = unit(o - e * (o @ e)); w = np.cross(e, o)
+            front = bases[p][side] + np.outer(L * TT - 0.022, e) + w * (hw * QQ)[:, None] + o * (0.030 * np.sin(np.pi * (0.14 + 0.80 * TT)) * (QQ ** 2 - 0.35) + 0.010 * TT ** 2)[:, None]
+            back = front - o * (0.0045 + 0.013 * (1 - QQ ** 2) * (1 - TT))[:, None]
+            V[p, side * 2 * m:side * 2 * m + m] = front; V[p, side * 2 * m + m:(side + 1) * 2 * m] = back
+        b = side * 2 * m; F = []
+        for i in range(nt - 1):
+            for j in range(nq - 1):
+                a, c, d, e_ = i * nq + j, (i + 1) * nq + j, (i + 1) * nq + j + 1, i * nq + j + 1
+                F += [(a, c, d), (a, d, e_), (a + m, d + m, c + m), (a + m, e_ + m, d + m)]
+        ring = [i * nq for i in range(nt)] + [(nt - 1) * nq + j for j in range(1, nq)] + [i * nq + nq - 1 for i in range(nt - 2, -1, -1)] + [j for j in range(nq - 2, 0, -1)]
+        for k, a in enumerate(ring):
+            c = ring[(k + 1) % len(ring)]; F += [(a, a + m, c + m), (a, c + m, c)]
+        F = np.array(F); x = V[0, b:b + 2 * m] - V[0, b:b + 2 * m].mean(0)
+        if (x[F[:, 0]] * np.cross(x[F[:, 1]], x[F[:, 2]])).sum() < 0: F = F[:, [0, 2, 1]]
+        T.append(F + b)
+    rim = (np.abs(QQ) > 0.70) | (TT > 0.86); inner = np.where(rim, 0.0, 1.0)
+    dark = np.concatenate([np.where(rim, 1.0, 0.0), np.maximum(smooth(0.62, 0.9, TT), np.where(np.abs(QQ) > 0.9, 1.0, 0.0))]); light = np.concatenate([inner * 0.85, 0 * TT]); ao = np.concatenate([inner * smooth(0.7, 0.0, TT) * 0.8, 0 * TT])
+    two = lambda a: np.concatenate([a, a])
+    return dict(V=V, tri=np.concatenate(T), dark=two(dark), light=two(light), ao=two(ao), side=np.repeat([0.0, 1.0], 2 * m))
 
 _cache = {}
 def skins_ph(skin, p):

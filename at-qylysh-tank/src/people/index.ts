@@ -11,6 +11,8 @@ import { paintRider, rig } from './rider';
 import { paintStand } from './stand';
 import type { Side, Wear } from './wear';
 
+export { MIMICS, mixFace, mimicOf } from './mimic';
+export { act, type FaceKey, type ActOpts } from './act';
 export function base(o: Partial<PersonSpec> = {}): PersonSpec {
   const full = { who: 'hero', outfit: 'hoodie', feetL: 'boots', feetR: 'boots', face: { name: 'calm' }, pose: POSES.stand, view: 'front', res: 3, shade: 1 } as PersonSpec;
   for (const k in o) if ((o as any)[k] !== undefined) (full as any)[k] = (o as any)[k];

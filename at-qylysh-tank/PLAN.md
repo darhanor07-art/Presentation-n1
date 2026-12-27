@@ -43,7 +43,7 @@ Hero: a young unnamed soldier. His only sign is a **white scarf**. His horse: da
 **On-screen texts, verbatim** (F appear–leave). `S` = big type standing in the 3D world behind the subject (`signs`), `T` = title on the picture, `N` = number.
 
 - 9 `T` «Астыңда ат.» · 36 «Қолыңда қылыш.» · 69 «Алдыңда танк.» – stacked, all leave at 120
-- 138–252 `T` «106-қазақ атты әскер дивизиясы» / small «Харьков маңы, 1942»
+- 134–204 `T` «106-қазақ атты әскер дивизиясы» / small «Харьков маңы, 1942»
 - 276–324 `S` «АТ» · 360–426 `N` «4322 адам» · 444–528 `N` «321» / small «тәжірибесі бар»
 - 546–594 `S` «ҚЫЛЫШ» · 678–810 `T` «Алғашқы эшелон» and one after another «324 сарбаз» (684) «10 мылтық» (708) «10 миномёт» (732) «298 қылыш» (756)
 - 828–876 `S` «ТАНК» · 990–1053 `T` «23 мамыр. Қоршау жабылды.»

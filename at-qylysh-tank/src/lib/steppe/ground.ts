@@ -134,7 +134,7 @@ export function makeGround(): THREE.Mesh {
       float det = mix(dDry, dThin, 0.5) * mix(1.0, lum(texture2D(tThin, p / 13.0).rgb) / 0.052, 0.45);
       float farK = smoothstep(7.0, 45.0, dist);
       // the grass floor: dark litter at the lens, the colour of the whole sward far off
-      vec3 rust = mix(${v3('#6b3f36')}, ${v3('#a8713f')}, farK), gold = mix(${v3('#86633a')}, ${v3('#c9a356')}, farK), silver = mix(${v3('#8f7d5c')}, ${v3('#d3c08c')}, farK), sage = mix(${v3('#5c5a38')}, ${v3('#8f8a4a')}, farK);
+      vec3 rust = mix(${v3('#684238')}, ${v3('#9c7a4a')}, farK), gold = mix(${v3('#86633a')}, ${v3('#c9a356')}, farK), silver = mix(${v3('#8f7d5c')}, ${v3('#d3c08c')}, farK), sage = mix(${v3('#5c5a38')}, ${v3('#8f8a4a')}, farK);
       vec3 c = mix(rust, gold, smoothstep(0.22, 0.45, tn));
       c = mix(c, silver, smoothstep(0.6, 0.78, tn));
       c = mix(c, sage, smoothstep(0.62, 0.75, fm.g) * 0.8);
@@ -144,6 +144,7 @@ export function makeGround(): THREE.Mesh {
       // bare earth where little grows
       float bare = smoothstep(0.42, 0.16, vg + (fx.r - 0.5) * 0.5);
       vec3 earth = mix(${v3('#5e3f3c')}, ${v3('#9a7452')}, fm.r) * clamp(dEarth, 0.5, 1.5);
+      bare *= (1.0 - 0.65 * uGreen) * (1.0 - 0.5 * uOver);
       c = mix(c, earth, bare * (0.9 - 0.45 * farK));
       gH = lum(vec3(texture2D(tThinB, q / 1.7).r)) * 0.03 + bare * texture2D(tMudB, p / 1.9).r * 0.025;
       // streaks of field and fallow far out
@@ -154,7 +155,7 @@ export function makeGround(): THREE.Mesh {
       vec3 trod = ${v3('#76553f')} * clamp(dEarth, 0.6, 1.4);
       c = mix(c, trod, smoothstep(0.25, 0.85, lane + (fx.g - 0.5) * 0.7) * 0.6);
       if (vM.b > 0.0) {
-        float rk = smoothstep(0.1, 0.7, vM.b + (fx.r - 0.5) * 0.4);
+        float rk = smoothstep(0.1, 0.7, vM.b + (fx.r - 0.5) * 0.4) * (1.0 - uOver);
         c = mix(c, ${v3('#a07c5c')} * clamp(dEarth, 0.6, 1.4) * (0.85 + 0.3 * fm.r), rk * 0.85);
         gH -= rk * 0.012;
       }
@@ -180,11 +181,11 @@ export function makeGround(): THREE.Mesh {
       // the old ruts today: soft, low, green and full of flowers
       if (uOver > 0.0) {
         float o = overDent(p) * uOver, mid = exp(-pow((p.x - overX(p.y)) / 0.6, 2.0)) * step(p.y, 80.0) * uOver;
-        vec3 oc = mix(mix(${v3('#2c3c1c')}, ${v3('#5c8a2c')}, farK), mix(${v3('#4c6a28')}, ${v3('#86ac38')}, farK), fx.g) * clamp(dThin, 0.6, 1.5);
+        vec3 oc = mix(mix(${v3('#1e3014')}, ${v3('#355c1e')}, farK), mix(${v3('#35541e')}, ${v3('#5a8028')}, farK), fx.g) * clamp(dThin, 0.6, 1.5);
         c = mix(c, oc, smoothstep(0.08, 0.7, o + (fx.r - 0.5) * 0.25));
         c *= 1.0 + 0.18 * mid;
         float dab = step(0.66, field(p * 53.0 + 7.0).r) * smoothstep(0.1, 0.5, o) * smoothstep(8.0, 20.0, dist);
-        c = mix(c, fx.b > 0.5 ? ${v3('#e8c030')} : ${v3('#f2eee6')}, dab * 0.8);
+        c = mix(c, fx.b > 0.5 ? ${v3('#e8c030')} : ${v3('#f2eee6')}, dab * 0.35);
       }
       // fresh ruts in the mud, with the print of the links
       if (uTracks > 0.0 && p.y < -9.3) {
@@ -231,7 +232,7 @@ export function makeGround(): THREE.Mesh {
         reflectedLight.indirectDiffuse += fogColor * gWet * (0.04 + 0.75 * f);
         #endif
       } }`,
-    fFog: fogCap('0.95'),
+    fFog: fogCap('0.9'),
   });
   const g = new THREE.Mesh(mesh(), m);
   g.receiveShadow = true; g.frustumCulled = false;

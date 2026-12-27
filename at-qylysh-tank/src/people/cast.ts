@@ -2,6 +2,7 @@
 // moustache, stubble, lines, a scar, glasses, the angle of a hat and what they wear. The eye kit is the same for everybody.
 import type { PersonSpec } from '../types';
 import { GREY, HAIR, SALT, type Man } from './heads';
+import type { Build } from './mimic';
 
 export type CoatKind = 'padded' | 'great' | 'sheep' | 'shirt' | 'town' | 'quilt' | 'shade';
 export interface Dress {
@@ -73,6 +74,37 @@ const SHADES: Person[] = [
   { head: { hat: 'helmet', dim: true, wide: [1.03, 0.99] }, dress: { ...shadeDress, hem: -40 } },
 ];
 export const DARK_HAIR = HAIR;
+
+// every man his own build and temperament: told apart as a black outline and in close-up
+const S = ['#F9E6D2', '#F6DFC6', '#F2D7BA', '#EFD0B0', '#ECCAA6', '#E9C39C'];
+const own = (list: Person[], builds: Build[]) => list.forEach((p, i) => { p.head.build = builds[i]; });
+own(RIDERS, [
+  { jaw: 'cleft', bones: 0.2 },
+  { nose: 'broad', eyes: 'hooded', jaw: 'square', skin: S[3], lips: 1.2, ears: 1.1, add: { lu: -0.14, mp: 0.15 } },
+  { nose: 'short', eyes: 'round', jaw: 'pointed', brows: 'thin', lips: 1.25, skin: S[0], red: 0.5, freckles: true, ears: 1.18, gain: 1.18, add: { cb: 0.08 } },
+  { nose: 'long', eyes: 'narrow', jaw: 'long', brows: 'bushy', skin: S[4], bones: 0.8, lips: 0.75, gain: 0.82, add: { lu: -0.1, cp: -0.25 } },
+  { nose: 'bump', jaw: 'square', brows: 'gap', skin: S[2], bones: 0.6, add: { ms: -0.3 }, asym: 0.25 },
+  { nose: 'straight', eyes: 'round', jaw: 'round', skin: S[1], red: 0.35, lips: 1.05 },
+  { nose: 'round', eyes: 'wide', jaw: 'double', skin: S[2], red: 0.25, lips: 1.3, ears: 0.9, add: { ch: 0.18 } },
+  { nose: 'broad', eyes: 'narrow', jaw: 'round', brows: 'joined', skin: S[4], bones: 0.5, add: { bi: -0.18, lu: -0.08 } },
+  { nose: 'hawk', eyes: 'wide', jaw: 'pointed', skin: S[5], bones: 1, lips: 0.85, peel: true, add: { cp: -0.6, lu: 0.1 } },
+  { nose: 'hawk', eyes: 'hooded', jaw: 'square', brows: 'bushy', skin: S[5], bones: 0.7, lips: 0.7, add: { jw: 0.28, mp: 0.15 } },
+]);
+CIVIL[0].head.build = RIDERS[0].head.build;
+own(CIVIL.slice(1), [
+  { nose: 'straight', eyes: 'hooded', jaw: 'round', brows: 'thin', skin: S[1], bones: 0.4 },
+  { nose: 'broad', jaw: 'square', skin: S[3] }, { nose: 'round', jaw: 'double', skin: S[4], brows: 'bushy' }, { nose: 'long', jaw: 'long', eyes: 'narrow' },
+  { nose: 'bump', jaw: 'round', skin: S[2] }, { nose: 'hawk', jaw: 'long', eyes: 'narrow', skin: S[4], bones: 0.9, lips: 0.75, gain: 0.85 }, { nose: 'short', jaw: 'square', skin: S[5], red: 0.3 },
+]);
+own(INFANTRY, [
+  { nose: 'long', jaw: 'pointed', skin: S[1], ears: 1.15 }, { nose: 'broad', jaw: 'square', brows: 'bushy', skin: S[4] }, { nose: 'straight', eyes: 'narrow', jaw: 'long', skin: S[2], bones: 0.7 },
+  { nose: 'round', eyes: 'hooded', jaw: 'round', skin: S[3], gain: 0.85 }, { nose: 'bump', jaw: 'square', brows: 'gap', skin: S[5], asym: 0.2 }, { nose: 'short', eyes: 'round', jaw: 'round', skin: S[0], freckles: true, red: 0.45, lips: 1.2, gain: 1.15 },
+]);
+own(CAPTIVES, [
+  { nose: 'bump', jaw: 'square', skin: S[3], add: { cp: -0.4 } }, { nose: 'broad', jaw: 'round', skin: S[4] }, { nose: 'long', eyes: 'hooded', jaw: 'long', skin: S[2], add: { cp: -0.5 } },
+  { nose: 'hawk', jaw: 'pointed', brows: 'bushy', skin: S[5], bones: 0.8 }, { nose: 'short', eyes: 'round', jaw: 'round', skin: S[0], ears: 1.15 }, { nose: 'straight', eyes: 'narrow', jaw: 'cleft', skin: S[1] },
+]);
+CLERK.head.build = { nose: 'round', eyes: 'hooded', jaw: 'double', skin: S[2], add: { lu: -0.15 } };
 
 const at = (list: Person[], v: number) => list[((Math.round(v) % list.length) + list.length) % list.length];
 export function personOf(s: PersonSpec): Person {

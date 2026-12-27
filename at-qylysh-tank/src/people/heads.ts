@@ -1,7 +1,8 @@
 // Every head of the division and of home: the shared face kit plus hair, moustaches, wrinkles and hats. Head space: origin at the head centre, x right,
 // y DOWN; skull top -69, chin 80. Grown heads are later painted 0.90 about the chin (see figure.ts). turn -1..1 slides what is near the lens.
-import type { FaceName, PersonSpec } from '../types';
-import { INK, OUT, SKIN, clamp, drawFace, ear, facePath, stroke, type FaceStyle, type G, type P } from './face';
+import type { Mimic, PersonSpec } from '../types';
+import { INK, OUT, SKIN, clamp, ear, facePath, stroke, type G, type P } from './face';
+import { contour, drawMimic, mimicOf, skinOf, tone, type Build, type MStyle } from './mimic';
 
 export type HatKind = 'none' | 'ushanka' | 'ushankaDown' | 'pilotka' | 'helmet' | 'cap' | 'capGoggles' | 'tymaq' | 'kimeshek' | 'peaked' | 'takiya' | 'brim';
 export interface Man {
@@ -15,6 +16,7 @@ export interface Man {
   beard?: boolean;                               // the old man's white beard
   woman?: boolean; old?: boolean;
   dim?: boolean;                                 // shades: no features
+  build?: Build;                                 // bones, nose, eyes, skin and temperament (mimic.ts)
 }
 
 export const HAIR: [string, string, string] = ['#211719', '#0F0A0C', '#54424C'];
@@ -255,12 +257,13 @@ export function kimeshek(g: G, turn: number, sh: number, back: boolean, wind: nu
 }
 
 // ------------------------------------------------------------------ faces
-function moustache(g: G, m: Man, face: FaceName) {
+function moustache(g: G, m: Man, x: number, y: number) {
   if (!m.mous) return;
-  const col = m.grey ? GREY : HAIR, open = face === 'cry' || face === 'shout' || face === 'panic' || face === 'startled' || face === 'yawn', y = open ? -4 : 0;
+  const col = m.grey ? GREY : HAIR;
+  g.save(); g.translate(x, 0);
   if (m.mous === 3) {                                            // a first moustache: a few soft strokes
     for (const e of [-1, 1]) quad(g, 'rgba(60,40,44,0.45)', 3, [e * 3, 39 + y], [e * 13, 36 + y], [e * 21, 42 + y]);
-    return;
+    g.restore(); return;
   }
   const d = m.mous === 2 ? 12 : 1;
   const p = shape(q => {
@@ -270,21 +273,22 @@ function moustache(g: G, m: Man, face: FaceName) {
   });
   ink(g, p, col[0], 2.2);
   quad(g, col[2], 1.8, [6, 36 + y], [17, 37 + y], [23, 44 + y]);
+  g.restore();
 }
-function skinDetails(g: G, m: Man, grime: number) {
+function skinDetails(g: G, m: Man, grime: number, mm: Mimic) {
   if (m.stubble) {
+    g.save(); g.translate(mm.jx, 34 - mm.jy); g.scale(1, 1 + mm.mo * 0.2); g.translate(0, -34);
     g.fillStyle = m.grey ? 'rgba(140,132,146,0.30)' : 'rgba(80,62,86,0.22)';
     g.beginPath(); g.moveTo(-62, 34); g.bezierCurveTo(-40, 58, -24, 34, 0, 35); g.bezierCurveTo(24, 34, 40, 58, 62, 34); g.bezierCurveTo(66, 70, 34, 86, 0, 84); g.bezierCurveTo(-34, 86, -66, 70, -62, 34); g.fill();
     g.fillStyle = m.grey ? '#8D8794' : '#4E3A46';
     for (let i = 0; i < Math.round(70 * m.stubble); i++) { const x = (hsh(i, 2) - 0.5) * 108, y = 56 + hsh(i, 5) * 22 - Math.abs(x) * 0.14; if (Math.abs(x) < 24 && y < 62) continue; g.fillRect(x, y, 1.9, 1.9); }
+    g.restore();
   }
   if (m.lines) {
-    const c = `rgba(166,92,88,${0.35 + 0.3 * m.lines})`;
+    const c = `rgba(166,92,88,${0.2 + 0.2 * m.lines})`;
     for (const y of m.lines > 0.6 ? [-42, -34] : [-38]) quad(g, c, 2.4, [-24, y + 2], [0, y - 2], [24, y + 2]);
     for (const e of [-1, 1]) {
-      quad(g, c, 2.4, [e * 20, 13], [e * 31, 18], [e * 42, 12]);
-      quad(g, c, 2.4, [e * 19, 29], [e * 29, 35], [e * 30, 48]);
-      if (m.lines > 0.6) { quad(g, c, 2, [e * 46, -6], [e * 52, -4], [e * 57, -9]); quad(g, c, 2, [e * 46, 2], [e * 51, 5], [e * 56, 4]); }
+      quad(g, c, 2.4, [e * 20, 15], [e * 31, 20], [e * 42, 14]);
     }
   }
   if (m.scar) { quad(g, '#C98478', 3.2, [-57, 8], [-47, 20], [-44, 38]); quad(g, '#FBEDE4', 1.4, [-55, 10], [-46, 20], [-43, 34]); }
@@ -307,15 +311,16 @@ function glasses(g: G, turn: number) {
   quad(g, INK, 3.4, [-12, -4], [0, -10], [12, -4]);
   g.restore();
 }
-function whiteBeard(g: G, face: FaceName) {
+function whiteBeard(g: G, mm: Mimic, y: number) {
+  g.save(); g.translate(mm.jx, mm.mo * 9 - mm.jy);
   const p = shape(q => {
     q.moveTo(-58, 30); q.bezierCurveTo(-40, 52, -22, 36, 0, 40); q.bezierCurveTo(22, 36, 40, 52, 58, 30); q.bezierCurveTo(72, 62, 50, 82, 36, 92);
     q.quadraticCurveTo(34, 112, 12, 116); q.quadraticCurveTo(6, 136, 0, 138); q.quadraticCurveTo(-8, 132, -14, 116); q.quadraticCurveTo(-36, 112, -38, 92); q.bezierCurveTo(-54, 82, -74, 60, -58, 30); q.closePath();
   });
   ink(g, p, '#F1EEF0', 3.6);
   for (const e of [-1, 1]) { quad(g, '#B9B3C0', 2.6, [e * 40, 60], [e * 34, 86], [e * 16, 100]); quad(g, '#B9B3C0', 2.4, [e * 14, 64], [e * 16, 96], [e * 2, 122]); }
-  moustache(g, { hat: 'none', mous: 2, grey: true }, face);
-  quad(g, INK, 3.6, [-9, 53], [0, 56], [9, 53]);
+  g.restore();
+  moustache(g, { hat: 'none', mous: 2, grey: true }, mm.jx, y);
 }
 function bandage(g: G, turn: number) {
   const t = turn * 8;
@@ -329,12 +334,14 @@ export function headFront(g: G, s: PersonSpec, m: Man) {
   const turn = clamp(s.pose.turn, -1, 1), sh = s.shade ?? 1, wind = s.hair?.wind !== undefined ? Math.abs(s.hair.wind) : 0, ph = s.hair?.ph ?? 0;
   const hat = s.hat === false && m.hat !== 'kimeshek' ? 'none' : m.hat, grime = clamp(s.grime ?? 0), col = m.hair ?? (m.grey ? SALT : HAIR);
   if (m.dim) { shadeHead(g, turn, m); return; }
-  const st: FaceStyle = {
-    path: pathFor(m), level: s.gear === 'sober', brow: m.brow ?? (m.grey ? '#57505A' : '#1F1416'), browW: m.browW ?? 1.15, arch: m.arch, eye: m.eye ?? 1,
+  const b = m.build ?? {};
+  const st: MStyle = {
+    wide: m.wide ?? [0.98, 1], b, age: m.lines ?? (m.old ? 0.8 : 0), brow: m.brow ?? (m.grey ? '#57505A' : '#1F1416'), browW: m.browW ?? 1.15, arch: m.arch ?? 1, eye: m.eye ?? 1,
     noEars: hat === 'kimeshek' || hat === 'tymaq' || hat === 'ushankaDown',
-    skin: q => skinDetails(q, m, grime),
-    beard: (q, f) => { if (m.beard) whiteBeard(q, f); else moustache(q, m, f); },
-    front: q => {
+    skin: (q, mm) => skinDetails(q, m, grime, mm),
+    beard: (q, mm, top) => { const y = top - 49; if (m.beard) whiteBeard(q, mm, y - mm.mo * 4); else moustache(q, m, mm.jx, y); },
+    front: (q, mm) => {
+      const flap = mm.jy;                                        // the flaps of the hat and loose locks jump with the skin
       if (m.woman) {                                             // grey-threaded hair parted under the cloth
         const p = shape(o => { o.moveTo(-68, -10); o.bezierCurveTo(-66, -62, -24, -62, turn * 18, -52); o.bezierCurveTo(34, -64, 70, -56, 68, -10); o.lineTo(80, -70); o.lineTo(-80, -70); o.closePath(); });
         ink(q, p, SALT[0], 3); quad(q, SALT[2], 2.4, [turn * 18, -54], [-34, -56], [-58, -28]); quad(q, SALT[2], 2.4, [turn * 18 + 6, -54], [42, -58], [60, -30]);
@@ -344,7 +351,7 @@ export function headFront(g: G, s: PersonSpec, m: Man) {
       if (hat === 'none') crop(q, col, turn, wind, ph); else if (hat !== 'ushankaDown' && hat !== 'tymaq') temples(q, col, turn);
       q.save(); if (m.tip) { q.translate(0, -30); q.rotate(m.tip); q.translate(0, 30); }
       if (hat === 'ushanka' || hat === 'ushankaDown') q.translate(0, -5);
-      if (hat === 'ushanka' || hat === 'ushankaDown') ushanka(q, turn, sh, wind, ph, hat === 'ushankaDown');
+      if (hat === 'ushanka' || hat === 'ushankaDown') { q.translate(0, -flap * 0.45); ushanka(q, turn, sh, wind - flap * 0.09, ph, hat === 'ushankaDown'); }
       else if (hat === 'pilotka') pilotka(q, turn, sh);
       else if (hat === 'helmet') helmet(q, turn, sh);
       else if (hat === 'cap' || hat === 'capGoggles') cap(q, turn, sh, hat === 'cap' ? '#5B5560' : '#4F4638', hat === 'capGoggles');
@@ -357,7 +364,7 @@ export function headFront(g: G, s: PersonSpec, m: Man) {
       if (m.glasses) glasses(q, turn);
     },
   };
-  drawFace(g, s, st);
+  drawMimic(g, s, st);
   if (m.woman) {                                                 // the lines of fifty years, soft
     g.save(); g.translate(turn * 24, 0); g.lineCap = 'round';
     for (const e of [-1, 1]) { quad(g, 'rgba(170,96,92,0.5)', 2.2, [e * 24, 14], [e * 34, 18], [e * 43, 12]); quad(g, 'rgba(170,96,92,0.45)', 2.2, [e * 22, 36], [e * 29, 42], [e * 28, 52]); }
@@ -379,8 +386,9 @@ export function headBehind(g: G, s: PersonSpec, m: Man) {
   const turn = clamp(s.pose.turn, -1, 1), sh = s.shade ?? 1, wind = s.hair?.wind !== undefined ? Math.abs(s.hair.wind) : 0, ph = s.hair?.ph ?? 0;
   const col = m.hair ?? (m.grey ? SALT : HAIR), hat = s.hat === false && m.hat !== 'kimeshek' ? 'none' : m.hat;
   if (m.woman) { kimeshek(g, -turn * 0.3, sh, true, wind); return; }
-  const skull = pathFor(m)(-turn * 0.4);
-  g.strokeStyle = INK; g.lineWidth = OUT * 2; g.stroke(skull); g.fillStyle = m.dim ? '#2B2434' : SKIN; g.fill(skull);
+  const b = m.build ?? {}, mm = mimicOf(s.face), skin = skinOf(b, mm.pale);
+  const skull = contour(-turn * 0.4, m.wide ?? [0.98, 1], b, mm);
+  g.strokeStyle = INK; g.lineWidth = OUT * 2; g.stroke(skull); g.fillStyle = m.dim ? '#2B2434' : skin; g.fill(skull);
   for (const e of [-1, 1] as const) ear(g, e, -turn * 0.4, 0.92);
   const hair = shape(q => {
     q.moveTo(-73, 6); q.bezierCurveTo(-86, -56, -58, -82, 0, -82); q.bezierCurveTo(58, -82, 86, -56, 73 - turn * 20, 6);

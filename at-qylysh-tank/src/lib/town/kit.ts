@@ -167,8 +167,8 @@ export function chimneySmoke(root: THREE.Object3D, sources: { p: V3; s?: number 
       const life = 7, u = (((t + i * life / n + hash(c.seed) * life) % life) + life) % life / life, m = sp.material, h = 3.6 * c.s;
       const j = hash(i, c.seed), drift = u * u * h;
       sp.position.set(c.p[0] + wind[0] * drift + Math.sin(u * 7 + j * 6) * 0.14 * u * c.s, c.p[1] + h * (u * 1.25 - u * u * 0.35), c.p[2] + wind[2] * drift + Math.cos(u * 6 + j * 9) * 0.14 * u * c.s);
-      const s = (0.28 + 1.5 * u) * c.s; sp.scale.set(s, s * 0.85, 1); m.rotation = j * 6 + u * (j - 0.5) * 2;
-      m.opacity = 0.5 * Math.min(1, u * 9) * (1 - u) * (1 - u * 0.3); m.color.copy(base).multiply(tint);
+      const s = (0.34 + 2.0 * u) * c.s; sp.scale.set(s, s * 0.85, 1); m.rotation = j * 6 + u * (j - 0.5) * 2;
+      m.opacity = 0.75 * Math.min(1, u * 9) * (1 - u) * (1 - u * 0.3); m.color.copy(base).multiply(tint);
     });
   };
 }
