@@ -1,0 +1,8 @@
+{
+  "name": "at-qylysh-tank",
+  "private": true,
+  "type": "module",
+  "description": "Vertical film about the 106th Kazakh cavalry division. three.js in headless Chromium for the picture, Python for models, sound and encoding.",
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "@types/three": "0.180.0", "esbuild": "0.28.1", "typescript": "5.9.2" }
+}
