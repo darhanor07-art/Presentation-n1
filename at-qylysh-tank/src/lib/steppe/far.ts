@@ -20,7 +20,9 @@ function farMat(haze: number, cap: number) {
         reflectedLight.indirectDiffuse += diffuseColor.rgb * directionalLights[0].color * 0.045;
       #endif`,
     fFog: `#ifdef USE_FOG
-      gl_FragColor.rgb = mix(gl_FragColor.rgb, ${HAZE} * vec3(0.74, 0.7, 0.84), clamp(max(${haze.toFixed(2)}, min(smoothstep(fogNear, fogFar, vFogDepth), ${cap.toFixed(2)})), 0.0, 1.0));
+      // the haze lies thick and bright on the ground and thins out toward the crest, so that whatever stands before it is a clear dark shape
+      float low = 1.0 - smoothstep(-1.0, 8.5, vW.y);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, ${HAZE} * mix(vec3(0.74, 0.7, 0.84), vec3(1.0, 0.95, 0.92), low), clamp(max(${haze.toFixed(2)} + 0.42 * low, min(smoothstep(fogNear, fogFar, vFogDepth), ${cap.toFixed(2)} + 0.12 * low)), 0.0, 0.97));
     #endif`,
   }, { vertexColors: true, side: THREE.DoubleSide });
 }
@@ -32,13 +34,15 @@ function ridge(R: number, h0: number, h1: number, seed: number, cols: string[]):
   const N = 480, rows: [number, number][] = [[-34, -1], [-22, 0.3], [-11, 0.72], [0, 1], [10, 0.6]];
   const pos: number[] = [], col: number[] = [], idx: number[] = [], C = cols.map(c => new THREE.Color(c));
   for (let i = 0; i <= N; i++) {
-    const a = i / N * Math.PI * 2, [dx, dz] = dir(a), u = (i % N) / N;
-    const H = h0 * (0.55 + 0.9 * vnoise(u * 16, seed, seed)) + h1 * ahead(a) + 2.6 * vnoise(u * 52, seed + 2, seed) * vnoise(u * 23, seed + 3, seed) + 0.5 * vnoise(u * 240, seed + 4, seed);
+    const a = i / N * Math.PI * 2, [dx, dz] = dir(a);
+    // f cells of noise round the whole circle, sampled on a circle: no seam (it stood as a cliff straight ahead)
+    const P = (f: number, y: number, sd: number) => vnoise(dx * f / 6.2832 + 60 + y * 3.1, dz * f / 6.2832 + 60 + y * 5.7, sd);
+    const H = h0 * (0.55 + 0.9 * P(16, seed, seed)) + h1 * ahead(a) + 2.6 * P(52, seed + 2, seed) * P(23, seed + 3, seed) + 0.5 * P(240, seed + 4, seed);
     rows.forEach(([dr, k], j) => {
-      const r = R + dr + (vnoise(u * 90, j * 3, seed + 7) - 0.5) * 7;
+      const r = R + dr + (P(90, j * 3, seed + 7) - 0.5) * 7;
       pos.push(dx * r, k < 0 ? -5 : H * k, dz * r);
       // fields and fallow in slanting strips
-      const c = C[Math.min(C.length - 1, Math.floor(vnoise(u * 70 + j * 1.7, j * 0.9, seed + 9) * C.length * 1.3 - 0.15 > 0 ? vnoise(u * 70 + j * 1.7, j * 0.9, seed + 9) * C.length * 1.3 - 0.15 : 0))];
+      const c = C[Math.min(C.length - 1, Math.floor(Math.max(0, P(70, j * 1.7, seed + 9) * C.length * 1.3 - 0.15)))];
       const sh = 0.85 + 0.3 * hash(i, j + seed);
       col.push(c.r * sh, c.g * sh, c.b * sh);
     });

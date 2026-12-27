@@ -64,7 +64,7 @@ void main(){
   vec3 N = normalize(vN); if (!gl_FrontFacing && uMode < 0.5) N = -N;
   vec3 V = normalize(cameraPosition - vW);
   vec3 c; float f = uFogFar > 0.0 ? smoothstep(uFogNear, uFogFar, distance(vW, cameraPosition)) : 0.0;
-  if (uMode > 1.5) { gl_FragColor = vec4(uFlat * uDim / uExpo * (1.0 - f), 1.0); return; }
+  if (uMode > 1.5) { if (int(vMat + 0.5) == 1 && vA1.b > 0.9 && vUv.y < 0.74) discard; gl_FragColor = vec4(uFlat * uDim / uExpo * (1.0 - f), 1.0); return; }
   if (uMode > 0.5) { c = uFlat * uDim; { float g = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(c, vec3(g), uGray); c = mix(c, uTint.rgb * 0.1, uTint.a); } gl_FragColor = vec4(mix(c / uExpo, uFog, f), 1.0); return; }
   float white = 0.0; vec3 paint; int m = int(vMat + 0.5);                         // a constant still arrives as 4.9999
   float ink = 0.0;
@@ -84,8 +84,9 @@ void main(){
     // three near-black tones; a thin streak on some locks; one soft broken band of light across the hanging ones
     paint = vA1.r > 0.75 ? uHair * vec3(1.75, 1.20, 0.80) : vA1.r > 0.25 ? mix(uHair, uGlint, 0.30) : uHair;
     float u = vUv.x, t = vUv.y;
+    if (vA1.b > 0.9 && vA1.r > 0.75) paint = mix(uHair, uHair * vec3(3.0, 2.0, 1.3), smoothstep(0.25, 0.85, t));   // the flying mane: violet at the root, warm brown to the tip
     float streak = vA1.g * edge(u, 0.12) * (1.0 - edge(u, 0.55)) * edge(t, 0.16) * (1.0 - edge(t, 0.62));
-    float band = vA1.b > 0.02 ? 0.75 * smoothstep(0.12, 0.05, abs(t - vA1.b - 0.05 * u)) : 0.0;
+    float band = vA1.b > 0.02 && vA1.b < 0.9 ? 0.75 * smoothstep(0.12, 0.05, abs(t - vA1.b - 0.05 * u)) : 0.0;
     paint = mix(paint, uGlint, max(streak, band));
   } else {
     paint = uGear[m];

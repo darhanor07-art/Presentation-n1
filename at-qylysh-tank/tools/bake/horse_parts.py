@@ -50,10 +50,11 @@ def push_out(skin, p, gap):
     loc, n, _, _ = skin.near(p); h = (p - loc) @ n
     return loc + n * gap if h < gap else p
 
-def lock(pts, ref, width):
+def lock(pts, ref, width, full=False):
     """one painted lock: a tapered leaf with thickness along pts[ph][rings]"""
     V = []
-    rings = len(pts[0]); t = np.linspace(0, 1, rings); w = width * (1 - t ** 1.7) * (0.55 + 0.45 * np.minimum(1, t * 3.2)) + 0.0022; th = 0.0065 * (1 - t) + 0.0016
+    rings = len(pts[0]); t = np.linspace(0, 1, rings); w = width * (1 - t ** (1.25 if full else 1.7)) * ((0.85 + 0.15 * np.minimum(1, t * 3) if full else 0.55 + 0.45 * np.minimum(1, t * 3.2))) + 0.0022; th = 0.0065 * (1 - t) + 0.0016
+    if callable(full): w = full(t)
     for P, R in zip(pts, ref):
         side, out = frames_along(P, R); v, T = sweep(P, side, out, w, th); V.append(v)
     uv = np.stack([np.tile([1.0, 0, -1, 0], rings), np.repeat(t, 4)], 1)
@@ -62,18 +63,88 @@ def lock(pts, ref, width):
 def rnd(i, k):
     v = np.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453; return v - np.floor(v)
 
+def wind_mane(skins, C, lod, out, add, crest, roots, hang, head_locks=None):
+    """the mane in the ride wind: eleven clumps of locks with one S-shaped bend each, rooted all over a dark ribbon that hides the crest.
+    band paint 1.0 = no crescent of light on this lock (only the outer lock of a clump gets one)"""
+    nph = skins.V.shape[0]; rings = 10 if lod == 0 else 5
+    # ---- the ribbon: its edges and top follow the skin, so neither coat nor a seam shows between the roots
+    ss = np.linspace(0.05, 0.985, 24 if lod == 0 else 10); V = np.zeros((nph, len(ss), 4, 3))
+    for p in range(nph) if head_locks is None else ():
+        sk = skins_ph(skins, p)
+        for i, q in enumerate(ss):
+            R, T, U = crest(p, q); w = 0.033 * min(1, 0.4 + 6 * min(q - 0.05, 0.985 - q))
+            for k, (dx, gap) in enumerate(((w, 0.002), (0, 0.013), (-w, 0.002), (0, -0.004))):
+                loc, n, _, _ = sk.near(R + X * dx + U * 0.01); V[p, i, k] = loc + n * gap
+    Tr = sweep(np.zeros((len(ss), 3)), np.zeros((len(ss), 3)), np.zeros((len(ss), 3)), 0, 0)[1]
+    uv = np.stack([np.tile([1.0, 0, -1, 0], len(ss)), np.zeros(4 * len(ss))], 1); base = out.n
+    if head_locks is None:
+        out.add(V.reshape(nph, -1, 3), Tr, 1, uv=uv, s=np.repeat(ss, 4), paint=(0, 0, 1)); roots.append(np.full(4 * len(ss), base)); hang.append(np.zeros(4 * len(ss)))
+    # shingles: every lock is rooted on the ribbon and runs back along the crest toward the rider, a little to the right; only its
+    # last quarter swings out. Locks nearer the poll lie on top.
+    crest_len = [np.linalg.norm(np.diff([C['crest'](p, q) for q in np.linspace(0.05, 0.985, 24)], axis=0), axis=1).sum() / 0.935 for p in range(nph)]
+    def frame(p, q):
+        R, T, U = crest(p, q); a = unit(-T); r = -X - a * (-X @ a); r = unit(r - U * (r @ U)); return a, r, unit(U - a * (U @ a))
+    def lock_(s0, dx, length, width, paint, jit=0.0, gap=0.0, head=None, tail=(0.70, 0.70, 0.12), wig=0.0, lift=0.0, grav=0.08):
+        """head = None on the neck; else (-along the face, up) for the forelock"""
+        pts, ref = [], []; fine = np.linspace(0, 1, 4 * (rings - 1) + 1)
+        for p in range(nph):
+            sk = skins_ph(skins, p); ph = TAU * p / nph
+            R = crest(p, s0)[0] + X * dx if head is None else head[p][0]
+            R = push_out(sk, R + crest(p, s0)[2] * 0.012, 0.008) if head is None else push_out(sk, R, 0.010); q = R.copy(); P = [R]; sc = s0
+            for n in range(1, len(fine)):
+                t = fine[n]; step = length / (len(fine) - 1)
+                a, r, u = frame(p, max(sc, 0.05) if head is None else 0.96)
+                if head is not None:                      # up the brow first, then over the poll and on down the crest like the mane
+                    m = smooth(0.05, 0.40, t); a = unit(head[p][1] * (1 - m) + a * m); u = unit(head[p][3] * (1 - m) + u * m); r = unit(head[p][2] * (1 - m) + r * m)
+                k1, k2 = smooth(0.0, 0.35, t), smooth(0.66, 0.90, t)
+                d = np.array((0.88, 0.35, 0.30)) * (1 - k1) + np.array((0.90, 0.42, 0.02 + lift)) * k1; d = d * (1 - k2) + np.array(tail) * k2; d = unit(d)
+                cj, sj = np.cos(jit), np.sin(jit); da, dr = d[0] * cj - d[1] * sj, d[0] * sj + d[1] * cj
+                q = q + (a * da + r * dr + u * d[2]) * step; sc -= da * step / crest_len[p]
+                if n % 4 == 0:
+                    pos = 1 - min(1, max(0, sc)); w = ph - TAU * 0.25 - 2.2 * pos
+                    o = q + Y * 0.025 * np.sin(w) * smooth(0.0, 0.4, t) - X * (0.04 * t ** 2 * np.sin(w - 1.35) + wig * np.sin(TAU * t))
+                    P.append(push_out(sk, o, 0.007 + gap * smooth(0.0, 0.25, t)))
+            P = np.array(P); pts.append(P); ref.append(np.tile(unit(crest(p, s0)[2] - X * 0.15) if head is None else unit(head[p][3] + crest(p, s0)[2]), (rings, 1)))
+        def profile(t):
+            mid = width * (1 - 0.12 * np.minimum(1, t / 0.45))
+            return np.where(t < 0.45, mid, mid * np.clip((1 - t) / 0.55, 0, 1) ** 0.85) + 0.0015
+        add(pts, ref, width, s0, grav, paint, profile)
+    if head_locks is not None: return lock_
+    n = 48 if lod == 0 else 18
+    for i in range(n):
+        u_ = (i + 0.5) / n; s0 = min(0.975, max(0.06, 0.07 + 0.90 * u_ + 0.012 * (rnd(i, 61) - 0.5)))
+        dx = 0.048 * (rnd(i, 62) - 0.45) if i % 4 else 0.022                    # every fourth on the left edge: it draws the clean line
+        length = (0.38 - 0.12 * s0) * (1 + 0.30 * (rnd(i, 63) - 0.5)); jit = np.radians(20 * (rnd(i, 64) - 0.5)) * (0.3 if dx > 0.018 else 1)
+        lock_(s0, dx, length, 0.034 * (1 if lod == 0 else 2.1), (1.0, 1.0 if i % 3 == 0 else 0.0, 1.0), jit, 0.006 + 0.022 * s0)
+    if lod: return
+    for i in range(7):                                                           # short fine hairs along the left edge
+        lock_(0.14 + 0.12 * i + 0.04 * (rnd(i, 65) - 0.5), 0.026, 0.06 + 0.03 * rnd(i, 66), 0.0045, (0.0, 0.0, 1.0), np.radians(-24), 0.004, tail=(0.95, 0.22, 0.20))
+    for i in range(6):                                                           # thin flyers above the mass
+        lock_(0.22 + 0.13 * i + 0.05 * (rnd(i, 67) - 0.5), 0.02 * (rnd(i, 68) - 0.5), 0.27 + 0.07 * rnd(i, 69), 0.0048, (0.5, 0.0, 1.0), np.radians(10 * (rnd(i, 70) - 0.5)), 0.045 + 0.02 * rnd(i, 71),
+              wig=0.016 * (1 if i % 2 else -1), lift=0.10, grav=0.0)
+
+def wind_forelock(skins, C, lod, add, lock_):
+    """the same rule, from between the ears back over the poll, so the first mane locks carry it on"""
+    nph = skins.V.shape[0]
+    for i, off in enumerate((-0.024, -0.012, 0.0, 0.011, 0.023, -0.003) if lod == 0 else (0.0,)):
+        head = []
+        for p in range(nph):
+            h = C['head'](p); head.append((h['poll'] + h['l'] * off + h['a'] * (0.040 + 0.012 * rnd(i, 22)) + h['f'] * 0.004, unit(-h['a']), unit(-h['l']), h['f']))
+        lock_(0.97, 0.0, 0.175 + 0.025 * rnd(i, 21), 0.030 if lod == 0 else 0.06, (1.0, 1.0 if i == 2 else 0.0, 1.0), np.radians(12 * (rnd(i, 23) - 0.5)), 0.006 + 0.003 * i, head, lift=-0.16, grav=0.0)
+
 def hair(skins, clip, C, lod, out):
     """C: dict of crest points, poll data and tail spine, per phase. Adds the locks to `out` (Mesh) and returns (root index, hang) per vertex"""
     nph = skins.V.shape[0]; rings = 8 if lod == 0 else 5; roots, hang = [], []
     gallop = clip == 'gallop'
-    def add(pts, ref, width, s, grav, paint=(0, 0, 0)):
-        V, T, uv = lock(pts, ref, width); base = out.n; out.add(V, T, 1, uv=uv, s=s, paint=paint)
+    def add(pts, ref, width, s, grav, paint=(0, 0, 0), full=False):
+        V, T, uv = lock(pts, ref, width, full); base = out.n; out.add(V, T, 1, uv=uv, s=s, paint=paint)
         roots.append(np.full(V.shape[1], base)); hang.append(uv[:, 1] * grav)
     def crest(p, s):
         s = min(max(s, 0.05), 0.985); R = C['crest'](p, s); T = unit(C['crest'](p, min(s + 0.05, 1)) - C['crest'](p, s - 0.05)); U = unit(np.cross(T, -X)); return R, T, U if U[1] > 0 else -U
     # ---- mane: separate locks of their own length, width and tone; most fall to the animal's right (-x), a fifth to the left
     nm = 56 if lod == 0 else 16; ns = (13 if gallop else 9) if lod == 0 else 0
-    for i in range(nm + ns):
+    if gallop: wind_mane(skins, C, lod, out, add, crest, roots, hang)
+    for i in range(0 if gallop else nm + ns):
         thin = i >= nm; j = i - nm if thin else i; n_ = ns if thin else nm
         s = 0.09 + 0.87 * (j + 0.5 + (rnd(i, 1) - 0.5) * 0.9) / n_
         sg = 1.0 if rnd(i, 12) < 0.2 else -1.0; side = X * sg; mid = np.sin(np.pi * (0.12 + 0.8 * s))
@@ -106,24 +177,26 @@ def hair(skins, clip, C, lod, out):
             pts.append(np.array(P)); ref.append(rf)
         add(pts, ref, width, s, 0.10 if gallop else 0.85, paint)
     # ---- forelock: in the gallop pressed back between the ears onto the poll, else over the forehead
-    offs = (-0.022, 0.0, 0.022, -0.012, 0.012, 0.004) if lod == 0 else (0.0,)
-    if not gallop: offs = offs[:4] if lod == 0 else offs
-    for i, off in enumerate(offs):
-        pts, ref = [], []
-        length = (0.11 + 0.09 * rnd(i, 21)) if gallop else 0.25 - 0.035 * min(1, abs(off) / 0.022) + (0.025 if i == 1 else 0) - 0.03 * (i == 3)
-        for p in range(nph):
-            h = C['head'](p); ph = TAU * p / nph; sk = skins_ph(skins, p)
-            R = h['poll'] + h['l'] * off + h['f'] * 0.008 + h['a'] * ((0.004 + 0.016 * rnd(i, 22)) if gallop else 0); R = push_out(sk, R, 0.003 if gallop else 0.010); P = [R]; q = R.copy()
-            for k in range(1, rings):
-                t = k / (rings - 1)
-                if gallop:
-                    q = R - h['a'] * length * t + h['l'] * (off * t * 1.7 + 0.010 * t * np.sin(ph - t * 4 + i * 2)) + h['f'] * (0.022 * np.sin(np.pi * t * 0.8) - 0.040 * t * t + 0.006 * t * np.sin(ph - t * 3 + i))
-                    P.append(push_out(sk, q, 0.003 + 0.006 * rnd(i, 23)))
-                else:
-                    q = q + unit(h['a'] + h['f'] * max(0, 1.1 - 2.6 * t) + h['l'] * (off * 5 - 0.30 + 0.12 * np.sin(ph + i))) * length / (rings - 1)
-                    q = push_out(sk, q, (0.030 if k < rings - 2 else 0.016)); P.append(q)
-            pts.append(np.array(P)); ref.append(np.tile(h['f'], (rings, 1)))
-        add(pts, ref, (0.021 if gallop else 0.050) * (2 if lod else 1), 1.0, 0.0 if gallop else 0.35, (int(rnd(i, 24) * 3) / 2, 1.0 if i == 1 else 0.0, 0))
+    if gallop: wind_forelock(skins, C, lod, add, wind_mane(skins, C, lod, out, add, crest, roots, hang, head_locks=True))
+    else:
+        offs = (-0.022, 0.0, 0.022, -0.012, 0.012, 0.004) if lod == 0 else (0.0,)
+        if not gallop: offs = offs[:4] if lod == 0 else offs
+        for i, off in enumerate(offs):
+            pts, ref = [], []
+            length = (0.11 + 0.09 * rnd(i, 21)) if gallop else 0.25 - 0.035 * min(1, abs(off) / 0.022) + (0.025 if i == 1 else 0) - 0.03 * (i == 3)
+            for p in range(nph):
+                h = C['head'](p); ph = TAU * p / nph; sk = skins_ph(skins, p)
+                R = h['poll'] + h['l'] * off + h['f'] * 0.008 + h['a'] * ((0.004 + 0.016 * rnd(i, 22)) if gallop else 0); R = push_out(sk, R, 0.003 if gallop else 0.010); P = [R]; q = R.copy()
+                for k in range(1, rings):
+                    t = k / (rings - 1)
+                    if gallop:
+                        q = R - h['a'] * length * t + h['l'] * (off * t * 1.7 + 0.010 * t * np.sin(ph - t * 4 + i * 2)) + h['f'] * (0.022 * np.sin(np.pi * t * 0.8) - 0.040 * t * t + 0.006 * t * np.sin(ph - t * 3 + i))
+                        P.append(push_out(sk, q, 0.003 + 0.006 * rnd(i, 23)))
+                    else:
+                        q = q + unit(h['a'] + h['f'] * max(0, 1.1 - 2.6 * t) + h['l'] * (off * 5 - 0.30 + 0.12 * np.sin(ph + i))) * length / (rings - 1)
+                        q = push_out(sk, q, (0.030 if k < rings - 2 else 0.016)); P.append(q)
+                pts.append(np.array(P)); ref.append(np.tile(h['f'], (rings, 1)))
+            add(pts, ref, (0.021 if gallop else 0.050) * (2 if lod else 1), 1.0, 0.0 if gallop else 0.35, (int(rnd(i, 24) * 3) / 2, 1.0 if i == 1 else 0.0, 0))
     # ---- tail: from the dock, round its core; in the gallop long streamers that close to points, at rest a full hanging plume
     nt = (13 if gallop else 13) if lod == 0 else 5
     for i in range(nt):

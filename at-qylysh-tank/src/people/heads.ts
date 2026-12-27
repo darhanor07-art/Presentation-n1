@@ -381,11 +381,61 @@ function shadeHead(g: G, turn: number, m: Man) {
   else if (m.hat === 'capGoggles') cap(g, turn, 1, '#2A2434', true, '#4E4A66');
 }
 
+/** a fur hat from behind. It must never read as a face with nothing on it: flaps down, the fur goes all round the head; flaps up, hair down to
+ *  the ear lobes, then a short nape narrower than the head, and both ears */
+function ushankaBehind(g: G, s: PersonSpec, m: Man, turn: number, sh: number, wind: number, ph: number, down: boolean) {
+  const t = -turn * 5, b = m.build ?? {};
+  if (!down) {
+    const mm = mimicOf(s.face), skin = skinOf(b, mm.pale), n = -turn * 8;
+    const nape = shape(q => {
+      q.moveTo(-72, -32); q.bezierCurveTo(-76, 6, -68, 34, -42 + n, 42); q.quadraticCurveTo(-31 + n, 48, -33 + n, 84);
+      q.quadraticCurveTo(n, 91, 33 + n, 84); q.quadraticCurveTo(31 + n, 48, 42 + n, 42); q.bezierCurveTo(68, 34, 76, 6, 72, -32); q.closePath();
+    });
+    ink(g, nape, skin, 6);
+    inside(g, nape, () => { g.fillStyle = tone(skin, '#A87FA0', 0.3); g.beginPath(); g.ellipse(n, 40, 46, 9, 0, 0, 7); g.fill(); });     // under the skull
+    sideShade(g, nape, sh, 16);
+    for (const e of [-1, 1]) quad(g, 'rgba(170,96,92,0.5)', 2.6, [n + e * 14, 52], [n + e * 11, 66], [n + e * 15, 80]);
+    // cropped hair down to the ear lobes, a little lower in the middle: the head stays round, only a short nape shows below
+    const hair = shape(q => {
+      q.moveTo(-72, -32); q.bezierCurveTo(-77, 2, -73, 24, -60, 36); q.quadraticCurveTo(-52, 33, -45, 42); q.quadraticCurveTo(-36, 37, -28 + t, 47);
+      q.quadraticCurveTo(-19 + t, 43, -11 + t, 52); q.quadraticCurveTo(-4 + t, 47, 3 + t, 55); q.quadraticCurveTo(9 + t, 47, 17 + t, 51);
+      q.quadraticCurveTo(24 + t, 43, 32 + t, 46); q.quadraticCurveTo(39, 37, 47, 41); q.quadraticCurveTo(53, 33, 60, 36); q.bezierCurveTo(73, 24, 77, 2, 72, -32); q.closePath();
+    });
+    inside(g, nape, () => { g.save(); g.translate(n * 0.3, 8); g.fillStyle = 'rgba(96,52,112,0.34)'; g.fill(hair); g.restore(); });     // its shadow on the nape
+    const col = m.hair ?? (m.grey ? SALT : ['#3A2A28', '', '#80605A']);
+    ink(g, hair, col[0], 3.4);
+    inside(g, hair, () => {
+      for (const [x, y, x2, y2] of [[-55, -6, -48, 27], [-30, -14, -25, 24], [-4, 6, -6, 44], [19, -12, 17, 22], [36, 8, 30, 38]]) quad(g, col[2], 2.8, [x + t, y], [(x + x2) / 2 + t + (x < 0 ? -9 : 8), (y + y2) / 2], [x2 + t, y2]);
+    });
+    sideShade(g, hair, sh, 16);
+    for (const e of [-1, 1] as const) ear(g, e, -turn * 0.4, 1.04);
+  }
+  g.save(); if (m.tip) { g.translate(0, -30); g.rotate(-m.tip); g.translate(0, 30); }
+  if (down) {
+    // fur from the crown to below the jaw: round above, the two flaps drawing together towards the knot under his chin
+    const p = furPath([[-83 + t, -42], [-80 + t, -72], [-58 + t, -97], [-22 + t, -108], [22 + t, -108], [58 + t, -97], [80 + t, -72], [83 + t, -42], [87, -8], [80, 24], [64, 50], [42, 66], [16, 62], [0, 52], [-16, 62], [-42, 66], [-64, 50], [-80, 24], [-87, -8]], 3);
+    ink(g, p, FUR[0], 5); furTex(g, p, -88, -110, 88, 68, FUR, 180, 51); sideShade(g, p, sh, 22);
+    quad(g, FUR[1], 4.4, [-78 + t, -42], [t, -14], [78 + t, -42]);                                  // the seam round the crown and the one down to the knot
+    quad(g, FUR[1], 4.4, [t, -28], [t * 1.3, 12], [0, 51]);
+    quad(g, FUR[2], 2.2, [-72 + t, -36], [t, -9], [72 + t, -36]);
+    for (const e of [-1, 1]) tie(g, e * 5, 56, e, wind * 0.3, ph);                        // the ribbon ends
+  } else {
+    const p = furPath([[-82 + t, -22], [-84 + t, -64], [-62 + t, -96], [-24 + t, -108], [24 + t, -108], [62 + t, -96], [84 + t, -64], [82 + t, -22], [44, -16], [0, -14], [-44, -16]], 3);
+    ink(g, p, FUR[0], 4.8); furTex(g, p, -84, -110, 84, -14, FUR, 110, 51); sideShade(g, p, sh, 20);
+    const f = furPath([[-60 + t, -26], [-66 + t, -66], [-30 + t, -82], [30 + t, -82], [66 + t, -66], [60 + t, -26], [0, -20]], 2.4);   // the back flap, folded up
+    ink(g, f, FUR[0], 3.4); furTex(g, f, -66, -82, 66, -20, FUR, 44, 53); sideShade(g, f, sh, 12);
+    tie(g, 80 + t, -30, 1, wind, ph);
+  }
+  for (const e of [-1, 1]) ink(g, shape(q => q.ellipse(t + e * 9, -107, 8, 4.4, e * 0.4, 0, 7)), '#B7B1BC', 2.6);
+  g.restore();
+}
+
 /** the whole head from behind; turn > 0 shows a sliver of the cheek on that side */
 export function headBehind(g: G, s: PersonSpec, m: Man) {
   const turn = clamp(s.pose.turn, -1, 1), sh = s.shade ?? 1, wind = s.hair?.wind !== undefined ? Math.abs(s.hair.wind) : 0, ph = s.hair?.ph ?? 0;
   const col = m.hair ?? (m.grey ? SALT : HAIR), hat = s.hat === false && m.hat !== 'kimeshek' ? 'none' : m.hat;
   if (m.woman) { kimeshek(g, -turn * 0.3, sh, true, wind); return; }
+  if (hat === 'ushanka' || hat === 'ushankaDown') { ushankaBehind(g, s, m, turn, sh, wind, ph, hat === 'ushankaDown'); return; }
   const b = m.build ?? {}, mm = mimicOf(s.face), skin = skinOf(b, mm.pale);
   const skull = contour(-turn * 0.4, m.wide ?? [0.98, 1], b, mm);
   g.strokeStyle = INK; g.lineWidth = OUT * 2; g.stroke(skull); g.fillStyle = m.dim ? '#2B2434' : skin; g.fill(skull);
@@ -402,15 +452,7 @@ export function headBehind(g: G, s: PersonSpec, m: Man) {
   }
   g.save(); if (m.tip) { g.translate(0, -30); g.rotate(-m.tip); g.translate(0, 30); }
   const t = -turn * 5;
-  if (hat === 'ushanka' || hat === 'ushankaDown') {
-    const p = furPath([[-82 + t, -22], [-84 + t, -64], [-62 + t, -96], [-24 + t, -108], [24 + t, -108], [62 + t, -96], [84 + t, -64], [82 + t, -22], [44, -16], [0, -14], [-44, -16]], 3);
-    ink(g, p, FUR[0], 4.8); furTex(g, p, -84, -110, 84, -14, FUR, 110, 51); sideShade(g, p, sh, 20);
-    // the back flap, folded up
-    const f = furPath([[-60 + t, -26], [-66 + t, -66], [-30 + t, -82], [30 + t, -82], [66 + t, -66], [60 + t, -26], [0, -20]], 2.4);
-    ink(g, f, FUR[0], 3.4); furTex(g, f, -66, -82, 66, -20, FUR, 44, 53); sideShade(g, f, sh, 12);
-    if (hat === 'ushankaDown') for (const e of [-1, 1]) { const q = furPath([[e * 56, -40], [e * 86, -28], [e * 88, 22], [e * 78, 50], [e * 62, 48], [e * 58, 6]], 2.8); ink(g, q, FUR[0]); furTex(g, q, e * 56, -40, e * 88, 50, FUR, 22, 55); }
-    else { tie(g, 80 + t, -30, 1, wind, ph); for (const e of [-1, 1]) ink(g, shape(q => q.ellipse(t + e * 9, -107, 8, 4.4, e * 0.4, 0, 7)), '#B7B1BC', 2.6); }
-  } else if (hat === 'pilotka') pilotka(g, -turn, sh);
+  if (hat === 'pilotka') pilotka(g, -turn, sh);
   else if (hat === 'helmet') helmet(g, -turn * 0.5, sh, m.dim ? '#2E2838' : undefined, !m.dim);
   else if (hat === 'cap' || hat === 'capGoggles' || hat === 'peaked') {
     const p = shape(q => { q.moveTo(-78 + t, -28); q.bezierCurveTo(-98, -90, -40, -108, t, -106); q.bezierCurveTo(40, -108, 98, -90, 78 + t, -28); q.quadraticCurveTo(t, -16, -78 + t, -28); q.closePath(); });
