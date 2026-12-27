@@ -47,6 +47,8 @@ export const MIMICS: Record<FaceName, M> = {
 /** where the eyes rest in a face (added to face.look) */
 const GAZE: Partial<Record<FaceName, V2>> = { sigh: [0, -0.9], tired: [0, -0.25], notbad: [0.85, 0.7], think: [-0.7, 0.8], sorrow: [0, -0.45], tender: [0, -0.3], hopeful: [0, 0.3], shout: [0, 0.2], wonder: [0, 0.5], listen: [0.9, 0.05], bitter: [-0.25, -0.3], weep: [0, 0.1] };
 
+/** what act() adds in a gallop: how far the viewer's left jowl lags behind (units), and where the hanging things still are */
+export type LiveFace = Face & { lag?: number; sw?: number };
 /** the channels a Face stands for: its name, then its own muscles, blink, brow lift and blush */
 export function mimicOf(f?: Face): Mimic {
   const m: Mimic = { ...REST, ...MIMICS[f?.name ?? 'calm'], ...f?.m };
@@ -95,7 +97,7 @@ export const skinOf = (b: Build, pale: number) => { const s = b.skin ?? SKINS[0]
 
 // ------------------------------------------------------------------ contour
 /** the outline of the head; the lower part moves: jaw down, jaw muscle, cheeks, the jolt */
-export function contour(turn: number, wide: V2, b: Build, m: Mimic): Path2D {
+export function contour(turn: number, wide: V2, b: Build, m: Mimic, lag = 0): Path2D {
   const t = turn * 5, J = b.jaw;
   const corner = (J === 'square' ? 5 : J === 'pointed' ? -10 : J === 'round' ? -2 : J === 'long' ? -4 : J === 'double' ? 3 : 0) + m.jw * 3.4;
   const chin = (J === 'long' ? 6 : J === 'pointed' ? 3 : J === 'double' ? 3 : 0) + m.mo * 11;
@@ -106,9 +108,10 @@ export function contour(turn: number, wide: V2, b: Build, m: Mimic): Path2D {
     let dx = 0;
     if (y > -4 && y < 34) dx += Math.sign(x) * bone * 0.7;
     if (y > 20 && y < 66) dx += Math.sign(x) * (cp + (y > 34 ? m.jw * 3.4 : 0));
-    if (y > 26 && y < 74) dx += Math.sign(x) * Math.max(0, -m.jy) * 0.42;
+    const jy = m.jy + (x < -20 ? lag : x > 20 ? 0 : lag / 2);
+    if (y > 26 && y < 74) dx += Math.sign(x) * Math.max(0, -jy) * 0.45;
     if (y >= 55) dx += Math.sign(x) * corner * (Math.abs(x) > 20 ? 1 : 0.4);
-    return [(x + dx + m.jx * loose) * wide[0], (y + chin * low * low - m.jy * loose) * wide[1]];
+    return [(x + dx + m.jx * loose) * wide[0], (y + chin * low * low - jy * loose) * wide[1]];
   };
   const p = new Path2D();
   const mv = (a: P) => p.moveTo(a[0], a[1]), c = (a: P, d: P, e: P) => p.bezierCurveTo(a[0], a[1], d[0], d[1], e[0], e[1]);
@@ -166,6 +169,26 @@ function soft(g: G, x: number, y: number, rx: number, ry: number, a: number, rgb
   const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
   gr.addColorStop(0, `rgba(${rgb},${k})`); gr.addColorStop(0.55, `rgba(${rgb},${k * 0.6})`); gr.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
+}
+
+/** a flat painted shape with one firm and one soft edge: full along a, gone at b */
+function flat(g: G, a: P, b: P, k: number, draw: () => void) {
+  const gr = g.createLinearGradient(a[0], a[1], b[0], b[1]);
+  gr.addColorStop(0, `rgba(128,58,92,${k})`); gr.addColorStop(0.45, `rgba(128,58,92,${k * 0.8})`); gr.addColorStop(1, 'rgba(128,58,92,0)');
+  g.fillStyle = gr; g.beginPath(); draw(); g.fill();
+}
+/** under the brows, beside the nose and under the cheekbone away from the light, under the lower lip: each moves with its muscle */
+function closePlanes(g: G, m: Mimic, b: Build, away: number, l: Lips) {
+  for (const e of [-1, 1]) {
+    const y = -15 - m.bi * 5 + m.bk * 1.6, yo = -15 - m.bo * 4 + m.bk;
+    flat(g, [e * 30, (y + yo) / 2], [e * 30, (y + yo) / 2 + 8], 0.17, () => { g.moveTo(e * 11, y + 1); g.quadraticCurveTo(e * 30, (y + yo) / 2 - 5, e * 52, yo + 1); g.quadraticCurveTo(e * 30, (y + yo) / 2 + 9, e * 11, y + 1); });
+  }
+  const e = away, up = m.nw * 2.4, w = m.nf * 2.6;
+  flat(g, [e * 7, 18], [e * (17 + w), 18], 0.17, () => { g.moveTo(e * 4, 2); g.quadraticCurveTo(e * 9, 15, e * (10 + w), 23 - up); g.quadraticCurveTo(e * (18 + w), 27 - up, e * (12 + w), 30 - up); g.quadraticCurveTo(e * (15 + w), 16, e * 4, 2); });
+  const lift = m.ch * 6, hollow = clamp(-m.cp) + (b.bones ?? 0) * 0.5;
+  flat(g, [e * 50, 24 - lift], [e * (46 - hollow * 4), 39 - lift + hollow * 5], 0.085 + hollow * 0.04, () => { g.moveTo(e * 72, 8 - lift * 0.6); g.bezierCurveTo(e * 62, 24 - lift, e * 50, 25 - lift, e * 45, 29 - lift); g.bezierCurveTo(e * 40, 36 - lift, e * 58, 42 - lift, e * 73, 32); });
+  const x = (l.cl[0] + l.cr[0]) / 2, W = (l.cr[0] - l.cl[0]) * 0.32, top = l.lm + 6.5;
+  flat(g, [x, top], [x, top + 6.5], 0.17, () => { g.moveTo(x - W, top + 1.5); g.quadraticCurveTo(x, top - 1.5, x + W, top + 1.5); g.quadraticCurveTo(x, top + 10, x - W, top + 1.5); });
 }
 
 // ------------------------------------------------------------------ eyes
@@ -286,11 +309,13 @@ function mouth(g: G, m: Mimic, b: Build, skin: string, age: number, fine: boolea
     stroke(g, INK, thin, () => { g.moveTo(cl[0], cl[1]); g.bezierCurveTo(cl[0] * 0.45 + x * 0.55, um + sag + m.ms * 1.6, cr[0] * 0.45 + x * 0.55, um + sag - m.ms * 1.6, cr[0], cr[1]); });
   } else {
     const g0 = lm - um, sq = clamp(m.mo * 1.4 + m.mt * 0.6);
-    const p = new Path2D();
+    // the corners are round: the lips turn into each other going straight up and down, no points
+    const p = new Path2D(), up = um - 1.5 * sq;
     p.moveTo(cl[0], cl[1]);
-    p.bezierCurveTo(cl[0] + W * 0.35, um - 1.5 * sq, cr[0] - W * 0.35, um - 1.5 * sq, cr[0], cr[1]);
-    p.bezierCurveTo(cr[0] + 3 * m.mo - W * 0.1 * m.mt, lerp(cr[1], lm, 0.95) + 2 * m.mo, x + W * 0.62, lm + 1.5, x, lm + 1.5 * sq);
-    p.bezierCurveTo(x - W * 0.62, lm + 1.5, cl[0] - 3 * m.mo + W * 0.1 * m.mt, lerp(cl[1], lm, 0.95) + 2 * m.mo, cl[0], cl[1]);
+    p.bezierCurveTo(cl[0] + W * 0.06, lerp(cl[1], up, 0.9), x - W * 0.55, up, x, up);
+    p.bezierCurveTo(x + W * 0.55, up, cr[0] - W * 0.06, lerp(cr[1], up, 0.9), cr[0], cr[1]);
+    p.bezierCurveTo(cr[0] + 1.5 * m.mo, lerp(cr[1], lm, 0.75), x + W * 0.62, lm + 1.5, x, lm + 1.5 * sq);
+    p.bezierCurveTo(x - W * 0.62, lm + 1.5, cl[0] - 1.5 * m.mo, lerp(cl[1], lm, 0.75), cl[0], cl[1]);
     p.closePath();
     g.strokeStyle = INK; g.lineWidth = 3.4 + Math.min(5.4, g0 * 0.6); g.stroke(p);
     g.fillStyle = MOUTH; g.fill(p);
@@ -309,7 +334,6 @@ function mouth(g: G, m: Mimic, b: Build, skin: string, age: number, fine: boolea
     }
     g.restore();
     g.strokeStyle = INK; g.lineWidth = 2; g.stroke(p);
-    if (m.nw > 0.3 || m.mt > 0.5) stroke(g, INK, 2.2, () => { g.moveTo(cl[0] - 3, cl[1] - 2); g.lineTo(cl[0] + 1, cl[1] + 1); g.moveTo(cr[0] + 3, cr[1] - 2); g.lineTo(cr[0] - 1, cr[1] + 1); });
   }
   // pressed: small creases at the corners; a corner drawn down leaves its own
   for (const [p, e] of [[cl, -1], [cr, 1]] as [P, number][]) {
@@ -325,8 +349,8 @@ function mouth(g: G, m: Mimic, b: Build, skin: string, age: number, fine: boolea
 export interface MStyle {
   wide: V2; b: Build; brow: string; browW: number; arch: number; eye: number; age: number; noEars?: boolean;
   skin?: (g: G, m: Mimic) => void;              // stubble, scar, grime: on the skin before the features
-  beard?: (g: G, m: Mimic, lipTop: number) => void;
-  front?: (g: G, m: Mimic) => void;             // hair and hat, not shifted by the turn
+  beard?: (g: G, m: Mimic, lipTop: number, swing: number) => void;
+  front?: (g: G, m: Mimic, swing: number) => void;   // hair and hat, not shifted by the turn
 }
 export function drawMimic(g: G, s: PersonSpec, st: MStyle): void {
   const turn = clamp(s.pose?.turn ?? 0, -1, 1), side = s.shade ?? 1, b = st.b, age = st.age, fine = (s.res ?? 3) >= 3.5;
@@ -334,7 +358,8 @@ export function drawMimic(g: G, s: PersonSpec, st: MStyle): void {
   const onFace = (e: 1 | -1) => -turn * e > 0.3, ek = b.ears ?? 1;
   g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
   if (!st.noEars) for (const e of [-1, 1] as const) if (!onFace(e)) ear(g, e, turn, ek, skin, m.jy);
-  const face = contour(turn, st.wide, b, m);
+  const lag = (s.face as LiveFace | undefined)?.lag ?? 0;
+  const face = contour(turn, st.wide, b, m, lag);
   g.strokeStyle = INK; g.lineWidth = OUT * 2; g.stroke(face);
   g.save(); g.translate(0, 3); g.lineWidth = OUT * 1.7; g.stroke(face); g.restore();
   g.fillStyle = skin; g.fill(face);
@@ -348,9 +373,9 @@ export function drawMimic(g: G, s: PersonSpec, st: MStyle): void {
   const fx = turn * 24, sx = 1 - 0.13 * Math.abs(turn), ly = -m.jy, lx = m.jx;
   g.save(); g.translate(fx, 0); g.scale(sx, 1);
   for (const e of [-1, 1]) {
-    const cy = 31 - m.ch * 6 + ly * 0.8 + m.mo * 3;
+    const cy = 31 - m.ch * 6 + ly * 0.8 + m.mo * 3 - (e < 0 ? lag * 0.8 : 0);
     cheek(g, e * 50 + lx, cy, 20 + m.cp * 3, clamp(0.17 * (1 - m.pale) + m.ch * 0.1 - m.pale * 0.3, 0, 0.55));
-    soft(g, e * 54 + lx, 42 + ly, 11, 24, e * 0.5, '132,70,100', -m.cp * 0.34);
+    soft(g, e * 54 + lx, 42 + ly, 11, 24, e * 0.5, '132,70,100', -m.cp * 0.23);
     // cheekbone, lifted by the cheek
     const bn = (b.bones ?? 0) + m.ch * 0.4 + clamp(-m.cp) * 0.4 + age * 0.3;
     if (bn > 0.25) fold(g, [e * 63, 12 - m.ch * 5], [e * 52, 23 - m.ch * 6], [e * 37, 24 - m.ch * 5], bn * 0.38 - 0.05, 1.8, fine);
@@ -396,6 +421,7 @@ export function drawMimic(g: G, s: PersonSpec, st: MStyle): void {
     const one = 1 + Math.max(0, m.ms * e) * 0.6;
     fold(g, [e * 13, 23 - m.nw * 2], [p[0] + e * (10 + nl * 4), 32 - m.ch * 4], [p[0] + e * (7 + nl * 2), p[1] + 2 + nl * 4], nl * one * 0.95 - 0.08, 2.5, fine);
   }
+  if ((s.res ?? 3) >= 5) closePlanes(g, m, b, side, l);
   eye(g, -1, m, look, b, st.eye, skin, age, fine); eye(g, 1, m, look, b, st.eye, skin, age, fine);
   g.save(); g.translate(turn * 3 + lx * 0.2, ly * 0.2); nose(g, b, m, skin, age, fine); g.restore();
   mouth(g, m, b, skin, age, fine);
@@ -405,30 +431,32 @@ export function drawMimic(g: G, s: PersonSpec, st: MStyle): void {
     fold(g, [-13 + lx, chinY + 5], [lx, chinY - 2 - m.cb * 3], [13 + lx, chinY + 5], m.cb, 2.2, fine);
     for (const [dx, dy, r] of [[-7, 9, 2], [3, 11, 2.4], [9, 8, 1.6], [-2, 7, 1.4]]) plane(g, dx + lx, chinY + dy, r, r * 0.7, 0, `rgba(140,60,66,${m.cb * 0.6})`);
   }
-  if (b.jaw === 'cleft') stroke(g, `rgba(${BROWN},0.6)`, 2.4, () => { g.moveTo(lx, 71.5 + ly + m.mo * 10); g.lineTo(lx, 75.5 + ly + m.mo * 10.5); });
+  // the cleft and the light on the chin stay well below the lip, and go down with the jaw
+  const bottom = 80 + m.mo * 11, cl0 = Math.max(75.5 + m.mo * 10 + ly, l.lm + 9), cl1 = Math.min(cl0 + 3.5, bottom - 1.5 + ly);
+  if (b.jaw === 'cleft' && cl1 - cl0 > 1.5) stroke(g, `rgba(${BROWN},0.55)`, 2.2, () => { g.moveTo(lx, cl0); g.lineTo(lx, cl1); });
   if (b.jaw === 'double') fold(g, [-22, 70 + ly + m.mo * 9], [0, 78 + ly + m.mo * 10], [22, 70 + ly + m.mo * 9], 0.6, 2, fine);
-  if (fine) plane(g, lx - 3, 69 + ly + m.mo * 11, 9, 3.4, 0, 'rgba(255,248,236,0.4)');
+  const lit = Math.max(69 + ly + m.mo * 11, l.lm + 9.5);
+  if (fine && lit < bottom - 6) plane(g, lx - 3, lit, 9, 3, 0, 'rgba(255,248,236,0.4)');
   // one tear down the cheek
   if (m.tear > 0.02) {
     const y = lerp(10, 64, m.tear), tx = -29 - Math.sin(m.tear * 2.6) * 11;
     stroke(g, 'rgba(150,196,232,0.7)', 3.2, () => { g.moveTo(-28, 10); g.quadraticCurveTo(-37, (10 + y) / 2, tx, y - 4); });
     plane(g, tx, y, 4.2, 5.4, 0, 'rgba(90,110,160,0.75)'); plane(g, tx, y - 0.4, 3.2, 4.4, 0, '#D5EEFC'); plane(g, tx - 1, y + 1.2, 1.3, 1.7, 0, '#FFFFFF');
   }
-  st.beard?.(g, m, l.um);
+  const swing = (s.face as LiveFace | undefined)?.sw ?? m.jy;
+  st.beard?.(g, m, l.um, swing);
   g.restore();
 
-  st.front?.(g, m);
+  st.front?.(g, m, swing);
 
   // ---- brows sit over any stray lock: they carry the expression
   g.save(); g.translate(fx, 0); g.scale(sx, 1);
   brow(g, -1, m, b, st.brow, st.browW, st.arch, skin); brow(g, 1, m, b, st.brow, st.browW, st.arch, skin);
   if (b.brows === 'joined') stroke(g, st.brow, 3, () => { const y = -22 - m.bi * 9; g.moveTo(-12, y + 2); g.quadraticCurveTo(0, y - 1, 12, y + 2); });
-  if (m.vein > 0.05) {                                             // at the temple
-    const col = `rgba(160,82,104,${m.vein * 0.55})`;
-    g.save(); g.translate(50, -11); g.scale(0.65, 0.65);
-    stroke(g, col, 2.4 + m.vein, () => { g.moveTo(2, 14); g.quadraticCurveTo(-2, 6, 4, 1); g.quadraticCurveTo(9, -4, 6, -11); g.moveTo(4, 1); g.quadraticCurveTo(10, 3, 12, -2); });
-    stroke(g, `rgba(255,246,240,${m.vein * 0.6})`, 1.4, () => { g.moveTo(-0.5, 13); g.quadraticCurveTo(-4.5, 6, 1.5, 0); });
-    g.restore();
+  if (m.vein > 0.05) {                                             // at the temple: the skin raised a little, a light beside it
+    const k = Math.min(1, m.vein);
+    stroke(g, tone(skin, '#A4545C', 0.42 * k), 1.4 + 1.2 * k, () => { g.moveTo(52, -3); g.quadraticCurveTo(48.5, -8, 52.5, -11); g.quadraticCurveTo(55, -13, 54, -16); });
+    stroke(g, `rgba(255,246,238,${0.55 * k})`, 1.2, () => { g.moveTo(49.6, -3.4); g.quadraticCurveTo(46.2, -8, 50.4, -11.6); });
   }
   g.restore();
 

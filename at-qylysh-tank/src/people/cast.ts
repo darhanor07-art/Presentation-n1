@@ -104,6 +104,8 @@ own(CAPTIVES, [
   { nose: 'bump', jaw: 'square', skin: S[3], add: { cp: -0.4 } }, { nose: 'broad', jaw: 'round', skin: S[4] }, { nose: 'long', eyes: 'hooded', jaw: 'long', skin: S[2], add: { cp: -0.5 } },
   { nose: 'hawk', jaw: 'pointed', brows: 'bushy', skin: S[5], bones: 0.8 }, { nose: 'short', eyes: 'round', jaw: 'round', skin: S[0], ears: 1.15 }, { nose: 'straight', eyes: 'narrow', jaw: 'cleft', skin: S[1] },
 ]);
+// v 6: rider 1 again, the hero's friend, taken: the same face and greatcoat, no belt, no straps, a bandage
+CAPTIVES.push({ head: { ...RIDERS[1].head, hat: 'none', bandage: true, high: true, stubble: 1, build: { ...RIDERS[1].head.build, add: { lu: -0.04, mp: 0.1 } } }, dress: bare('#7C6E62', '#50453F', '#9C8E7E', { hem: -54, tabs: true, legs: RIDERS[1].dress.legs }) });
 CLERK.head.build = { nose: 'round', eyes: 'hooded', jaw: 'double', skin: S[2], add: { lu: -0.15 } };
 
 const at = (list: Person[], v: number) => list[((Math.round(v) % list.length) + list.length) % list.length];

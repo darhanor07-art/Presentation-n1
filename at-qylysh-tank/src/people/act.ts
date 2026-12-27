@@ -1,7 +1,7 @@
 // The acting: keys of faces become one living face at frame F. A change is not one switch: eyes go first, then brows, nose and cheeks, the mouth last.
 // Life on top (gaze jumps, blinks, breath, small accents, the gallop) comes from hashes of (seed, F): the same frame always gives the same face.
 import { FPS, type Face, type FaceName, type Mimic, type V2 } from '../types';
-import { CHANNELS, gazeOf, mimicOf } from './mimic';
+import { CHANNELS, gazeOf, mimicOf, type LiveFace } from './mimic';
 import { clamp, lerp } from './face';
 
 export type FaceKey = [number, FaceName | { name: FaceName; m?: Partial<Mimic> }, number?];
@@ -9,6 +9,7 @@ export interface ActOpts {
   seed?: number; alive?: number;                 // alive scales all the life on top (default 1)
   breath?: number;                               // breaths per minute (16; a charge: 40)
   ph?: number; gallop?: number;                  // phase of the stride and how hard it throws him
+  stride?: number;                               // how far ph goes in one frame (0.07)
   look?: [number, V2][];                         // gaze keys
   heart?: number[];                              // frames of heart beats
   tremble?: number; freeze?: boolean;            // lip and chin quiver; time stands: no blinks or saccades of his own
@@ -27,7 +28,25 @@ const settle = (x: number) => { const t = x - 1; return 1 + 1.7 * t * t * t + 0.
 const out3 = (x: number) => 1 - (1 - x) ** 3;
 const bump = (t: number, up: number, down: number) => (t < 0 || t > up + down ? 0 : t < up ? t / up : 1 - (t - up) / down);
 
-export function act(F: number, keys: FaceKey[], o: ActOpts = {}): Face {
+/** how far a hoof's landing has thrown the loose skin at this phase of the stride (units, down is negative); the front right hits hardest */
+function jolt(ph: number): [number, number] {
+  let jy = 0, hit = 0;
+  for (const [l, a] of [[0, 5], [1 / 12, 5.5], [7 / 12, 7.5], [9 / 12, 9]]) {
+    const t = (((ph - l) % 1) + 1.0001) % 1;
+    if (t < 0.3) { jy -= a * Math.exp(-t * 13) * Math.cos(t * 24); hit += Math.exp(-t * 30); }
+  }
+  return [clamp(jy, -9, 5), clamp(hit)];
+}
+/** one muscle (or anything else) over time: keys [frame, value], eased from each to the next, held before the first and after the last */
+export function muscle(F: number, keys: [number, number][]): number {
+  let i = 0; while (i < keys.length - 1 && F >= keys[i + 1][0]) i++;
+  const [f0, a] = keys[i], next = keys[i + 1];
+  if (!next || F <= f0) return a;
+  const x = clamp((F - f0) / (next[0] - f0));
+  return lerp(a, next[1], x * x * (3 - 2 * x));
+}
+
+export function act(F: number, keys: FaceKey[], o: ActOpts = {}): LiveFace {
   const list = keys.map(([f, k, d]) => ({ f, d: d ?? 6, face: typeof k === 'string' ? { name: k } as Face : k as Face }));
   const m = { ...mimicOf(list[0].face) };
   let name = list[0].face.name, gaze = gazeOf(list[0].face);
@@ -59,7 +78,7 @@ export function act(F: number, keys: FaceKey[], o: ActOpts = {}): Face {
     const at = (k: number): V2 => [(hsh(seed + 2, k) - 0.5) * 2 * amp, (hsh(seed + 3, k) - 0.5) * amp], x = clamp((t + 1) / 2), a = at(n - 1), b = at(n);
     gaze = [clamp(gaze[0] + lerp(a[0], b[0], x), -1, 1), clamp(gaze[1] + lerp(a[1], b[1], x), -1, 1)];
     // blinks, with the brow and cheek moving a little
-    const [bn, bt] = train(F, seed + 4, name === 'dread' ? 150 : 78, 46), bk = [0.55, 1, 0.75, 0.35, 0.12][Math.floor(bt)] ?? 0;
+    const [bn, bt] = train(F, seed + 4, 84, 46), bk = name === 'dread' ? 0 : [0.55, 1, 0.75, 0.35, 0.12][Math.floor(bt)] ?? 0;   // wide with dread, he does not blink
     if (bk && bn >= 0 && m.lu > -0.9) { m.lu = lerp(m.lu, -1, bk * Math.min(1, alive)); m.bi -= 0.07 * bk; m.bo -= 0.05 * bk; m.ch += 0.1 * bk; }
     // one small accent now and then: jaw pulse, swallow, twitch under an eye, lip pressed
     const [an, at2] = train(F, seed + 5, 84, 40), kind = Math.floor(hsh(seed + 6, an) * 4);
@@ -75,15 +94,13 @@ export function act(F: number, keys: FaceKey[], o: ActOpts = {}): Face {
     const s = Math.sin(2 * Math.PI * (F * (o.breath ?? 16) / (60 * FPS) + hsh(seed, 9))), k = alive * ((o.breath ?? 16) > 30 ? 1.6 : 1);
     m.nf = clamp(m.nf + 0.13 * k * Math.max(0, s)); m.cp = clamp(m.cp + 0.05 * k * s, -1, 1);
   }
-  // every landing of a hoof throws the loose skin down; it swings back once
+  // every landing of a hoof throws the loose skin down; one side follows the other, moustache and flaps swing on after
+  let lag: number | undefined, sw: number | undefined;
   if (o.gallop && o.ph !== undefined) {
-    let jy = 0, hit = 0;
-    for (const [l, a] of [[0, 4.5], [1 / 12, 4.5], [7 / 12, 7], [9 / 12, 7]]) {
-      const t = (((o.ph - l) % 1) + 1.0001) % 1;
-      if (t < 0.3) { jy -= a * Math.exp(-t * 13) * Math.cos(t * 24); hit += Math.exp(-t * 30); }
-    }
-    jy = clamp(jy, -7, 4) * o.gallop;
-    m.jy += jy; m.jx += jy / 3; m.lu -= 0.13 * clamp(hit) * o.gallop; m.ll = clamp(m.ll + 0.2 * clamp(hit) * o.gallop);
+    const df = o.stride ?? 0.07, [jy, hit] = jolt(o.ph), g = o.gallop;
+    lag = (jolt(o.ph - df * 1.5)[0] - jy) * g;
+    sw = m.jy + jolt(o.ph - df * 2)[0] * g;
+    m.jy += jy * g; m.jx += jy * g / 3; m.lu -= 0.13 * hit * g; m.ll = clamp(m.ll + 0.2 * hit * g);
   }
   for (const h of o.heart ?? []) { const t = F - h; if (t >= 0 && t < 10) { const k = Math.exp(-t / 3); m.vein = clamp(m.vein + 0.7 * k); m.ll = clamp(m.ll + 0.3 * k); } }
   if (o.tremble) {
@@ -91,5 +108,5 @@ export function act(F: number, keys: FaceKey[], o: ActOpts = {}): Face {
     m.cb = clamp(m.cb + 0.3 * o.tremble + 0.22 * q); m.ml = clamp(m.ml + 0.3 * q, -1, 1); m.jy += q;
   }
   const own = gazeOf({ name });
-  return { name, m, look: [gaze[0] - own[0], gaze[1] - own[1]] };
+  return { name, m, look: [gaze[0] - own[0], gaze[1] - own[1]], lag, sw };
 }

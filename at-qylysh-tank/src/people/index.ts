@@ -12,14 +12,16 @@ import { paintStand } from './stand';
 import type { Side, Wear } from './wear';
 
 export { MIMICS, mixFace, mimicOf } from './mimic';
-export { act, type FaceKey, type ActOpts } from './act';
+export { act, muscle, type FaceKey, type ActOpts } from './act';
 export function base(o: Partial<PersonSpec> = {}): PersonSpec {
   const full = { who: 'hero', outfit: 'hoodie', feetL: 'boots', feetR: 'boots', face: { name: 'calm' }, pose: POSES.stand, view: 'front', res: 3, shade: 1 } as PersonSpec;
   for (const k in o) if ((o as any)[k] !== undefined) (full as any)[k] = (o as any)[k];
+  if (!o.who) { full.who = 'civil'; full.v ??= 2; }          // nobody named: a man of 1941, never the actor of the older film
   return full;
 }
 export const heroKey = (s: Partial<PersonSpec>): string =>
-  JSON.stringify(base(s), (_k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
+  // the leg layer has no face on it: a living face must not repaint it every frame
+  JSON.stringify(s.layer === 'leg' ? { ...base(s), face: undefined, sweat: undefined } : base(s), (_k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
 
 function arm(g: G, s: PersonSpec, w: Wear, side: Side, root = true) {
   const a = side === 'L' ? s.pose.armL : s.pose.armR, held = side === 'L' ? s.holdL : s.holdR;

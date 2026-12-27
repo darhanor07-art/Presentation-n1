@@ -121,7 +121,7 @@ export function at(geo: G, x: number, y: number, z: number, rx = 0, ry = 0, rz =
 
 /** merge parts into one geometry; [geo, '#colour'] gives vertex colours (use a material with vc: true) */
 export function merge(parts: (G | [G, string])[]): G {
-  const coloured = parts.some(p => Array.isArray(p));
+  const coloured = parts.some(p => Array.isArray(p) || !!p.attributes.color);          // geometry that is painted already keeps its colours
   const list = parts.map(part => {
     const src = Array.isArray(part) ? part[0] : part;
     const g = new THREE.BufferGeometry();

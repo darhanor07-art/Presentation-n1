@@ -187,9 +187,10 @@ Object.assign(POSES, {
   shadeCar: S({ head: [-1, 2], tilt: -0.03, legL: Lg(-10, ANKLE, -6, 51), legR: Lg(12, ANKLE, 12, 51), armL: A(66, 158, 28, 134, 'fist'), armR: A(8, 98, -14, 134, 'rest') }),
 });
 /** a captive's walk to the right (side view), u = 0..1 one step cycle of 0.6 m: move him by u * 120 units. Head down, arms hanging */
-export function capWalk(u: number): Pose {
+/** one step cycle of a captive; down 0..1 hangs his head, lens 0..1 turns his face to us */
+export function capWalk(u: number, down = 0, lens = 0): Pose {
   const g = gait(u * 2, 1, 1.25, { stride: WALK_STRIDE, duty: 1.1, lift: 8, sep: 6, lean: 0.07, run: false }), sw = Math.cos(Math.PI * (u * 2 - 0.05));
   const hang = (e: number): Arm => ({ hand: [e * sw * 16 + 4, 97 + Math.abs(sw) * 4 + g.hip[1]], elbow: [-6 + e * sw * 7, 136 + g.hip[1]], shape: 'rest' });
-  return { ...g, head: [7, -9], tilt: 0.17, turn: 0, armL: hang(-1), armR: hang(1) };
+  return { ...g, head: [7 + down * 7, -9 - down * 15], tilt: 0.17 + down * 0.16, turn: -0.55 * lens, armL: hang(-1), armR: hang(1) };
 }
 for (let i = 0; i < 8; i++) POSES['cap' + i] = capWalk(i / 8);

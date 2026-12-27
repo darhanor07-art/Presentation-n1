@@ -12,7 +12,7 @@ export interface Man {
   brow?: string; browW?: number; arch?: number; eye?: number;
   mous?: 0 | 1 | 2 | 3;                          // 1 short, 2 drooping, 3 thin young
   grey?: boolean;                                // grey moustache and stubble
-  stubble?: number; lines?: number; scar?: boolean; glasses?: boolean; bandage?: boolean;
+  stubble?: number; lines?: number; scar?: boolean; glasses?: boolean; bandage?: boolean; high?: boolean;   // high: bandage clear of the brows
   beard?: boolean;                               // the old man's white beard
   woman?: boolean; old?: boolean;
   dim?: boolean;                                 // shades: no features
@@ -339,9 +339,9 @@ export function headFront(g: G, s: PersonSpec, m: Man) {
     wide: m.wide ?? [0.98, 1], b, age: m.lines ?? (m.old ? 0.8 : 0), brow: m.brow ?? (m.grey ? '#57505A' : '#1F1416'), browW: m.browW ?? 1.15, arch: m.arch ?? 1, eye: m.eye ?? 1,
     noEars: hat === 'kimeshek' || hat === 'tymaq' || hat === 'ushankaDown',
     skin: (q, mm) => skinDetails(q, m, grime, mm),
-    beard: (q, mm, top) => { const y = top - 49; if (m.beard) whiteBeard(q, mm, y - mm.mo * 4); else moustache(q, m, mm.jx, y); },
-    front: (q, mm) => {
-      const flap = mm.jy;                                        // the flaps of the hat and loose locks jump with the skin
+    beard: (q, mm, top, sw) => { const y = top - 49 + (mm.jy - sw) * 0.8; if (m.beard) whiteBeard(q, mm, y - mm.mo * 4); else moustache(q, m, mm.jx, y); },
+    front: (q, _mm, sw) => {
+      const flap = sw * 1.3;                                        // the flaps of the hat and loose locks jump with the skin
       if (m.woman) {                                             // grey-threaded hair parted under the cloth
         const p = shape(o => { o.moveTo(-68, -10); o.bezierCurveTo(-66, -62, -24, -62, turn * 18, -52); o.bezierCurveTo(34, -64, 70, -56, 68, -10); o.lineTo(80, -70); o.lineTo(-80, -70); o.closePath(); });
         ink(q, p, SALT[0], 3); quad(q, SALT[2], 2.4, [turn * 18, -54], [-34, -56], [-58, -28]); quad(q, SALT[2], 2.4, [turn * 18 + 6, -54], [42, -58], [60, -30]);
@@ -360,7 +360,7 @@ export function headFront(g: G, s: PersonSpec, m: Man) {
       else if (hat === 'takiya') takiya(q, turn, sh);
       else if (hat === 'brim') brim(q, turn, sh);
       q.restore();
-      if (m.bandage) bandage(q, turn);
+      if (m.bandage) { q.save(); if (m.high) q.translate(0, -17); bandage(q, turn); q.restore(); }
       if (m.glasses) glasses(q, turn);
     },
   };
