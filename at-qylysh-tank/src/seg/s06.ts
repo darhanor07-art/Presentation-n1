@@ -6,15 +6,15 @@
 // 1108   at `quiet`, slow push 29                       forehead to the horse's neck; strokes 1116 1144; breaths 1126 1158; eyes shut 1130-1156
 // 1176   behind and below on the ramp, f 44             riders in pairs with ropes climb against the rising sun
 // 1196   from over the rim, looking back                faces, sabres out 1200 1206 1211 1217 1222 1228 1234, the friend nods (1211)
-// 1244   the same                                       they start; dust; 1254-1260 only warm gold-grey dust
-import { camera, handheld, seg, track } from '../film/kit';
+// 1244   the same                                       they start; dust; from 1255 only warm gold-grey dust (holds to 1272 for the join)
+import { armTo, camera, handheld, seg, track } from '../film/kit';
 import { air, CH } from '../film/looks';
 import { dustTrail, moreAir } from '../film/air';
-import { act, swordTip, type FaceKey } from '../people';
+import { act, swordHand, swordTip, type FaceKey } from '../people';
 import { POSES } from '../people/pose';
 import { ground } from '../film/ravine_cast';
-import { clamp, hash } from '../lib/geo';
-import type { Actor, Beast, Cam, Coat, FrameSpec, Fx, PersonSpec, Prop, SegmentMod, Smoke, V2, V3 } from '../types';
+import { hash } from '../lib/geo';
+import type { Actor, Beam, Beast, Cam, Coat, FrameSpec, Fx, PersonSpec, Prop, SegmentMod, Smoke, V2, V3 } from '../types';
 
 const on = (x: number, z: number): V3 => [x, ground(x, z), z];
 
@@ -51,18 +51,18 @@ const mist = (t: number, op = 0.55): Smoke[] => [
 ];
 
 // ---------------------------------------------------------------- 1050-1108: along the bank
-const LY = 0.76, LZ = -4.6;
+const LY = 0.66, LZ = -4.6;
 const lensX = (F: number) => track(F, [[1046, -2.3], [1058, -1.76, 'lin'], [1065, -1.5, 'lin'], [1073, 0.12, 'io'], [1079, 0.36, 'lin'], [1086, 1.6, 'io'], [1092, 1.82, 'lin'], [1100, 3.5, 'io'], [1108, 3.75, 'lin']]);
 function walkers(F: number): Beast[] {
-  const list: [number, number, Coat][] = [[1066, -2.55, 'bay'], [1094, -2.75, 'chestnut']];
+  const list: [number, number, Coat][] = [[1068, -3.4, 'bay'], [1095, -3.45, 'black']];
   return list.map(([at, z, coat], i) => {
     const d = 1.5 * (F - at) / 30, x = lensX(at) - d;
-    return { id: `walk${i}`, clip: 'walk' as const, ph: d / 1.7 + i * 0.37, pos: on(x, z), yaw: -Math.PI / 2, coat, tack: 'saddle' as const, neck: -0.12, ears: 0.3 };
+    return { id: `walk${i}`, clip: 'walk' as const, ph: d / 1.7 + i * 0.37, pos: on(x, z), yaw: -Math.PI / 2, coat, tack: 'saddle' as const, neck: -0.12, ears: 0.3, dim: 0.42 };
   });
 }
 function bank(F: number): FrameSpec {
   const t = F / 30, x = lensX(F), h = handheld(F, 0.5, 9);
-  const cam: Cam = { p: [x + h.p[0], LY + h.p[1], LZ], l: [x + h.l[0], 1.38 + h.l[1], 3.6], f: 22, roll: h.roll * 0.4, fd: 8.2, ap: 8 };
+  const cam: Cam = { p: [x + h.p[0], LY + h.p[1], LZ], l: [x + h.l[0], 1.38 + h.l[1], 3.6], f: 22, roll: h.roll * 0.4, fd: 8.2, ap: 14 };
   const a = air(CH.dawn, [x, 1.2, 3.4], 4);
   return {
     set: 'ravine', state: { t, sun: 0.15, ember: 0.6, wind: 0.8 }, cam, ...a,
@@ -74,35 +74,48 @@ function bank(F: number): FrameSpec {
 }
 
 // ---------------------------------------------------------------- 1108-1176: he and his horse
-const HX = 4.75, HZ = 1.45;                       // the horse's ground point; it faces +x = screen left
-const MAN: V3 = on(HX + 1.8, HZ - 0.42);
+// the horse stands nearer to the lens than he does, half toward him, its head lowered to his; a halter only, so no saddle and no stirrup
+const EYE: V3 = [5.55, 0, 1.0];           // where the horse's eye lies (x, z)
+const HYAW = 2.05, HS = 1.2;              // toward screen left (+x) and a little toward the lens
+const hq = (x: number, y: number, z: number): V3 => [HPOS[0] + HS * (x * Math.cos(HYAW) + z * Math.sin(HYAW)), HPOS[1] + HS * y, HPOS[2] + HS * (z * Math.cos(HYAW) - x * Math.sin(HYAW))];
+const HPOS: V3 = on(EYE[0] - 1.27, EYE[2] + 0.9);
+const MAN: V3 = on(EYE[0] + 0.72, EYE[2] + 0.45);
 function quiet(F: number): FrameSpec {
   const t = F / 30, h = handheld(F, 0.3, 11);
   const push = seg(F, 1108, 1176, 'lin');
-  const cam: Cam = { p: [HX + 1.42 - 0.06 * push + h.p[0], 1.36 + h.p[1], HZ - 6.3 + 0.8 * push], l: [HX + 1.36 + h.l[0], 1.14 + h.l[1], HZ - 0.3], f: 29, roll: h.roll * 0.3, fd: 5.9 - 0.8 * push, ap: 11 };
-  const a = air(CH.dawn, [HX + 1.2, 1.1, HZ], 2.6);
-  // two strokes down the neck, the second slower
-  const stroke = (F0: number, dur: number) => ({ u: seg(F, F0, F0 + dur), back: seg(F, F0 + dur + 4, F0 + dur + 18) });
-  const s1 = stroke(1116, 14), s2 = stroke(1144, 18);
-  const k = F < 1140 ? s1.u * (1 - s1.back) : s2.u;
-  const breathe = Math.sin((F - 1150) * 0.1);
+  // at the end the lens looks up a little, so that he sinks under the title
+  const lift = 0.2 * seg(F, 1156, 1167);
+  const cam: Cam = { p: [EYE[0] + 0.42 + h.p[0], 1.35 + h.p[1], EYE[2] - 5.2 + 0.45 * push], l: [EYE[0] + 0.42 + h.l[0], 1.08 + lift + h.l[1], EYE[2]], f: 32, roll: h.roll * 0.3, fd: 5.35 - 0.45 * push, ap: 9 };
+  const a = air(CH.dawn, [EYE[0] + 0.3, 1.1, EYE[2]], 2.6);
+  // one breath: nose and hand sink together by a finger and come up again
+  const k = Math.sin(Math.PI * seg(F, 1128, 1148, 'lin'));
+  const s = 0.94, breathe = Math.sin((F - 1150) * 0.1);
   const sigh = F >= 1156 && F < 1174 ? Math.sin((F - 1156) / 18 * Math.PI) : 0;
-  const p = POSES.horseNeck;
+  const lean = 1 - 0.55 * seg(F, 1160, 1174);          // he lifts his head when he opens his eyes
   const face = act(F, [[1100, { name: 'tender', m: { lu: -0.35 } }], [1130, 'shut', 9], [1160, { name: 'resolve', m: { wet: 0.35 } }, 10]],
-    { seed: 3, breath: 12, look: [[1100, [0.55, -0.15]], [1160, [0.1, 0.1]]] });
-  const s = 1.08;
+    { seed: 3, breath: 12, look: [[1100, [0.7, -0.15]], [1160, [0.55, 0.05]]] });
+  // his hand is at the blaze; the horse is nearer, so its head covers it
+  const c0 = hq(0.14, 0.96, 1.5), cheek: V3 = [c0[0] + 0.02, c0[1] - 0.025 * k, c0[2] - 0.08];
+  const arm = armTo(MAN, s, cheek, cam.p);
+  const p = POSES.horseNeck;
   const pose = {
-    ...p, head: [20, -14 + breathe * 0.8 + sigh * 3] as V2, tilt: 0.27 - 0.1 * seg(F, 1160, 1172), turn: 0.55 - 0.35 * seg(F, 1158, 1170),
-    armL: { hand: [86 + 20 * k, 214 - 40 * k] as V2, elbow: [36, 138 - 8 * k] as V2, shape: 'flat' as const, rot: 0.5 + 0.25 * k, front: true },
+    ...p, lean: 0.1 * lean, head: [14 * lean, -8 + breathe * 0.8 + sigh * 3] as V2, tilt: 0.2 * lean, turn: 0.6,
+    armL: { ...p.armR, shape: 'rest' as const, hand: [-34, 108] as V2, elbow: [-58, 134] as V2 },
+    armR: { hand: arm, elbow: [(arm[0] + 40) / 2 + 8, 124] as V2, shape: 'flat' as const, rot: -0.1 },
   };
   const fx: Fx[] = [];
-  if (F >= 1126 && F < 1142) fx.push({ kind: 'breath', pos: [HX + 1.68, 1.0 - (F - 1126) * 0.006, HZ - 0.2], u: (F - 1126) / 16, s: 1.5, seed: 2, dir: [1, -0.5, -0.3], col: '#d8ccff' });
-  if (F >= 1158 && F < 1172) fx.push({ kind: 'breath', pos: [MAN[0] - 0.2, MAN[1] + 1.15, MAN[2] - 0.12], u: (F - 1158) / 14, s: 0.9, seed: 7, dir: [-0.8, -0.3, -0.3], col: '#e4d4ff' });
+  if (F >= 1140 && F < 1162) {
+    const u = (F - 1140) / 22, m = hq(0, 0.66, 1.6);
+    fx.push({ kind: 'breath', pos: [m[0] + 0.05, m[1], m[2] - 0.1], u, s: 1.7, seed: 2, dir: [0.6, -0.6, -0.3], col: '#e4dcff' });
+    fx.push({ kind: 'breath', pos: [MAN[0] - 0.22, MAN[1] + 1.02, MAN[2] - 0.15], u, s: 1.3, seed: 7, dir: [-0.8, -0.3, -0.3], col: '#f0e4ff' });
+  }
+  const shut = seg(F, 1130, 1142) * (1 - seg(F, 1158, 1166));
   return {
     set: 'ravine', state: { t, sun: 0.25, ember: 0.7, wind: 0.6 }, cam, ...a,
     pal: { ...a.pal, level: 1.22, hemi: 1.25 },
-    beasts: [{ id: 'mount', clip: 'stand', ph: F / 100, pos: on(HX, HZ), yaw: Math.PI / 2, coat: 'hero', tack: 'saddle', neck: -0.22 - 0.07 * seg(F, 1130, 1150), look: 0.2, ears: track(F, [[1108, 0.2], [1122, -0.25], [1152, 0.1], [1162, 0.9, 'out']]), blink: clamp(1 - Math.abs(F - 1134) / 5) }],
-    actors: [{ id: 'hero', spec: { who: 'rider', v: 0, view: 'front', outfit: 'coat', pose, face, res: 5 }, pos: MAN, s, contact: true }, ...bankMen(F, false).slice(8)],
+    beasts: [{ id: 'mount', clip: 'stand', ph: F / 100, pos: HPOS, yaw: HYAW, s: HS, coat: 'hero', tack: 'halter', neck: -0.44 - 0.022 * k, ears: track(F, [[1108, 0.3], [1128, 0.2], [1138, -0.35], [1158, -0.3], [1166, 0.9, 'out']]), blink: 0.6 * shut }],
+    actors: [{ id: 'hero', spec: { who: 'rider', v: 0, view: 'q', flip: false, outfit: 'coat', pose, face, res: 5 }, pos: MAN, s, contact: true },
+      ...bankMen(F, false).slice(11, 12).map(m => ({ ...m, dim: 0.7 }))],
     fx,
     ...moreAir({ smoke: mist(t, 0.5) }, { flurry: [{ id: 'motes', kind: 'mote', n: 420, box: [2, 1.4, 3], t, wind: [0.1, 0.03, 0], col: '#FFC8B8', op: 0.7 }] }),
     look: { ...a.look, rays: 0, vig: 0.55 },
@@ -136,23 +149,24 @@ function riderSpec(m: Man, F: number, i: number): Partial<PersonSpec> {
 }
 function rimRider(m: Man, F: number, i: number): Beast {
   // they come up the last steps and halt, then at GO they are away
-  const come = 0.9 * (1 - seg(F, 1190, 1201 + i, 'out')), d = gone(F);
+  const come = 1.1 * (1 - seg(F, 1196, GO, 'lin')), d = gone(F);
   const z = m.z + come - d;
-  const walking = F < 1201 + i, going = F >= GO;
+  const walking = F < GO, going = F >= GO;
   return {
     id: `r${i}`, coat: m.coat, tack: 'saddle', yaw: Math.PI, pos: on(m.x, z), clip: going ? 'gallop' : walking ? 'walk' : 'stand',
     ph: going ? d / 5.5 + i * 0.13 : walking ? come / -1.7 + i * 0.3 : F / 90 + i * 0.31, neck: going ? 0 : -0.22 + 0.06 * Math.sin(F * 0.08 + i * 2), ears: 0.8, lod: i > 4 ? 1 : 0,
     rider: { spec: riderSpec(m, F, i), view: 'auto', s: 1.1 },
   };
 }
-/** the glint at the point of a fresh sabre (card units of the rider to the world) */
-function glint(b: Beast, F: number, at: number, cam: Cam): Fx[] {
-  const u = (F - at) / 9;
+/** the glint of a fresh sabre: a short streak of light that runs up the blade (card units of the rider to the world) */
+function glint(b: Beast, F: number, at: number, cam: Cam): Beam[] {
+  const u = (F - at) / 8;
   if (u < 0 || u >= 1) return [];
-  const [tx, ty] = swordTip({ ...b.rider!.spec, view: 'front' }), s = (b.rider!.s ?? 1.1) / 200;
-  const yaw = Math.atan2(cam.p[0] - b.pos[0], cam.p[2] - b.pos[2]), x = tx * s;
-  const p: V3 = [b.pos[0] + Math.cos(yaw) * x + Math.sin(yaw) * 0.25, b.pos[1] + 1.43 + (ty - 92) * s, b.pos[2] - Math.sin(yaw) * x + Math.cos(yaw) * 0.25];
-  return [{ kind: 'spark', pos: p, u: Math.min(0.95, 0.15 + u * 0.8), s: 1.5, seed: at }, { kind: 'spark', pos: p, u: Math.min(0.95, 0.35 + u * 0.6), s: 0.8, seed: at + 3 }];
+  const spec = { ...b.rider!.spec, view: 'front' as const }, h = swordHand(spec), tip = swordTip(spec), s = (b.rider!.s ?? 1.1) / 200;
+  const yaw = Math.atan2(cam.p[0] - b.pos[0], cam.p[2] - b.pos[2]);
+  const world = (c: V2): V3 => [b.pos[0] + Math.cos(yaw) * c[0] * s + Math.sin(yaw) * 0.3, b.pos[1] + 1.43 + (c[1] - 92) * s, b.pos[2] - Math.sin(yaw) * c[0] * s + Math.cos(yaw) * 0.3];
+  const a = world(h), z = world(tip), d: V3 = [z[0] - a[0], z[1] - a[1], z[2] - a[2]], len = Math.hypot(...d) || 1, k = 0.15 + 0.75 * u;
+  return [{ id: `gl${at}`, p: [a[0] + d[0] * k, a[1] + d[1] * k, a[2] + d[2] * k], dir: [d[0] / len, d[1] / len, d[2] / len], len: 0.22, r0: 0.022, r1: 0.006, col: '#FFF6E0', i: 2.4 * Math.sin(Math.PI * (u * 0.8 + 0.1)) }];
 }
 /** a hemp rope between the saddles of a pair */
 function rope(id: string, a: Beast, b: Beast): Prop {
@@ -186,18 +200,21 @@ function climb(F: number): FrameSpec {
 function rim(F: number): FrameSpec {
   const t = F / 30, h = handheld(F, F >= GO ? 1.6 : 0.4, 17);
   const cam: Cam = camera(F, [
-    { at: 1196, p: [0.1, 9.2, -18.1], l: [0, 5.75, -10.6], f: 33, fd: 6.6, ap: 6 },
-    { at: 1244, p: [0.0, 9.0, -17.4], l: [0, 5.8, -10.4], f: 33, fd: 6.2, ap: 6, ease: 'lin' },
-    { at: 1260, p: [0.0, 7.6, -17.7], l: [0, 5.4, -10.4], f: 36, fd: 4.5, ap: 8, ease: 'in' },
+    { at: 1196, p: [0.1, 9.2, -18.1], l: [0, 6.22, -10.6], f: 40, fd: 6.6, ap: 6 },
+    { at: 1244, p: [0.0, 9.1, -18.0], l: [0, 6.0, -10.4], f: 40, fd: 6.2, ap: 6, ease: 'lin' },
+    { at: 1260, p: [0.0, 8.0, -18.0], l: [0, 5.6, -10.4], f: 42, fd: 4.5, ap: 8, ease: 'in' },
   ]);
   cam.p = [cam.p[0] + h.p[0], cam.p[1] + h.p[1], cam.p[2] + h.p[2]]; cam.l = [cam.l[0] + h.l[0], cam.l[1] + h.l[1], cam.l[2]]; cam.roll = h.roll * 0.5;
   const beasts = RIM.map((m, i) => rimRider(m, F, i));
   const dust = seg(F, GO, 1256, 'lin');
   const smoke: Smoke[] = [
     { id: 'behind', kind: 'mist', pos: [0, 1.2, -1], size: [18, 2.2, 3], n: 26, t, op: 0.6, col: '#9C92D0', wind: [0.14, 0, 0] },
+    { id: 'dawnband', kind: 'wall', pos: [0, 3.3, 9.5], size: [26, 1.0, 1], n: 34, puff: 0.9, t, seed: 11, op: 0.85, col: '#C8504A', wind: [0.1, 0, 0] },
+    { id: 'dawnhigh', kind: 'wall', pos: [0, 4.4, 10], size: [26, 0.9, 1], n: 24, puff: 0.8, t, seed: 12, op: 0.6, col: '#E88A5A', wind: [0.08, 0, 0] },
     ...(F >= GO ? [
-      ...[0, 1, 2, 5].map(i => dustTrail(`d${i}`, { from: on(RIM[i].x, RIM[i].z), yaw: Math.PI, speed: 4, ph0: 0 }, (F - GO) / 30, { width: 0.8, op: 0.9, col: '#D8B090', puff: 0.9, n: 30 })),
-      { id: 'front', kind: 'burst' as const, pos: [0, 3.6, -13.6] as V3, size: [3.2, 3.4, 1.4] as V3, n: 60, puff: 1.0, t: (F - GO) / 30 * 1.6, op: 0.95, col: '#D2AE8A', seed: 8 },
+      ...[0, 1, 2, 5].map(i => dustTrail(`d${i}`, { from: on(RIM[i].x, RIM[i].z), yaw: Math.PI, speed: 4, ph0: 0 }, (F - GO) / 30, { width: 0.8, op: 0.55, col: '#EAD6AE', puff: 0.7, n: 40 })),
+      { id: 'front', kind: 'burst' as const, pos: [0, 3.6, -13.6] as V3, size: [3.2, 3.6, 1.4] as V3, n: 110, puff: 0.62, t: (F - GO) / 30 * 1.6, op: 0.6, col: '#EBD7B0', seed: 8,
+        glow: [{ p: [0.4, 5.2, -13.4] as V3, r: 3, col: '#FFD890', i: 2.2 * seg(F, GO, GO + 10) }] },
     ] : []),
   ];
   const a = air(CH.dawn, [0, 4.4, -10], 5);
@@ -206,9 +223,11 @@ function rim(F: number): FrameSpec {
     pal: { ...a.pal, level: 1.25, hemi: 1.3 },
     lights: { sun: { ...a.lights.sun, col: '#FFC49A', i: 3.4 } },
     beasts, props: [rope('rope0', beasts[0], beasts[1]), rope('rope1', beasts[2], beasts[3])],
-    fx: beasts.flatMap((b, i) => glint(b, F, RIM[i].at, cam)),
+    beams: beasts.flatMap((b, i) => glint(b, F, RIM[i].at, cam)),
+    // the first red gold of the day low behind them: it edges their hats and blades
+    extra: [{ id: 'dawnback', pos: [0.5, 7.6, -6.5], col: '#FF9446', i: 14, rim: 2.6 }],
     ...moreAir({ smoke }, { flurry: [{ id: 'motes', kind: 'mote', n: 500, box: [2.5, 2, 4], t, wind: [0.2, 0.05, -0.4 - 3 * dust], col: '#FFD0A0', op: 0.8 }] }),
-    look: { ...a.look, rays: 0, vig: 0.45, tint: ['#BBA083', track(F, [[1246, 0], [1254, 0.93, 'in']])], shake: F >= GO ? [3 * Math.sin(F * 2.6), 4 * Math.sin(F * 3.9), 0] : [0, 0, 0] },
+    look: { ...a.look, rays: 0, vig: 0.45, tint: ['#CBB38C', track(F, [[1247, 0], [1255, 0.96, 'in']])], shake: F >= GO ? [3 * Math.sin(F * 2.6), 4 * Math.sin(F * 3.9), 0] : [0, 0, 0] },
   };
 }
 

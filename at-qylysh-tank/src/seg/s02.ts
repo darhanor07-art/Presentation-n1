@@ -21,14 +21,18 @@ function lens(F: number): Cam {
   const s = povCam(120);
   const keys: CamKey[] = [
     { at: 120, ...s },
-    { at: 126, p: [0.34, 2.45, -0.45], l: [0.35, 1.95, -5], f: 60, fd: 4, ap: 9, ease: 'in' },
-    { at: 132, p: [0.68, 2.2, -1.55], l: [0.0, 1.85, -3.0], f: 56, fd: 1.2, ap: 10, ease: 'lin' },
-    { at: 141, p: fromEye(0.44), l: EYE, f: 40, fd: 0.44, ap: 10, ease: 'out' },
+    // out along the horse's head: the cheek and the bridle pass
+    { at: 129, p: [0.62, 2.12, -0.55], l: [0.06, 1.6, -1.5], f: 56, fd: 1.15, ap: 8, ease: 'io' },
+    { at: 133, p: [0.82, 1.9, -1.25], l: [0.08, 1.56, -1.42], f: 50, fd: 0.85, ap: 9, ease: 'lin' },
+    // the cheek strap and its buckle, held for a moment
+    { at: 136, p: [0.66, 1.66, -1.02], l: [0.1, 1.5, -1.3], f: 44, fd: 0.6, ap: 8, ease: 'out' },
+    { at: 138, p: [0.65, 1.65, -1.03], l: [0.1, 1.5, -1.29], f: 44, fd: 0.6, ap: 8, ease: 'lin' },
+    { at: 144, p: fromEye(0.43), l: EYE, f: 40, fd: 0.44, ap: 10, ease: 'out' },
     { at: 170, p: fromEye(0.3), l: EYE, f: 40, fd: 0.3, ap: 11, ease: 'lin' },
     // while the title stands the head sits low, under it
-    { at: 186, p: [1.5, 2.2, -3.35], l: [0.0, 2.48, -0.1], f: 49, fd: 3.6, ap: 10, ease: 'io' },
-    { at: 202, p: [1.38, 2.34, -3.2], l: [0.02, 2.44, -0.1], f: 47, fd: 3.45, ap: 12, ease: 'lin' },
-    { at: 222, p: [1.2, 2.35, -2.95], l: [0.02, 2.18, -0.12], f: 38.5, fd: 3.15, ap: 14 },
+    { at: 186, p: [1.5, 2.2, -3.35], l: [0.0, 2.53, -0.1], f: 49, fd: 3.6, ap: 10, ease: 'io' },
+    { at: 204, p: [1.38, 2.34, -3.2], l: [0.02, 2.49, -0.1], f: 47, fd: 3.45, ap: 12, ease: 'lin' },
+    { at: 224, p: [1.2, 2.35, -2.95], l: [0.02, 2.18, -0.12], f: 38.5, fd: 3.15, ap: 14 },
     { at: 240, p: [1.1, 2.35, -2.78], l: [0.02, 2.17, -0.12], f: 36, fd: 2.95, ap: 14, ease: 'lin' },
     { at: 252, p: [0.55, 2.22, -1.35], l: SCARF, f: 36, fd: 1.1, ap: 12, ease: 'in' },
     { at: 268, p: [0.19, 2.135, -0.55], l: SCARF, f: 34, fd: 0.27, ap: 10, ease: 'out' },
@@ -36,7 +40,7 @@ function lens(F: number): Cam {
   const c = camera(F, keys), h = handheld(F, track(F, [[120, 0.5], [141, 0.15], [172, 0.15], [190, 0.5], [240, 0.35], [262, 0.1]]), 5);
   const k = seg(F, 120, 124);
   if (F < 124) { const a = povCam(F); c.p = a.p.map((v, i) => v + (c.p[i] - v) * k) as V3; c.l = a.l.map((v, i) => v + (c.l[i] - v) * k) as V3; }
-  return { ...c, p: [c.p[0] + h.p[0] * k, c.p[1] + h.p[1] * k, c.p[2] + h.p[2] * k], l: [c.l[0] + h.l[0] * k, c.l[1] + h.l[1] * k, c.l[2] + h.l[2] * k], roll: (c.roll ?? 0) + h.roll * k + track(F, [[120, 0], [131, 0.09], [141, 0]]), near: F > 134 ? 0.04 : 0.1 };
+  return { ...c, p: [c.p[0] + h.p[0] * k, c.p[1] + h.p[1] * k, c.p[2] + h.p[2] * k], l: [c.l[0] + h.l[0] * k, c.l[1] + h.l[1] * k, c.l[2] + h.l[2] * k], roll: (c.roll ?? 0) + h.roll * k + track(F, [[120, 0], [131, 0.06], [141, 0]]), near: F > 134 ? 0.04 : 0.1 };
 }
 
 const s02: SegmentMod = {
@@ -44,8 +48,10 @@ const s02: SegmentMod = {
   frame(F): FrameSpec {
     const cam = lens(F), sun = sunIn(cam), gone = F >= 127;
     const hd = hands(F, 0), props: Prop[] = gone ? [] : [...hd.props];
-    // the cloth itself, where the lens ends
-    if (F >= 240) props.push({ id: 'scarf', item: 'scarfOn', pos: [0.06, 2.17, -0.33], rot: [0.1, -0.45, -0.75], s: 1.15, state: { t: 0.4 + (F - 240) * 0.004, wind: 0.75 } });
+    // the flying end of his white scarf sweeps over the lens from the right
+    if (F >= 244) props.push({ id: 'cloth', item: 'whitecloth', on: 'lens', contact: false,
+      pos: [track(F, [[244, 0.46], [248, 0.32, 'lin'], [256, 0.17, 'lin'], [264, 0.0, 'out'], [282, -0.02, 'lin']]), track(F, [[244, 0.05], [262, 0.0]]), track(F, [[244, -0.3], [262, -0.33]])],
+      rot: [0, 0, track(F, [[244, 0.3], [262, 0.1], [270, 0.08]])], state: { t: (F - 244) / 30, k: 1 } });
     const spec = shot(F, 0, cam, {
       still: 1, frozen: true, heroRider: F >= 124, flurryT: (F - 102) * 0.0035, flurry: F > 136 && F < 180 ? 0.35 : 0.8, kicks: F > 136 && F < 178 ? 0.4 : 1,
       aim: [0, 0, -0.5], r: F > 138 && F < 175 ? 3 : 9,
@@ -69,14 +75,14 @@ const s02: SegmentMod = {
         pulse: pulse(F, [137, 164, 191, 218, 245]) * 0.85,
         dirt: 0.24 * (1 - seg(F, 134, 142)) + 0.14 * seg(F, 172, 190) * (1 - seg(F, 244, 256)),
         rays: 0.45 * sun * (1 - seg(F, 240, 250)), flare: 0.2 * sun,
-        radial: track(F, [[120, 0], [128, 9], [134, 7], [141, 0]]), ca: 1.4,
+        radial: track(F, [[120, 0], [126, 5], [134, 4], [141, 0]]), ca: 1.4,
         vig: 0.5 - 0.3 * seg(F, 250, 266),
       },
       extraProps: props,
     });
     spec.actors = gone ? [] : hd.actors;
-    spec.extra = F < 240 ? tankLight(0) : [{ id: 'cloth', pos: [0.7, 2.6, -1.2], col: '#FFE6C8', i: 1.2 * seg(F, 244, 262) }];
-    spec.look!.white = 0.25 * seg(F, 263, 270);
+    spec.extra = tankLight(0);
+    
     return spec;
   },
 };

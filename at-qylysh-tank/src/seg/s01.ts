@@ -7,9 +7,10 @@
 // 92-102: time runs out                : blur dies, clods come to hang
 // 102-120: frozen                      : the lens still breathes and creeps 0.1 m in; a heart beat at 110; the gun a black hole
 import * as THREE from 'three';
-import { heroAt, shot, tankLight, RIDERS, SPEED } from '../film/battle';
+import { heroAt, muzzleAt, shot, tankLight, RIDERS, SPEED } from '../film/battle';
 import { handheld, pov, pulse, seg, shake, track, worldTime } from '../film/kit';
 import { CH } from '../film/looks';
+import { hash } from '../lib/geo';
 import type { Actor, Cam, FrameSpec, Prop, SegmentMod, V3 } from '../types';
 
 export const tauAt = (F: number) => worldTime(F, [[0, 1], [92, 1], [102, 0]], 102);
@@ -64,6 +65,17 @@ export function sunIn(c: Cam): number {
   return Math.max(0, Math.min(1, (half + 0.3 - ang) / 0.3));
 }
 
+/** the gun fires as time runs out: a white core, pointed tongues of fire thrown at us, one warm blaze over the whole picture */
+function flash(spec: FrameSpec, F: number, tau: number) {
+  const m = muzzleAt(tau), at: V3 = [m[0], m[1], m[2] + 0.1], k = F < 99 ? 0 : F < 100 ? 1 : 0.75;
+  spec.smoke!.push({ id: 'flashcore', kind: 'burst', pos: at, size: [0.04, 0.05, 0.04], n: 2, puff: 0.05 + 0.12 * k, t: 0.05, op: 0.2,
+    glow: [{ p: at, r: F < 99 ? 0.22 : 0.42, col: '#FFFBE8', i: 14 }, { p: at, r: F < 99 ? 0.4 : 0.9, col: '#FFC44A', i: F < 99 ? 4 : 7 }] });
+  if (k > 0) spec.beams = ([[-1, 0.45, 0.9], [0.7, 0.9, 0.62], [1, -0.15, 1.05], [0.15, -1, 0.55], [-0.75, -0.6, 0.72], [-0.1, 1, 0.8]] as const).map(([x, y, len], i) => (
+    { id: 'tongue' + i, p: at, dir: [x, y, 0.55 + 0.2 * hash(i, 5)] as V3, len: len * 1.05 * k, r0: 0.13, r1: 0.008, col: i % 2 ? '#FFD870' : '#FFF2C0', i: 7 * k }));
+  spec.extra = [...tankLight(tau), { id: 'flash', pos: [at[0], at[1] + 0.3, at[2] + 0.9], col: '#FFA040', i: F < 99 ? 20 : 70 * k }];
+  if (F >= 100) { spec.pal = { ...spec.pal, expo: 2.6 }; spec.look!.grade = { ...spec.look!.grade, gain: [1.12, 1.0, 0.82] }; }
+}
+
 /** the jolt of every second hoof beat, dying as time stops */
 function beat(F: number, tau: number): [number, number, number] {
   const ph = heroAt(tau).ph, t = Math.min(((ph - 0.083) % 0.5 + 0.5) % 0.5, 1) / 0.18;
@@ -104,8 +116,9 @@ const s01: SegmentMod = {
     spec.actors = hd.actors;
     // one more of ours far ahead at the start, for depth
     if (F < 40) spec.crowd!.push({ cell: `rid2b.${Math.floor((((heroAt(tau).ph * 1.0) % 1) + 1) % 1 * 6)}`, pos: [3.4, 0, 17 - SPEED * (tau + 3.23)], s: 1.3 });
-    spec.look!.white = F >= 84 && F < 86 ? (F < 85 ? 0.35 : 0.18) : F >= 100 && F < 102 ? 0.12 : 0;
+    spec.look!.white = F >= 84 && F < 86 ? (F < 85 ? 0.35 : 0.18) : 0;
     spec.extra = tankLight(tau);
+    if (F >= 98 && F < 101) flash(spec, F, tau);
     return spec;
   },
 };

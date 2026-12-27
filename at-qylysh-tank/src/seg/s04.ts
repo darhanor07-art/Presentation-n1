@@ -5,21 +5,21 @@
 // 588-599 along the crate, looking down       crate        empty: straw, the rests, one petal
 // 603    across                               clerk        turns to the sabres
 // 606-625 his own two open palms              blade        612 the sabre is laid on them, petals settle
-// 626-660 medium close from the train side    his face     bitter, a breath, resolve; the friend's hand at 647, his nod
+// 626-660 medium close from the train side    his face     eyes on the blade, up with worried brows (645), lips close, a breath: calm; the friend leans in and nods
 // 660-682 past his shoulder to the tarpaulin               swift pass through the orchard
 // 682-700 at the edge of the sheet            faces        the comrades (324)
 // 700-790 1.1 m over the sheet, forward       2 m ahead    rifles (708), mortars (732), sabres (756-)
 // 790-810 down onto the last blade            blade        the sky comes into the steel; 798 it trembles; water (s05)
 import { alive, armTo, camera, handheld, seg, track, type CamKey } from '../film/kit';
 import { air, CH } from '../film/looks';
-import { ahead, one } from '../film/home_cast';
+import { ahead, one, turning } from '../film/home_cast';
 import { act } from '../people';
 import { POSES } from '../people/pose';
 import { clamp, hash } from '../lib/geo';
 import type { Actor, Cam, CrowdMan, Flurry, FrameSpec, Pose, Prop, SegmentMod, V3 } from '../types';
 import s05 from './s05';
 
-const HERO: V3 = [-1.15, 0, -1.75], FRIEND: V3 = [-0.5, 0, -0.95], FS = 1.14, CLERK: V3 = [-0.12, 0, -1.55], TAKER: V3 = [1.02, 0, -1.6];
+const HERO: V3 = [-1.15, 0, -1.75], FRIEND: V3 = [-0.3, 0, -0.95], FS = 1.14, CLERK: V3 = [-0.12, 0, -1.55], TAKER: V3 = [1.02, 0, -1.6];
 const RIFLE: V3 = [0.32, 0.86, -2.36], LAND: V3 = [-0.35, 0.975, -2.4];
 const LAST: V3 = [-33.46, 0.031, 9.9075];
 
@@ -67,9 +67,9 @@ function lens(F: number): Cam {
   // sinking to the last blade until the steel fills the picture
   const d = seg(F, 784, 802, 'io');
   if (d > 0) {
-    const up = seg(F, 788, 800), p: V3 = [LAST[0] + 0.02, LAST[1] + 0.17, LAST[2] + 0.012], l: V3 = [LAST[0], LAST[1], LAST[2]];
+    const up = seg(F, 788, 800), p: V3 = [LAST[0] + 0.02, LAST[1] + 0.25, LAST[2] + 0.018], l: V3 = [LAST[0], LAST[1], LAST[2]];
     c = { p: c.p.map((v, i) => v + (p[i] - v) * (i === 1 ? d * d * (3 - 2 * d) : 1 - (1 - d) ** 2)) as V3, l: c.l.map((v, i) => v + (l[i] - v) * (1 - (1 - d) ** 2)) as V3,
-      f: 60 + (38 - 60) * d, fd: 2.6 + (0.17 - 2.6) * up, ap: 10, near: 0.01 };
+      f: 60 + (38 - 60) * d, fd: 2.6 + (0.25 - 2.6) * up, ap: 10, near: 0.01 };
   }
   const h = handheld(F, F >= 606 && F < 626 ? 0.3 : F > 786 ? 0.08 : F > 660 ? 0.6 : 0.7, 4), k = d > 0.5 ? 0.05 : 1;
   c.p = [c.p[0] + h.p[0] * k, c.p[1] + h.p[1] * k, c.p[2] + h.p[2] * k];
@@ -82,6 +82,7 @@ function lens(F: number): Cam {
 function petal(F: number, cam: Cam): Flurry[] {
   const fall = seg(F, 546, 560, 'io'), rest = F >= 560;
   if (F >= 600) return [];
+  if (F < 546) return turning(F, cam);
   const near = ahead(cam, 0.25);
   const sway = Math.sin(fall * Math.PI * 2.5) * 0.09 * (1 - fall);
   const P: V3 = [near[0] + (LAND[0] - near[0]) * fall + sway, near[1] + (LAND[1] - near[1]) * fall, near[2] + (LAND[2] - near[2]) * fall];
@@ -110,7 +111,7 @@ function crateScene(F: number, cam: Cam): { actors: Actor[]; props: Prop[] } {
   const face = act(F, [[540, { name: 'tired', m: { lu: -0.25 } }], [576, { name: 'sorrow', m: { bi: 0.7, lu: -0.3 } }, 5]], { seed: 9, look: [[540, [0.5, -0.3]], [564, [0.1, -0.5]], [576, [0, -0.8]], [600, [0.7, -0.4]]] });
   const no = F >= 576 && F < 586 ? Math.sin((F - 576) / 10 * Math.PI * 3) : 0;
   const base = alive(POSES.stand, F, 9);
-  actors.push({ id: 'clerk', spec: { who: 'clerk', view: turn > 0.5 ? 'q' : 'front', pose: { ...base, head: [base.head[0] + no * 7 + turn * 6, base.head[1] - 4 * seg(F, 574, 579)], tilt: no * 0.04, turn: no * 0.3 }, face, res: 4.5 }, pos: CLERK, s: 1.02 });
+  actors.push({ id: 'clerk', spec: { who: 'clerk', view: turn > 0.5 ? 'q' : 'front', pose: { ...base, head: [base.head[0] + no * 7 + turn * 6, base.head[1] - 4 * seg(F, 574, 579)], tilt: no * 0.04, turn: no * 0.3 }, face, res: 4.5 }, pos: CLERK, s: 1.02, shadow: F < 586 || F > 600 });
   // the other pile, beside him: sabres standing in a case
   if (F > 540 && (F < 586 || F > 599)) { props.push({ id: 'case', item: 'crate', pos: [-0.95, 0, -1.6], rot: [0, 1.3, 0] });
     for (let i = 0; i < 9; i++) props.push({ id: 'pile' + i, item: 'sabre', pos: [-0.95 + (hash(i, 3) - 0.5) * 0.16, 0.52, -1.9 + i * 0.07], rot: [(hash(i, 4) - 0.5) * 0.2, Math.PI / 2, (i - 4) * 0.07] }); }
@@ -131,26 +132,22 @@ function palms(F: number): { actors: Actor[]; props: Prop[] } {
 // ---------------------------------------------------------------- the man and his friend
 function face(F: number, cam: Cam): { actors: Actor[]; props: Prop[]; flurry: Flurry[] } {
   const actors: Actor[] = [], props: Prop[] = [];
-  const f = act(F, [[604, 'listen'], [626, 'bitter', 4], [640, { name: 'bitter', m: { nf: 0.9, mp: 0.6 } }, 4], [646, 'resolve', 7]],
-    { seed: 1, look: [[604, [0.1, -0.5]], [626, [0.0, -0.85]], [640, [0.05, -0.4]], [648, [-0.55, 0.3]]] });
-  const lift = seg(F, 640, 649), hp = POSES.holdSabre, breath = Math.sin(F * 0.1) * 0.8;
+  // the blade; up into the lens with worried brows ("with this?"); after his friend's nod the lips close and he takes a breath: calm, firm
+  const f = act(F, [[604, 'listen'], [626, { name: 'calm', m: { lu: -0.4, mo: 0.07, bi: 0.2 } }, 4], [645, { name: 'calm', m: { bi: 0.75, bo: -0.1, lu: 0.25, mo: 0.035, wet: 0.5 } }, 5], [655, { name: 'calm', m: { bi: 0.2, mp: 0.65, nf: 0.85, jw: 0.2 } }, 4]],
+    { seed: 1, alive: 0.6, look: [[604, [0.1, -0.5]], [626, [0.0, -0.85]], [643, [0, 0.05]], [652, [-0.55, 0.2]], [657, [0, 0.05]]] });
+  const lift = seg(F, 640, 646), hp = POSES.holdSabre, breath = Math.sin(F * 0.1) * 0.8;
   // both palms up under the blade; the arms and the steel are still
-  const pose: Pose = { ...hp, head: [hp.head[0], hp.head[1] + 8 * lift + breath], tilt: hp.tilt * (1 - lift), armL: { hand: [-56, 134], elbow: [-70, 128], shape: 'open', rot: 1.9, front: true }, armR: { hand: [56, 134], elbow: [70, 128], shape: 'open', rot: -1.9, front: true } };
+  const pose: Pose = { ...hp, head: [hp.head[0], hp.head[1] + 8 * lift + breath], tilt: hp.tilt * (1 - lift), armL: { hand: [-52, 133], elbow: [-70, 126], shape: 'flat', rot: 0.15, front: true }, armR: { hand: [52, 133], elbow: [70, 126], shape: 'flat', rot: -0.15, front: true } };
   actors.push({ id: 'hero', spec: { who: 'rider', v: 0, view: 'front', outfit: 'coat', scarf: 1, pose, face: f, res: 6 }, pos: HERO, s: 1 });
-  props.push({ id: 'sabreH', item: 'sabre', pos: [HERO[0] - 0.36, 0.715, HERO[2] - 0.07], rot: [-1.0, 0, -Math.PI / 2], state: { shine: 0.25, glint: 0.4 } });
-  // the friend behind him, half a head higher: his arm comes round, the fingers lie over the shoulder, one slow nod
-  const reach = seg(F, 637, 647), nod = Math.sin(seg(F, 650, 660, 'lin') * Math.PI);
-  const ff = act(F, [[540, 'calm'], [646, 'tender', 6]], { seed: 2, look: [[540, [0.3, -0.2]], [644, [0.55, -0.15]]] });
-  const sh: V3 = [HERO[0] + 0.27, 0.9, HERO[2] - 0.06];
-  const base = alive(POSES.stand, F, 2), goal = armTo(FRIEND, FS, [sh[0] + 0.1, sh[1] + 0.05, sh[2]], cam.p);
-  const armR = { ...base.armR, hand: [base.armR.hand[0] + (goal[0] - base.armR.hand[0]) * reach, base.armR.hand[1] + (goal[1] - base.armR.hand[1]) * reach] as [number, number], elbow: undefined, shape: 'flat' as const };
-  const armL = { ...base.armL };
-  actors.push({ id: 'friend', spec: { who: 'rider', v: 1, view: 'front', outfit: 'coat', pose: { ...base, armL, armR, head: [base.head[0] - 3 * nod, base.head[1] - 9 * nod], tilt: 0.05 * reach + 0.04 * nod }, face: ff, res: 4.5 }, pos: FRIEND, s: FS });
-  // the fingers over the seam
-  if (F >= 640) actors.push({ id: 'onShoulder', spec: { who: 'hand', hand: 'stroke', sleeve: 'padded', res: 3 }, s: 0.16, pos: [sh[0] + 0.01 + 0.08 * (1 - reach), sh[1] + 0.07 * (1 - reach), sh[2] - 0.05], roll: 1.25, opacity: seg(F, 641, 646), contact: false });
+  props.push({ id: 'sabreH', item: 'sabre', pos: [HERO[0] - 0.36, 0.69, HERO[2] - 0.07], rot: [-1.0, 0, -Math.PI / 2], state: { shine: 0.25, glint: 0.4 } });
+  // the friend behind him, half a head higher: he leans in beside him, looks at the sabre, then at him, and nods once
+  const lean = seg(F, 636, 646), nod = Math.sin(seg(F, 647, 656, 'lin') * Math.PI);
+  const ff = act(F, [[540, 'calm'], [646, 'tender', 6]], { seed: 2, look: [[540, [0.3, -0.2]], [636, [0.45, -0.7]], [646, [0.75, -0.05]]] });
+  const base = alive(POSES.stand, F, 2);
+  actors.push({ id: 'friend', spec: { who: 'rider', v: 1, view: 'front', outfit: 'coat', pose: { ...base, lean: 0.05 * lean, head: [base.head[0] + 9 * lean - 2 * nod, base.head[1] - 11 * nod], tilt: 0.07 * lean + 0.05 * nod }, face: ff, res: 4.5 }, pos: [FRIEND[0] - 0.07 * lean, 0, FRIEND[2]], s: FS });
   // one petal comes to rest on the steel
   const fall = seg(F, 634, 648, 'out');
-  return { actors, props, flurry: F >= 634 ? [one('pet:b', 'petal', [HERO[0] - 0.12 + 0.12 * Math.sin(fall * 5) * (1 - fall), 0.74 + 0.6 * (1 - fall), HERO[2] - 0.1], Math.min(F - 634, 14) / 30, 1.0, '#FFDCE6')] : [] };
+  return { actors, props, flurry: F >= 634 ? [one('pet:b', 'petal', [HERO[0] - 0.12 + 0.12 * Math.sin(fall * 5) * (1 - fall), 0.715 + 0.6 * (1 - fall), HERO[2] - 0.1], Math.min(F - 634, 14) / 30, 1.0, '#FFDCE6')] : [] };
 }
 
 /** the queue behind them, and further back */
@@ -187,8 +184,11 @@ function frame(F: number): FrameSpec {
   if (F >= 582 && F < 606) flurry.push(one('pet:c', 'petal', [0.5, 0.672, -2.34], 0.3, 1.3, '#FFDCE6'));
   // petals everywhere: close and slow to the lens, and far
   const late = 1 - seg(F, 786, 794);
-  flurry.push({ id: 'petals', kind: 'petal', n: 260 * late, box: [3.2, 2.2, 3.2], t: t * 0.8, wind: [0.28, 0, 0.12], fall: 0.3, size: 0.9, col: '#FFE0EA' });
-  flurry.push({ id: 'petalsF', kind: 'petal', n: 700 * late, box: [11, 4, 11], t: t * 0.7, wind: [0.35, 0, 0.1], fall: 0.25, size: 1.2, col: '#FFEAF0' });
+  // while his face is near, no petal crosses it
+  const clean = seg(F, 627, 631) * (1 - seg(F, 661, 665));
+  flurry.push({ id: 'petals', kind: 'petal', n: 260 * late, box: [3.2, 2.2, 3.2], t: t * 0.8, wind: [0.28, 0, 0.12], fall: 0.3, size: 0.9, col: '#FFE0EA', op: 1 - clean });
+  if (clean > 0) flurry.push({ id: 'petalsB', kind: 'petal', n: 120, at: [HERO[0], 1.6, 0.6], box: [2.2, 1.6, 1.4], t: t * 0.8, wind: [0.28, 0, 0.12], fall: 0.3, size: 0.9, col: '#FFE0EA', op: clean });
+  flurry.push({ id: 'petalsF', kind: 'petal', n: 700 * late, box: [11, 4, 11], t: t * 0.7, wind: [0.35, 0, 0.1], fall: 0.25, size: 1.2, col: '#FFEAF0', op: 1 - clean });
   const a = air(CH.spring, F < 660 ? [-0.3, 0.5, -1.8] : F < 682 ? [-7, 0, 5] : [clamp((cam.p[0] - 4), -36, -12), 0, 9], F < 660 ? 5 : F < 682 ? 14 : F < 786 ? 9 : 1.2);
   const tr = F >= 798 ? clamp((F - 798) / 6) : 0;
   const spec: FrameSpec = {

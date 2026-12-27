@@ -58,7 +58,7 @@ export function tankAt(tau: number): { pos: V3; turn: number; lift: number; nod:
   const z = -8.6 + (tau < -2 ? -10 + 1.5 * (tau + 2) : tau < 0 ? 5 * tau : tau < 0.5 ? 5 * tau - 5 * tau * tau : 1.25);
   const k = smooth(clamp((tau + 1.6) / 1.05)), x = tau - 0.5;
   const nod = x > -0.1 ? 0.035 * Math.exp(-Math.max(0, x) * 4) * Math.sin(Math.max(0, x + 0.1) * 11) : 0;
-  return { pos: [1.2, 0, z], turn: -0.137 * k, lift: 0.02 * k, nod: nod + 0.006 * Math.sin(tau * 23) * (tau < 0 ? 1 : 0), roll: tau < 0 ? 0.008 * Math.sin(tau * 17) : 0 };
+  return { pos: [1.2, 0, z], turn: -0.137 * k - 1.0 * smooth(clamp((tau - 0.7) / 1.8)), lift: 0.02 * k, nod: nod + 0.006 * Math.sin(tau * 23) * (tau < 0 ? 1 : 0), roll: tau < 0 ? 0.008 * Math.sin(tau * 17) : 0 };
 }
 /** the mouth of the gun at tau */
 export function muzzleAt(tau: number): V3 {
@@ -73,7 +73,7 @@ export function tankLight(tau: number): SetLight[] {
 }
 
 /** what a scene may change about one rider */
-export interface RiderOpts { keys?: FaceKey[]; view?: View; res?: number; turn?: number; look?: [number, [number, number]][]; heart?: number[]; freeze?: boolean; sword?: Rd['sword']; lod?: 0 | 1; seed?: number; gallop?: number }
+export interface RiderOpts { keys?: FaceKey[]; view?: View; res?: number; turn?: number; look?: [number, [number, number]][]; heart?: number[]; freeze?: boolean; sword?: Rd['sword']; lod?: 0 | 1; seed?: number; gallop?: number; at?: Place; speed?: number; k?: number; flip?: boolean }
 export interface BattleOpts {
   riders?: Record<string, RiderOpts>;          // 'hero' too
   heroRider?: boolean; hero?: Partial<Beast>;  // no rider on the hero while the lens is in his eyes
@@ -107,9 +107,9 @@ export function battle(F: number, tau: number, cam: Cam, o: BattleOpts = {}) {
       roll: (hash(idx, 9) - 0.5) * 0.03,
       rider: id === 'hero' && o.heroRider === false ? null : {
         view: ro.view ?? 'auto', s: 1.1,
-        spec: { who: 'rider', v, res, face: f, scarf: v === 0 ? 1 : undefined, grime: 0.25 + 0.3 * hash(idx, 3),
+        spec: { who: 'rider', v, res, face: f, flip: ro.flip, scarf: v === 0 ? 1 : undefined, grime: 0.25 + 0.3 * hash(idx, 3),
           pose: { ...POSES.stand, turn: ro.turn ?? 0 },
-          seat: { sword: ro.sword ?? sword, ph, wind: 1, arm: 'reins', lean: lean + 0.03 * Math.sin(2 * Math.PI * ph + idx), rise: id === 'hero' ? 0.12 : 0.1 * hash(idx, 13) } },
+          seat: { sword: ro.sword ?? sword, k: ro.k, ph, wind: 1, arm: 'reins', lean: lean + 0.03 * Math.sin(2 * Math.PI * ph + idx), rise: id === 'hero' ? 0.12 : 0.1 * hash(idx, 13) } },
       },
       ...(id === 'hero' ? o.hero : {}),
     };
@@ -125,11 +125,11 @@ export function battle(F: number, tau: number, cam: Cam, o: BattleOpts = {}) {
     }
   };
 
-  const h = heroAt(tau);
+  const h = o.riders?.hero?.at ?? heroAt(tau);
   if (!o.hide?.includes('hero')) add('hero', h, 0, 'hero', 'up', 'resolve', 0.16, SPEED, 0, 0, 0, PHF);
   RIDERS.forEach((r, i) => {
     if (o.hide?.includes(r.id)) return;
-    const at = riderAt(r, tau), v = tau > 0 ? r.after : r.speed;
+    const at = o.riders?.[r.id]?.at ?? riderAt(r, tau), v = o.riders?.[r.id]?.speed ?? (tau > 0 ? r.after : r.speed);
     add(r.id, at, r.v, r.coat, r.sword, r.face, r.lean, v, i + 1, at.pos[0], at.pos[2] + v * tau, r.ph);
   });
 
@@ -159,13 +159,15 @@ export function battle(F: number, tau: number, cam: Cam, o: BattleOpts = {}) {
     bursts.push({ id: `trk:${k}:${e}`, kind: 'kick', pos: [1.2 + e, 0.05, tankAt(k * 0.09).pos[2] + 2.7], t: tau - k * 0.09, power: 1.4, n: 5, dir: [e * 0.3, 0, 1], seed: 300 + k * 2 + (e > 0 ? 1 : 0) });
   smoke.push({ id: 'exhaust', kind: 'trail', pos: [2, 1.7, tz(tau) - 3], size: [0.5, 2.2, 0], n: 14, puff: 0.65, t: tau, life: 1.8,
     path: Array.from({ length: 10 }, (_, i): V3 => [2, 1.7, tz(tau - 1.8 * i / 9) - 3]), op: 0.75, col: '#4E3E46', wind: [0.5, 0.2, 0] });
-  // the gun speaks in the last instant before time runs out
-  if (tau > -0.09 && tau < -0.0008) {
-    const m = muzzleAt(tau), a = (tau + 0.09) / 0.09;
-    smoke.push({ id: 'muzzleflash', kind: 'burst', pos: [m[0], m[1] - 0.25, m[2] + 0.55], size: [0.4, 0.5, 0.4], n: 9, puff: 0.3, t: 0.12 + 0.3 * a, seed: 61, op: 0.85 * (1 - a * 0.6), col: '#D9A060',
-      glow: [{ p: [m[0], m[1], m[2] + 0.25], r: 1.2, col: '#FF8A28', i: 9 }, { p: [m[0], m[1], m[2] + 0.15], r: 0.45, col: '#FFF0C0', i: 12 }] });
+  // the smoke ring of the shot: it opens in the last instant before time runs out, hangs while time stands, and goes on afterwards
+  if (tau > -0.0045 && tau < 1.2) {
+    const m = muzzleAt(Math.max(0, tau)), r = 0.3 + 0.5 * Math.max(0, tau);
+    for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + hash(i, 63) * 0.3;
+      smoke.push({ id: 'ring' + i, kind: 'burst', pos: [m[0] + Math.cos(a) * r, m[1] - 0.06 + Math.sin(a) * r, m[2] + 0.2], size: [0.06, 0.08, 0.06], n: 3, puff: 0.085 + 0.05 * hash(i, 64), t: 0.35 + Math.max(0, tau), seed: 70 + i, op: 0.85 * Math.max(0, 1 - tau / 1.2), col: i % 3 ? '#C98A58' : '#9A7A72', wind: [0, 0, 0] }); }
   }
-
+  // torn earth and sods in the air round the lens: they prove that time stands
+  for (const [i, x, y, z] of [[0, -0.25, 2.02, -0.45], [1, 0.28, 1.85, -2.4], [2, -0.55, 2.5, -2.0], [3, -1.5, 2.6, -3.2], [4, -0.45, 1.65, -2.6], [5, 0.5, 1.45, -2.2], [6, -1.2, 2.05, -3.6], [7, -1.9, 1.5, -3.8]] as const)
+    if (tau > -0.14) bursts.push({ id: 'air' + i, kind: 'earth', pos: [x, y, z], t: tau + 0.15, power: i < 2 ? 0.16 : 0.24, n: 2, seed: 600 + i * 7 });
   for (const [i, x, z, born] of [[0, -0.75, -2.3, -0.24], [1, 0.95, -2.9, -0.3], [2, -1.5, -4.2, -0.2]] as const)
     if (tau > born) bursts.push({ id: 'near' + i, kind: 'kick', pos: [x, 0.05, z], t: tau - born, power: 1.5, n: 7, dir: [x * 0.2, 0, 0.6], seed: 500 + i });
   // bright dust behind the tank, so that its outline cuts out
@@ -175,7 +177,7 @@ export function battle(F: number, tau: number, cam: Cam, o: BattleOpts = {}) {
   const b0 = blast('shellC', [-4.6, 0, 19], tau + 3.45, { power: 1.0, seed: 23 });
   const b1 = blast('shellA', [-4.4, 0, -6], tau - TB, { power: 1.15, seed: 41 });
   const b2 = blast('shellB', [9, 0, -20], tau + 1.9, { power: 1.3, seed: 77 });
-  for (const b of [b0, b1, b2]) if (b !== b0 || tau < -1) { bursts.push(...b.bursts); smoke.push(...b.smoke); fx.push(...b.fx); }
+  for (const b of [b0, b1, b2]) if (b !== b0 || tau < -1) { bursts.push(...b.bursts); smoke.push(...b.smoke); }
 
   // the air round the lens: ash and sparks fly at us, torn grass, motes
   const ft = o.flurryT ?? tau, k = o.flurry ?? 1;

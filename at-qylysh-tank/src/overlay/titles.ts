@@ -213,23 +213,23 @@ function date(g: G, t: Title, F: number) {
   wiped(g, t.small!, sf, CREAM, base + 70 + capHeight(sf), clamp((F - t.a - 5) / 8), keep);
 }
 
-// ------------------------------------------------------------------ blow: one word a beat
+// ------------------------------------------------------------------ blow: one word a beat, the last word the biggest
+/** the words before the last one share the first row, the last word has a row of its own: y 250 .. about 760, the faces come below */
 function blow(g: G, t: Title, F: number) {
-  const words = t.text.split(' ');
-  let fonts = words.map(w => osw(Math.min(310, (WIDTH * 0.96 * 100) / advance(osw(100), w))));
-  const height = () => fonts.reduce((h, f, i) => h + capHeight(f) + descent(f, words[i]) + (i ? 36 : 0), 0);
-  const fit = Math.min(1, 800 / height());
-  fonts = fonts.map(f => osw(f.size * fit));
-  const since = F - (t.a + 6 * (words.length - 1) + 3), keep = staying(t, F);
+  const words = t.text.split(' '), last = words.length - 1, lead = words.slice(0, last).join(' ');
+  const fit = (w: string, most: number) => osw(Math.min(most, (WIDTH * 0.96 * 100) / advance(osw(100), w)));
+  const lf = fit(lead, 190), bf = fit(words[last], 300);
+  const since = F - (t.a + 6 * last + 3), keep = staying(t, F);
   const q = since > 0 && since < 14 ? Math.exp(-since / 4) : 0;
+  const top1 = 250 + capHeight(lf), top2 = top1 + descent(lf, lead) + 30 + capHeight(bf);
+  const x0 = CX - advance(lf, lead) / 2;
   g.save();
   g.translate(Math.sin(since * 2.6) * 11 * q, Math.cos(since * 3.4) * 9 * q);
-  let top = 270;
   words.forEach((w, i) => {
-    const f = fonts[i], base = top + capHeight(f), a = art(f, w, i === words.length - 1 ? AMBER : CREAM, 6);
+    const big = i === last, f = big ? bf : lf, base = big ? top2 : top1, a = art(f, w, big ? AMBER : CREAM, big ? 6 : 4.5);
+    const x = big ? CX - a.w / 2 : x0 + advance(f, words.slice(0, i).join(' ') + (i ? ' ' : ''));
     const age = F - t.a - 6 * i, out = 1 + 0.12 * (1 - keep);
-    if (age >= 0) hit(g, a, art(f, w, '#FFFFFF', 6), CX - a.w / 2, base, age, CX, base - capHeight(f) / 2, out, keep);
-    top = base + descent(f, w) + 36;
+    if (age >= 0) hit(g, a, art(f, w, '#FFFFFF', big ? 6 : 4.5), x, base, age, big ? CX : x + a.w / 2, base - capHeight(f) / 2, out, keep);
   });
   g.restore();
 }
