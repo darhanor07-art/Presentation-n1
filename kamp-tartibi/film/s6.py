@@ -69,7 +69,7 @@ def _mark(fr):
 
 def _book(f, hold):
     if f < A:
-        return round(23 * ease.smooth(f, 80, 114))
+        return min(max(round(f) - 86, 0), 23)                 # one picture of the book per picture of the film: its turning has its own ease
     return 22 if 96 <= hold % T.L < 108 else 23               # a page edge lifts and lies down again
 
 

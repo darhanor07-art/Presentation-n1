@@ -43,7 +43,7 @@ EVENTS = [
     ("s5", 2, "latch", -17, -.28), ("s5", 62, "tick", -17, -.04),
     *[("s5", f, "clack", -16, pan) for f, pan in ((74, -.06), (100, -.17), (126, -.28), (152, -.28), (178, -.17), (204, -.06))],
     *[("s5", f + 3, "touch", -22, pan) for f, pan in ((74, -.06), (100, -.17), (126, -.28), (152, -.28), (178, -.17), (204, -.06))],
-    ("s6", 36, "tick", -18, -.10), ("s6", 74, "tick", -19, .16), ("s6", (80, 114), "open", -16, .16),
+    ("s6", 36, "tick", -18, -.10), ("s6", 74, "tick", -19, .16), ("s6", (86, 109), "open", -16, .16),
     ("s7", 114, "tick", -14, .03),
     *[("s7", f, "clack", -18, -.22) for f in (134, 141.5, 148, 156, 166.5)],
 ]
@@ -214,13 +214,14 @@ def pages(rng, d):
 
 
 def open(rng, d):  # noqa: A001 - the name of the sound in EVENTS
-    """A heavy book opens: the cover and a few leaves turn over, the cover lies down."""
+    """A heavy book opens: the cover and a few leaves turn over; the cover lies down at two thirds, the last leaf at the end."""
     y = np.zeros(int((d + .2) * SR))
     leaf = shaped(filt(asset("book_strip_1", -3), 250, 3500), .05, release=.15)
     add(y, 0, leaf / np.abs(leaf).max())
-    add(y, int(.55 * SR), .7 * leaf[:int(.45 * SR)] / np.abs(leaf).max() * np.linspace(1, 0, int(.45 * SR)))
+    late = leaf[:int(.6 * d * SR)] / np.abs(leaf).max()
+    add(y, int(.45 * d * SR), .7 * late * np.linspace(1, 0, len(late)))
     cover = felt(rng, 0)
-    add(y, int((d - .05) * SR), .9 * cover / np.abs(cover).max())
+    add(y, int(.67 * d * SR), .9 * cover / np.abs(cover).max())
     return y
 
 
