@@ -9,9 +9,10 @@
 //  1662-1710  (1.25,1.55,23.9)->friend 41            the friend comes level, looks, his eyes open, weeps, bows his head and walks on; light falls
 import { clamp, hash } from '../lib/geo';
 import { ground } from '../lib/steppe/land';
-import { camera, handheld, seg, track, type CamKey } from '../film/kit';
+import { camera, handheld, join, seg, track, type CamKey } from '../film/kit';
 import { CH, skyNo, sunAt } from '../film/looks';
 import { act, capWalk } from '../people';
+import s07 from './s07';
 import type { Actor, Beast, Coat, CrowdMan, FrameSpec, Pose, SegmentMod, V3 } from '../types';
 
 const G = (x: number, z: number, dy = 0): V3 => [x, ground(x, z) + dy, z];
@@ -89,7 +90,7 @@ function frame(F: number): FrameSpec {
   const keys: CamKey[] = [
     { at: 1470, p: [0, 0.98, 30.6], l: [0, 1.0, 24], f: 48, fd: 6 },
     { at: 1500, p: [0, 0.92, 30.5], l: [0.25, 1.0, 24], f: 48, fd: 6.5 },
-    { at: 1542, p: [0, 0.84, 30.25], l: [0.05, 0.6, 26], f: 52, fd: 3.4, ap: 7 },
+    { at: 1542, p: [0, 0.84, 30.25], l: [0.05, 0.6, 26], f: 52, fd: 2.65, ap: 7 },
     { at: 1570, p: [0, 0.9, 30.3], l: [0.05, 0.75, 26.5], f: 51, fd: 4.2, ap: 7 },
     { at: 1602, p: [0.0, 1.28, 30.85], l: [0.1, 1.08, 26.3], f: 49, fd: 4.4 },
     { at: 1626, p: [0.05, 1.36, 30.55], l: [0.05, 1.15, 26.3], f: 47, fd: 4.0, ap: 10 },
@@ -113,7 +114,7 @@ function frame(F: number): FrameSpec {
   const col = F > 1530 ? column(F, cam.p) : { actors: [], crowd: [] };
   const props: FrameSpec['props'] = [
     { id: 'scarf', item: 'scarfOn', pos: [0, 0.005, -0.02], on: { beast: 'hero', at: 'seat' }, state: { t: F / 30 * 0.6, wind: 0.22 + 0.1 * Math.sin(F * 0.07) } },
-    { id: 'cap', item: 'cap', pos: G(-0.2, 28.75, 0.07), rot: [0.5, 0.5, 0.1], s: 1.15 },
+    { id: 'cap', item: 'lostcap', pos: G(-0.1, 28.35, 0.07), rot: [-0.06, 0.2, 0.12], s: 1.15 },
   ];
   const clear = seg(F, 1484, 1640), dark = seg(F, 1678, 1712);
   const smoke: FrameSpec['smoke'] = [
@@ -125,12 +126,13 @@ function frame(F: number): FrameSpec {
 
   const sun = sunAt(CH.ash, [0.4, 0, 24], 9);
   return {
+    ...join(s07, F, { from: 1470, to: 1480 }),
     set: 'steppe', state: { t: F / 30 * 0.45, sky: skyNo('ash'), sky2: skyNo('dusk'), skyK: 0.3 * dark, skyDim: 0.25 * dark, smokes: 0.7, wind: 0.45, tall: 0.36, trample: 0.8 },
     cam, pal: { ...CH.ash.pal, level: 1.18 - 0.28 * dark, ambI: 0.85, expo: 1 - 0.12 * dark, fogNear: 6, fogFar: 140 },
     lights: { sun: { ...sun, i: CH.ash.E * (1 - 0.55 * dark) } },
     extra: F > 1625 ? [{ id: 'fill', pos: [fx - 1.6, 2.4, 22.8], col: '#FFE6D0', i: 4 * seg(F, 1650, 1668) * (1 - 0.6 * dark) }] : [],
     beasts, actors: col.actors, crowd: col.crowd, props, smoke,
-    flurry: [...(F < 1510 ? [{ id: 'flakes', kind: 'ash' as const, n: 90, box: [0.8, 1.3, 1.6] as V3, t: F / 30, wind: [0.2, 0, 0] as V3, fall: 0.25, size: 1.7, op: 0.95, seed: 86 }] : []), { id: 'ash', kind: 'ash', n: 420, box: [3.5, 2, 4], t: F / 30 * 0.45, wind: [0.25, 0, 0.05], fall: 0.12, size: 0.8, op: 0.75, seed: 85 }],
+    flurry: [...(F < 1510 ? [{ id: 'flakes', kind: 'mote' as const, col: '#6E6672', n: 90, box: [0.8, 1.3, 1.6] as V3, t: F / 30, wind: [0.2, 0, 0] as V3, fall: 0.25, size: 1.7, op: 0.95, seed: 86 }] : []), { id: 'ash', kind: 'mote', col: '#7A7280', n: 420, box: [3.5, 2, 4], t: F / 30 * 0.45, wind: [0.25, 0, 0.05], fall: 0.12, size: 0.8, op: 0.75, seed: 85 }],
     fx: F >= 1560 && F < 1580 ? [{ kind: 'breath', pos: [HSTOP[0] - 0.95, 1.25, 26.25], u: (F - 1560) / 20, s: 1.6, seed: 8, dir: [-1, -0.2, 0.4] }] : [],
     look: { ...CH.ash.look, grade: { ...CH.ash.grade, sat: 0.5 }, vig: 0.4 + 0.15 * dark, rays: 0, ca: 0, dim: 0.1 * dark, blur: 7 * seg(F, 1642, 1647) * (1 - seg(F, 1650, 1660)),
       tint: F < 1500 ? ['#8E858C', 0.7 * (1 - seg(F, 1478, 1500))] : undefined },

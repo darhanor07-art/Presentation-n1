@@ -52,8 +52,8 @@ function lens(F: number) {
   const h = 0.56 - 0.3 * sink, hh = handheld(F, 0.35, 10), g = ground(S[0], S[2]);
   const p = at(th, -r, 0); p[1] = g + h;
   // while the painting stands, the lens looks past the sabre, so that the sabre stands beside horse, rider and tank
-  const old = seg(F, 1862, 1880) * (1 - seg(F, 1934, 1950)), side = -0.21 * old, far = seg(F, 1940, 1950) * (1 - seg(F, 1984, 1996));
-  return { p: [p[0] + hh.p[0], p[1] + hh.p[1], p[2] + hh.p[2]] as V3, l: [S[0] + Math.cos(th) * side + hh.l[0] * 0.4, g + 0.63 + 0.09 * old - 0.55 * sink + hh.l[1] * 0.4, S[2] - Math.sin(th) * side] as V3, f: 40,
+  const old = seg(F, 1862, 1880) * (1 - seg(F, 1934, 1950)), side = -0.245 * old, far = seg(F, 1940, 1950) * (1 - seg(F, 1984, 1996));
+  return { p: [p[0] + hh.p[0], p[1] + hh.p[1], p[2] + hh.p[2]] as V3, l: [S[0] + Math.cos(th) * side + hh.l[0] * 0.4, g + 0.63 + 0.12 * old - 0.55 * sink + hh.l[1] * 0.4, S[2] - Math.sin(th) * side] as V3, f: 40,
     fd: r + far * 13, ap: 8 - 5.5 * far - 5 * old, roll: hh.roll * 0.5 };
 }
 
@@ -82,10 +82,10 @@ function field(F: number): FrameSpec {
     const t = (F - 1948) / 30;
     men.forEach(([side, D0, coat, v], i) => {
       const road = { from: at(NEW, D0, side), yaw: heading(NEW, 46 - D0, 0.6 - side), speed: 13.5 + (i % 3) * 0.4, ph0: i * 0.37 };
-      const q = ride(t, road); q.pos[1] = ground(q.pos[0], q.pos[2]);
+      const q = ride(t, road); q.pos[1] = ground(q.pos[0], q.pos[2]) + 0.025;
       beasts.push({ id: 'r' + i, clip: 'gallop', ph: q.ph, pos: q.pos, yaw: road.yaw, coat, tack: 'saddle', lod: i < 3 ? 0 : 1, ears: -0.6, s: small,
         rider: { s: 1.1 * small, spec: { who: 'rider', v, seat: { sword: i % 3 === 2 ? 'shoulder' : i % 2 ? 'forward' : 'up', ph: q.ph - Math.floor(q.ph), wind: 1, rise: 0.45 }, face: { name: 'resolve' } } } });
-      if (i > 2) smoke.push(dustTrail('dust' + i, road, t, { width: 0.4, rise: 0.6, puff: 0.6, op: 0.4, col: '#E4BC84' }));
+      if (i > 4) smoke.push(dustTrail('dust' + i, road, t, { width: 0.3, rise: 0.5, puff: 0.45, op: 0.25, col: '#E4BC84' }));
       bursts.push(...kicks('k' + i, road, t, { n: 4 }));
     });
   }
@@ -112,16 +112,24 @@ function field(F: number): FrameSpec {
 }
 
 // ---------------------------------------------------------------- the painting
+/** the arm and the raised blade, laid where the lens of frame 1900 sees them left of the rider's head, a little behind him; it stands in the world with the rest */
+function blow(horse: V3): Prop {
+  const cam = lens(1900), P = new THREE.Vector3(...cam.p), m = new THREE.Matrix4().lookAt(P, new THREE.Vector3(...cam.l), new THREE.Vector3(0, 1, 0));
+  const d = new THREE.Vector3(horse[0], horse[1] + 1.4, horse[2]).sub(P).dot(new THREE.Vector3(0, 0, -1).applyMatrix4(m)) - 0.1, F = 960 / Math.tan(20 * Math.PI / 180);
+  const q = new THREE.Vector3((332 - 540) / F * d, -(808 - 960) / F * d, -d).applyMatrix4(m).add(P), e = new THREE.Euler().setFromRotationMatrix(m);
+  return { id: 'blow', item: 'mythblade', pos: [q.x, q.y, q.z], rot: [e.x, e.y, e.z], s: d / F, contact: false };
+}
 function legend(F: number): FrameSpec {
   const base = field(F);
   // a leap painted once and never moving: fore legs up, the sabre high, the tank filling the right half
-  const horse = at(OLD, 8.0, -1.95, 0.42), tank = at(OLD, 9.4, 0.95);
+  // (the whole old picture sits a little right and low, to leave room for the raised blade)
+  const horse = at(OLD, 8.0, -2.07, 0.21), tank = at(OLD, 9.4, 0.93, -0.25);
   const beasts: Beast[] = [{ id: 'myth', clip: 'gallop', ph: 0.42, pos: horse, yaw: heading(OLD, 0.12, 1), pitch: -0.42, coat: 'black', tack: 'saddle', neck: 0.45, ears: 0.4, lod: 0, contact: false,
-    rider: { spec: { who: 'rider', v: 3, seat: { sword: 'up', ph: 0.42, wind: 1, rise: 0.7 }, face: { name: 'resolve' }, res: 5 } } }];
-  const props: Prop[] = [sabre(F), { id: 'myth-tank', item: 'tank', pos: tank, s: 0.82, rot: [0, heading(OLD, -0.75, -1), 0], state: { turn: 0.15, lift: 0.14 } }];
+    rider: { spec: { who: 'rider', v: 3, seat: { sword: 'none', ph: 0.42, wind: 1, rise: 0.7 }, face: { name: 'resolve' }, res: 5 } } }];
+  const props: Prop[] = [sabre(F), blow(horse), { id: 'myth-tank', item: 'tank', pos: tank, s: 0.82, rot: [0, heading(OLD, -0.75, -1), 0], state: { turn: 0.8, lift: -0.14 } }];
   const puffs = (id: string, D: number, side: number, w: number, h: number, seed: number): Smoke => ({ id, kind: 'burst', pos: at(OLD, D, side), size: [w, h, w * 0.5], n: 24, puff: 0.5, t: 1.6, seed, col: '#E8D8BA', op: 0.85 });
   return {
-    ...base, beasts, props, bursts: [], smoke: [puffs('c1', 7.6, -3.6, 0.9, 1.3, 111), puffs('c2', 9.5, -1.6, 1.3, 0.6, 112),
+    ...base, beasts, props, bursts: [], smoke: [puffs('c1', 7.6, -3.42, 0.9, 1.3, 111), puffs('c2', 9.5, -1.38, 1.3, 0.6, 112),
       { id: 'back', kind: 'wall', pos: at(OLD, 22, 0), size: [24, 4, 3], n: 40, puff: 1.8, t: 3, seed: 114, col: '#CDB494', op: 0.8 }],
     extra: [{ id: 'fill', pos: at(OLD, 4, -1.5, 2.2), col: '#FFE8C0', i: 18 }],
     look: { ...base.look, grade: { sat: 0.2, con: 0.94, gain: [1.08, 0.98, 0.82], lift: [0.045, 0.025, 0.005], split: ['#3C2410', '#FFE8BC', 0.35] }, vig: 0.85, grain: 0.85, ca: 0 },

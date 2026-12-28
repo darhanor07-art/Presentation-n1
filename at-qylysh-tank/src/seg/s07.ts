@@ -124,6 +124,8 @@ const s07: SegmentMod = {
     }
     // in the standing time only grass blades hang (as in s02): a flake near the lens reads as a crumb on a face
     if (!run) spec.flurry = spec.flurry!.filter(f => f.id === 'grs');
+    // beside the horse's head the nearest sod would hang like a boulder, or as a blot behind the title
+    if (F < 1316) spec.bursts = spec.bursts!.filter(b => b.id !== 'air1');
     // nothing hangs before his face
     if (his) spec.bursts = spec.bursts!.filter(b => !/^(air[015]|near)/.test(b.id));
     // dust that the picture clears out of
