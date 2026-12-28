@@ -229,7 +229,9 @@ function blow(g: G, t: Title, F: number) {
     const big = i === last, f = big ? bf : lf, base = big ? top2 : top1, a = art(f, w, big ? AMBER : CREAM, big ? 6 : 4.5);
     const x = big ? CX - a.w / 2 : x0 + advance(f, words.slice(0, i).join(' ') + (i ? ' ' : ''));
     const age = F - t.a - 6 * i, out = 1 + 0.12 * (1 - keep);
-    if (age >= 0) hit(g, a, art(f, w, '#FFFFFF', big ? 6 : 4.5), x, base, age, big ? CX : x + a.w / 2, base - capHeight(f) / 2, out, keep);
+    // on leaving, the row grows as one: words that grew each about its own middle would run into one another
+    const far = big ? 0 : (out - 1) * (x + a.w / 2 - CX);
+    if (age >= 0) hit(g, a, art(f, w, '#FFFFFF', big ? 6 : 4.5), x + far, base, age, big ? CX : x + far + a.w / 2, base - capHeight(f) / 2, out, keep);
   });
   g.restore();
 }

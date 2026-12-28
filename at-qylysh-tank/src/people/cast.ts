@@ -70,7 +70,7 @@ const CAPTIVES: Person[] = [
 const shadeDress: Dress = { kind: 'shade', col: '#2A2334', dark: '#423A56', light: '#564C6C', legs: '#211B29', boots: '#17121D', belt: '#1A1521', hem: -54, glove: '#17121D' };
 const SHADES: Person[] = [
   { head: { hat: 'peaked', dim: true, wide: [0.96, 1] }, dress: shadeDress },
-  { head: { hat: 'capGoggles', dim: true }, dress: { ...shadeDress, hem: -22 } },
+  { head: { hat: 'cap', dim: true }, dress: { ...shadeDress, hem: -22 } },
   { head: { hat: 'helmet', dim: true, wide: [1.03, 0.99] }, dress: { ...shadeDress, hem: -40 } },
 ];
 export const DARK_HAIR = HAIR;

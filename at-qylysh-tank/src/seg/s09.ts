@@ -73,9 +73,9 @@ function frame(F: number): FrameSpec {
     // he stands up, stands, and at 1830 slowly lowers his head
     const rise = seg(F, 1762, 1800), bow = seg(F, 1816, 1842), p = c.local(-0.4, 1.3 - 0.7 * (1 - rise), 0.02), stand = POSES.shadeCar;
     const pose = { ...stand, head: [stand.head[0], stand.head[1] - 22 * bow] as [number, number], tilt: stand.tilt + 0.14 * bow };
-    actors.push({ id: 'officer', pos: p, s: 0.9, contact: false, dim: 0.42, spec: { who: 'shade', v: 0, view: 'q', pose, face: { name: 'calm' }, res: 4 } });
+    actors.push({ id: 'officer', pos: p, s: 0.9, contact: false, dim: 0.66, spec: { who: 'shade', v: 0, view: 'q', pose, face: { name: 'calm' }, res: 4 } });
   }
-  actors.push({ id: 'driver', pos: c.local(0.42, 0.18, 0.05), s: 0.92, contact: false, dim: 0.35, spec: { who: 'shade', v: 1, view: 'front', pose: POSES.shadeCar, face: { name: 'calm' }, res: 3 } });
+  actors.push({ id: 'driver', pos: c.local(0.42, 0.36, 0.05), s: 0.92, contact: false, dim: 0.5, spec: { who: 'shade', v: 1, view: 'front', pose: POSES.shadeCar, face: { name: 'calm' }, res: 3 } });
 
   return {
     set: 'steppe', state: { t: F / 30 * 0.6, sky: skyNo('dusk'), sky2: skyNo('dusk'), smokes: 0.45, wind: 0.45, tall: 0.27, trample: 0.6 },

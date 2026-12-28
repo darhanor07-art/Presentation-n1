@@ -183,7 +183,7 @@ function cap(g: G, turn: number, sh: number, col: string, goggles: boolean, glas
 /** the peaked cap of the man in the car: a tall crown, a black peak, nothing on it */
 function peaked(g: G, turn: number) {
   const t = turn * 8;
-  const p = shape(q => { q.moveTo(-70 + t, -40); q.lineTo(-94 + t, -92); q.quadraticCurveTo(t, -132, 94 + t, -92); q.lineTo(70 + t, -40); q.quadraticCurveTo(t, -58, -70 + t, -40); q.closePath(); });
+  const p = shape(q => { q.moveTo(-70 + t, -40); q.quadraticCurveTo(-90 + t, -62, -88 + t, -84); q.quadraticCurveTo(-60 + t, -122, 8 + t, -118); q.quadraticCurveTo(74 + t, -112, 88 + t, -78); q.quadraticCurveTo(88 + t, -58, 70 + t, -40); q.quadraticCurveTo(t, -58, -70 + t, -40); q.closePath(); });
   ink(g, p, '#241E2B', 4.8);
   quad(g, '#4A4258', 3, [-68 + t, -54], [t, -72], [68 + t, -54]);
   const peak = shape(q => { q.moveTo(-68 + turn * 24, -42); q.quadraticCurveTo(turn * 30, -60, 68 + turn * 24, -42); q.quadraticCurveTo(turn * 34, -18, -68 + turn * 24, -42); q.closePath(); });
@@ -322,9 +322,13 @@ function whiteBeard(g: G, mm: Mimic, y: number) {
   g.restore();
   moustache(g, { hat: 'none', mous: 2, grey: true }, mm.jx, y);
 }
-function bandage(g: G, turn: number) {
-  const t = turn * 8;
-  const p = shape(q => { q.moveTo(-77 + t, -30); q.bezierCurveTo(-40, -58, 40, -70, 77 + t, -48); q.lineTo(77 + t, -20); q.bezierCurveTo(40, -40, -40, -28, -76 + t, -2); q.closePath(); });
+function bandage(g: G, turn: number, high = false) {
+  const t = turn * 8, up = high ? 13 : 5;                          // it lies on the skull: higher up the head is narrower, the ends turn in with it
+  const p = shape(q => {
+    q.moveTo(-77 + up * 0.7 + t, -30); q.bezierCurveTo(-40, -58, 40, -70, 77 - up + t, -52 + up * 0.1);
+    q.quadraticCurveTo(79 - up * 0.25 + t, -40, 77 + t, -20);
+    q.bezierCurveTo(40, -40, -40, -28, -76 + t, -2); q.quadraticCurveTo(-79 + up * 0.2 + t, -18, -77 + up * 0.7 + t, -30); q.closePath();
+  });
   ink(g, p, '#F1EDE4', 4);
   inside(g, p, () => { quad(g, '#C3BBC8', 2.4, [-76, -16], [0, -46], [77, -36]); quad(g, '#C3BBC8', 2, [-50, -44], [-30, -30], [-22, -26]); });
 }
@@ -360,7 +364,7 @@ export function headFront(g: G, s: PersonSpec, m: Man) {
       else if (hat === 'takiya') takiya(q, turn, sh);
       else if (hat === 'brim') brim(q, turn, sh);
       q.restore();
-      if (m.bandage) { q.save(); if (m.high) q.translate(0, -17); bandage(q, turn); q.restore(); }
+      if (m.bandage) { q.save(); if (m.high) q.translate(0, -17); bandage(q, turn, m.high); q.restore(); }
       if (m.glasses) glasses(q, turn);
     },
   };
@@ -373,12 +377,28 @@ export function headFront(g: G, s: PersonSpec, m: Man) {
 }
 /** a nearly black head with a single lit edge: the shades */
 function shadeHead(g: G, turn: number, m: Man) {
-  const face = pathFor(m)(turn);
-  ink(g, face, '#2B2434', 6);
+  const face = pathFor(m)(turn), car = m.hat !== 'helmet';
+  // the two in the car stand against the last light: without ears and a face lighter than coat and cap their outline reads as a chimney
+  if (car) for (const e of [-1, 1]) {
+    const x = e * 71 - turn * 7;
+    ink(g, shape(q => q.ellipse(x, 14, 13, 19, e * 0.12, 0, 7)), '#8A6A78', 6);
+    quad(g, '#4E3A50', 3, [x - e * 4, 4], [x + e * 5, 10], [x - e * 2, 24]);
+  }
+  ink(g, face, car ? '#9A7684' : '#2B2434', 6);
+  if (car) {
+    // deep under the peak, a long nose, a mouth like a line: a man, but nobody in particular
+    inside(g, face, () => {
+      quad(g, 'rgba(38,24,48,0.55)', 46, [84, -40], [88, 20], [60, 92]);
+      quad(g, '#2A1D33', 30, [-84, -26], [turn * 24, -8], [84, -26]);
+      for (const e of [-1, 1]) quad(g, '#D9B8B0', 3.4, [turn * 24 + e * 27 - 8, 4], [turn * 24 + e * 27, 7], [turn * 24 + e * 27 + 8, 4]);
+      quad(g, '#4A3148', 5, [6 + turn * 26, 6], [18 + turn * 28, 32], [2 + turn * 26, 36]);
+      quad(g, '#4A3148', 5, [-15 + turn * 24, 54], [turn * 24, 50], [15 + turn * 24, 55]);
+    });
+    if (m.hat === 'peaked') peaked(g, turn); else cap(g, turn, 1, '#2A2434', false);
+    return;
+  }
   inside(g, face, () => { quad(g, '#4B4260', 5, [-58 + turn * 10, -20], [-66, 40], [-30, 70]); quad(g, '#171220', 16, [-70, -34], [turn * 24, -20], [78, -34]); quad(g, '#3D354D', 3, [4 + turn * 24, 8], [12 + turn * 24, 28], [2 + turn * 24, 34]); quad(g, '#3D354D', 3.4, [-14 + turn * 24, 50], [turn * 24, 47], [14 + turn * 24, 50]); });
-  if (m.hat === 'peaked') peaked(g, turn);
-  else if (m.hat === 'helmet') helmet(g, turn, 1, '#2E2838', false);
-  else if (m.hat === 'capGoggles') cap(g, turn, 1, '#2A2434', true, '#4E4A66');
+  helmet(g, turn, 1, '#2E2838', false);
 }
 
 /** a fur hat from behind. It must never read as a face with nothing on it: flaps down, the fur goes all round the head; flaps up, hair down to
