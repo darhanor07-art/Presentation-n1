@@ -9,7 +9,7 @@ import qobyz as Q
 import dombyra as D
 import foley as F
 import ambience as A
-from core import Film, cues, cue, span, nsamp
+from core import TL, Film, cues, cue, span, nsamp
 from scenes_a import gallop_horse, panned, sec, fr
 
 
@@ -79,70 +79,167 @@ def s06():
 
 
 # ------------------------------------------------------------------ s07
+def closing(film, a, b, lo=350.0):
+    """The smoke swallows everything from frame a to frame b: the top closes down to `lo` Hz."""
+    film.bake()
+    i, j = film.at(a), film.at(b)
+    steps = [16000.0, 7000.0, 3000.0, 1400.0, 800.0, lo]
+    u = np.clip((np.arange(film.n) - i) / (j - i), 0, 1) ** 0.55 * (len(steps) - 1)
+    for key, x in film.bus.items():
+        y = x.copy()
+        prev = x
+        for k in range(1, len(steps)):
+            cur = lp(x, steps[k], 4)
+            w = np.clip(u - (k - 1), 0, 1)[:, None]
+            y += (cur - prev) * w
+            prev = cur
+        film.bus[key] = y
+    return film
+
+
 def s07():
-    """Time stands again under four short lines; on the last word it starts with a blow."""
+    """Time stands again under the short lines; on the word it starts: the shot is finished and the line rides into it."""
     m = Film(1258, 1500)
     r = rg('s07')
-    for k, f in enumerate(cues('heart', 1262, 1424)):
+    f0 = cues('time_starts', 1300, 1500)[0]
+    z0 = cue('freeze', 1200, f0)[0]
+    stop = cues('silence', f0, 1520)[0]
+    passing = cues('pass', f0, stop)[0]
+    faces = cues('face', z0, f0)
+    titles = [x['a'] for x in TL['titles'] if x['seg'] == 's07' and z0 < x['a'] < faces[0]]
+    for k, f in enumerate(cues('heart', z0, f0)):
         m.put('fx', S.heartbeat(k % 3), f, 0.62, 0.0, wet=0.08)
-    m.bed(A.ring(6.0, 's07'), 1262, 1423, fin=0.25, fout=0.06, gain=0.006, bus='fx')
-    m.bed(A.wind('air', 6.0, 's07', 0.9), 1262, 1423, fin=0.3, fout=0.05, gain=0.013)
-    # the drone climbs, a step at each title
-    end = 1424
-    for note, f, g, pan, inst in ((38, 1268, 0.45, 0.0, 'strings'), (38, 1290, 0.30, -0.15, 'cello'), (41, 1320, 0.34, 0.25, 'cello'),
-                                  (45, 1350, 0.38, -0.3, 'cello'), (50, 1392, 0.42, 0.3, 'cello'), (57, 1392, 0.45, -0.25, 'strings'), (26 + 12, 1350, 0.4, 0.1, 'strings')):
-        d = sec(end - f)
+        m.put('fx', F.heart_knock(k % 3), f, 0.5, 0.0, wet=0.05)
+    m.bed(A.ring(6.0, 's07'), z0, f0 - 1, fin=0.25, fout=0.06, gain=0.006, bus='fx')
+    m.bed(A.wind('air', 6.0, 's07', 0.9), z0, f0 - 1, fin=0.3, fout=0.05, gain=0.013)
+    # the drone climbs, a step at each title, the last push under the three faces
+    steps = [(38, z0 + 6, 0.45, 0.0, 'strings'), (38, titles[0], 0.30, -0.15, 'cello'), (41, titles[1], 0.34, 0.25, 'cello'),
+             (45, titles[2], 0.38, -0.3, 'cello'), (38, titles[2], 0.4, 0.1, 'strings'),
+             (50, faces[0], 0.46, 0.3, 'cello'), (57, faces[0], 0.50, -0.25, 'strings'),
+             (62, z0 + 6, 0.55, 0.2, 'strings'), (69, titles[1], 0.45, -0.35, 'strings'), (74, faces[0], 0.40, 0.35, 'strings')]
+    for note, f, g, pan, inst in steps:
+        d = sec(f0 - f)
         y = I.note(inst, note, d, note % 3)[:int(d * SR)]
         t = np.arange(len(y)) / SR
-        m.put('music', fade(y * (0.45 + 0.55 * (t / d)), 0.2, 0.02), f, g, pan, wet=0.3, room='wide')
-    d = sec(end - 1380)
-    q = Q.phrase([(0.0, d, 50, 0.8)], 'climb', vib=0.006, breath=1.6, bend=lambda t: 7.0 * np.clip(t / d, 0, 1) ** 2)[:int(d * SR)]
+        m.put('music', fade(y * (0.45 + 0.55 * (t / d)), min(0.2, d / 3), 0.02), f, g, pan, wet=0.3, room='wide')
+    d = sec(f0 - faces[0])
+    q = Q.phrase([(0.0, d, 50, 0.85)], 'climb', vib=0.006, breath=1.6, bend=lambda t: 7.0 * np.clip(t / d, 0, 1) ** 2)[:int(d * SR)]
     t = np.arange(len(q)) / SR
-    m.put('music', fade(q * sm(t, 0, d), 0.01, 0.02), 1380, 0.30, 0.0, wet=0.4, room='wide')
+    m.put('music', fade(q * sm(t, 0, d), 0.01, 0.02), faces[0], 0.34, 0.0, wet=0.4, room='wide')
     # three faces, three cuts: a muffled beat and a held breath under each
-    for i, f in enumerate(cues('face', 1262, 1424)):
+    for i, f in enumerate(faces):
         m.put('fx', S.drum_low((62, 58, 54)[i], 0.2, ('face', i)), f, 0.55, (-0.15, 0.15, 0.0)[i], wet=0.12)
         m.put('fx', F.breath(0.32, ('face', i), True), f + 1, 0.10, (0.2, -0.2, 0.0)[i], 0.05, wet=0.1)
     m.bake()
 
     # ---- time starts
     b = Film(1258, 1500)
-    f0 = cues('time_starts', 1400, 1470)[0]
-    t0 = sec(f0)
-    stop = cues('silence', 1400, 1500)[0]
-    t1 = sec(stop) + 0.02
-    b.put('fx', F.deep_hit('blow', 52, 0.4), f0, 1.3, 0.0, wet=0.15)
-    b.put('fx', F.shell_crack('blow'), f0, 0.55, 0.0, wet=0.3, room='open')
-    for k in range(14):                                              # the line: everyone lands together, so the hooves drum
+    t0, t1 = sec(f0), sec(stop) + 0.02
+    run = sec(stop - f0)
+    build = lambda t: 0.55 + 0.45 * float(sm(t, t0, sec(passing)))      # it grows until he is beside us
+    # the shot is finished: the rest of its blast comes out, rolls past on both sides, with the deep blow
+    gun = F.tank_shot()
+    b.put('fx', gun, f0, 1.05, 0.0, wet=0.25, room='open')
+    roll = lp(gun, 420) * (1 - sm(np.arange(len(gun)) / SR, 0.5, 1.1))
+    for side, late in ((-1, 2.0), (1, 2.8)):
+        b.put('fx', panned(roll, side * sm(np.arange(len(gun)) / SR, 0.0, 0.3)), f0 + late, 0.40, wet=0.2)
+    b.put('fx', F.deep_hit('blow', 52, 0.4), f0, 1.0, 0.0, wet=0.15)
+    run_, core = Film(1258, 1500), Film(1258, 1500)     # the full run; what is left of it while it is held back
+    # the line: everyone lands together, so the hooves drum
+    for k in range(14):
         own = k == 0
-        gallop_horse(b, ('line', k), t0 + (0 if own else r.uniform(0, 0.022)), t1, 0.85 if own else r.uniform(0.34, 0.55),
-                     0.0 if own else -0.95 + 1.9 * (k - 1) / 12, 0.0 if own else r.uniform(0.08, 0.5), jitter=0.008)
-    for i in range(3):
-        b.put('fx', S.drum_low(66, 0.16, ('d', i)), f0 + 15 * i, 0.75, 0.0, wet=0.2)
-        b.put('fx', S.drum_low(90, 0.1, ('d2', i)), f0 + 15 * i + 6.3, 0.45, 0.1, wet=0.2)
+        i = 0
+        offset = 0 if own else r.uniform(0, 0.022)
+        g = 0.85 if own else r.uniform(0.34, 0.55)
+        pan = 0.0 if own else -0.95 + 1.9 * (k - 1) / 12
+        far = 0.0 if own else r.uniform(0.08, 0.5)
+        while t0 + i * H.STRIDE < t1:
+            for t, leg, var, w in H.stride_events(('line', k), i, 0.008):
+                at = t0 + offset + t
+                if at < t1:
+                    (core if k < 4 else run_).put('fx', H.hoof(leg, var), fr(at), g * w * build(at), pan + 0.06 * (leg - 1.5) * (1 - far), far)
+            i += 1
+    stride = 0
+    while t0 + stride * H.STRIDE < t1 - 0.1:
+        f = f0 + 15 * stride
+        t = sec(f)
+        core.put('fx', S.drum_low(66, 0.16, ('d', stride)), f, 0.75 * build(t), 0.0, wet=0.2)
+        if f + 6.3 < stop:
+            run_.put('fx', S.drum_low(90, 0.1, ('d2', stride)), f + 6.3, 0.45 * build(t), 0.1, wet=0.2)
         for j in range(3):
-            b.put('fx', H.gallop_breath(j + i), f0 + 15 * i + 6.6 + j, 0.2, r.uniform(-0.6, 0.6), 0.2)
-    # the kuy: down and up strokes in the rhythm of the hooves, on the theme's notes
+            if f + 6.6 + j < stop:
+                core.put('fx', H.gallop_breath(j + stride), f + 6.6 + j, 0.2 * build(t), r.uniform(-0.6, 0.6), 0.2)
+        stride += 1
+    # the two words: a stroke under each, the second the biggest of the film
+    words = Film(1258, 1500)
+    for i, (f, g) in enumerate(((f0 + 6, 0.55), (f0 + 12, 1.9))):
+        words.put('fx', S.drum_low((58, 50)[i], (0.3, 0.55)[i], ('word', i)), f, 1.3 * g, 0.0, wet=0.25, room='open')
+        words.put('fx', F.deep_hit(('word', i), (50, 43)[i], (0.3, 0.6)[i]), f, 0.9 * g, 0.0, wet=0.2)
+        words.put('fx', F.shell_crack(('word', i)), f, (0.16, 0.34)[i] * g, 0.0, wet=0.4, room='open')
+        for note, pan in ((50, -0.4), (57, 0.4), (62, 0.0)):
+            words.put('music', D.pluck(note + 12 * i, i, 3), f, (0.4, 0.66)[i] * g, pan, wet=0.2, room='warm')
+    for note, pan in ((62, -0.3), (69, 0.3), (74, 0.0)):              # the strings answer the second word
+        y = I.note('strings', note, 0.3, 1)[:int(0.42 * SR)]
+        words.put('music', fade(y, 0.0, 0.12), f0 + 12, 1.5, pan, wet=0.2, room='wide')
+    # the kuy: down and up strokes in the rhythm of the hooves, climbing the theme's notes to the top as he passes
     beat = (0.0, 0.07, 0.14, 0.21, 0.31, 0.405)
-    line = (62, 62, 65, 67, 69, 67, 69, 69, 72, 74, 72, 69, 74, 74, 77, 74, 72, 74)
+    line = (62, 62, 65, 67, 69, 67,  69, 69, 72, 74, 72, 74,  77, 77, 79, 81, 79, 81,
+            81, 79, 81, 81, 77, 81,  81, 79, 81, 79, 77, 74)
     for i, n in enumerate(line):
         t = t0 + (i // 6) * H.STRIDE + beat[i % 6]
         if t < sec(stop):
             y = D.strum(n, 50 if i % 6 < 4 else 57, i % 4, 3, up=bool(i % 2))
-            b.put('music', y, fr(t), 0.60 if i % 6 == 0 else 0.45, -0.12, wet=0.12, room='warm')
-    q = Q.phrase([(0.0, 0.42, 69, 0.9), (0.42, 0.5, 74, 1.0), (0.9, 0.35, 77, 1.0)], 'charge', vib=0.012, breath=1.0, glide=0.06)
-    b.put('music', q, f0, 0.55, 0.22, wet=0.35, room='wide')
-    for note, g, pan in ((38, 0.5, -0.3), (45, 0.45, 0.35), (50, 0.4, -0.1), (57, 0.35, 0.1)):
-        b.put('music', I.note('strings', note, 0.8, 2), f0, g * 1.6, pan, wet=0.3, room='wide')
-    x = A.wind('ears', 2.0, 'charge', 0.9)
-    b.bed(x, f0, stop + 2, fin=0.04, fout=0.01, gain=0.10)
-    d = span(f0, stop) + 0.1
-    b.put('fx', T.engine(d, 's07', 36, 40) * 0.8 + T.tracks(d, 's07', 19) * 0.55, f0, 0.55, 0.5, 0.12, wet=0.2)
-    b.put('fx', F.roar_far(d, 'cry'), f0 + 1, 0.08, 0.15, 0.45, wet=0.5)      # felt, not heard: a synthetic crowd must never come forward
-    for i, f in enumerate(cues('flash_in_smoke', 1420, 1470)):
-        y = lp(F.shell_blast(('flash', i)), 750)
-        b.put('fx', mixp(y, S.thump(62, 0.09, ('fl', i), 500) * 0.9), f, 1.0, (0.45, -0.35)[i], 0.25, wet=0.3)
+            run_.put('music', y, fr(t), (0.66 if i % 6 == 0 else 0.5) * build(t), -0.12, wet=0.12, room='warm')
+    top = sec(passing - f0)
+    hold = sec(passing - 6 - f0)                       # alone while the rest holds back, one note
+    q = Q.phrase([(0.0, 0.4, 69, 0.75), (0.4, hold - 0.4, 74, 0.9), (hold, top - hold, 77, 0.95), (top, run - top, 81, 1.0)], 'charge', vib=0.013, breath=1.0, glide=0.06)
+    b.put('music', q, f0, 0.60, 0.22, wet=0.35, room='wide')
+    for chord, f, end, g in (((38, 45, 50, 57), f0, passing, 1.25), ((38, 50, 57, 65), passing, stop, 1.7)):
+        d = sec(end - f)
+        for note, pan in zip(chord, (-0.3, 0.35, -0.1, 0.1)):
+            y = I.note('strings', note, d, 2)[:int((d + 0.12) * SR)]
+            run_.put('music', fade(y, 0.0, 0.12), f, g * 0.45, pan, wet=0.3, room='wide')
+    x = A.wind('ears', run + 0.4, 'charge', 0.9)
+    run_.bed(x, f0, stop + 2, fin=0.04, fout=0.01, gain=0.10)
+    d = run + 0.1
+    run_.put('fx', T.engine(d, 's07', 36, 40) * 0.8 + T.tracks(d, 's07', 19) * 0.55, f0, 0.50, 0.5, 0.12, wet=0.2)
+    run_.put('fx', F.roar_far(d, 'cry'), f0 + 1, 0.08, 0.15, 0.45, wet=0.5)      # felt, not heard: a synthetic crowd must never come forward
+    # clods of earth hit the lens
+    for i, f in enumerate(cues('glass', f0, stop)):
+        side = (0.3, -0.25)[i % 2]
+        b.put('fx', S.thump(140, 0.03, ('clodhit', i), 1200, 0.9), f, 1.2, side, wet=0.02)
+        b.put('fx', F.grains(0.22, 380, 900, 7000, 0.0022, ('clodfall', i), lambda u: (1 - u) ** 2), f, 0.65, side, wet=0.02)
+        b.put('fx', F.metal_tick(('pane', i), 3400 + 500 * i), f, 0.13, side, wet=0.02)
+    # he passes the lens very close on the left: horse, snort, breath, scarf, the air from the centre to the left ear
+    sweep = lambda y, a, c: panned(y, -0.95 * sm(np.arange(len(y)) / len(y), a, c))
+    b.put('fx', sweep(S.swish(0.75, 220, 1800, 0.7, 'pass', 0.45), 0.2, 0.8), passing - 8, 1.0, wet=0.1)
+    b.put('fx', sweep(H.snort_like(0.55, 'passsnort', flutter=26, depth=0.7, lo=200, hi=3600), 0.05, 0.75), passing - 1, 1.05, wet=0.05)
+    for i, df in enumerate((-4.0, -1.9, 0.0, 2.1, 4.2, 6.3, 10.2)):
+        away = float(sm(df, 2, 10))
+        b.put('fx', H.hoof(i % 4, (i + 2) % 6), passing + df, 1.5 - 0.9 * away, -0.15 - 0.8 * sm(df, -4, 5), 0.4 * away)
+    b.put('fx', S.thump(70, 0.08, 'passby', 700), passing, 0.9, -0.5, wet=0.05)
+    b.put('fx', H.gallop_breath(5), passing - 2, 0.8, -0.6, wet=0.05)
+    b.put('fx', F.soft_cloth(0.45, 'scarfpass', 400, 4500, 17), passing - 3, 0.75, -0.65, wet=0.05)
+    b.put('fx', H.leather(4, 0.25), passing, 0.4, -0.65)
     b.bake()
+    # held back after the second word (thinner, lower), then everything rises in 8 frames into the pass
+    t = np.arange(b.n) / SR
+    at = lambda f: sec(f - b.f0)
+    held = sm(t, at(f0 + 13), at(f0 + 14.5)) * (1 - sm(t, at(passing - 8), at(passing)))
+    after = 1 - 0.25 * sm(t, at(passing + 4), at(passing + 12))                        # the group runs on behind him
+    ring = 1 - 0.65 * sm(t, at(f0 + 15), at(f0 + 19))                                # the second stroke's ring is drawn in
+    for layer, env in ((run_, (1 - 0.94 * held) * after), (core, (1 - 0.52 * held) * after), (words, ring)):
+        layer.bake()
+        for k, x in layer.bus.items():
+            b.bus[k] += x * env[:, None]
+    closing(b, passing + 14, stop - 6)
+    smoke = Film(1258, 1500)                                                           # the flashes are inside the smoke
+    for i, f in enumerate(cues('flash_in_smoke', f0, stop)):
+        y = lp(F.shell_blast(('flash', i)), 750)
+        smoke.put('fx', mixp(y, S.thump(62, 0.09, ('fl', i), 500) * 0.9), f, 0.9, (0.45, -0.35)[i], 0.25, wet=0.3)
+    smoke.bake()
+    for k in b.bus:
+        b.bus[k] += smoke.bus[k]
     for k in m.bus:
         m.bus[k] += b.bus[k]
     return cut_after(m, stop, 15)

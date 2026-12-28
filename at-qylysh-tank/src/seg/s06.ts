@@ -12,7 +12,7 @@ import { air, CH } from '../film/looks';
 import { dustTrail, moreAir } from '../film/air';
 import { act, swordHand, swordTip, type FaceKey } from '../people';
 import { POSES } from '../people/pose';
-import { ground } from '../film/ravine_cast';
+import { footing, ground } from '../film/ravine_cast';
 import { hash } from '../lib/geo';
 import type { Actor, Beam, Beast, Cam, Coat, FrameSpec, Fx, PersonSpec, Prop, SegmentMod, Smoke, V2, V3 } from '../types';
 
@@ -152,9 +152,10 @@ function rimRider(m: Man, F: number, i: number): Beast {
   const come = 1.1 * (1 - seg(F, 1196, GO, 'lin')), d = gone(F);
   const z = m.z + come - d;
   const walking = F < GO, going = F >= GO;
+  const clip = going ? 'gallop' as const : walking ? 'walk' as const : 'stand' as const, ph = going ? d / 5.5 + i * 0.13 : walking ? come / -1.7 + i * 0.3 : F / 90 + i * 0.31;
   return {
-    id: `r${i}`, coat: m.coat, tack: 'saddle', yaw: Math.PI, pos: on(m.x, z), clip: going ? 'gallop' : walking ? 'walk' : 'stand',
-    ph: going ? d / 5.5 + i * 0.13 : walking ? come / -1.7 + i * 0.3 : F / 90 + i * 0.31, neck: going ? 0 : -0.22 + 0.06 * Math.sin(F * 0.08 + i * 2), ears: 0.8, lod: i > 4 ? 1 : 0,
+    id: `r${i}`, coat: m.coat, tack: 'saddle', yaw: Math.PI, ...footing(m.x, z, Math.PI, clip, ph), clip,
+    ph, neck: going ? 0 : -0.22 + 0.06 * Math.sin(F * 0.08 + i * 2), ears: 0.8, lod: i > 4 ? 1 : 0,
     rider: { spec: riderSpec(m, F, i), view: 'auto', s: 1.1 },
   };
 }
@@ -182,7 +183,7 @@ function climb(F: number): FrameSpec {
   const list: [number, number, number, Coat][] = [[0, 0.72, -5.6, 'hero'], [1, -0.72, -5.5, 'bay'], [3, 0.8, -7.9, 'grey'], [5, -0.7, -8.05, 'chestnut']];
   const beasts: Beast[] = list.map(([v, x, z0, coat], i) => {
     const d = 1.45 * (F - 1176) / 30, z = z0 - d;
-    return { id: `up${i}`, clip: 'walk', ph: d / 1.7 + i * 0.29, pos: on(x, z), yaw: Math.PI, pitch: Math.atan((ground(x, z - 0.6) - ground(x, z + 0.6)) / 1.2), coat, tack: 'saddle', neck: -0.2, ears: 0.6,
+    return { id: `up${i}`, clip: 'walk', ph: d / 1.7 + i * 0.29, ...footing(x, z, Math.PI, 'walk', d / 1.7 + i * 0.29), yaw: Math.PI, coat, tack: 'saddle', neck: -0.2, ears: 0.6,
       rider: { spec: { who: 'rider', v, outfit: 'coat', res: 3, seat: { sword: 'none', ph: d / 1.7, wind: 0.2, lean: 0.14 }, face: { name: 'grim' } }, view: 'auto', s: 1.1 } };
   });
   const a = air(CH.dawn, [0, 2.5, -7], 6);

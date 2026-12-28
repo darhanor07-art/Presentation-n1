@@ -1,6 +1,6 @@
 // s03 (270-540) «АТ»: Aqmola, winter 1941. A mother ties the white scarf, the horse, the square of 4322, only 321 stay in the light.
 // frame  lens                              focus       what                                                          light
-// 270    0.9 m, at the knot (white out of) knot        her fists tie the scarf at his throat                         window + low sun
+// 270    0.9 m, at the knot (cloth of s02)  knot        her fists tie the scarf at his throat                         window + low sun
 // 276-285 1.8 m, on him                    his face    eyes down to her, swallow, breath; her head low left
 // 290-294 two-shot from the left           faces       mother (weeps, smiles, lips pressed) and son; she pats 296    warm sun from the right
 // 296-308 back and aside                   horse       the two small, horse in the shafts, both letters АТ whole
@@ -12,7 +12,7 @@
 // 444-461 still gliding                    lit ones    out 0 -> 1: one in 13.46 stays in the warm light (321)
 // 470-508 down to 6 m before the nearest   their faces shafts over them, the others dark with a warm rim
 // 516-540 0.25 m flake turns, becomes petal flake      the orchard of s04 comes up behind
-import { alive, armTo, camera, handheld, seg, track, type CamKey } from '../film/kit';
+import { alive, armTo, camera, handheld, join, seg, track, type CamKey } from '../film/kit';
 import { CH, mixCh, mixCol, sunAt } from '../film/looks';
 import { turning } from '../film/home_cast';
 import { act } from '../people';
@@ -20,6 +20,7 @@ import { POSES } from '../people/pose';
 import { ranks } from '../lib/town/ranks';
 import { clamp, hash } from '../lib/geo';
 import type { Actor, Beam, Beast, Cam, CrowdMan, FrameSpec, Fx, Pose, SegmentMod, V3 } from '../types';
+import s02 from './s02';
 import s04 from './s04';
 
 const SON: V3 = [-1.2, 0, -1.2], MUM: V3 = [-1.96, 0, -1.2];
@@ -221,8 +222,10 @@ function frame(F: number): FrameSpec {
       ...(clean > 0 ? [{ id: 'snowB', kind: 'snow' as const, n: 500, at: [11.6, 2.2, -4.2] as V3, box: [3, 2.4, 2.2] as V3, t: t * 0.6, wind: [0.15, 0, 0.05] as V3, size: 1, op: clean }] : []),
       ...turning(F, cam),
     ],
-    look: { ...ch.look, grade: ch.grade, vig: (ch.look.vig ?? 0.36) + 0.06, white: F < 276 ? 1 - seg(F, 270, 275) : 0 },
+    look: { ...ch.look, grade: ch.grade, vig: (ch.look.vig ?? 0.36) + 0.06 },
   };
+  // the cloth that swept over the lens in s02 thins out into the scarf she ties
+  Object.assign(spec, join(s02, F, { from: 270, to: 279 }));
   // out of the drifting flake the orchard of s04 comes up
   const k = seg(F, 524, 540);
   if (k > 0) spec.under = { spec: { ...s04.frame(F), under: undefined }, k };

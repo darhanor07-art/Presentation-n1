@@ -26,8 +26,8 @@ SCENES = {f'{k}': getattr(scenes_a, k, None) or getattr(scenes_b, k) for k in SE
 
 # scene level: (window in film frames, loudness of music + effects + bed there, LUFS, before ducking)
 CAL = {
-    's01': (0, 90, -16.8), 's02': (150, 235, -29.5), 's03': (352, 440, -25.0), 's04': (680, 800, -25.0),
-    's05': (908, 1000, -22.0), 's06': (1196, 1244, -23.0), 's07': (1424, 1460, -13.3), 's08': (1485, 1600, -30.0),
+    's01': (0, 90, -17.6), 's02': (150, 235, -29.5), 's03': (352, 440, -25.0), 's04': (680, 800, -25.0),
+    's05': (908, 1000, -22.0), 's06': (1196, 1244, -23.0), 's07': (cues('time_starts', 1300, 1500)[0], cues('time_starts', 1300, 1500)[0] + 13, -12.33), 's08': (1485, 1600, -30.0),
     's09': (1716, 1850, -25.0), 's10': (1866, 2000, -23.0), 's11': (2016, 2160, -26.0),
 }
 UNDER = 17.0                                    # LU between the narrator and everything else while he speaks
@@ -116,6 +116,51 @@ def duck_curve(voice, rest):
     return g + np.interp(np.arange(TOTAL), np.arange(len(over)) * 480, over), lines
 
 
+# where nobody speaks, the music and effects come up (short-term LUFS of the finished film: at the gap's start -> end)
+GAPS = [  # (first frame, last frame, level there, level at, level then, ramp up s, ramp down s)
+    (674, 821, -20.0, None, None, 0.7, 0.6),             # the four counts
+    (986, 1067, -19.3, None, None, 0.6, 0.6),            # the ring shuts, cloud
+    (1165, 1260, -19.5, 1250, -16.5, 0.7, 0.5),          # the riders set off, sabres drawn: growing, about -18
+    (1260, 1392, -24.0, None, None, 0.5, 0.1),           # time stands: still the quietest before the climax
+    (1710, 1860, -21.0, None, None, 0.7, 0.3),           # the quote: bare and lonely
+    (1860, 2027, -21.0, 1996, -18.0, 0.3, 0.8),          # legend, then truth
+]
+
+
+def gap_window(t, a, b, up, down):
+    """0 outside [a, b] (film frames), 1 inside, raised-cosine ramps of `up` and `down` seconds; never over a word."""
+    a, b = a / 30.0, b / 30.0
+    for v in TL['voice']:
+        if v['a'] - 0.6 < a < v['b'] + 0.05:
+            a = v['b'] + 0.05                            # begin after the last word
+        if v['a'] - 0.05 < b < v['b']:
+            b = v['a'] - 0.05                            # be back before the first one
+    return sm(t, a, a + up) * (1 - sm(t, b - down, b)), a, b
+
+
+def lift_curve(rest, master_db):
+    """Gain (dB) for the music and effects in the gaps: a slow leveller (2 s window, gap content only) towards GAPS."""
+    step = 480
+    k = signal.lfilter([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621],
+                       signal.lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585], rest, axis=0), axis=0)
+    p = (k ** 2).sum(axis=1)[:TOTAL // step * step].reshape(-1, step).mean(axis=1)
+    t = (np.arange(len(p)) + 0.5) * step / SR
+    total, weight = np.zeros(len(p)), np.zeros(len(p))
+    for a, b, lv0, at, lv1, up, down in GAPS:
+        w, t0, t1 = gap_window(t, a, b, up, down)
+        inside = ((t >= t0) & (t < t1)).astype(float)
+        n = int(2.0 * SR / step)
+        local = np.convolve(p * inside, np.ones(n), 'same') / np.maximum(np.convolve(inside, np.ones(n), 'same'), 1.0)
+        level = -0.691 + 10 * np.log10(local + 1e-12)
+        want = np.full(len(p), lv0) if at is None else lv0 + (lv1 - lv0) * np.clip((t - t0) / (at / 30.0 - t0), 0, 1)
+        g = np.clip(want - master_db - level, 0.0, 18.0)
+        g = uniform_filter1d(np.where(inside > 0, g, g[inside > 0][0]) if at is None else np.where(t < t0, g[inside > 0][0], np.where(t >= t1, g[inside > 0][-1], g)), int(0.8 * SR / step))
+        total += w * g
+        weight += w
+    g = total / np.maximum(weight, 1.0)
+    return np.interp(np.arange(TOTAL), (np.arange(len(p)) + 0.5) * step, g)
+
+
 def edges(x):
     n, m = int(0.001 * SR), int(0.003 * SR)
     x[:n] *= np.linspace(0, 1, n)[:, None]
@@ -167,11 +212,15 @@ def main():
     duck, lines = duck_curve(voice, sum(bus.values()))
     for k in bus:
         bus[k] *= db(duck)[:, None]
-    stems = dict(voice=voice, **bus)
-    for x in stems.values():
-        edges(x)
-    total = sum(stems.values())
-    g, lim = master(total)
+    base = {k: x.copy() for k, x in bus.items()}
+    g = 1.0
+    for _ in range(3):                               # the lift depends on the master gain and moves it a little
+        lift = db(lift_curve(sum(base.values()), 20 * np.log10(g)))[:, None]
+        stems = dict(voice=voice, **{k: x * lift for k, x in base.items()})
+        for x in stems.values():
+            edges(x)
+        total = sum(stems.values())
+        g, lim = master(total)
     for k, x in stems.items():
         write_wav(OUT / f'{k}.wav', x * g * lim[:, None])
     mix = total * g * lim[:, None]

@@ -153,12 +153,12 @@ function steppe(F: number): FrameSpec {
 
 // ---------------------------------------------------------------- the land from above
 function aerial(F: number): FrameSpec {
-  const t = F / 30, u = seg(F, 932, 1050, 'out');
+  const t = F / 30, u = 0.4 * seg(F, 932, 962, 'out') + 0.6 * seg(F, 932, 1050, 'lin');   // keeps sinking and turning until the clouds close
   const ring = track(F, [[932, 0.22], [950, 0.45, 'lin'], [976, 0.82, 'lin'], [990, 1, 'out']]);
   const night = 0.8 * seg(F, 1000, 1040);
   const c = mixCh(CH.sunset, CH.dusk, seg(F, 1000, 1040));
-  const turn = -0.05 + 0.14 * u, R = 80 - 6 * u;
-  const cam: Cam = { p: [Math.sin(turn) * R, 236 - 46 * u, Math.cos(turn) * R], l: [0, 0, 0], f: 60, near: 5, far: 900, ap: 0 };
+  const turn = -0.09 + 0.24 * u, R = 80 - 8 * u;
+  const cam: Cam = { p: [Math.sin(turn) * R, 240 - 58 * u, Math.cos(turn) * R], l: [0, 0, 0], f: 60, near: 5, far: 900, ap: 0 };
   return {
     set: 'aerial', state: { t, ring, line: ring, shut: F < 990 ? 0 : clamp((F - 990) / 12), night, cloud: 0.7 },
     cam, pal: c.pal,
@@ -168,10 +168,10 @@ function aerial(F: number): FrameSpec {
   };
 }
 
-/** the cloud sheet: once over the cut into the sky, once at the end, where it stays whole (u 0.5) */
+/** the cloud sheet: once over the cut into the sky, once at the end: whole (u 0.5) exactly at the cut, never standing still */
 function sheet(F: number): FrameSpec['clouds'] {
   if (F >= 916 && F < 952) return { u: (F - 932) / 36 + 0.5, dir: 1, a: 'evening', b: 'evening' };
-  if (F >= 1032) return { u: track(F, [[1032, 0], [1048, 0.5, 'lin'], [1064, 0.5]]), dir: 1, a: 'dusk', b: 'dawn' };
+  if (F >= 1032) return { u: 0.5 * seg(F, 1032, 1050, 'lin'), dir: 1, a: 'dusk', b: 'dawn' };
   return undefined;
 }
 

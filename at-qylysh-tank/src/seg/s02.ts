@@ -49,8 +49,8 @@ const s02: SegmentMod = {
     const cam = lens(F), sun = sunIn(cam), gone = F >= 127;
     const hd = hands(F, 0), props: Prop[] = gone ? [] : [...hd.props];
     // the flying end of his white scarf sweeps over the lens from the right
-    if (F >= 244) props.push({ id: 'cloth', item: 'whitecloth', on: 'lens', contact: false,
-      pos: [track(F, [[244, 0.46], [248, 0.32, 'lin'], [256, 0.17, 'lin'], [264, 0.0, 'out'], [282, -0.02, 'lin']]), track(F, [[244, 0.05], [262, 0.0]]), track(F, [[244, -0.3], [262, -0.33]])],
+    if (F >= 244) props.push({ id: 'cloth', item: 'whitecloth', on: 'lens', contact: false, s: track(F, [[244, 1], [262, 0.62, 'lin']]),
+      pos: [track(F, [[244, 0.46], [248, 0.32, 'lin'], [256, 0.17, 'lin'], [264, 0.0, 'out'], [282, -0.02, 'lin']]), track(F, [[244, 0.05], [262, 0.0]]), track(F, [[244, -0.3], [262, -0.2, 'lin']])],
       rot: [0, 0, track(F, [[244, 0.3], [262, 0.1], [270, 0.08]])], state: { t: (F - 244) / 30, k: 1 } });
     const spec = shot(F, 0, cam, {
       still: 1, frozen: true, heroRider: F >= 124, flurryT: (F - 102) * 0.0035, flurry: F > 136 && F < 180 ? 0.35 : 0.8, kicks: F > 136 && F < 178 ? 0.4 : 1,
@@ -83,6 +83,8 @@ const s02: SegmentMod = {
     spec.actors = gone ? [] : hd.actors;
     spec.extra = tankLight(0);
     
+    // as in the last frames of s01: only the grass blades hang: an ember, mote or ash flake near the lens reads as a dot or a crumb on his face
+    spec.flurry = spec.flurry!.filter(f => f.id === 'grs');
     return spec;
   },
 };

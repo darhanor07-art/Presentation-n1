@@ -1,6 +1,9 @@
 // The one world of the battle (s01, s02, s07) as a pure function of world time tau (seconds, 0 = the frozen instant): beasts with riders, the tank,
 // smoke wall, the shell, clods, dust behind the riders, flying ash, far crowd rows. The charge runs toward -z; the hero's lane is x = 0, his horse at z = -11 tau.
 // battle(F, tau, cam, opts) -> the lists of a FrameSpec (+ state, white, shake of the shell). shot() adds set, light, grade and look.
+import * as THREE from 'three';
+import { makeHorse, type AnchorName, type HorseLike } from '../engine/beasts';
+import { ground } from '../lib/steppe/land';
 import { act, type FaceKey } from '../people';
 import { POSES } from '../people/pose';
 import { blast, dustTrail, kicks } from './air';
@@ -73,6 +76,16 @@ export function tankLight(tau: number): SetLight[] {
 }
 
 /** what a scene may change about one rider */
+const horses: (HorseLike | undefined)[] = [];
+/** the steppe is not flat: how far a horse must be raised so that no hoof goes into the ground */
+function sunk(b: Beast): number {
+  const h = (horses[b.lod ?? 0] ??= makeHorse(b.lod ?? 0));
+  h.update(b); h.group.updateMatrixWorld(true);
+  let y = 0;
+  for (let i = 0; i < 4; i++) { const p = new THREE.Vector3().setFromMatrixPosition(h.anchor(('hoof' + i) as AnchorName)); y = Math.max(y, ground(p.x, p.z) - p.y); }
+  return y;
+}
+
 export interface RiderOpts { keys?: FaceKey[]; view?: View; res?: number; turn?: number; look?: [number, [number, number]][]; heart?: number[]; freeze?: boolean; sword?: Rd['sword']; lod?: 0 | 1; seed?: number; gallop?: number; at?: Place; speed?: number; k?: number; flip?: boolean }
 export interface BattleOpts {
   riders?: Record<string, RiderOpts>;          // 'hero' too
@@ -107,12 +120,14 @@ export function battle(F: number, tau: number, cam: Cam, o: BattleOpts = {}) {
       roll: (hash(idx, 9) - 0.5) * 0.03,
       rider: id === 'hero' && o.heroRider === false ? null : {
         view: ro.view ?? 'auto', s: 1.1,
-        spec: { who: 'rider', v, res, face: f, flip: ro.flip, scarf: v === 0 ? 1 : undefined, grime: 0.25 + 0.3 * hash(idx, 3),
+        spec: { who: 'rider', v, res, face: f, flip: ro.flip, scarf: v === 0 ? 1 : undefined, // the four seen close have clean skin: the painted specks show as little squares at that size
+          grime: ['hero', 'friend', 'r1', 'r2'].includes(id) ? 0 : 0.25 + 0.3 * hash(idx, 3),
           pose: { ...POSES.stand, turn: ro.turn ?? 0 },
           seat: { sword: ro.sword ?? sword, k: ro.k, ph, wind: 1, arm: 'reins', lean: lean + 0.03 * Math.sin(2 * Math.PI * ph + idx), rise: id === 'hero' ? 0.12 : 0.1 * hash(idx, 13) } },
       },
       ...(id === 'hero' ? o.hero : {}),
     };
+    b.pos = [b.pos[0], b.pos[1] + sunk(b), b.pos[2]];
     beasts.push(b);
     const ride0 = { from: [x0, 0, z0] as V3, yaw: Math.PI, speed, ph0 };
     const near = dist(cam.p, at.pos), infront = ahead(at.pos);
@@ -159,14 +174,13 @@ export function battle(F: number, tau: number, cam: Cam, o: BattleOpts = {}) {
     bursts.push({ id: `trk:${k}:${e}`, kind: 'kick', pos: [1.2 + e, 0.05, tankAt(k * 0.09).pos[2] + 2.7], t: tau - k * 0.09, power: 1.4, n: 5, dir: [e * 0.3, 0, 1], seed: 300 + k * 2 + (e > 0 ? 1 : 0) });
   smoke.push({ id: 'exhaust', kind: 'trail', pos: [2, 1.7, tz(tau) - 3], size: [0.5, 2.2, 0], n: 14, puff: 0.65, t: tau, life: 1.8,
     path: Array.from({ length: 10 }, (_, i): V3 => [2, 1.7, tz(tau - 1.8 * i / 9) - 3]), op: 0.75, col: '#4E3E46', wind: [0.5, 0.2, 0] });
-  // the smoke ring of the shot: it opens in the last instant before time runs out, hangs while time stands, and goes on afterwards
-  if (tau > -0.0045 && tau < 1.2) {
-    const m = muzzleAt(Math.max(0, tau)), r = 0.3 + 0.5 * Math.max(0, tau);
-    for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + hash(i, 63) * 0.3;
-      smoke.push({ id: 'ring' + i, kind: 'burst', pos: [m[0] + Math.cos(a) * r, m[1] - 0.06 + Math.sin(a) * r, m[2] + 0.2], size: [0.06, 0.08, 0.06], n: 3, puff: 0.085 + 0.05 * hash(i, 64), t: 0.35 + Math.max(0, tau), seed: 70 + i, op: 0.85 * Math.max(0, 1 - tau / 1.2), col: i % 3 ? '#C98A58' : '#9A7A72', wind: [0, 0, 0] }); }
+  // the shot of the last instant: what is left of it hangs as a torn ring while time stands, and drifts away once it runs
+  if (tau > -0.0045 && tau < 0.5) {
+    const m = muzzleAt(0);
+    props.push({ id: 'shot', item: 'muzzlestar', pos: [m[0], m[1], m[2] + 0.12 + 0.6 * Math.max(0, tau)], s: 1 + Math.max(0, tau), state: { p: 5, op: 1 - clamp(tau / 0.5) }, contact: false });
   }
   // torn earth and sods in the air round the lens: they prove that time stands
-  for (const [i, x, y, z] of [[0, -0.25, 2.02, -0.45], [1, 0.28, 1.85, -2.4], [2, -0.55, 2.5, -2.0], [3, -1.5, 2.6, -3.2], [4, -0.45, 1.65, -2.6], [5, 0.5, 1.45, -2.2], [6, -1.2, 2.05, -3.6], [7, -1.9, 1.5, -3.8]] as const)
+  for (const [i, x, y, z] of [[1, 0.85, 1.45, -1.9], [2, -0.55, 2.5, -2.0], [3, -1.5, 2.6, -3.2], [4, -0.85, 1.6, -2.6], [5, 0.9, 1.2, -2.4], [6, -1.2, 2.05, -3.6], [7, -1.9, 1.5, -3.8]] as const)
     if (tau > -0.14) bursts.push({ id: 'air' + i, kind: 'earth', pos: [x, y, z], t: tau + 0.15, power: i < 2 ? 0.16 : 0.24, n: 2, seed: 600 + i * 7 });
   for (const [i, x, z, born] of [[0, -0.75, -2.3, -0.24], [1, 0.95, -2.9, -0.3], [2, -1.5, -4.2, -0.2]] as const)
     if (tau > born) bursts.push({ id: 'near' + i, kind: 'kick', pos: [x, 0.05, z], t: tau - born, power: 1.5, n: 7, dir: [x * 0.2, 0, 0.6], seed: 500 + i });

@@ -68,7 +68,6 @@ export function blast(id: string, pos: V3, t: number, o: { power?: number; seed?
     glow: core > 0 ? [{ p: [x, y + 0.45 * p, z], r: 2.1 * p, col: '#FF8A28', i: 7 * core }, { p: [x, y + 0.2 * p, z], r: 0.9 * p, col: '#FFE9B0', i: 8 * core }] : undefined });
   // a darker root of thrown soil inside the pale dust
   out.smoke.push({ id: id + ':root', kind: 'burst', pos, size: [0.55 * p, 2.0 * p, 0.55 * p], n: 10, puff: 0.5 * p, t, seed: seed + 7, col: '#5E3C44', op: 0.9 * Math.max(0, 1 - t / 2.5) });
-  if (t < 0.22) for (let i = 0; i < 3; i++) out.fx.push({ kind: 'spark', pos: [x + (hash(i, seed) - 0.5) * 0.4 * p, y + (0.35 + 0.3 * i) * p, z], u: Math.min(0.99, t / 0.22 + 0.08), s: (2.6 - 0.5 * i) * p, seed: seed + i });
   out.white = t < 2 / 30 - 1e-6 ? 0.75 * (t < 1 / 30 - 1e-6 ? 1 : 0.55) : 0;
   out.shake = shake(t * 30, 0, { amp: 30 * Math.min(1.5, p), hz: 10, dur: 0.5, seed: seed & 255 });
   return out;

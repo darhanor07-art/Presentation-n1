@@ -25,7 +25,7 @@ HITS = [('shell', None, 'fx', ('lp', 200)), ('number', [444], 'fx', ('lp', 300))
         ('ripple', None, 'fx', ('lp', 300)), ('snort', None, 'fx', ('hp', 1500)), ('ring_shut', None, 'fx', ('lp', 400)),
         ('stroke', None, 'fx', ('bp', 500, 4000)), ('draw', None, 'fx', ('hp', 7000)), ('heart', None, 'fx', ('lp', 250)),
         ('time_starts', None, 'fx', ('lp', 300)), ('flash_in_smoke', None, 'fx', ('lp', 200)), ('stirrup', None, 'fx', ('hp', 900)),
-        ('brake', None, 'fx', ('lp', 500)), ('lights_out', None, 'fx', ('hp', 1500)), ('horseshoe', None, 'fx', ('bp', 600, 3000)),
+        ('brake', None, 'fx', ('lp', 500)), ('tankshot', None, 'fx', ('hp', 2500)), ('glass', None, 'fx', ('hp', 1500)), ('lights_out', None, 'fx', ('hp', 1500)), ('horseshoe', None, 'fx', ('bp', 600, 3000)),
         ('last_hoof', None, 'mix', ('lp', 3000))]
 
 
@@ -142,13 +142,17 @@ def main():
         print(f'  {name:15s} ' + '  '.join(res))
     print(f'  worst {worst * 1000:.0f} ms; outside one frame or not found: {bad or "none"}')
 
+    pr_all = kpow(mix)
+    t0 = cues('time_starts', 1300, 1500)[0]
+    print('  loudest 0.4 s of the mix around: ' + '  '.join(f'{n} {windows(pr_all, fs(f), fs(f) + fs(6), 0.4):.1f}' for n, f in
+          (('shell', cues('shell')[0]), ('time starts', t0), ('word 1', t0 + 6), ('word 2', t0 + 12), ('pass', cues('pass')[0]), ('ring shut', cues('ring_shut')[0]))))
     import foley as F
     lags = [(f, matched(st['fx'], f, F.draw(i))) for i, f in enumerate(cues('draw', 1190, 1244))]
     print('  draws again, by matched filter (their blades ring into the next one): ' + '  '.join(f'{f}:{d * 1000:+.1f}' for f, d in lags))
 
     a, b = fs(cues('silence', 1400, 1500)[0]) + int(0.016 * SR), fs(1482)
     pk = np.abs(mix[a:b]).max()
-    print(f'\nsilence F 1460.5-1482: peak {20 * np.log10(pk + 1e-12):.0f} dBFS ({(b - a) / SR:.3f} s)')
+    print(f'\nsilence F {a * 30 / SR:.1f}-1482: peak {20 * np.log10(pk + 1e-12):.0f} dBFS ({(b - a) / SR:.3f} s)')
     tail = mix[fs(2166) + int(0.16 * SR):]
     print(f'after the last hoof (+160 ms to the end): peak {20 * np.log10(np.abs(tail).max() + 1e-12):.0f} dBFS; first sample {np.abs(mix[0]).max():.4f}, last {np.abs(mix[-1]).max():.4f}; first 20 ms peak {20 * np.log10(np.abs(mix[:960]).max()):.1f} dBFS')
     print('DC offset: ' + ', '.join(f'{k} {np.abs(x.mean(axis=0)).max():.1e}' for k, x in list(st.items()) + [('mix', mix)]))

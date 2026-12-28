@@ -269,3 +269,35 @@ def roar_far(dur, key, voices=14):
     y = bp(y, 350, 3000)
     y = peak_eq(peak_eq(y, 750, 3.0, 10), 1150, 3.5, 8)
     return unit(fade(y, 0.02, 0.03))
+
+
+@lru_cache(maxsize=1)
+def tank_shot():
+    """A tank gun fired straight at us: a dry crack, then a deep blast with body enough (60-600 Hz) to stay heard when slowed."""
+    n = _n(1.6)
+    t = np.arange(n) / SR
+    ph = 2 * np.pi * np.cumsum(48 + 110 * np.exp(-t / 0.07)) / SR
+    body = np.tanh(1.8 * (np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.35 * np.sin(3 * ph))) * np.exp(-t / 0.34)
+    wall = lp(noise(n, 'gunwall'), 650) * np.exp(-t / 0.22)
+    crack = bp(noise(n, 'guncrack'), 700, 9000) * env_ad(n, 0.0004, 0.013)
+    y = body * np.minimum(1, t / 0.003) + norm_pk(wall) * 0.6 + norm_pk(crack) * 0.95
+    y = unit(fade(y, 0.0003, 0.2))
+    y.setflags(write=False)
+    return y
+
+
+def shot_swell():
+    """What stays of that shot in the standing time: only its lowest part, one long soft swell with a little iron."""
+    t = tn(2.4)
+    low = np.sin(2 * np.pi * 47 * t) + 0.6 * np.sin(2 * np.pi * 43.2 * t + 1.0) + 0.22 * np.sin(2 * np.pi * 94.3 * t)
+    iron = sum(a * np.sin(2 * np.pi * f * t + i) for i, (f, a) in enumerate(((146.8, 1.0), (148.1, .7), (401.0, .35), (622.0, .18))))
+    env = sm(t, 0.0, 0.22) * np.exp(-np.maximum(t - 0.22, 0) / 0.5) * (1 - sm(t, 1.9, 2.4))
+    return unit((low + iron * 0.055 * np.exp(-t / 0.6)) * env)
+
+
+def heart_knock(key=0):
+    """The upper layer of the heartbeat for small speakers: two soft knocks at 120-250 Hz, lub and dub."""
+    def one(f, i):
+        y = modes(0.14, [f, f * 1.47, f * 2.02], [1.0, 0.5, 0.18], [0.028, 0.019, 0.012], attack=0.003, phase_key=('hk', key, i))
+        return unit(mixp(y, burst(0.04, 120, 420, 0.008, ('hkn', key, i), attack=0.002) * 0.3))
+    return unit(mixp(one(148.0, 0), (0.27, one(176.0, 1) * 0.7)))

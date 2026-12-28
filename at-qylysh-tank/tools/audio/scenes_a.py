@@ -84,8 +84,8 @@ def s01():
     # the shell, close on the left
     shell = Film(0, 150)
     f = cues('shell', 0, 120)[0]
-    shell.put('fx', F.shell_crack(1), f, 1.25, -0.55, 0.0, wet=0.25, room='open')
-    shell.put('fx', F.shell_blast(1), f, 1.6, -0.35, 0.0, wet=0.3, room='open')
+    shell.put('fx', F.shell_crack(1), f, 0.89, -0.55, 0.0, wet=0.25, room='open')
+    shell.put('fx', F.shell_blast(1), f, 1.16, -0.35, 0.0, wet=0.3, room='open')
     shell.put('fx', F.grains(1.0, 260, 700, 6000, 0.0022, 'grit', lambda u: np.sin(np.pi * min(1, u * 1.4) ) if u < 0.7 else 0.2), f + 6, 0.28, -0.6, 0.0)
     shell.put('fx', F.glint_ping(9, 4300), f + 1, 0.05, -0.2)
     shell.bake()
@@ -109,6 +109,19 @@ def s01():
         x = world.bus[b_]
         for ch in range(2):
             out.bus[b_][:, ch] = np.interp(pos * SR, np.arange(n), x[:, ch]) * gain
+    # the shell's moment sits 1 dB under the second word of the charge, which is the biggest of the film
+    f = cues('shell', 0, 120)[0]
+    dip = sm(t, sec(f) - 0.05, sec(f)) * (1 - sm(t, sec(f) + 0.3, sec(f) + 0.45))
+    for x in out.bus.values():
+        x *= (1 - (1 - 10 ** (-2.1 / 20)) * dip)[:, None]
+    # the tank fires at us as time runs out: its own tape stop, so it starts whole, sinks in pitch and is swallowed
+    f = cues('tankshot', 0, 150)[0]
+    d = sec(b - f)
+    k = int(round(d * SR))
+    v = np.arange(k) / k
+    y = np.interp(d * (v - 0.43 * v * v) * SR, np.arange(len(F.tank_shot())), F.tank_shot())
+    y *= 1 - sm(v * d, d - 0.012, d)
+    out.put('fx', y, f, 1.25, 0.0, 0.0, wet=0.0)
     return out
 
 
@@ -118,6 +131,7 @@ def s02():
     m = Film(102, 300)
     for k, f in enumerate(cues('heart', 102, 270)):
         m.put('fx', S.heartbeat(k % 3), f, 0.62, 0.0, wet=0.08)
+    m.put('fx', F.shot_swell(), cue('freeze', 0, 200)[0], 0.55, 0.0, wet=0.12, room='wide')
     m.bed(A.ring(6.2, 's02'), 102, 275, fin=0.7, fout=0.8, gain=0.0065, bus='fx')
     m.bed(A.wind('air', 6.2, 's02', 0.9), 102, 272, fin=0.5, fout=0.4, gain=0.016)
     # hanging clods: now and then one grain ticks
