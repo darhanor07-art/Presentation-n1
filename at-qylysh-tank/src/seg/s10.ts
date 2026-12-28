@@ -113,25 +113,30 @@ function field(F: number): FrameSpec {
 
 // ---------------------------------------------------------------- the painting
 /** the arm and the raised blade, laid where the lens of frame 1900 sees them left of the rider's head, a little behind him; it stands in the world with the rest */
-function blow(horse: V3): Prop {
+function blow(horse: V3, dth: number, dy: number): Prop {
   const cam = lens(1900), P = new THREE.Vector3(...cam.p), m = new THREE.Matrix4().lookAt(P, new THREE.Vector3(...cam.l), new THREE.Vector3(0, 1, 0));
   const d = new THREE.Vector3(horse[0], horse[1] + 1.4, horse[2]).sub(P).dot(new THREE.Vector3(0, 0, -1).applyMatrix4(m)) - 0.1, F = 960 / Math.tan(20 * Math.PI / 180);
-  const q = new THREE.Vector3((332 - 540) / F * d, -(808 - 960) / F * d, -d).applyMatrix4(m).add(P), e = new THREE.Euler().setFromRotationMatrix(m);
+  const q = new THREE.Vector3((332 - 540) / F * d, -(808 - 960) / F * d, -d).applyMatrix4(m).add(P), up = new THREE.Vector3(0, 1, 0);
+  // it turns round the sabre with the rest of the picture
+  q.sub(new THREE.Vector3(...S)).applyAxisAngle(up, dth).add(new THREE.Vector3(...S)); q.y += dy;
+  const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeRotationY(dth).multiply(m));
   return { id: 'blow', item: 'mythblade', pos: [q.x, q.y, q.z], rot: [e.x, e.y, e.z], s: d / F, contact: false };
 }
 function legend(F: number): FrameSpec {
   const base = field(F);
   // a leap painted once and never moving: fore legs up, the sabre high, the tank filling the right half
   // (the whole old picture sits a little right and low, to leave room for the raised blade)
-  const horse = at(OLD, 8.0, -2.07, 0.21), tank = at(OLD, 9.4, 0.93, -0.25);
-  const beasts: Beast[] = [{ id: 'myth', clip: 'gallop', ph: 0.42, pos: horse, yaw: heading(OLD, 0.12, 1), pitch: -0.42, coat: 'black', tack: 'saddle', neck: 0.45, ears: 0.4, lod: 0, contact: false,
+  // the lens creeps round the sabre and the far picture goes most of the way with it, or the hilt would cross the rider's face
+  const dth = 0.9 * (lensAngle(Math.min(F, 1928)) - lensAngle(1896)), old = OLD + dth, horse0 = at(OLD, 8.0, -2.07, 0.21);
+  const horse = at(old, 8.0, -2.07, 0.21), tank = at(old, 9.4, 0.93, -0.25);
+  const beasts: Beast[] = [{ id: 'myth', clip: 'gallop', ph: 0.42, pos: horse, yaw: heading(old, 0.12, 1), pitch: -0.42, coat: 'black', tack: 'saddle', neck: 0.45, ears: 0.4, lod: 0, contact: false,
     rider: { spec: { who: 'rider', v: 3, seat: { sword: 'none', ph: 0.42, wind: 1, rise: 0.7 }, face: { name: 'resolve' }, res: 5 } } }];
-  const props: Prop[] = [sabre(F), blow(horse), { id: 'myth-tank', item: 'tank', pos: tank, s: 0.82, rot: [0, heading(OLD, -0.75, -1), 0], state: { turn: 0.8, lift: -0.14 } }];
-  const puffs = (id: string, D: number, side: number, w: number, h: number, seed: number): Smoke => ({ id, kind: 'burst', pos: at(OLD, D, side), size: [w, h, w * 0.5], n: 24, puff: 0.5, t: 1.6, seed, col: '#E8D8BA', op: 0.85 });
+  const props: Prop[] = [sabre(F), blow(horse0, dth, horse[1] - horse0[1]), { id: 'myth-tank', item: 'tank', pos: tank, s: 0.82, rot: [0, heading(old, -0.75, -1), 0], state: { turn: 0.8, lift: -0.14 } }];
+  const puffs = (id: string, D: number, side: number, w: number, h: number, seed: number): Smoke => ({ id, kind: 'burst', pos: at(old, D, side), size: [w, h, w * 0.5], n: 24, puff: 0.5, t: 1.6, seed, col: '#E8D8BA', op: 0.85 });
   return {
     ...base, beasts, props, bursts: [], smoke: [puffs('c1', 7.6, -3.42, 0.9, 1.3, 111), puffs('c2', 9.5, -1.38, 1.3, 0.6, 112),
-      { id: 'back', kind: 'wall', pos: at(OLD, 22, 0), size: [24, 4, 3], n: 40, puff: 1.8, t: 3, seed: 114, col: '#CDB494', op: 0.8 }],
-    extra: [{ id: 'fill', pos: at(OLD, 4, -1.5, 2.2), col: '#FFE8C0', i: 18 }],
+      { id: 'back', kind: 'wall', pos: at(old, 22, 0), size: [24, 4, 3], n: 40, puff: 1.8, t: 3, seed: 114, col: '#CDB494', op: 0.8 }],
+    extra: [{ id: 'fill', pos: at(old, 4, -1.5, 2.2), col: '#FFE8C0', i: 18 }],
     look: { ...base.look, grade: { sat: 0.2, con: 0.94, gain: [1.08, 0.98, 0.82], lift: [0.045, 0.025, 0.005], split: ['#3C2410', '#FFE8BC', 0.35] }, vig: 0.85, grain: 0.85, ca: 0 },
   };
 }

@@ -175,7 +175,6 @@ const shoeshade: ItemBuilder = () => {
 const SOIL_TINT = '#807a7c';
 // soil       the earth round the find, painted for a lens half a metre away: a soft-rimmed disc of 1.2 m, round crumbs, a few small stones. ORIGIN = under the horseshoe
 const soil: ItemBuilder = () => {
-  const t0 = performance.now();
   const S = 2048, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d')!, PPM = S / 1.2, R = (i: number, k: number) => hash(i * 17 + k, 41);
   g.fillStyle = '#76492f'; g.fillRect(0, 0, S, S);
@@ -210,7 +209,6 @@ const soil: ItemBuilder = () => {
   }
   g.globalCompositeOperation = 'destination-in';
   const rim = g.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S / 2); rim.addColorStop(0, '#000'); rim.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rim; g.fillRect(0, 0, S, S);
-  console.log('soil painted in ms', Math.round(performance.now() - t0));
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const root = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex, transparent: true, color: SOIL_TINT }));
   disc.receiveShadow = true; root.add(disc);

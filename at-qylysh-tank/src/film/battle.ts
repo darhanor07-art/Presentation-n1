@@ -133,8 +133,9 @@ export function battle(F: number, tau: number, cam: Cam, o: BattleOpts = {}) {
     const near = dist(cam.p, at.pos), infront = ahead(at.pos);
     // clods: only riders in the picture and near enough to show them
     if ((o.kicks ?? 1) > 0 && near < 17 && infront > -3) bursts.push(...kicks(id, ride0, tau, { n: near < 7 ? 9 : 5, power: 0.9 * (o.kicks ?? 1) }));
-    if (dustK > 0 && near < 34 && infront > -5) {
-      const s = dustTrail(id + ':dust', ride0, tau, { width: 0.55, rise: 1.3, op: 0.8 * dustK, n: near < 14 ? 30 : 16, puff: 0.8, life: 1.8, col: '#E4C497' });
+    // his dust hangs before the lens long after he has passed it: it fades with the way he has gone, it never goes out at once
+    if (dustK > 0 && near < 34 && infront > -16) {
+      const s = dustTrail(id + ':dust', ride0, tau, { width: 0.55, rise: 1.3, op: 0.8 * dustK * clamp((infront + 16) / 11), n: near < 14 ? 30 : 16, puff: 0.8, life: 1.8, col: '#E4C497' });
       s.holes = [{ p: cam.p, r: 1.6 }];
       smoke.push(s);
     }

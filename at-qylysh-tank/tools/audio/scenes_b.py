@@ -359,9 +359,10 @@ def s11():
     f = cues('horseshoe', 2000, 2172)[0]
     m.put('fx', F.soil(0.55, 'shoe'), f - 2, 0.24, -0.05)
     m.put('fx', F.old_iron('shoe', 760), f, 0.30, -0.05)
-    f = cues('old_sabre', 2000, 2172)[0]
-    m.put('fx', F.soil(0.45, 'sabre'), f - 3, 0.22, 0.1)
-    m.put('fx', F.old_iron('sabre', 318), f, 0.34, 0.1)
+    # the find is weighed on two palms: crumbs run off, the same iron answers softly
+    f = cues('shoe_weighed', 2000, 2172)[0]
+    m.put('fx', F.soil(0.45, 'weighed'), f - 3, 0.2, 0.1)
+    m.put('fx', F.old_iron('shoe', 748), f, 0.14, 0.05)
     a, b = cue('rise_soft', 0)
     m.put('fx', S.swish(span(a, b) + 0.6, 200, 600, 0.6, 'softrise', 0.6), a, 0.065, 0.0, 0.2)
     # the theme's first phrase, unhurried, left open on G
