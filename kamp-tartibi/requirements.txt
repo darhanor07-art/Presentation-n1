@@ -1,0 +1,5 @@
+numpy
+opencv-python-headless
+skia-python>=144
+uharfbuzz
+scipy
