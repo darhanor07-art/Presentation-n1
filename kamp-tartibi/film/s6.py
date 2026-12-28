@@ -30,8 +30,8 @@ def _rings(fr, f, live):
         return
     for i in range(3):
         r = _wave(f, i)
-        if 0 < r < 1420:
-            fr.ripple(CX, CY, r, 76, .8 * gone * ease.smooth(r, 60, 260) * (1 - r / 1420) ** .6)
+        if 0 < r < 1400:                                      # the last one is gone before the slide comes to rest
+            fr.ripple(CX, CY, r, 76, .8 * gone * ease.smooth(r, 60, 260) * (1 - r / 1400) ** .6)
     born = live - (live - START - CALM) % EVERY                # the latest quiet ring, in frames of live
     while born >= START + CALM and (live - born) * SPEED < REACH:
         r = (live - born) * SPEED
