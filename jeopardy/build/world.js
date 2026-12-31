@@ -283,14 +283,19 @@ const ST = {
   board: { p: [0, 4.6, 9], l: [0, 6.4, -14], f: 46, dim: .42 },
   question: { p: [0, 4.3, -7.2], l: [0, 4.9, -17], f: 52, dim: .34 },
   podium: { p: [0, 3.0, 15.2], l: [0, 3.5, 0], f: 40, dim: .40, b: .78 },
-  podiumEnd: { p: [0, 3.2, 14.2], l: [0, 3.7, 0], f: 42, dim: .72, b: .78 },
-  show0: { p: [-4.6, 2.5, 17.6], l: [-1.5, 4.6, -8], f: 44, dim: .16, b: .78 }, show1: { p: [3.4, 2.9, 16.6], l: [.8, 4.4, -8], f: 42, dim: .16, b: .78 }, showP: null, show2: { p: [0, 2.9, 13.2], l: [0, 4.2, -12], f: 36, dim: .05, b: .78 } };
+  podiumEnd: { p: [0, 3.2, 14.2], l: [0, 3.7, 0], f: 42, dim: .58, b: .78 },
+  show0: { p: [-4.6, 2.5, 17.6], l: [-1.5, 4.6, -8], f: 44, dim: .16, b: .78 }, show1: { p: [3.4, 2.9, 16.6], l: [.8, 4.4, -8], f: 42, dim: .16, b: .78 }, showP: null, show2: { p: [0, 2.9, 13.2], l: [0, 4.2, -12], f: 36, dim: .05, b: .78 },
+  /* әнмен монтаждалатын кадрлар: p → p2 баяу жылжиды, ауысуы тек соққыда */
+  bLow: { p: [-4.7, .72, 6.7], p2: [-4.1, .8, 6.1], l: [1.4, 6.0, -14], f: 56, dim: .07, b: .78 }, bCrowd: { p: [2.6, 3.9, 20.6], p2: [1.0, 3.7, 19.0], l: [0, 6.2, -14], py: 6, f: 48, dim: .10, b: .78 }, bStar: { p: [0, 2.35, 7.6], p2: [0, 1.75, 5.3], l: [0, 2.5, -3], l2: [0, 2.2, -3], f: 48, dim: .06, b: .78 },
+  hero: { p: [-2.7, .75, 7.0], p2: [2.5, 1.0, 6.8], l: [.25, 4.5, -1], l2: [-.25, 4.5, -1], f: 50, dim: .70, b: .78 }, crowd: { p: [4.2, 3.5, 19.6], p2: [-3.6, 3.9, 18.4], l: [0, 4.7, -6], py: 4.5, f: 42, dim: .56, b: .78 }, side: { p: [-8.6, 2.4, 10.2], p2: [-3.4, 4.6, 11.6], l: [.6, 3.7, -1.5], l2: [0, 3.6, -.5], f: 44, dim: .58, b: .78 } };
 let station = 'title', camTween = 0;
 function go(name, dur = 1.8, ease = io) {
   station = name; if (!ok) return Promise.resolve(); const s = ST[name] || ST.podium, p0 = cr.pos.clone(), l0 = cr.look.clone(), f0 = cr.fov, d0 = S.uDim.value, id = ++camTween, p1 = V(...s.p), l1 = V(...s.l); if (s.wide && W / H < 1.1) l1.x = 0;
   S.uNight.value = p1.y > 60 ? 1 : 0; if (p0.y > 60 && p1.y < 60) { p0.set(0, 5.4, 30); l0.set(0, 9, -14); cr.pos.copy(p0); cr.look.copy(l0); }
   return tween(dur, k => { if (id !== camTween) return; cr.pos.lerpVectors(p0, p1, k); cr.look.lerpVectors(l0, l1, k); cr.fov = lerp(f0, fitFov(s.f, s.b), k); cr.roll *= 1 - k; S.uDim.value = lerp(d0, s.dim, k); }, ease);
 }
+/* соққыдағы қатқыл монтаж: кадр бірден ауысады да, баяу жылжи береді */
+function cut(name, dur = 5) { station = name; if (!ok) return; const s = ST[name], id = ++camTween, a = V(...s.p), b = V(...(s.p2 || s.p)), c = V(...s.l), d = V(...(s.l2 || s.l)); if (W / H < .8) { c.y += s.py || 0; d.y += s.py || 0; } orbit = 0; cr.pos.copy(a); cr.look.copy(c); cr.fov = fitFov(s.f, s.b); cr.roll = 0; S.uDim.value = s.dim; tween(dur, k => { if (id !== camTween) return; cr.pos.lerpVectors(a, b, k); cr.look.lerpVectors(c, d, k); }, x => x); }
 /* шардың ішіне сүңгу */
 function dive() { if (!ok) return Promise.resolve(); introT0 = null; const id = ++camTween, p0 = cr.pos.clone(), l0 = cr.look.clone(), f0 = cr.fov, o = V(globe.position.x, 100, 0); S.uSweep.value = -99; return tween(1.7, k => { if (id !== camTween) return; const e = k * k * k; cr.pos.lerpVectors(p0, V(o.x, 99.9, .55), e); cr.look.lerpVectors(l0, V(o.x, 99.88, -1), ss(0, .6, k)); cr.fov = f0; cr.roll = Math.sin(k * PI) * .12; }, x => x); }
 
@@ -360,12 +365,14 @@ function buildShow() {
   updaters.push(showStep);
 }
 function showStep(t, dt) {
-  if (!Z || Z.mode === 'off') return; S.uBeat.value *= Math.exp(-dt * 7); const m = Z.mode, P2 = V(), k = Math.min(1, dt * (m === 'party' ? 5 : 3.2));
+  if (!Z || Z.mode === 'off') return; S.uBeat.value *= Math.exp(-dt * 7); const m = Z.mode, P2 = V(), k = Math.min(1, dt * (m === 'party' ? (Z.grid ? 9 : 5) : m === 'build' ? 6 : 3.2)), pt = Z.pat >> 1 & 3, sd = Z.pat & 1 ? 1 : -1;
   for (const b of Z.beams) { const i = b.i; let a = 0;
-    if (b.sky) { a = m === 'dark' ? .05 : m === 'party' ? .34 : .20; const w = m === 'party' ? 1.15 : .42; b.tgt.set(Math.sin(t * w + i * 1.7) * .55 * (m === 'party' ? 1 : .8), 1, .10 + .12 * Math.cos(t * w * .7 + i)); }
-    else { if (m === 'search') { P2.set(Math.sin(t * .72 + i * 2.1) * 9.5, .2 + 2.4 * Math.max(0, Math.sin(t * .53 + i * 1.3)), 3 + Math.cos(t * .61 + i * 1.9) * 6); a = i % 2 ? .52 : .30; } else if (m === 'focus') { P2.copy(Z.focus); P2.x += Math.sin(t * 2.2 + i) * .22; a = .38; } else if (m === 'dark') { P2.set((i - 3.5) * 2.4, 0, 7); a = 0; } else { const h = .5 + .5 * Math.sin(t * 1.55 + i * .62); P2.set((i - 3.5) * lerp(1.1, 4.6, .5 + .5 * Math.sin(t * .9)), lerp(-1, 8.2, h), 7); a = .20; } b.tgt.copy(P2).sub(b.o); }
-    b.dir.lerp(b.tgt.normalize(), k).normalize(); b.q.quaternion.setFromUnitVectors(V(0, 1, 0), b.dir); b.a += (a - b.a) * Math.min(1, dt * (m === 'dark' || m === 'party' ? 14 : 4)); const v = b.a * (1 + S.uBeat.value * (m === 'party' ? .9 : .2)); b.m.uniforms.uA.value = v; b.lens.material.opacity = Math.min(1, v * 2); b.lens.scale.setScalar((b.sky ? 5 : 2.1) * (.6 + v)); }
-  Z.uCheer.value += (Z.cheer - Z.uCheer.value) * Math.min(1, dt * 3.5); Z.uHot.value += (Z.hot - Z.uHot.value) * Math.min(1, dt * 6); Z.floor.material.uniforms.uOn.value += ((m === 'dark' ? .25 : .96) - Z.floor.material.uniforms.uOn.value) * Math.min(1, dt * 5);
+    if (m === 'build' && b.lv) b.lv += (.72 - b.lv) * Math.min(1, dt * 3.0);
+    if (b.sky) { a = m === 'dark' ? (Z.blk ? 0 : .05) : m === 'party' ? .34 : m === 'build' ? b.lv * .42 : .20; const w = m === 'party' ? 1.15 : .42; b.tgt.set(Math.sin(t * w + i * 1.7) * .55 * (m === 'party' ? 1 : .8), 1, .10 + .12 * Math.cos(t * w * .7 + i)); }
+    else { if (m === 'search') { P2.set(Math.sin(t * .72 + i * 2.1) * 9.5, .2 + 2.4 * Math.max(0, Math.sin(t * .53 + i * 1.3)), 3 + Math.cos(t * .61 + i * 1.9) * 6); a = i % 2 ? .52 : .30; } else if (m === 'focus') { P2.copy(Z.focus); P2.x += Math.sin(t * 2.2 + i) * .22; a = .38; } else if (m === 'dark') { P2.set((i - 3.5) * 2.4, 0, 7); a = 0; } else if (m === 'build') { const c = Z.conv; P2.set((i - 3.5) * lerp(2.5, .08, c), 0, lerp(3.2, .4, c)); a = b.lv * .66; }
+      else if (Z.grid) { const x = i - 3.5; if (pt === 0) P2.set(x * 3.3 + sd * 1.2, 8.4, 6); else if (pt === 1) P2.set(-x * 2.5 + sd * 1.4, 4.6, 7); else if (pt === 2) P2.set(x * 1.5 + sd * 4.4, 1.0, 9); else P2.set(x * .18, 3.4 + sd * .3, 0); a = .23; } else { const h = .5 + .5 * Math.sin(t * 1.55 + i * .62); P2.set((i - 3.5) * lerp(1.1, 4.6, .5 + .5 * Math.sin(t * .9)), lerp(-1, 8.2, h), 7); a = .20; } b.tgt.copy(P2).sub(b.o); }
+    b.dir.lerp(b.tgt.normalize(), k).normalize(); b.q.quaternion.setFromUnitVectors(V(0, 1, 0), b.dir); b.a += (a - b.a) * Math.min(1, dt * (m === 'dark' || m === 'party' || m === 'build' ? 18 : 4)); const v = b.a * (1 + S.uBeat.value * (m === 'party' ? .9 : .2)); b.m.uniforms.uA.value = v; b.lens.material.opacity = Math.min(1, v * 2); b.lens.scale.setScalar((b.sky ? 5 : 2.1) * (.6 + v)); }
+  Z.uCheer.value += (Z.cheer - Z.uCheer.value) * Math.min(1, dt * 3.5); Z.uHot.value += (Z.hot - Z.uHot.value) * Math.min(1, dt * 6); Z.floor.material.uniforms.uOn.value += ((m === 'dark' ? (Z.blk ? 0 : .25) : m === 'build' ? .30 + .5 * Z.conv : .96) - Z.floor.material.uniforms.uOn.value) * Math.min(1, dt * 5);
   { const h = Z.h, u = Z.host.material.uniforms, H0 = Z.host; h.y += (h.ty - h.y) * Math.min(1, dt * 5.5); h.k += (h.tk - h.k) * Math.min(1, dt * 7); H0.visible = h.y > -2.6 && W / H > .8; H0.position.set(h.x, h.y + (m === 'party' ? Math.abs(Math.sin(t * 6.7)) * .13 : Math.sin(t * 1.6) * .012), h.z); const f = h.flip ? Math.min(1, (t - h.flip) / .28) : 1; H0.scale.set(h.dir * (f < 1 ? Math.max(.06, Math.abs(1 - 2 * f)) : 1), 1 + S.uBeat.value * .02, 1); if (f >= .5 && h.np !== undefined) { u.uP.value = h.np; h.dir = h.nd; h.np = undefined; } if (f >= 1) h.flip = 0; u.uK.value = h.k; }
   S.uSpA.value += (Z.sp - S.uSpA.value) * Math.min(1, dt * 6); S.uSpP.value.lerp(Z.focus, Math.min(1, dt * 7));
   if (orbit && t > orbit) { const u = t - orbit, e = ss(0, 5, u); cr.pos.x = Math.sin(u * .21) * 3.4 * e; cr.pos.y = 3.2 + (1 - Math.cos(u * .17)) * .45 * e; cr.pos.z = 14.2 + (1 - Math.cos(u * .21)) * .35; }
@@ -373,22 +380,35 @@ function showStep(t, dt) {
 const pose = (p, d, flip = true) => { const h = Z.h; if (flip) { h.np = p; h.nd = d; h.flip = clock(); } else { Z.host.material.uniforms.uP.value = p; h.dir = d; h.flip = 0; h.np = undefined; } };
 const showApi = {
   /* шам сөніп, көрермен отырады */
-  begin() { if (!ok) return; if (!Z) buildShow(); orbit = 0; Object.assign(Z, { mode: 'search', cheer: 0, hot: 0, sp: 0 }); Object.assign(Z.h, { x: 0, y: -3, ty: -3, z: 3.1, k: 0, tk: 0 }); pose(0, 1, false); Z.focus.set(0, 0, 3); Z.g.visible = true; Z.uJ0.value = Z.uJ1.value = 1e6; Z.uC0.value = 1e6; Z.on.value = Z.numA.value = 0; Z.num.value = Z.nums['3']; Z.jet.material.uniforms.uPx.value = rt.height * 1.5; Z.uUp.value = 0; const p0 = S.uPow.value; tween(.75, k => { S.uPow.value = k < .12 ? p0 * .35 : k < .24 ? p0 * .9 : k < .34 ? .2 : k < .46 ? .6 : k < .55 ? .1 : 0; }, x => x); tween(1.6, k => { Z.uUp.value = k; }); go('show0', 1.5).then(() => { if (Z.mode === 'search') go('show1', 4.5, x => x); }); },
+  begin() { if (!ok) return; if (!Z) buildShow(); orbit = 0; Object.assign(Z, { mode: 'search', cheer: 0, hot: 0, sp: 0, grid: false, pat: 0, conv: 0, blk: false }); Object.assign(Z.h, { x: 0, y: -3, ty: -3, z: 3.1, k: 0, tk: 0 }); pose(0, 1, false); Z.focus.set(0, 0, 3); Z.g.visible = true; Z.uJ0.value = Z.uJ1.value = 1e6; Z.uC0.value = 1e6; Z.on.value = Z.numA.value = 0; Z.num.value = Z.nums['3']; Z.jet.material.uniforms.uPx.value = rt.height * 1.5; Z.uUp.value = 0; const p0 = S.uPow.value; tween(.75, k => { S.uPow.value = k < .12 ? p0 * .35 : k < .24 ? p0 * .9 : k < .34 ? .2 : k < .46 ? .6 : k < .55 ? .1 : 0; }, x => x); tween(1.6, k => { Z.uUp.value = k; }); go('show0', 1.5).then(() => { if (Z.mode === 'search') go('show1', 4.5, x => x); }); },
   /* жүргізуші сахна астынан көтеріледі, артында LED экран жанады */
   host() { if (!ok) return; Z.h.ty = 0; Z.h.tk = 1; Z.sp = .5; Z.cheer = .7; tween(.7, k => { if (Z.mode === 'search') Z.on.value = k * .85; }); setTimeout(() => Z.mode === 'search' && pose(2, 1), 900); },
   /* 3- және 2-орын: экрандағы сан, барлық прожектор бір нүктеге */
   place(n, i) { if (!ok) return; const s = pod.s[i]; Z.mode = 'focus'; Z.focus.set(s.x, 1.2, .3); Z.sp = .95; Z.h.x = -Math.sign(s.x || 1) * .55; Z.h.ty = 0; Z.h.tk = .9; pose(1, s.x > 0 ? -1 : 1); Z.num.value = Z.nums[Math.min(3, n)]; tween(.5, k => { Z.on.value = Math.max(Z.on.value, k * .95); Z.numA.value = k; }); ST.showP = { p: [s.x * .45, 2.7, 15.4], l: [s.x * .52, 3.2, -1], f: 33, dim: .22, b: .78 }; go('showP', 1.6); Z.cheer = .1; },
   clap() { if (ok) Z.cheer = .55; },
   /* толық қараңғылық: тек «1» дүрсілдеп тұрады */
-  dark() { if (!ok) return; Z.mode = 'dark'; Z.cheer = 0; Z.sp = 0; Z.h.ty = -3; Z.h.tk = 0; Z.num.value = Z.nums['1']; const a0 = Z.on.value; tween(.35, k => { Z.on.value = lerp(a0, .55, k); Z.numA.value = 1; }); pod.s.forEach(s => { const u = s.beam.material.uniforms.uA, v = u.value; if (v) tween(.3, k => { u.value = v * (1 - k); }); }); go('show2', 3.4, x => x * x); },
+  dark() { if (!ok) return; Z.mode = 'dark'; Z.blk = false; Z.cheer = 0; Z.sp = 0; Z.h.ty = -3; Z.h.tk = 0; Z.num.value = Z.nums['1']; const a0 = Z.on.value; tween(.35, k => { Z.on.value = lerp(a0, .55, k); Z.numA.value = 1; }); pod.s.forEach(s => { const u = s.beam.material.uniforms.uA, v = u.value; if (v) tween(.3, k => { u.value = v * (1 - k); }); }); go('show2', 3.4, x => x * x); },
   pulse(v = 1) { S.uBeat.value = Math.max(S.uBeat.value, v); }, off() { if (ok) { Z.on.value = 0; } },
+  /* ән кіріспесі: үрмелі аспаптың әр соққысында тағы бір шам жанады, жүргізуші шығады, сосын бар жарық ортаға жиналады */
+  build() { if (!ok) return; Z.mode = 'build'; Z.lit = 0; Z.conv = 0; Z.beams.forEach(b => { b.lv = 0; }); },
+  accent(v = 1) { if (!ok) return; const n = Z.lit++, R8 = [0, 7, 1, 6, 2, 5, 3, 4]; if (n < 8) Z.beams[R8[n]].lv = 1.7; else if (n < 12) Z.beams[[8, 11, 9, 10][n - 8]].lv = 1.6; if (v > .85) Z.beams.forEach(b => { if (b.lv) b.lv = 1.5; }); S.uBeat.value = Math.max(S.uBeat.value, v); Z.on.value = Math.min(.95, .55 + n * .025); S.uPow.value = Math.min(.42, n * .022); },
+  enter() { if (!ok) return; Object.assign(Z.h, { x: -2.35, y: -3, ty: 0, z: 2.9, k: .2, tk: 1 }); pose(0, 1, false); Z.focus.set(-2.35, .6, 2.9); Z.sp = .7; }, point(p, d = 1) { if (ok) pose(p, d); },
+  gather(sec) { if (!ok) return; Z.cheer = .5; Z.hot = .35; Z.focus.set(0, .2, .3); Z.sp = 1; tween(sec, k => { Z.conv = k; }); },
+  strobe(n) { if (!ok) return; Z.beams.forEach(b => { b.lv = b.sky ? 1.3 : (b.i < 4) === !(n & 1) ? 2.5 : .12; }); S.uBeat.value = 1.15; shake = Math.max(shake, .07 + n * .03); Z.cheer = .75; },
+  black() { if (!ok) return; Z.mode = 'dark'; Z.blk = true; Z.beams.forEach(b => { b.lv = b.a = 0; }); Z.floor.material.uniforms.uOn.value = Z.uHot.value = 0; Z.on.value = S.uPow.value = S.uBeat.value = 0; Z.sp = S.uSpA.value = 0; Z.cheer = 0; Z.h.ty = Z.h.y = -3; Z.h.k = Z.h.tk = 0; S.uDim.value = .015; },
+  beat(n, v) { if (!ok) return; Z.pat = n; S.uBeat.value = Math.max(S.uBeat.value, v); }, cut, confetti() { if (ok && S.uT.value - Z.uC0.value > 9) Z.uC0.value = clock(); },
+  home() { if (!ok) return; cut('podiumEnd', .1); orbit = clock() + .15; },
   /* ән соққан сәт */
-  hit() { if (!ok) return; Z.mode = 'party'; Z.cheer = 1; Z.hot = 1; Z.sp = .35; Z.focus.set(0, 1, .5); Object.assign(Z.h, { x: pod.s.length > 3 ? -7.7 : -6.5, y: 0, ty: 0, z: 2.4, k: 1, tk: 1 }); pose(2, -1, false); Z.on.value = .96; Z.numA.value = 0; flash = [1.5, 1.35, 1.05]; shake = .5; S.uBeat.value = 1.4; S.uPow.value = 1.7; S.uDim.value = 1; tween(1.6, k => { S.uPow.value = lerp(1.7, 1, k); }); const n = clock(); Z.uJ0.value = n; Z.uJ1.value = n + 7.5; Z.uC0.value = n + .12; pod.s.forEach(s => { if (s.up) s.beam.material.uniforms.uA.value = 1; }); go('podiumEnd', 2.3, outExpo); orbit = n + 2.6; },
+  hit(grid = false, sec = 2.3) { if (!ok) return; Z.mode = 'party'; Z.grid = grid; Z.blk = false; Z.pat = 0; Z.cheer = 1; Z.hot = 1; Z.sp = .35; Z.focus.set(0, 1, .5); Object.assign(Z.h, { x: pod.s.length > 3 ? -7.7 : -6.5, y: 0, ty: 0, z: 2.4, k: 1, tk: 1 }); pose(2, -1, false); Z.on.value = .96; Z.numA.value = 0; flash = [1.5, 1.35, 1.05]; shake = .5; S.uBeat.value = 1.4; S.uPow.value = 1.7; S.uDim.value = 1; tween(1.6, k => { S.uPow.value = lerp(1.7, 1, k); }); const n = clock(); Z.uJ0.value = n; Z.uJ1.value = n + 5; Z.uC0.value = n + .12; pod.s.forEach(s => { if (s.up) s.beam.material.uniforms.uA.value = 1; });
+    /* камера атылып шыққан пьедесталдың дәл алдынан кері лақтырылады */
+    const id = ++camTween, a = V(0, 2.45, 7.3), b = V(...ST.podiumEnd.p), c = V(0, 1.9, -1), d = V(...ST.podiumEnd.l), f0 = fitFov(66, .78), f1 = fitFov(ST.podiumEnd.f, ST.podiumEnd.b), dm = ST.podiumEnd.dim; station = 'podiumEnd'; cr.pos.copy(a); cr.look.copy(c); cr.fov = f0; cr.roll = 0; orbit = 0;
+    tween(sec, k => { if (id !== camTween) return; cr.pos.lerpVectors(a, b, k); cr.pos.y += Math.sin(k * PI) * .45; cr.look.lerpVectors(c, d, k); cr.fov = lerp(f0, f1, k); S.uDim.value = lerp(1, dm, k); }, outExpo).then(() => { if (id === camTween) orbit = clock() + .1; }); },
   jets(sec) { if (ok) { const n = clock(); Z.uJ0.value = n; Z.uJ1.value = n + sec; } },
   end() { orbit = 0; if (!ok || !Z) return; Z.mode = 'off'; Z.g.visible = false; S.uPow.value = 1; S.uSpA.value = 0; S.uBeat.value = 0; } };
 const FCOL = ['#ffd27a', '#4ff0dc', '#ff6f82', '#cfeaff', '#ffb0c0', '#9df5c8'];
 let fw = 0; function fireworks(sec) { fw = clock() + sec; }
-let fwNext = 0; updaters.push(t => { if (t < fw && t > fwNext) { fwNext = t + .28 + Math.random() * .45; const sh = ['star', 'moon', 'sphere', 'star'][Math.floor(Math.random() * 4)], c = FCOL[Math.floor(Math.random() * 6)], x = (Math.random() - .5) * 30, y = 9 + Math.random() * 8; burst({ pos: V(x, y, -12 - Math.random() * 8), n: 460, shape: sh, col: c, spd: 11 + Math.random() * 6, life: 2.6, size: .42, grav: 1 }); const k = C(c); flash = [k.r * .5, k.g * .5, k.b * .5]; World.onFire && World.onFire(); } });
+function fire(k = 1) { if (!ok) return; const sh = ['star', 'moon', 'sphere', 'star'][Math.floor(Math.random() * 4)], c = FCOL[Math.floor(Math.random() * 6)], x = (Math.random() - .5) * 30, y = 9 + Math.random() * 8; burst({ pos: V(x, y, -12 - Math.random() * 8), n: 460, shape: sh, col: c, spd: 11 + Math.random() * 6, life: 2.6, size: .42, grav: 1 }); const q = C(c); flash = [q.r * .5, q.g * .5, q.b * .5]; World.onFire && World.onFire(k); }
+let fwNext = 0; updaters.push(t => { if (t < fw && t > fwNext) { fwNext = t + .28 + Math.random() * .45; fire(); } });
 let flash = [0, 0, 0];
 
 /* ───── соңғы өңдеу (bloom, түс, виньетка) ───── */
@@ -428,7 +448,7 @@ function init(canvas) {
   } catch (e) { console.warn('WebGL жоқ, жеңіл фонмен жұмыс істейді', e); ok = false; document.documentElement.classList.add('no-gl'); setInterval(() => { const n = clock(); const d = []; tweens = tweens.filter(w => { const k = (n - w.t0) / w.dur; if (k >= 1) { d.push(w); return false; } return true; }); d.forEach(w => w.r()); World.onFrame && World.onFrame(); }, 50); }
   return ok;
 }
-return { init, show: showApi, go, dive, burst, fireworks, buildPodium, clearPodium, risePodium, podiumAnchors, HIT, INTRO_END, V, tween, S,
+return { init, show: showApi, go, dive, burst, fireworks, fire, buildPodium, clearPodium, risePodium, podiumAnchors, HIT, INTRO_END, V, tween, S,
   get ok() { return ok; }, get introTime() { return introT0 === null ? null : clock() - introT0; },
   intro(cb) { introCb = cb; introLast = 0; S.uNight.value = 1; station = 'title'; if (!ok) { setTimeout(cb, 300); return; } introT0 = clock(); }, skipIntro() { if (introT0 !== null) introT0 = clock() - INTRO_END; }, shake(v) { shake = Math.max(shake, v); },
   debug: { set vt(v) { vt = v; }, get vt() { return vt; }, step(dt) { vt += dt; step(vt); }, render, get cr() { return cr; }, quality(q) { quality = q; resize(); } } };
