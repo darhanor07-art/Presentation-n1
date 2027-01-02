@@ -1,0 +1,8 @@
+{
+  "name": "namaz-presentation",
+  "private": true,
+  "type": "module",
+  "description": "«Намаз – ең ұлы ғибадат» презентациясының қайнар коды. Жинау: npm install && python3 build_html.py",
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.28.1", "three-mesh-bvh": "0.9.1" }
+}
