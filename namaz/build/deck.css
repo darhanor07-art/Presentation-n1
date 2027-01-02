@@ -1,0 +1,93 @@
+/* =====================================================================
+   НАМАЗ · слайд мәтіндері. Мәтін — қағаз әлемнің жалғасы: тақырып — сиямен, дәйексөз — жыртылған қағазда, бет нөмірі — бетбелгіде.
+   ===================================================================== */
+:root { --ink: #16302B; --cream: #FBF1DC; --paper: #F8EDD3; --gold: #E2AE4C; --clay: #B8502F; --firuza: #1F7F78; --head: "Alegreya", "Cambria", Georgia, serif; --body: "Alegreya Sans", "Segoe UI", Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0B0C12; overflow: hidden; }
+body { font-family: var(--body); color: var(--ink); -webkit-font-smoothing: antialiased; cursor: default; }
+#deckStage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #0B0C12; }
+#gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.slide { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.slide.on { visibility: visible; }
+.slide > * { position: absolute; will-change: transform, opacity; }
+.night { color: var(--cream); }
+
+/* тақырып */
+h1, h2 { font-family: var(--head); font-weight: 800; font-size: 86px; line-height: 1.0; letter-spacing: -.012em; text-wrap: balance; }
+h2.big { font-size: 104px; }
+h2.mid { font-size: 70px; line-height: 1.04; }
+.day h2 { text-shadow: 0 2px 0 rgba(255, 250, 232, .45), 0 0 34px rgba(255, 246, 222, .55); }
+.night h2 { text-shadow: 0 3px 0 rgba(0, 0, 0, .35), 0 0 40px rgba(4, 10, 18, .65); }
+h2 em { font-style: normal; color: var(--clay); }
+.night h2 em { color: #FFCB6B; }
+.lead { font-size: 36px; line-height: 1.24; font-weight: 500; text-wrap: pretty; }
+.day .lead { text-shadow: 0 0 22px rgba(255, 246, 222, .8); }
+.night .lead { text-shadow: 0 0 22px rgba(4, 10, 18, .8); }
+.c { text-align: center; }
+.w { display: inline-block; white-space: pre; will-change: transform, opacity; }
+
+/* дәйексөз: жыртылған қағаз бен бетбелгі */
+.q { filter: drop-shadow(0 2px 1px rgba(40, 24, 10, .28)) drop-shadow(0 16px 22px rgba(24, 14, 20, .26)); transform-origin: 20% 0; }
+.q .pp { position: absolute; inset: 0; background: var(--paper); background-image: radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(160, 112, 50, 0) 70%, rgba(160, 112, 50, .16)); }
+.q blockquote { position: relative; padding: 30px 40px 32px 44px; font-family: var(--head); font-style: italic; font-weight: 500; font-size: 35px; line-height: 1.25; color: #1B2F2A; text-wrap: pretty; }
+.q figcaption { position: relative; margin: -14px 0 0 44px; padding: 0 0 24px; font-family: var(--body); font-weight: 700; font-size: 25px; letter-spacing: .01em; color: var(--clay); font-style: normal; }
+.q figcaption b { display: inline-block; background: var(--clay); color: #FFF3DC; padding: 3px 24px 4px 14px; margin-left: 10px; clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%); font-weight: 700; }
+.q.sm blockquote { font-size: 31px; padding: 24px 34px 26px 36px; }
+.q.sm figcaption { margin-left: 36px; font-size: 24px; }
+
+/* 3D нүктеге байланған жапсырма */
+.tag { left: 0; top: 0; white-space: nowrap; font-weight: 700; font-size: 31px; line-height: 1.1; color: #1B2F2A; text-align: center; }
+.tag > span, .tag > div { display: block; }
+.tag .bx { display: inline-block; background: var(--paper); padding: 9px 20px 11px; border-radius: 7px; box-shadow: 0 2px 0 rgba(90, 60, 24, .35), 0 9px 16px rgba(24, 14, 20, .24); position: relative; }
+.tag .bx::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 20px; height: 10px; margin-left: -10px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.tag.up .bx::after { bottom: auto; top: -9px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tag.no .bx::after { display: none; }
+.tag small { display: block; font-weight: 500; font-size: 26px; line-height: 1.14; color: #4A4A3E; margin-top: 2px; }
+.tag.bare { color: inherit; } .tag.bare .bx { background: none; box-shadow: none; padding: 0; } .tag.bare .bx::after { display: none; } .tag.bare small { color: inherit; opacity: .9; }
+.night .tag.bare { text-shadow: 0 2px 10px rgba(0, 0, 0, .75); } .day .tag.bare { text-shadow: 0 0 16px rgba(255, 246, 222, .95), 0 0 4px rgba(255, 246, 222, .8); }
+.tag.gold .bx { background: #F3C766; } .tag.gold .bx::after { background: #F3C766; }
+.tag.dark .bx { background: #1D3B36; color: #FBF1DC; } .tag.dark .bx::after { background: #1D3B36; } .tag.dark small { color: #D9CFB4; }
+
+/* тізбек белгілер (бес уақыт, қадамдар) */
+.row { display: flex; gap: 14px; }
+.chip { font-weight: 700; font-size: 29px; padding: 9px 20px 11px; border-radius: 7px; background: rgba(251, 241, 220, .55); color: rgba(22, 48, 43, .55); }
+.chip.hot { background: #F3C766; color: #1B2F2A; }
+
+/* сан */
+.num { font-family: var(--head); font-weight: 900; font-size: 190px; line-height: .86; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+.num.s { font-size: 120px; }
+.unit { font-size: 34px; font-weight: 700; }
+.ln { font-variant-numeric: lining-nums; }
+
+/* екі жақты сұхбат */
+.say p { font-family: var(--head); font-weight: 700; font-size: 46px; line-height: 1.16; text-wrap: balance; }
+.say small { display: block; font-size: 27px; font-weight: 700; margin-bottom: 8px; opacity: .92; }
+.say.v { color: #FBF1DC; text-shadow: 0 2px 14px rgba(20, 12, 4, .65); } .say.r { color: #FFD684; text-shadow: 0 2px 14px rgba(20, 12, 4, .65), 0 0 30px rgba(255, 196, 90, .28); }
+.lead.src { font-size: 27px; font-weight: 700; }
+
+/* уақыт белгілері (16-слайд) */
+.rowp { display: flex; align-items: center; gap: 20px; background: var(--paper); color: #1B2F2A; border-radius: 7px; padding: 11px 24px 13px 0; font-size: 32px; font-weight: 500; line-height: 1.12; box-shadow: 0 2px 0 rgba(90, 60, 24, .35), 0 10px 18px rgba(24, 14, 20, .24); overflow: hidden; }
+.rowp b { flex: 0 0 158px; margin: -11px 0 -13px; padding: 13px 10px 15px 24px; background: var(--c); color: #FFF6E2; font-size: 33px; font-weight: 800; align-self: stretch; display: flex; align-items: center; }
+.tag.mini { font-size: 27px; } .tag.mini .bx { padding: 6px 14px 8px; }
+
+/* бағыт: бес саты */
+#hud { position: absolute; right: 60px; bottom: 42px; width: 128px; height: 74px; opacity: 0; transition: opacity .6s; pointer-events: none; }
+#hud.on { opacity: 1; }
+#hud path { fill: none; stroke: var(--paper); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+#hud .bk { stroke: rgba(22, 30, 40, .55); stroke-width: 11; }
+#hud circle { fill: #FFCB6B; stroke: #5A3A12; stroke-width: 2.5; }
+.hint { font-size: 27px; font-weight: 500; letter-spacing: .01em; color: #E9D7AE; }
+
+/* баяндамашы жазбасы, көмек */
+#notes { position: absolute; left: 50%; bottom: 0; width: 1560px; margin-left: -780px; max-height: 470px; overflow: auto; background: rgba(13, 18, 24, .95); color: #F3EAD6; padding: 30px 44px 36px; font-size: 30px; line-height: 1.38; border-radius: 16px 16px 0 0; display: none; z-index: 20; }
+#notes.on { display: block; }
+#notes h3 { font-family: var(--head); font-size: 30px; color: #FFCB6B; margin-bottom: 10px; display: flex; justify-content: space-between; font-weight: 700; }
+#notes p { margin-bottom: 12px; } #notes i { color: #A9B7B2; font-size: 26px; } #notes .nx { color: #A9B7B2; font-size: 25px; margin: 0; }
+#toast { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); background: #1D3B36; color: #FBF1DC; font-size: 27px; font-weight: 700; padding: 14px 28px 16px; border-radius: 10px; opacity: 0; transition: opacity .3s; z-index: 30; pointer-events: none; }
+#toast.on { opacity: 1; }
+#loader { position: absolute; inset: 0; background: #0B0C12; display: flex; align-items: center; justify-content: center; z-index: 40; transition: opacity .9s; color: #E2AE4C; font-family: var(--head); font-size: 34px; font-style: italic; }
+#loader.off { opacity: 0; pointer-events: none; }
+body.edit .slide.on { pointer-events: auto; } body.edit .ed { outline: 2px dashed rgba(184, 80, 47, .8); outline-offset: 6px; cursor: text; pointer-events: auto; }
+body.edit .ed:focus { outline-style: solid; }
+
+.nw { white-space: nowrap; }
