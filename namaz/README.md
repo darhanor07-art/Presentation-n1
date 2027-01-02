@@ -88,7 +88,7 @@
 python3 namaz/build/build_html.py        # index.html
 python3 namaz/build/gen_docs.py          # SCENARIO.md, build/speakers.json
 node namaz/build/make_docx.js            # namaz-speaker.docx (docx модулі керек)
-node namaz/build/record_preview.js       # preview.mp4 (Playwright + ffmpeg, жарты сағаттай)
+node namaz/build/record_preview.js       # preview.mp4 (Playwright + ffmpeg, 10–15 минут)
 ```
 
 Экрандағы мәтін `build/content.py` ішінде, баяндамашы сөзі `build/notes.py` ішінде.
